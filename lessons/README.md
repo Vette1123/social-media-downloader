@@ -211,3 +211,4 @@ the index for exactly that.
 | 2026-11-27 | [Sweep: guard uses git grep](2026-11-27-sweep-guard-git-grep.md) | The payment-provider guard timed out walking tracked files; git grep -I (Reely #260) fixes it. Port a fix to the sibling repo the day it lands. |
 | 2026-11-28 | [Threads text-only verdict](2026-11-28-threads-text-only-verdict.md) | Share links resolved fine; the posts were text only. A page read in full with no media throws EmptyPost with a reason, never null. |
 | 2026-11-28 | [Chromium abort noise](2026-11-28-chromium-abort-noise.md) | Chromium says "signal is aborted without reason" for the bare abort() Safari calls "The operation was aborted"; one noise rule covers every engine's text. |
+| 2026-11-28 | [TikTok gone verdict](2026-11-28-tiktok-gone-verdict.md) | oembed answers 200 for every id; the crawler preview title plus a control post says "gone", and the paste stops waiting 6 s for tikwm once the server has said so. |

@@ -200,8 +200,14 @@ async function resolveLink(
     const localFirst: Promise<ResolveResult | null> = local.then(
       (answer) => answer ?? serverOrNull,
     )
-    const serverFirst: Promise<ResolveResult | null> = serverOrNull.then(
-      (answer) => answer ?? local,
+    // A server verdict that the post is gone ends the race at once. Without
+    // this the paste waited out tikwm's 6 s leash (it takes 16-19 s to say
+    // "Url parsing is failed" for a removed post) to be told what the server
+    // knew in ~1 s: 22 of 46 TikTok failures ended at ~6000 ms (issue #70).
+    const serverFirst: Promise<ResolveResult | null> = server.then(
+      (answer) =>
+        answer?.success || failureCode(answer?.error) === 'unavailable' ? answer : local,
+      () => local,
     )
     const winner = await Promise.race([localFirst, serverFirst])
     if (winner) {

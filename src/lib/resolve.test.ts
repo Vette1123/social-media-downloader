@@ -133,6 +133,30 @@ describe('resolving a TikTok link', () => {
     expect(result.success).toBe(false)
   })
 
+  it('does not wait on tikwm once the server says the post is gone', async () => {
+    // Issue #70: tikwm takes 16-19 s to call a removed post unparseable, so the
+    // browser leg only ever ended at its 6 s leash and the server's verdict sat
+    // unread until then. Here tikwm never answers at all.
+    browserResolve.mockReturnValue(never)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              success: false,
+              error: 'This TikTok video was removed or is not public. TikTok shows nothing for this link.',
+            }),
+          ),
+      ),
+    )
+
+    const result = await resolve(TIKTOK)
+
+    expect(result.success).toBe(false)
+    expect(result.error).toMatch(/removed or is not public/)
+  }, 2000)
+
   it('cancels the server request the browser beat', async () => {
     browserResolve.mockReturnValue(
       new Promise((r) => setTimeout(() => r(answer('from-browser')), 750)),
