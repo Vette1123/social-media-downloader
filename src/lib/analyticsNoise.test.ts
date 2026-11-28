@@ -24,6 +24,10 @@ describe('shouldDropException', () => {
     expect(shouldDropException(exception('NotSupportedError: The operation is not supported.'))).toBe(true)
     expect(shouldDropException(exception("Can't find variable: EmptyRanges"))).toBe(true)
     expect(shouldDropException(exception('AbortError: The operation was aborted.'))).toBe(true)
+    // Chromium's wording for the same bare abort(): tikwm's 6 s timeout, already
+    // caught by us, re-raised by a fetch wrapper outside our code (PostHog
+    // 01a21eb1, Edge 158, 27 Nov 2026).
+    expect(shouldDropException(exception('AbortError: signal is aborted without reason'))).toBe(true)
     expect(
       shouldDropException(
         exception(

@@ -210,3 +210,4 @@ the index for exactly that.
 | 2026-11-27 | [Empty body is a 400](2026-11-27-empty-body-400.md) | request.json() on an empty body was a 500 in 4 handlers; readJsonObject answers 400 at parse time. Re-read the board yourself, an agent called it stale. |
 | 2026-11-27 | [Sweep: guard uses git grep](2026-11-27-sweep-guard-git-grep.md) | The payment-provider guard timed out walking tracked files; git grep -I (Reely #260) fixes it. Port a fix to the sibling repo the day it lands. |
 | 2026-11-28 | [Threads text-only verdict](2026-11-28-threads-text-only-verdict.md) | Share links resolved fine; the posts were text only. A page read in full with no media throws EmptyPost with a reason, never null. |
+| 2026-11-28 | [Chromium abort noise](2026-11-28-chromium-abort-noise.md) | Chromium says "signal is aborted without reason" for the bare abort() Safari calls "The operation was aborted"; one noise rule covers every engine's text. |
