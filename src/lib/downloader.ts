@@ -1327,6 +1327,26 @@ export function isTikTokHomePage(url: string): boolean {
 export const TIKTOK_LINK_RETIRED =
   "This TikTok link no longer points to a post. It has expired or the video was removed. Copy the link again from TikTok.";
 
+/**
+ * TikTok says nothing of a removed or private post except to a link crawler:
+ * the preview page for a live post is titled "TikTok · <author>", for one it
+ * will not show "Visit TikTok to discover videos!" (measured 2026-11-28: 7 of 8
+ * live posts titled, a fake id, a fake author and a post tikwm also called
+ * unparseable all generic). The oembed endpoint cannot say: it answers 200 with
+ * no title for every id, real or not. No "unavailable" wording that the
+ * classifier would read as "private", which comes first in its rules.
+ */
+export const TIKTOK_POST_GONE =
+  "This TikTok video was removed or is not public. TikTok shows nothing for this link.";
+
+const TIKTOK_PREVIEW_CONTROL =
+  "https://www.tiktok.com/@scout2015/video/6718335390845095173";
+
+/** A live post's preview page carries its author in the title; a gone one does not. */
+export function tiktokPreviewIsLive(html: unknown): boolean {
+  return typeof html === "string" && /<title>\s*TikTok\s*·/i.test(html);
+}
+
 export function isShortLink(url: string): boolean {
   // A hop on a site that also hosts posts: no host rule can say it.
   if (isThreadsShareLink(url)) return true;
@@ -3532,9 +3552,41 @@ export class Downloader {
       }
     }
 
+    if (await this.tiktokPostGone(url)) throw new Error(TIKTOK_POST_GONE);
+
     throw new Error(
       "All download methods failed. TikTok might be blocking requests or the video is private.",
     );
+  }
+
+  /**
+   * True only when TikTok's preview page shows nothing for this post WHILE it
+   * shows a known-good control post. Without the control, a blocked or
+   * rate-limited crawler would read as "removed" for every link.
+   */
+  private async tiktokPostGone(url: string): Promise<boolean> {
+    // A link that names no post (a short code that would not expand) has no
+    // preview of its own to judge.
+    if (!/tiktok\.com\/@[^/]+\/(?:video|photo)\/\d+/i.test(url)) return false;
+    const preview = async (target: string): Promise<boolean | null> => {
+      try {
+        const response = await http.get(target, {
+          headers: {
+            "User-Agent": LINK_CRAWLER_AGENT,
+            "Accept-Language": "en-US,en;q=0.9",
+          },
+          timeout: 4000,
+        });
+        return tiktokPreviewIsLive(response.data);
+      } catch {
+        return null;
+      }
+    };
+    const [target, control] = await Promise.all([
+      preview(url),
+      preview(TIKTOK_PREVIEW_CONTROL),
+    ]);
+    return target === false && control === true;
   }
 
   /**
