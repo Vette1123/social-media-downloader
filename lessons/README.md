@@ -212,3 +212,4 @@ the index for exactly that.
 | 2026-11-28 | [Threads text-only verdict](2026-11-28-threads-text-only-verdict.md) | Share links resolved fine; the posts were text only. A page read in full with no media throws EmptyPost with a reason, never null. |
 | 2026-11-28 | [Chromium abort noise](2026-11-28-chromium-abort-noise.md) | Chromium says "signal is aborted without reason" for the bare abort() Safari calls "The operation was aborted"; one noise rule covers every engine's text. |
 | 2026-11-28 | [TikTok gone verdict](2026-11-28-tiktok-gone-verdict.md) | oembed answers 200 for every id; the crawler preview title plus a control post says "gone", and the paste stops waiting 6 s for tikwm once the server has said so. |
+| 2026-11-28 | [The contact address is the owner's inbox](2026-11-28-contact-is-the-owner-inbox.md) | support@ forwarded to Yahoo; the site now prints the owner's Gmail, and the routed address still forwards. |

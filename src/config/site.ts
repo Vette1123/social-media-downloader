@@ -33,14 +33,14 @@ export const siteConfig = {
    * The one public contact address, for support, billing receipts and takedown
    * notices alike.
    *
-   * A domain address rather than a personal inbox, for three reasons that all
-   * point the same way: the merchant of record prints it on every receipt and
-   * will not accept a free-provider address; a rights holder reading /terms
-   * should be answered by the product, not by someone's Yahoo account; and it
-   * used to be emitted as machine-readable JSON-LD, which is how a personal
-   * address ends up on scraper lists. Routed by Cloudflare Email Routing.
+   * The owner's own inbox (owner, 2026-11-28: "direct one"). It used to be
+   * support@socialdownloader.space, which Email Routing forwarded to a
+   * different inbox (Yahoo) than the one the supporter mail is handled in.
+   * There is no merchant of record any more (supporting is arranged by email),
+   * so a free-provider address is no longer refused anywhere. The old address
+   * still forwards, so a link already out there is not lost.
    */
-  supportEmail: 'support@socialdownloader.space',
+  supportEmail: 'booogado@gmail.com',
   author: {
     name: 'Mohamed Gado',
     url: 'https://www.mohamedgado.com',
