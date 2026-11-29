@@ -38,6 +38,13 @@ const QUERIES = {
                      uniqIf(person_id, ${ourFault}) AS bad_people
               FROM events WHERE {humans} AND ${since} AND event IN ('resolve_succeeded', 'resolve_failed')
               GROUP BY platform, format ORDER BY bad DESC LIMIT 100`,
+  throttles: `SELECT toString(properties.platform) AS platform,
+                     countIf(event = 'resolve_succeeded') AS ok,
+                     countIf(event = 'resolve_failed' AND toString(properties.code) = 'rate_limited') AS bad,
+                     uniqIf(person_id, event = 'resolve_failed' AND toString(properties.code) = 'rate_limited') AS bad_people
+              FROM events WHERE {humans} AND timestamp > now() - INTERVAL 1 DAY
+                AND event IN ('resolve_succeeded', 'resolve_failed')
+              GROUP BY platform ORDER BY bad DESC LIMIT 50`,
   errors: `SELECT any(event) AS ev,
                   coalesce(nullIf(toString(properties.source), ''), toString(properties.$exception_types)) AS kind,
                   count() AS n, uniq(person_id) AS people
@@ -87,11 +94,11 @@ async function existingIssues(gh) {
 }
 
 const cfg = posthogConfig()
-const [shapes, platforms, errors, completed] = await Promise.all(
+const [shapes, platforms, throttles, errors, completed] = await Promise.all(
   Object.values(QUERIES).map((sql) => runQuery(cfg, sql)),
 )
 const completed24h = Number(completed[0]?.n ?? 0)
-const problems = findProblems({ shapes, platforms, errors, completed24h }, days)
+const problems = findProblems({ shapes, platforms, throttles, errors, completed24h }, days)
 
 console.log(`posthog:watch — last ${days} days: ${shapes.length} failing shapes, ${platforms.length} platforms, ${errors.length} error kinds, ${completed24h} downloads in 24 h`)
 console.log(`${problems.length} problem(s) over the thresholds${dry ? ' (dry run, nothing filed)' : ''}`)

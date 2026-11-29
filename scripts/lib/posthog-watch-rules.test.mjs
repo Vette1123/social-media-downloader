@@ -36,6 +36,17 @@ describe('findProblems', () => {
     expect(findProblems({ platforms: [{ platform: 'twitter', ok: 90, bad: 10, bad_people: 9 }] })).toEqual([])
   })
 
+  it('flags a platform throttling us hard for a day, and not an ordinary day', () => {
+    const day = (o) => findProblems({ throttles: [{ platform: 'instagram', ok: 144, bad: 41, bad_people: 9, ...o }] })
+    // 2026-11-28, the day no alert fired.
+    expect(day()[0].key).toBe('throttle:instagram')
+    expect(day()[0].title).toBe('instagram is throttling us: 22% of resolves in 24 h')
+    // 11-04: one visitor group retrying. 11-10: many people, small share.
+    expect(day({ ok: 45, bad: 21, bad_people: 4 })).toEqual([])
+    expect(day({ ok: 69, bad: 13, bad_people: 8 })).toEqual([])
+    expect(day({ platform: 'generic' })).toEqual([])
+  })
+
   it('judges MP3 resolves apart from video, so an audio-only collapse is its own issue', () => {
     // 2026-11-19..22: YouTube MP3 went 0 ok / 37 failed while embed-only video "successes"
     // kept the pooled YouTube rate under the bar.

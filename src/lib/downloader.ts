@@ -559,6 +559,13 @@ export function landedFailure(
   return failure;
 }
 
+/** A Threads share code that no longer leads to a post. */
+export const THREADS_SHARE_GONE =
+  "Threads no longer opens a post for this link. It was deleted, or it is not visible to the public.";
+
+/** A live share link, the control for threadsShareGone. When its post goes, the verdict just stops. */
+export const THREADS_SHARE_CONTROL = "https://www.threads.com/share/D5fb90eNC";
+
 export function isThreadsShareLink(url: string): boolean {
   return /^(https?:\/\/)?([\w-]+\.)?threads\.(net|com)\/share\/[\w-]+/i.test(
     url,
@@ -1610,8 +1617,9 @@ export class Downloader {
     // extractor needs a /status/ id), so nothing below can read it: follow it
     // once and start over on where it lands.
     if (!expanded && isShortLink(url)) {
-      const target = await this.resolveRedirect(url);
-      if (target !== url) return this.downloadVideo(target, true);
+      const hop = await this.followRedirect(url);
+      if (await this.threadsShareGone(hop)) throw new Error(THREADS_SHARE_GONE);
+      if (hop.url !== url) return this.downloadVideo(hop.url, true);
     }
 
     // A TikTok short link is read from its own redirect, before any extractor
@@ -3556,6 +3564,20 @@ export class Downloader {
     throw new Error(
       "All download methods failed. TikTok might be blocking requests or the video is private.",
     );
+  }
+
+  /**
+   * True only when Threads answered a share link without naming its post WHILE
+   * a known-good share link still redirects. Without the control, a Threads
+   * that blocks the crawler would read as "deleted" for every link.
+   */
+  private async threadsShareGone(hop: {
+    url: string;
+    answered: boolean;
+  }): Promise<boolean> {
+    if (!hop.answered || !isThreadsShareLink(hop.url)) return false;
+    const control = await this.followRedirect(THREADS_SHARE_CONTROL);
+    return control.answered && !isThreadsShareLink(control.url);
   }
 
   /**

@@ -175,8 +175,11 @@ describe('short links', () => {
   it('follows a short link once and resolves where it lands', async () => {
     const d = new Downloader()
     const hop = vi
-      .spyOn(d as unknown as { resolveRedirect(u: string): Promise<string> }, 'resolveRedirect')
-      .mockResolvedValue('https://x.com/jack/status/20')
+      .spyOn(
+        d as unknown as { followRedirect(u: string): Promise<{ url: string; answered: boolean }> },
+        'followRedirect',
+      )
+      .mockResolvedValue({ url: 'https://x.com/jack/status/20', answered: true })
     stubFetch({ tweetID: '20', text: 'hi', media_extended: [] })
     const error = await d.downloadVideo('https://t.co/abc').catch((e: Error) => e)
     expect(hop).toHaveBeenCalledTimes(1)

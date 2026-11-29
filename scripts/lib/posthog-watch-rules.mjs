@@ -35,6 +35,10 @@ export const THRESHOLDS = {
   /** platform failure share, with at least this many failing people */
   platformRate: 0.3,
   platformPeople: 6,
+  /** rate_limited share of one platform's resolves in 24 h, with at least this many people.
+   *  Over 30 Oct - 29 Nov 2026 this fires on 2, 9 and 28 Nov only. */
+  throttleRate: 0.2,
+  throttlePeople: 6,
   /** distinct people hitting one error kind */
   errorPeople: 3,
   /** completed downloads in the last 24 h below this = something stopped working */
@@ -50,11 +54,12 @@ const num = (v) => Number(v) || 0
  * @param {object} data
  * @param {Array<{platform,code,host,shape,n,people}>} data.shapes  resolve_failed grouped
  * @param {Array<{platform,format?,ok,bad,bad_people}>} data.platforms  bad = failures outside EXPECTED_CODES; format "audio" is judged on its own
+ * @param {Array<{platform,ok,bad,bad_people}>} data.throttles  last 24 h, bad = rate_limited only
  * @param {Array<{ev,kind,n,people}>} data.errors
  * @param {number} data.completed24h
  * @param {number} days  window length, for the wording
  */
-export function findProblems({ shapes = [], platforms = [], errors = [], completed24h }, days = 3, t = THRESHOLDS) {
+export function findProblems({ shapes = [], platforms = [], throttles = [], errors = [], completed24h }, days = 3, t = THRESHOLDS) {
   const out = []
 
   for (const r of shapes) {
@@ -105,6 +110,22 @@ export function findProblems({ shapes = [], platforms = [], errors = [], complet
         people,
       })
     }
+  }
+
+  for (const r of throttles) {
+    const ok = num(r.ok)
+    const bad = num(r.bad)
+    const people = num(r.bad_people)
+    if (r.platform === 'generic' || r.platform === 'unknown') continue
+    const rate = bad / (ok + bad || 1)
+    if (rate < t.throttleRate || people < t.throttlePeople) continue
+    out.push({
+      key: `throttle:${r.platform}`,
+      kind: 'throttle',
+      title: `${r.platform} is throttling us: ${Math.round(rate * 100)}% of resolves in 24 h`,
+      detail: `${bad} rate-limited vs ${ok} succeeded in 24 h, ${people} people affected. Run \`pnpm cf:smoke\` and read one failing resolve under \`wrangler tail\`: direct, relay and Cobalt each print their status. A throttle often clears by itself.`,
+      people,
+    })
   }
 
   for (const r of errors) {
