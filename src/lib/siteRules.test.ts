@@ -403,7 +403,7 @@ describe('player API recipes', () => {
 
     const asked: string[] = []
     const media = await resolveByRule(
-      'https://www.site.example/videos/18976060/a-slug/',
+      'https://www.site.example/hd-clip/18976060/a-slug/',
       async (target) => {
         asked.push(target)
         if (target.includes('/embed/')) {
