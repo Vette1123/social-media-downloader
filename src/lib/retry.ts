@@ -46,5 +46,5 @@ export function isTransientError(e: unknown): boolean {
 // retrying the same URL can never succeed - resolving the post again can.
 export function isStaleLinkError(e: unknown): boolean {
   const status = (e as { response?: { status?: number } })?.response?.status
-  return status === 403 || status === 404 || status === 410
+  return status === 403 || status === 404 || status === 410 || status === 415
 }

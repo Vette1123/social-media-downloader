@@ -51,6 +51,20 @@ describe.each([
   ['audio', handleAudioProxy],
   ['video', handleVideoProxy],
 ])('%s proxy reopening a seek', (_name, handler) => {
+  it('keeps a ranged read out of the edge cache, and only a ranged read', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      new Response('bytes', {
+        status: 206,
+        headers: { 'content-type': 'video/mp4', 'content-range': 'bytes 10-14/99' },
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const url = 'https://x.space/api/x?url=' + encodeURIComponent('https://cdn.test/f')
+    await handler(new Request(url, { headers: { Range: 'bytes=10-14' } }))
+    await handler(new Request(url))
+    expect(fetchMock.mock.calls.map(([, init]) => init?.cache)).toEqual(['no-store', undefined])
+  })
+
   it('answers 502, not 500, when the reopened request drops', async () => {
     // A closed range on an upstream that omits Content-Range makes the proxy
     // re-ask from the seek point. That second fetch dropping was the last way

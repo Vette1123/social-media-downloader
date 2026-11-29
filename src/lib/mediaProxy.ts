@@ -177,7 +177,13 @@ async function fetchUpstream(url: string, headers: Record<string, string>): Prom
   try {
     return await withRetry(
       async () => {
-        const res = await fetchWithNodeFallback(url, { headers, redirect: 'follow' })
+        const res = await fetchWithNodeFallback(url, {
+          headers,
+          redirect: 'follow',
+          // On a MISS, Cloudflare's cache answers a mid-file range by reading the
+          // file from byte 0: a seek to 40 MB got no bytes in 28 s (2026-11-29).
+          ...(headers.Range ? { cache: 'no-store' as const } : {}),
+        })
         if (res.ok || res.status === 206 || (res.status < 500 && res.status !== 429)) return res
         await res.body?.cancel().catch(() => {})
         const err = new Error(`upstream ${res.status}`) as Error & {

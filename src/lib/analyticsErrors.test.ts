@@ -23,6 +23,8 @@ describe('failureCode', () => {
     ['HTTP 500', 'server'],
     ['HTTP 502', 'unavailable'],
     ['HTTP 403', 'unavailable'],
+    // The media proxy's answer when the host sent a page instead of the file.
+    ['HTTP 415', 'unavailable'],
     // A media host's own non-standard refusal (2026-11-25, iOS, generic host): not ours.
     ['[download:video] HTTP 470', 'unavailable'],
     ['HTTP 444', 'unavailable'],

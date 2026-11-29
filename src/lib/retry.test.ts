@@ -75,6 +75,8 @@ describe('isStaleLinkError', () => {
     expect(isStaleLinkError(http(403))).toBe(true)
     expect(isStaleLinkError(http(404))).toBe(true)
     expect(isStaleLinkError(http(410))).toBe(true)
+    // Our media proxy's answer when the host sent a page instead of the file.
+    expect(isStaleLinkError(http(415))).toBe(true)
   })
 
   it('leaves transient and network failures to withRetry', () => {
