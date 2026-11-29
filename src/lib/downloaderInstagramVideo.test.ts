@@ -725,6 +725,16 @@ describe('the chain a reel rides', () => {
     expect(result.downloadUrl).toBe('https://tunnel.example/clip')
   })
 
+  it('says a throttled carousel is throttled, not private or deleted', async () => {
+    vi.stubGlobal(
+      'fetch',
+      stubFetch((url) => new Response('', { status: url.includes('/embed/captioned/') ? 429 : 400 })),
+    )
+    await expect(
+      new Downloader().downloadVideo('https://www.instagram.com/p/CmUv48DLvxd/'),
+    ).rejects.toThrow(/rate-limiting/)
+  })
+
   /**
    * A /p/ carousel keeps the embed-first order: the embed is the one surface
    * that answers those cheaply, and the URL's own shape settles nothing there.

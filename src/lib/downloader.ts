@@ -3160,9 +3160,12 @@ export class Downloader {
     // this post is fine and will work in a few minutes, which is worth saying
     // instead of listing reasons ("private, deleted, region-locked") that are
     // all wrong and all alarming.
-    if (expectsVideo && instagramCrawlerCoolingDown()) {
+    // A 429 on the embed is the same news for a carousel, which never reaches
+    // the crawler view.
+    const embedThrottled = outcomes.some((o) => /^embed:threw\(.*code 429/.test(o));
+    if (embedThrottled || (expectsVideo && instagramCrawlerCoolingDown())) {
       throw new Error(
-        "Instagram is rate-limiting this downloader right now, so this reel could not be read. Nothing is wrong with the post — give it a few minutes and try again.",
+        "Instagram is rate-limiting this downloader right now, so this post could not be read. Nothing is wrong with the post — give it a few minutes and try again.",
       );
     }
 

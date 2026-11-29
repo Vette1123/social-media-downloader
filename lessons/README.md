@@ -214,3 +214,4 @@ the index for exactly that.
 | 2026-11-28 | [TikTok gone verdict](2026-11-28-tiktok-gone-verdict.md) | oembed answers 200 for every id; the crawler preview title plus a control post says "gone", and the paste stops waiting 6 s for tikwm once the server has said so. |
 | 2026-11-28 | [The contact address is the owner's inbox](2026-11-28-contact-is-the-owner-inbox.md) | support@ forwarded to Yahoo; the site now prints the owner's Gmail, and the routed address still forwards. |
 | 2026-11-29 | [The recipe save was a stub](2026-11-29-recipe-save-stub.md) | A CDN that reads `Sec-Fetch-*` serves browsers a stub with open CORS; a curl probe without those headers proves nothing about a browser save |
+| 2026-11-29 | [Throttle filed as device](2026-11-29-throttle-filed-as-device.md) | Our "could not be read" copy matched the browser-disk rule; every message we write needs a row in the classifier test |

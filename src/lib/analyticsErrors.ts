@@ -24,7 +24,7 @@ export type FailureCode =
 
 const RULES: [RegExp, FailureCode][] = [
   [/supporter feature/i, 'supporter'],
-  [/could not be read|notreadableerror|quotaexceedederror|no space left|disk is full/i, 'device'],
+  [/requested file could not be read|notreadableerror|quotaexceedederror|no space left|disk is full/i, 'device'],
   [/failed to fetch|network ?error|network request failed|load failed|offline/i, 'network'],
   [/timed? ?out|aborterror|gateway/i, 'timeout'],
   [/rate.?limit|too many|\b429\b/i, 'rate_limited'],
