@@ -2053,7 +2053,7 @@ export class Downloader {
         author: new URL(url).hostname.replace(/^www\./, ""),
         description: "",
         downloadUrl: media.mediaUrl,
-        directBrowser: true,
+        sizeBytes: media.sizeBytes,
       };
     }
 
@@ -2072,6 +2072,7 @@ export class Downloader {
         author: new URL(url).hostname.replace(/^www\./, ""),
         description: "",
         downloadUrl: finalUrl,
+        sizeBytes: totalStreamBytes(response),
       };
     }
     if (!isHtml) return null;
@@ -2085,26 +2086,22 @@ export class Downloader {
     // 2160p download link for every clip and answers it with an HTML error
     // page. Verified here rather than trusted, so the fallbacks below get their
     // turn instead of the visitor getting a dead player.
-    if (
-      media &&
-      !media.isStream &&
-      (
-        await this.probeStream(media.mediaUrl, {
-          rejectHtml: true,
-          // Some CDNs gate by Referer; when the CDN host has no mapping,
-          // fall back to the page the URL came from.
-          pageReferer: finalUrl,
-        })
-      ).verdict !== "ok"
-    ) {
-      media = null;
+    let probedBytes: number | undefined;
+    if (media && !media.isStream) {
+      const probe = await this.probeStream(media.mediaUrl, {
+        rejectHtml: true,
+        // Some CDNs gate by Referer; when the CDN host has no mapping,
+        // fall back to the page the URL came from.
+        pageReferer: finalUrl,
+      });
+      if (probe.verdict !== "ok") media = null;
+      else probedBytes = probe.sizeBytes;
     }
 
     // Distinguish "this page has no video we can read" from "this site did not
     // show us the page at all", which are the same failure to the code above
     // and completely different news to the user.
     const walled = looksLikeBotWall(html);
-    let fromRule = false;
     if (!media) {
       // The recipe first: it is host-specific (a no-op for any host without
       // one), it probes a ladder of renditions rather than trusting a link, and
@@ -2118,7 +2115,6 @@ export class Downloader {
       // while every free relay now refuses to fetch on behalf of a Worker at
       // all, which made the whole recipe path dead code.
       media = await resolveByRule(url, fetchPageDirectThenRelay);
-      fromRule = media !== null;
 
       // Otherwise read the watch page from an address the site will answer and
       // extract from that exactly as if we had fetched it. A page can yield
@@ -2149,7 +2145,7 @@ export class Downloader {
       author: new URL(url).hostname.replace(/^www\./, ""),
       description: "",
       downloadUrl: media.mediaUrl,
-      directBrowser: fromRule || undefined,
+      sizeBytes: media.sizeBytes ?? probedBytes,
     };
   }
 

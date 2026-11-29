@@ -108,6 +108,44 @@ describe('image proxy serving our own origin', () => {
 describe.each([
   ['audio', handleAudioProxy],
   ['video', handleVideoProxy],
+])('%s proxy refusing a page', (_name, handler) => {
+  const answer = (type: string) =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response('<html>not media</html>', {
+          status: 200,
+          headers: { 'content-type': type },
+        }),
+      ),
+    )
+
+  // Relabelling an HTML error page as media is how a 200-page saved as an
+  // .mp4. The proxy forces a media type for tunnels, so it has to refuse the
+  // one input that must never get that treatment.
+  it.each([
+    'text/html; charset=utf-8',
+    'application/xhtml+xml',
+    'application/json',
+    'application/xml',
+  ])('answers 415 for a %s upstream', async (type) => {
+    answer(type)
+    const res = await ask(handler)
+    expect(res.status).toBe(415)
+    expect(res.headers.get('content-type')).toMatch(/json/)
+    expect(await res.json()).toMatchObject({ error: expect.any(String) })
+  })
+
+  it('still streams a real media type', async () => {
+    answer('video/mp4')
+    const res = await ask(handler)
+    expect(res.status).toBe(200)
+  })
+})
+
+describe.each([
+  ['audio', handleAudioProxy],
+  ['video', handleVideoProxy],
   ['image', handleImageProxy],
 ])('%s proxy given a URL that is not http(s)', (_name, handler) => {
   it('answers 400 without fetching it', async () => {

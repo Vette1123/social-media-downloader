@@ -40,12 +40,8 @@
  *
  * `hcap` (optional) is matched against the fetched page for a height the page
  * states about itself — structured data usually carries one. That height is
- * probed first, and it is also the answer when every probe comes back as a web
- * page: a host that walls our server's address answers HEAD requests with the
- * same wall it serves for the page, so no ladder can be verified from there
- * and refusing would turn a working link into the block message. The page's
- * own height is returned unverified instead; from an address the host answers
- * normally the probe still decides.
+ * probed first. When no probe serves there is no answer: a URL our server
+ * cannot reach has no other client that can save it (see below).
  *
  * `hash`, `hashFormat`, `api` and `src` (all optional) describe a player API
  * that hands out a signed file URL. `hash` captures the page's player token;
@@ -56,6 +52,11 @@
  * Each candidate is probed, and the first that serves wins before the ladder
  * above is tried. An API source is usually signed for the caller and is
  * therefore the one URL that still works from an address the site walls.
+ *
+ * A recipe URL is always saved through our proxy. The CDN answers a cross-site
+ * browser request (by its `Sec-Fetch-*` headers, which a page cannot remove)
+ * with a short placeholder clip and `Access-Control-Allow-Origin: *`, so a
+ * direct save succeeds with the wrong file. Measured 2026-11-29.
  *
  * `vid` (optional) captures the player's own name for the video from the page.
  * A link that reached us in another shape — a numeric file id, a player URL —
@@ -249,25 +250,39 @@ function apiSources(body: string, pattern: string | undefined, apiUrl: string): 
  * What a HEAD probe can tell: a file, a page (either a rendition that was
  * never encoded, which tends to answer 200 with an error page rather than
  * 404, or the wall a walled host answers a datacenter address with), or no
- * answer at all. The content type is the only reliable signal for the first —
- * HEAD keeps it to headers; the bytes are the visitor's browser's job, not
- * ours. A network failure counts as no file, same as before.
+ * answer at all. Only a file counts. The content type is the only reliable signal for the first —
+ * HEAD keeps it to headers. A network failure counts as no file, same as before.
  */
-type Rendition = 'serves' | 'page' | 'absent'
+type Rendition = 'serves' | 'absent'
 
-async function probeRendition(mediaUrl: string): Promise<Rendition> {
+interface RenditionProbe {
+  verdict: Rendition
+  /** The size the origin stated, when it did. A HEAD costs no extra request. */
+  sizeBytes?: number
+}
+
+/** A positive, finite `Content-Length`, or undefined when the origin declined. */
+function statedSize(headers: Headers): number | undefined {
+  const raw = headers.get('content-length')
+  if (!raw) return undefined
+  const size = Number(raw)
+  return Number.isSafeInteger(size) && size > 0 ? size : undefined
+}
+
+async function probeRendition(mediaUrl: string): Promise<RenditionProbe> {
   try {
     const response = await fetch(mediaUrl, {
       method: 'HEAD',
       redirect: 'follow',
       signal: AbortSignal.timeout(8_000),
     })
-    if (!response.ok) return 'absent'
-    return (response.headers.get('content-type') ?? '').includes('text/html')
-      ? 'page'
-      : 'serves'
+    if (!response.ok) return { verdict: 'absent' }
+    if ((response.headers.get('content-type') ?? '').includes('text/html')) {
+      return { verdict: 'absent' }
+    }
+    return { verdict: 'serves', sizeBytes: statedSize(response.headers) }
   } catch {
-    return 'absent'
+    return { verdict: 'absent' }
   }
 }
 
@@ -337,11 +352,12 @@ export async function resolveByRule(
     // arrived in another shape still opened this page, so that name wins.
     const playerId = (rule.vid ? capture(rule.vid, html) : null) ?? id
 
-    const result = (mediaUrl: string): ScrapedMedia => ({
+    const result = (mediaUrl: string, sizeBytes?: number): ScrapedMedia => ({
       mediaUrl,
       isStream: false,
       title: pageTitle(html, id),
       thumbnail: pageThumbnail(html),
+      sizeBytes,
     })
 
     // A player API hands out a file URL signed for the caller, which is the one
@@ -359,7 +375,10 @@ export async function resolveByRule(
         const body = await fetchPage(apiUrl)
         if (body) {
           for (const source of apiSources(body, rule.src, apiUrl)) {
-            if ((await probeRendition(source)) === 'serves') return result(source)
+            const probe = await probeRendition(source)
+            if (probe.verdict === 'serves') {
+              return result(source, probe.sizeBytes)
+            }
           }
         }
       }
@@ -372,17 +391,13 @@ export async function resolveByRule(
         ? [stated, ...ladder.filter((height) => height !== stated)].slice(0, MAX_PROBES)
         : ladder
 
-    let walled: string | null = null
     for (const height of order) {
       const mediaUrl = fill(rule.media, playerId, fid, height)
-      const verdict = await probeRendition(mediaUrl)
-      if (verdict === 'serves') return result(mediaUrl)
-      // The page's own height answered with a page from an egress the host does
-      // not serve files to — nothing here can confirm it, and the recipe built
-      // the URL the same way it would have built a verified one.
-      if (verdict === 'page' && height === stated) walled = mediaUrl
+      const probe = await probeRendition(mediaUrl)
+      if (probe.verdict === 'serves') {
+        return result(mediaUrl, probe.sizeBytes)
+      }
     }
-    if (walled) return result(walled)
   }
 
   return null

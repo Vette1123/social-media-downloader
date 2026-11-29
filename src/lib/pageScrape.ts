@@ -324,6 +324,8 @@ export interface ScrapedMedia {
   isStream: boolean
   title: string
   thumbnail: string
+  /** Exact byte size the source stated for `mediaUrl`, when it stated one. */
+  sizeBytes?: number
 }
 
 /**

@@ -205,6 +205,25 @@ function isImageType(contentType: string): boolean {
   return type.startsWith('image/') || type === 'application/octet-stream' || type === 'binary/octet-stream'
 }
 
+/**
+ * Types that are a page or an API answer rather than media. The video and audio
+ * proxies relabel what they receive, because a tunnel declares
+ * `application/octet-stream` for everything; an HTML error page must not get
+ * that treatment, or it saves as a video. Only media types pass.
+ */
+const PAGE_TYPES = new Set([
+  'text/html',
+  'application/xhtml+xml',
+  'application/json',
+  'text/xml',
+  'application/xml',
+])
+
+function isPageType(contentType: string): boolean {
+  const type = contentType.split(';')[0].trim().toLowerCase()
+  return PAGE_TYPES.has(type)
+}
+
 /** Even an allowed type stays inert when opened directly: an image/svg+xml
  * document can carry script, and the sandbox CSP keeps it from running. */
 const SAME_ORIGIN_SAFE = {
@@ -291,6 +310,15 @@ export async function handleVideoProxy(request: Request): Promise<Response> {
       return upstreamFailure(response.status, 'video')
     }
 
+    const upstreamType = (response.headers.get('content-type') ?? '')
+      .toLowerCase()
+      .split(';')[0]
+      .trim()
+    if (isPageType(upstreamType)) {
+      await response.body?.cancel().catch(() => {})
+      return json({ error: 'Upstream served a page, not video' }, { status: 415 })
+    }
+
     const ranged = await resolveRangeResponse(response, rangeHeader, (retry) =>
       // Through fetchUpstream, so a drop here is a 502 like the first fetch's.
       fetchUpstream(videoUrl, { ...headers, Range: retry }),
@@ -306,10 +334,6 @@ export async function handleVideoProxy(request: Request): Promise<Response> {
     // was a JPEG, and while the extractors now refuse such a stream twice over,
     // this is the last place it could still be relabelled on the way out. See
     // lessons/2026-09-06-the-tunnel-that-served-a-jpeg.md.
-    const upstreamType = (response.headers.get('content-type') ?? '')
-      .toLowerCase()
-      .split(';')[0]
-      .trim()
     const isPicture = upstreamType.startsWith('image/')
     const responseHeaders = streamingHeaders(
       isPicture ? upstreamType : 'video/mp4',
@@ -363,6 +387,18 @@ export async function handleAudioProxy(request: Request): Promise<Response> {
     const response = await fetchUpstream(audioUrl, headers)
     if (!response.ok && response.status !== 206) {
       return upstreamFailure(response.status, 'audio')
+    }
+
+    const upstreamType = (response.headers.get('content-type') ?? '')
+      .toLowerCase()
+      .split(';')[0]
+      .trim()
+    if (isPageType(upstreamType)) {
+      await response.body?.cancel().catch(() => {})
+      return json(
+        { success: false, error: 'Upstream served a page, not audio' },
+        { status: 415 },
+      )
     }
 
     const ranged = await resolveRangeResponse(response, rangeHeader, (retry) =>

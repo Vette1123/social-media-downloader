@@ -1,7 +1,7 @@
 /**
  * Where a batch item's video bytes come from.
  *
- * Only an attachment URL (a Cobalt tunnel, a recipe-built link) may be handed
+ * Only an attachment URL (a Cobalt tunnel) may be handed
  * to a hidden navigation: the browser saves it. A raw CDN file navigated to
  * plays inline and nothing is saved, while the batch logged it as delivered.
  * Such a URL is read with fetch() instead, before the proxy, which stays the

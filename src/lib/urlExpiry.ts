@@ -3,9 +3,9 @@
  *
  * Both caches in front of `/api/download` store a serialised payload full of
  * signed, short-lived links: Cobalt tunnels, TikTok CDN URLs, googlevideo. Each
- * carries its own expiry in a query parameter, and each cache had a fixed TTL
- * picked to be "short enough" — three minutes in the isolate Map, two at the
- * edge.
+ * carries its own expiry — in a query parameter, or as a path segment on some
+ * CDNs — and each cache had a fixed TTL picked to be "short enough" — three
+ * minutes in the isolate Map, two at the edge.
  *
  * Measured on 2026-09-07 against production: **a Cobalt tunnel is valid for 92
  * seconds.** So for the last 88 seconds of a memory-cache entry's life, and the
@@ -37,6 +37,20 @@
 const EXPIRY_PARAMS = /[?&](?:exp|expire|expires|x-expires)=(\d{9,14})(?!\d)/gi
 
 /**
+ * A path-stamped signature: the expiry, the address that asked for the link,
+ * and an id, as one path segment.
+ *
+ *   /v5/<token>/1795923815_18.184.57.71_12345/19068589-480p.mp4
+ *
+ * Some CDNs put the expiry in the path instead of the query string. A
+ * cached payload that outlives the stamp is a download button with a dead link.
+ *
+ * Both spellings are matched because a payload holds the direct URL raw and
+ * the proxied copy percent-encoded, where every slash is `%2F`.
+ */
+const PATH_STAMP = /(?:\/|%2F)(\d{10,13})_\d{1,3}(?:\.\d{1,3}){3}_\d+(?:\/|%2F)/gi
+
+/**
  * Seconds and milliseconds both appear in the wild — Cobalt stamps `exp` in ms,
  * most CDNs use Unix seconds. Ten-digit values are seconds until roughly the
  * year 2286; anything longer is already milliseconds.
@@ -60,9 +74,11 @@ function toMillis(raw: string): number {
 export function earliestUrlExpiry(body: string): number | null {
   let soonest: number | null = null
   // `matchAll` on a global regex, so `lastIndex` state cannot leak between calls.
-  for (const match of body.matchAll(EXPIRY_PARAMS)) {
-    const at = toMillis(match[1])
-    if (soonest === null || at < soonest) soonest = at
+  for (const pattern of [EXPIRY_PARAMS, PATH_STAMP]) {
+    for (const match of body.matchAll(pattern)) {
+      const at = toMillis(match[1])
+      if (soonest === null || at < soonest) soonest = at
+    }
   }
   return soonest
 }

@@ -38,9 +38,8 @@ describe('resolveCacheKey', () => {
 })
 
 /**
- * Two shapes of URL the browser saves without passing through our proxy: a
- * Cobalt tunnel, and a recipe-built link from a host that walls our own
- * egress. Everything else must stay on the proxy — handing the browser a raw
+ * A Cobalt tunnel is the one URL the browser saves as an attachment without
+ * our proxy. Everything else must stay on the proxy — handing the browser a raw
  * CDN URL that needs our referer would fail from the tab.
  */
 describe('directSaveUrl', () => {
@@ -63,12 +62,6 @@ describe('directSaveUrl', () => {
     expect(
       directSaveUrl({ ...base, tunnel: true, downloadUrl: 'http://tunnel.example/f' }),
     ).toBe('https://tunnel.example/f')
-  })
-
-  it('hands over recipe-built media for the browser to save itself', () => {
-    expect(directSaveUrl({ ...base, directBrowser: true })).toBe(
-      'https://cdn.example/raw/clip.mp4',
-    )
   })
 
   it('is absent for an ordinary proxied stream', () => {
@@ -98,17 +91,20 @@ describe('directSaveUrl', () => {
     }
   })
 
+  // A recipe host's CDN answers a cross-site browser with a 642 KB placeholder
+  // and open CORS (2026-11-29). `directBrowser` used to send the page there and
+  // the stub saved as a success while the proxied preview played fine.
+  it('never sends the browser to a recipe-built URL', () => {
+    const recipe = { ...base, directBrowser: true }
+    expect(directFetch(recipe)).toEqual({ isAttachment: false })
+    expect(directSaveUrl(recipe)).toBeUndefined()
+  })
+
   it('reports a tunnel as an attachment', () => {
     expect(directFetch({ ...base, tunnel: true })).toEqual({
       url: 'https://cdn.example/raw/clip.mp4',
       isAttachment: true,
     })
-  })
-
-  it('prefers the tunnel form when both flags are somehow set', () => {
-    expect(directSaveUrl({ ...base, tunnel: true, directBrowser: true })).toBe(
-      'https://cdn.example/raw/clip.mp4',
-    )
   })
 })
 

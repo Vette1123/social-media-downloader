@@ -41,6 +41,19 @@ function headMock(serving: string[]) {
   })
 }
 
+/** The same, with the size a real origin would state for each serving URL. */
+function sizedHeadMock(sizes: Record<string, number>) {
+  return vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input)
+    const size = sizes[url]
+    return new Response(null, {
+      headers: size
+        ? { 'content-type': 'video/mp4', 'content-length': String(size) }
+        : { 'content-type': 'text/html; charset=utf-8' },
+    })
+  })
+}
+
 const page = async (): Promise<string | null> => PAGE
 
 beforeEach(() => {
@@ -109,6 +122,19 @@ describe('resolveByRule', () => {
     const media = await resolveByRule(WATCH, page)
     expect(media?.mediaUrl).toBe(wanted)
     expect(media?.isStream).toBe(false)
+  })
+
+  /**
+   * The size comes from the HEAD that already decided the rendition serves, so
+   * it costs no extra request.
+   */
+  it('carries the size a serving rendition stated', async () => {
+    configure([RULE])
+    const wanted = 'https://www.site.example/dload/YI0Ch192Dyi/1080/17187864-1080p.mp4'
+    vi.stubGlobal('fetch', sizedHeadMock({ [wanted]: 63_013_642 }))
+
+    const media = await resolveByRule(WATCH, page)
+    expect(media?.sizeBytes).toBe(63_013_642)
   })
 
   it('drops to the next height when the top rendition does not exist', async () => {
@@ -233,20 +259,13 @@ describe('resolveByRule', () => {
     expect((await resolveByRule(WATCH, pageWithHeight))?.mediaUrl).toBe(wanted)
   })
 
-  it('returns the stated height unverified when every probe answered with a page', async () => {
-    // A host that walls our address answers the media HEAD with the same wall
-    // it serves for the page — 200, text/html — so no ladder can be verified
-    // from here. The page's own height is the answer the recipe would have
-    // built anyway; refusing it would turn a working link into the block
-    // message.
+  it('gives up on the stated height too when every probe answered with a page', async () => {
+    // Nothing can fetch such a URL: our proxy reaches the same wall, and the
+    // host answers a cross-site browser with a placeholder clip that saves as
+    // if it were the video. The block message is the honest answer.
     configure([{ ...RULE, hcap: '"height":\\s*"(\\d+)"' }])
-    const fetchMock = headMock([])
-    vi.stubGlobal('fetch', fetchMock)
-
-    const media = await resolveByRule(WATCH, pageWithHeight)
-    expect(media?.mediaUrl).toBe(
-      'https://www.site.example/dload/YI0Ch192Dyi/720/17187864-720p.mp4',
-    )
+    vi.stubGlobal('fetch', headMock([]))
+    await expect(resolveByRule(WATCH, pageWithHeight)).resolves.toBeNull()
   })
 
   it('still gives up when there is no stated height and no probe serves', async () => {

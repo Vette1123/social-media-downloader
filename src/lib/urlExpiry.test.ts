@@ -58,6 +58,39 @@ describe('reading the expiry off a payload', () => {
     ).toBe(1_788_731_889_000)
   })
 
+  /**
+   * Some CDNs put the expiry in the path, together with the address the
+   * signature is bound to. The raw direct URL and the percent-encoded proxied
+   * copy are the same stamp in two spellings.
+   */
+  it('reads an expiry stamped into the path', () => {
+    expect(
+      earliestUrlExpiry(
+        'https://cdn.test/v5/token/1795923815_18.184.57.71_12345/19068589-480p.mp4',
+      ),
+    ).toBe(1_795_923_815_000)
+  })
+
+  it('reads the same stamp in a percent-encoded proxied copy', () => {
+    const proxied = `/api/video?url=${encodeURIComponent(
+      'https://cdn.test/v5/token/1795923815_18.184.57.71_12345/19068589-480p.mp4',
+    )}`
+    expect(earliestUrlExpiry(proxied)).toBe(1_795_923_815_000)
+  })
+
+  it('does not read a path-shaped number that is not a stamp', () => {
+    // A bare epoch segment has no address and no id.
+    expect(
+      earliestUrlExpiry('https://cdn.test/v5/token/1795923815/19068589-480p.mp4'),
+    ).toBeNull()
+    // The same numbers without the path delimiters are not a segment.
+    expect(earliestUrlExpiry('1795923815_18.184.57.71_12345')).toBeNull()
+    // Three octets is not an address.
+    expect(
+      earliestUrlExpiry('https://cdn.test/v5/1795923815_1.2.3_12345/file.mp4'),
+    ).toBeNull()
+  })
+
   it('says nothing for a payload of plain links', () => {
     expect(earliestUrlExpiry('{"downloadUrl":"https://cdn.test/plain.mp4"}')).toBeNull()
     expect(earliestUrlExpiry('')).toBeNull()
@@ -107,6 +140,17 @@ describe('how long a payload may be cached', () => {
     expect(cacheableForMs(tunnel(NOW - 1), TTL, NOW)).toBe(0)
     expect(cacheableForMs(tunnel(NOW + 5_000), TTL, NOW)).toBe(0)
     expect(cacheableForMs(tunnel(NOW + EXPIRY_MARGIN_MS), TTL, NOW)).toBe(0)
+  })
+
+  it('never outlives a signature stamped into the path', () => {
+    const body = JSON.stringify({
+      downloadUrl: `/api/video?url=${encodeURIComponent(
+        'https://cdn.test/v5/t/1795923815_18.184.57.71_1/f.mp4',
+      )}`,
+    })
+    expect(cacheableForMs(body, TTL, 1_795_923_700_000)).toBe(
+      115_000 - EXPIRY_MARGIN_MS,
+    )
   })
 
   it('leaves a payload with no stated expiry to the caller’s TTL', () => {

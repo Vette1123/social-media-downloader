@@ -5,10 +5,9 @@
  * but not the route table).
  *
  * A Cobalt tunnel streams with `Content-Disposition: attachment` from any
- * address. A recipe-built URL (see `directBrowser` in types.ts) comes from a
- * host that may wall our own egress: a navigation with the referrer stripped
- * gets the full file as an attachment there, where the proxy would only reach
- * the wall. Anything else has no direct form and stays on the proxy.
+ * address. Anything else has no attachment form and stays on the proxy,
+ * recipe-built URLs (siteRules.ts) included: their CDN answers a cross-site
+ * browser with a placeholder clip and open CORS, which saves as a success.
  */
 
 import type { VideoData } from './types'
@@ -24,10 +23,9 @@ export function asDirectTunnel(url: string | undefined): string | undefined {
 }
 
 export function directSaveUrl(
-  videoData: Pick<VideoData, 'tunnel' | 'directBrowser' | 'downloadUrl'>,
+  videoData: Pick<VideoData, 'tunnel' | 'downloadUrl'>,
 ): string | undefined {
   if (videoData.tunnel) return asDirectTunnel(videoData.downloadUrl)
-  if (videoData.directBrowser) return videoData.downloadUrl
   return undefined
 }
 
@@ -67,7 +65,7 @@ function isCorsCdn(url: string | undefined): boolean {
  * instead of saving.
  */
 export function directFetch(
-  videoData: Pick<VideoData, 'tunnel' | 'directBrowser' | 'downloadUrl'>,
+  videoData: Pick<VideoData, 'tunnel' | 'downloadUrl'>,
 ): { url?: string; isAttachment: boolean } {
   const attachment = directSaveUrl(videoData)
   if (attachment) return { url: attachment, isAttachment: true }
