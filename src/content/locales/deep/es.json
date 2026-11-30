@@ -258,5 +258,9 @@
   "No, something is missing": "No, falta algo",
   "Ready to save": "Listo para guardar",
   "{n} ready to save": "{n} listos para guardar",
-  "Press the button, then choose Save to Files or Photos.": "Pulsa el botón y elige guardar en Archivos o en Fotos."
+  "Press the button, then choose Save to Files or Photos.": "Pulsa el botón y elige guardar en Archivos o en Fotos.",
+  "Yes, it’s there": "Sí, está",
+  "No, it’s missing": "No, falta",
+  "Try again, or press “Save to a folder” to choose where it goes.": "Inténtalo de nuevo o pulsa «Guardar en una carpeta» para elegir dónde guardarlo.",
+  "Allow downloads for this site in your browser’s settings, reload the page, then try again.": "Permite las descargas de este sitio en los ajustes del navegador, recarga la página e inténtalo de nuevo."
 }

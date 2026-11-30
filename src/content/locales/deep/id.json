@@ -258,5 +258,9 @@
   "No, something is missing": "Tidak, ada yang kurang",
   "Ready to save": "Siap disimpan",
   "{n} ready to save": "{n} siap disimpan",
-  "Press the button, then choose Save to Files or Photos.": "Tekan tombolnya, lalu pilih simpan ke File atau Foto."
+  "Press the button, then choose Save to Files or Photos.": "Tekan tombolnya, lalu pilih simpan ke File atau Foto.",
+  "Yes, it’s there": "Ya, ada",
+  "No, it’s missing": "Tidak, hilang",
+  "Try again, or press “Save to a folder” to choose where it goes.": "Coba lagi, atau tekan “Simpan ke folder” untuk memilih tempatnya.",
+  "Allow downloads for this site in your browser’s settings, reload the page, then try again.": "Izinkan unduhan untuk situs ini di pengaturan browser, muat ulang halaman, lalu coba lagi."
 }

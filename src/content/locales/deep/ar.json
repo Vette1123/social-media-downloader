@@ -258,5 +258,9 @@
   "No, something is missing": "لا، هناك ملف ناقص",
   "Ready to save": "جاهز للحفظ",
   "{n} ready to save": "جاهز للحفظ: {n}",
-  "Press the button, then choose Save to Files or Photos.": "اضغط الزر، ثم اختر الحفظ في الملفات أو الصور."
+  "Press the button, then choose Save to Files or Photos.": "اضغط الزر، ثم اختر الحفظ في الملفات أو الصور.",
+  "Yes, it’s there": "نعم، موجود",
+  "No, it’s missing": "لا، غير موجود",
+  "Try again, or press “Save to a folder” to choose where it goes.": "حاول مرة أخرى، أو اضغط «حفظ في مجلد» لتختار مكان حفظه.",
+  "Allow downloads for this site in your browser’s settings, reload the page, then try again.": "اسمح بالتنزيلات لهذا الموقع من إعدادات متصفحك، ثم أعد تحميل الصفحة وحاول مرة أخرى."
 }

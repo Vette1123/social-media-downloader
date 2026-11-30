@@ -117,6 +117,7 @@ try {
   state.brokenNow = false
   check('Retry is offered for the failed file', await press('Retry failed (1)'), await rows())
   await until('the retried file on disk', () => files().includes(clip(BROKEN)))
+  await until('the retried link asked about', () => press('Yes, it’s there'))
   await until('every row ticked', async () => (await unsaved()).length === 0)
   check('nothing was downloaded twice', !files().some((f) => /\(\d\)/.test(f)), files())
   await until('the slow file', () => files().includes(clip(SLOW)))
@@ -144,7 +145,10 @@ try {
   // An iPhone: nothing is saved behind its back, and one press saves the lot.
   await ev(`${reseed}; localStorage.removeItem('smd:batch:arrives')`)
   await cdp.send('Target.closeTarget', { targetId })
-  const before = readdirSync(downloads).length
+  // The slow file of the stage before lands late; count once it has.
+  await wait(SLOW_MS)
+  const before = files()
+  const arrived = () => files().filter((name) => !before.includes(name))
   await openPage(390, `
     Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) Version/26.2 Safari/604.1' })
     window.sheets = []
@@ -155,7 +159,7 @@ try {
     }`)
   await until('the Recent button on iPhone', () => press('Download them all'))
   await until('every file ready', () => ev(`[...document.querySelectorAll('button')].some(b => b.textContent === 'Save all (8)')`))
-  check('iPhone: no file leaves before the press', readdirSync(downloads).length === before && (await unsaved()).length === 8)
+  check('iPhone: no file leaves before the press', arrived().length === 0 && (await unsaved()).length === 8, { arrived: arrived(), unsaved: await unsaved() })
   if (SHOTS) await shot('iphone')
   await press('Save all (8)')
   await wait(500)
@@ -164,6 +168,55 @@ try {
   await until('the sheet completed', async () => (await unsaved()).length === 0)
   const sheet = await ev('sheets.at(-1)')
   check('iPhone: one sheet holds all 7 clips whole and the photos', sheet.filter(([n, s]) => n.endsWith('.mp4') && s === MP4.length).length === 7 && sheet.length > 7, sheet)
+
+  // One link asks too, in its own words, and the answer is confirmed.
+  const single = LINKS.find((l) => ![BROKEN, PHOTO, SLOW].includes(l))
+  const seedOne = `localStorage.clear(); localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(history.filter((h) => h.url === single)))}); localStorage.setItem('smd_profile', '{"email":"a@b.test","pro":true}'); localStorage.setItem('seeded', '1'); sessionStorage.clear(); sessionStorage.setItem('smd:batch:draft', ${JSON.stringify(single)})`
+  // A press before the page is ready is lost, so press until the panel is there.
+  const openPanel = () => ev(`(() => { document.querySelector('button[data-pro-only][aria-expanded=false]')?.click(); return !!document.querySelector('textarea.field-sizing-content') })()`)
+  const runOne = async (width) => {
+    await ev(seedOne)
+    await cdp.send('Target.closeTarget', { targetId })
+    await openPage(width, `if (!sessionStorage.getItem('smd:batch:draft')) sessionStorage.setItem('smd:batch:draft', ${JSON.stringify(single)})`)
+    await until('the batch panel', openPanel)
+    await until('the one link starts', () => press('Start batch'))
+    await until('the one-link run ends', () => ev(`[...document.querySelectorAll('li')].some(l => /Sent|Saved/.test(l.innerText))`))
+    await wait(600)
+  }
+  await runOne(1100)
+  check('one link ticks nothing before it is confirmed', (await unsaved()).length === 1, await rows())
+  if (SHOTS) await shot('one-question')
+  check('the one-link question has its own Yes', await press('Yes, it’s there'))
+  await until('the one link ticked', async () => (await unsaved()).length === 0)
+  check('the answer is confirmed on screen', await until('the confirmation', () => ev(`[...document.querySelectorAll('[role=status]')].some(e => e.textContent === '1 link saved')`)))
+  check('the focus is not lost with the button', await ev(`document.activeElement !== document.body`))
+  await runOne(390)
+  check('the one-link question has its own No', await press('No, it’s missing'))
+  await wait(400)
+  check('a "no" for one link leaves it unticked and offers a retry', (await unsaved()).length === 1 && (await ev(`[...document.querySelectorAll('button')].some(b => b.textContent.startsWith('Retry failed (1)'))`)), await rows())
+  // Every language, narrowest phone, one file and a hundred.
+  for (const locale of ['', 'ar', 'es', 'pt', 'id']) {
+    for (const n of [1, 100]) {
+      await ev(`localStorage.setItem('smd:batch:sent', JSON.stringify(Array.from({ length: ${n} }, (_, i) => 'https://x.com/a/status/' + i))); sessionStorage.clear()`)
+      await cdp.send('Target.closeTarget', { targetId })
+      await openPage(320, '', '/' + locale)
+      await until('the batch panel', openPanel)
+      const card = await until('the question card', () => ev(`(() => {
+        const q = document.querySelector('[data-arrival]')
+        if (!q) return null
+        const c = q.getBoundingClientRect()
+        const buttons = [...q.querySelectorAll('button')].map(b => b.getBoundingClientRect())
+        return { fits: buttons.length === 2 && buttons.every(b => b.height >= 44 && b.left >= c.left && b.right <= c.right) && q.scrollWidth <= q.clientWidth && document.documentElement.scrollWidth <= innerWidth, dir: getComputedStyle(q).direction }
+      })()`))
+      check(`${locale || 'en'}, ${n} at 320px: both answers are 44 px and inside the card`, card.fits && card.dir === (locale === 'ar' ? 'rtl' : 'ltr'), card)
+      if (SHOTS) {
+        await ev(`document.querySelector('[data-arrival]').scrollIntoView({ block: 'center' })`)
+        await wait(400)
+        await shot(`arrival-${locale || 'en'}-${n}`)
+      }
+    }
+  }
+  await ev(`localStorage.removeItem('smd:batch:sent')`)
 
   // A yes from an earlier run ticks nothing in this one.
   await ev(`${reseed}; localStorage.setItem('smd:batch:arrives', 'yes')`)

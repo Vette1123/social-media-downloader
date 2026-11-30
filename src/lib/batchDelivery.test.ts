@@ -25,19 +25,21 @@ beforeEach(() => {
 })
 
 describe('whether files handed to the browser arrived', () => {
-  it.each([
-    [{ sent: 0, asked: true, answer: 'no' }, false],
-    [{ sent: 1, asked: false, answer: null }, false],
-    [{ sent: 2, asked: false, answer: null }, true],
-    // An old yes proves nothing about today's files.
-    [{ sent: 8, asked: false, answer: 'yes' }, true],
-    [{ sent: 1, asked: false, answer: 'yes' }, false],
-    // A prompt or an earlier "missing" outranks everything else.
-    [{ sent: 1, asked: true, answer: 'yes' }, true],
-    [{ sent: 1, asked: false, answer: 'no' }, true],
-  ] as const)('%o asks: %s', async (run, ask) => {
-    const { mustAsk } = await load()
-    expect(mustAsk(run)).toBe(ask)
+  it('speaks of one file as one file', async () => {
+    const m = await load()
+    for (const say of [
+      m.arrivalQuestion,
+      m.savedNote,
+      (n: number) => m.arrivalAnswers(n).yes,
+      (n: number) => m.arrivalAnswers(n).no,
+      (n: number) => m.missingAdvice(n, true),
+      (n: number) => m.missingAdvice(n, false),
+    ]) {
+      expect(say(1)).not.toBe(say(2))
+    }
+    // "Multiple downloads" is not the setting that held one file back.
+    expect(m.missingAdvice(1, false)).not.toContain('multiple')
+    expect(m.missingAdvice(1, false)).not.toContain('folder')
   })
 
   it('keeps an unanswered link across a reload', async () => {
