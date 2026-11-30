@@ -20,6 +20,12 @@ that says it was completed, or the visitor's own yes. Everything else reads "Sen
 - Chrome was opened on the shared phone without claiming it, over another session's test. A phone
   released is not yours again until you ask.
 
+- The iOS check took six runs. Safari's first-run tip, sheet coordinates relative to the sheet and
+  measured while it was still sliding, an empty list counted as "all ready", and a cold runner were all
+  script faults. "Closing the sheet ticks nothing" passed once without the sheet ever closing: a check on
+  an absence must first assert the event happened.
+- A run was reported as going before checking it existed; its dispatch had failed. Read back the run id.
+
 ## What worked
 - Free macOS runners on the public repo: `gh workflow run batch-ios.yml`.
 - `pnpm batch:desktop`: allowed, prompt unanswered in a covered window, blocked, blocked then folder.

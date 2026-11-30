@@ -65,9 +65,14 @@ console.log(runtime, name)
 run('xcrun', 'simctl', 'bootstatus', udid, '-b')
 const wait = (ms) => new Promise((done) => setTimeout(done, ms))
 const root = join(homedir(), 'Library/Developer/CoreSimulator/Devices', udid, 'data')
+// Only the app containers: iOS deletes temp folders elsewhere mid-scan.
+const groups = join(root, 'Containers/Shared/AppGroup')
 const files = () =>
-  readdirSync(root, { recursive: true, withFileTypes: true })
-    .filter((f) => f.isFile() && /\.(mp4|jpg)$/.test(f.name) && /File Provider Storage/.test(f.parentPath))
+  readdirSync(groups)
+    .map((id) => join(groups, id, 'File Provider Storage'))
+    .filter((dir) => existsSync(dir))
+    .flatMap((dir) => readdirSync(dir, { recursive: true, withFileTypes: true }))
+    .filter((f) => f.isFile() && /\.(mp4|jpe?g)$/.test(f.name))
     .map((f) => [f.name, statSync(join(f.parentPath, f.name)).size])
 const shot = (n) => run('xcrun', 'simctl', 'io', udid, 'screenshot', join(SHOTS, `${n}.png`))
 const device = (...args) => {
@@ -77,10 +82,18 @@ const device = (...args) => {
     return `agent-device failed: ${String(error.stdout)} ${String(error.stderr)}`.slice(0, 600)
   }
 }
-console.log(device('prepare', 'ios-runner').slice(-300))
+// A cold runner build can outlast one call; every later snapshot would time out instead.
+let ready = false
+for (let i = 0; i < 4 && !ready; i++) {
+  const out = device('prepare', 'ios-runner')
+  ready = out.includes('Prepared Apple runner')
+  console.log(out.slice(-200))
+}
+if (!ready) throw new Error('the iOS runner was not ready after 4 tries')
 console.log(device('open', 'com.apple.mobilesafari').slice(0, 300))
 run('xcrun', 'simctl', 'openurl', udid, `http://localhost:${PORT}/__seed`)
-for (let i = 0; i < 120 && !page?.rows?.every((r) => r === 'Ready to save'); i++) await wait(2000)
+const allReady = () => page?.rows?.length === LINKS.length && page.rows.every((r) => r === 'Ready to save')
+for (let i = 0; i < 240 && !allReady(); i++) await wait(2000)
 console.log('fetched', JSON.stringify(page))
 shot('1-ready')
 const beforePress = { ...page, files: files().length }
@@ -90,8 +103,8 @@ async function press(...names) {
   for (let i = 0; i < 12; i++) {
     seen = device('snapshot', '-i')
     // Safari's first-run tip covers the page.
-    if (seen.includes('You can now view these items')) {
-      const tip = seen.match(/(@eS+) [button] "Close"/)?.[1]
+    const tip = seen.includes('You can now view these items') && seen.match(/(@e\S+) \[button\] "Close"/)?.[1]
+    if (tip) {
       console.log('tip closed', device('click', tip).slice(0, 80))
       await wait(3000)
       continue
@@ -108,16 +121,44 @@ async function press(...names) {
   console.log('none of', names.join(', '), 'on screen:\n', seen.slice(0, 6000))
   return false
 }
+/** The share sheet is another process: its coordinates start at the sheet's own corner. */
+// Measured on the settled sheet (iPhone 17 Pro); it slides for seconds on CI.
+const SHEET = { x: 9, y: 497 }
+/** Where an element of a remote sheet is, as that sheet counts it. */
+function spot(seen, ...names) {
+  const line = seen.split('\n').find((l) => names.some((n) => l.includes(`[button] "${n}"`) || l.includes(`[cell] "${n}"`)))
+  return line?.match(/@e\d+(~s\d+)?/)?.[0]
+}
+async function sheetOpen() {
+  for (let i = 0; i < 10; i++) {
+    const seen = device('snapshot', '-i')
+    if (seen.includes('"Save to Files"')) return seen
+    await wait(3000)
+  }
+  return ''
+}
 await press('Save all (8)')
+const opened = Boolean(await sheetOpen())
 shot('2-sheet')
-await press('Close', 'header.closeButton', 'Cancel')
-const afterClose = { ...page }
+// Outside the sheet: what closing it is.
+console.log('outside', device('click', '200', '150').slice(0, 80))
+await wait(4000)
+const afterClose = { ...page, sheet: device('snapshot', '-i').includes('"Save to Files"') }
 shot('3-closed')
 await press('Save all (8)')
-await press('Save to Files')
+const sheet = await sheetOpen()
+await wait(8000)
+// A ref's own tap would land above the sheet, so only its place is read.
+const place = JSON.parse(device('get', 'attrs', spot(sheet, 'Save to Files') ?? '@e0', '--json').match(/\{[\s\S]*\}/)?.[0] ?? '{}')
+console.log('place', JSON.stringify(place).slice(0, 400))
+const rect = place.data?.node?.rect
+const at = rect ? [rect.x + rect.width / 2 + SHEET.x, rect.y + rect.height / 2 + SHEET.y] : [324 + SHEET.x, 298 + SHEET.y]
+console.log('save to files', at, device('click', ...at.map((n) => String(Math.round(n)))).slice(0, 80))
+await wait(8000)
 shot('4-files')
-await press('Save', 'Open')
-for (let i = 0; i < 10 && page.saved < LINKS.length; i++) await wait(2000)
+// The Files save screen publishes no accessibility tree: Save is tapped by place.
+console.log('save', device('click', '351', '110').slice(0, 80))
+for (let i = 0; i < 30 && page.saved < LINKS.length; i++) await wait(2000)
 shot('5-saved')
 const got = files()
 console.log('files', JSON.stringify(got), 'page', JSON.stringify(page))
@@ -128,10 +169,11 @@ const check = (what, ok) => {
   failed ||= !ok
 }
 check('nothing is ticked or written before the press', beforePress.saved === 0 && beforePress.files === 0 && beforePress.rows.length === LINKS.length)
-check('closing the sheet ticks nothing', afterClose.saved === 0)
+check('the share sheet opens with every file', opened)
+check('closing the sheet ticks nothing', opened && !afterClose.sheet && afterClose.saved === 0)
 check('saving ticks every link', page?.saved === LINKS.length)
 check('every clip is whole on the phone', got.filter(([n, size]) => n.endsWith('.mp4') && size === MP4.length).length === clips)
-check('the photos are on the phone', got.some(([n, size]) => n.endsWith('.jpg') && size > 0))
+check('the photos are on the phone', got.some(([n, size]) => /\.jpe?g$/.test(n) && size > 0))
 server.close()
 site.close()
 process.exit(failed ? 1 : 0)
