@@ -161,12 +161,38 @@ const place = JSON.parse(device('get', 'attrs', spot(sheet, 'Save to Files') ?? 
 console.log('place', JSON.stringify(place).slice(0, 400))
 const rect = place.data?.node?.rect
 const at = rect ? [rect.x + rect.width / 2 + SHEET.x, rect.y + rect.height / 2 + SHEET.y] : [324 + SHEET.x, 298 + SHEET.y]
-console.log('save to files', at, device('click', ...at.map((n) => String(Math.round(n)))).slice(0, 80))
-await wait(8000)
+/** What is in front. A failed snapshot is its own answer, never "gone". */
+function front() {
+  const seen = device('snapshot', '-i')
+  if (seen.startsWith('agent-device failed')) return { at: 'unknown', seen }
+  if (seen.includes('"Save to Files"')) return { at: 'sheet', seen }
+  if (seen.includes('"Save all (8)"')) return { at: 'page', seen }
+  return { at: 'other', seen }
+}
+// The sheet slides for seconds on a slow runner and drops taps meanwhile. Tap again only
+// while the step that was tapped is still the one in front.
+for (let i = 0; i < 4; i++) {
+  console.log('save to files', at, device('click', ...at.map((n) => String(Math.round(n)))).slice(0, 80))
+  await wait(8000)
+  const now = front()
+  console.log('after save to files:', now.at)
+  if (now.at !== 'sheet' && now.at !== 'unknown') break
+}
 shot('4-files')
-// The Files save screen publishes no accessibility tree: Save is tapped by place.
-console.log('save', device('click', '351', '110').slice(0, 80))
-for (let i = 0; i < 30 && page.saved < LINKS.length; i++) await wait(2000)
+// The Files save screen publishes no accessibility tree: Save is tapped by place, and only
+// while nothing is written, so a late save is never made twice.
+for (let i = 0; i < 4 && page.saved < LINKS.length && files().length === 0; i++) {
+  const now = front()
+  console.log('before save:', now.at, JSON.stringify(page))
+  if (now.at === 'page' || now.at === 'sheet') {
+    console.log(now.seen.slice(0, 3000))
+    break
+  }
+  console.log('save', device('click', '351', '110').slice(0, 80))
+  for (let n = 0; n < 10 && page.saved < LINKS.length; n++) await wait(2000)
+}
+for (let i = 0; i < 20 && page.saved < LINKS.length; i++) await wait(2000)
+if (page.saved < LINKS.length) console.log('stuck on:', JSON.stringify(front()).slice(0, 4000))
 shot('5-saved')
 const got = files()
 console.log('files', JSON.stringify(got), 'page', JSON.stringify(page))
