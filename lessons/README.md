@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-11-30 | [Sent is not saved](2026-11-30-sent-is-not-saved.md) | Tick a row on a closed file, a completed share sheet or an answer; never on inference |
 | 2026-11-30 | [The prompt that ticked rows](2026-11-30-the-prompt-that-ticked-rows.md) | Pre-allowed downloads and stubbed answers hide the failures users meet |
 | 2026-11-30 | [Batch saves reach the disk](2026-11-30-batch-saves-to-disk.md) | Count files on disk; status text proves nothing |
 | 2026-11-10 | [Resolver failures: name the host, accept the link inside the text](2026-11-10-resolver-failures-by-host.md) | Failure events carry the site's domain, shared text with a link in it parses, pin.it reaches the pin extractor, and the generic error stops blaming the post. |

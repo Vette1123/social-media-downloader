@@ -6,9 +6,10 @@
  *   pnpm batch:phone   (in another terminal, real Worker behind it)
  *   pnpm batch:desktop [--to http://127.0.0.1:8798]
  *
- * Asserts: downloads allowed, every ticked link is on disk; prompt unanswered,
- * nothing past the first file is ticked. Opens two windows, about 3 minutes;
- * leave them in front. It cannot press Allow or Block.
+ * Asserts: allowed, the files are on disk and a yes ticks them; prompt left
+ * unanswered in a covered window, nothing is ticked; blocked, nothing is ticked
+ * and a folder then receives every file whole (a private folder stands in for
+ * the picker, which no script can press). Opens four windows, about 7 minutes.
  */
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
@@ -23,7 +24,20 @@ const at = process.argv.indexOf('--to')
 const TO = at > 0 ? process.argv[at + 1] : 'http://127.0.0.1:8798'
 const DROP = ['content-encoding', 'transfer-encoding', 'connection', 'content-security-policy']
 let last = null
-const inject = `<script>setInterval(()=>{const g=s=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes(s));const b=g('Download them all');if(b&&!window.__go){window.__go=1;b.click()}fetch('/__log',{method:'POST',body:JSON.stringify({f:document.hasFocus(),v:document.visibilityState,ae:document.activeElement?.tagName,go:!!window.__go,note:[...document.querySelectorAll('p[role=status]')].map(e=>e.innerText).join(' / '),rows:[...document.querySelectorAll('li.animate-section-in > span:last-child')].map(e=>e.innerText.slice(0,40)),s:JSON.parse(localStorage.getItem('smd:history:v1')||'[]').map(e=>e.url.slice(8,30)+' '+!!e.savedAt)})})},1000)</script>`
+let script = {}
+// Presses each wanted button once, in order, and reports what the page shows.
+const inject = () => `<script>
+window.showDirectoryPicker = () => navigator.storage.getDirectory()
+const want = ${JSON.stringify(script.press)}
+setInterval(async () => {
+  const b = [...document.querySelectorAll('button')].find(b => b.textContent.includes(want[0]) && !b.disabled)
+  if (b && want.length) { want.shift(); b.click() }
+  const folder = []
+  for await (const [name, h] of (await navigator.storage.getDirectory()).entries()) folder.push([name, h.kind === 'file' ? (await h.getFile()).size : 0])
+  const s = JSON.parse(localStorage.getItem('smd:history:v1') || '[]')
+  fetch('/__log', { method: 'POST', body: JSON.stringify({ left: want, hidden: document.hidden, folder, saved: s.filter(e => e.savedAt).length, text: document.querySelector('main')?.innerText.split(String.fromCharCode(10)).find(l => l.startsWith('Are all')) }) })
+}, 1000)
+</script>`
 
 const server = createServer(async (req, res) => {
   try {
@@ -44,7 +58,7 @@ const server = createServer(async (req, res) => {
       delete headers['content-length']
       const html = await up.text()
       res.writeHead(up.status, headers)
-      res.end(html + inject)
+      res.end(html + inject())
       return
     }
     res.writeHead(up.status, headers)
@@ -56,21 +70,22 @@ const server = createServer(async (req, res) => {
 })
 await new Promise((ready) => server.listen(0, '127.0.0.1', ready))
 
-async function run(allowed, seconds) {
+async function run(setting, seconds, press, covered = false) {
+  script = { press }
   const profile = mkdtempSync(join(tmpdir(), 'batch-desktop-'))
   const disk = join(profile, 'dl')
   mkdirSync(join(profile, 'Default'))
   mkdirSync(disk)
   const prefs = { download: { default_directory: normalize(disk), prompt_for_download: false } }
-  if (allowed) prefs.profile = { default_content_setting_values: { automatic_downloads: 1 } }
+  if (setting) prefs.profile = { default_content_setting_values: { automatic_downloads: setting } }
   writeFileSync(join(profile, 'Default', 'Preferences'), JSON.stringify(prefs))
   last = null
   const chrome = spawn(CHROME, [
     `--user-data-dir=${profile}`,
     '--no-first-run',
     '--no-default-browser-check',
-    // A covered window would report itself hidden, which is not the case under test.
-    '--disable-features=CalculateNativeWinOcclusion',
+    // Off screen counts as covered, so the page reports itself hidden.
+    ...(covered ? ['--window-position=-9000,-9000'] : ['--disable-features=CalculateNativeWinOcclusion']),
     `http://localhost:${server.address().port}/__seed`,
   ])
   await new Promise((done) => setTimeout(done, seconds * 1000))
@@ -78,7 +93,7 @@ async function run(allowed, seconds) {
   const files = readdirSync(disk).filter((name) => !/.(tmp|crdownload)$/.test(name))
   if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(chrome.pid), '/T', '/F'], { stdio: 'ignore' })
   else chrome.kill()
-  return { files, saved: state?.s.filter((row) => row.endsWith(' true')).length, note: state?.note }
+  return { files, ...state }
 }
 
 let failed = false
@@ -86,11 +101,16 @@ function check(what, ok, detail) {
   console.log(`${ok ? 'ok  ' : 'FAILED'} ${what}: ${JSON.stringify(detail)}`)
   failed ||= !ok
 }
-const open = await run(true, 110)
+const ALL = 'Download them all'
 // Two of the six savable links are photo posts and share one ZIP.
-check('allowed: six links ticked, five files on disk', open.saved === 6 && open.files.length === 5, open)
-const asked = await run(false, 50)
-check('prompt unanswered: the rows wait for it', asked.saved === 1 && asked.files.length === 1 && /is asking/.test(asked.note), asked)
+const open = await run(1, 100, [ALL, 'Yes, mark as saved'])
+check('allowed: five files on disk, six links ticked after a yes', open.saved === 6 && open.files.length === 5, open)
+const asked = await run(0, 70, [ALL], true)
+check('prompt unanswered, window covered: nothing is ticked, the page asks', asked.saved === 0 && /Are all 6/.test(asked.text), asked)
+const blocked = await run(2, 70, [ALL])
+check('blocked: nothing is ticked, the page asks', blocked.saved === 0 && blocked.files.length < 5 && /Are all 6/.test(blocked.text), blocked)
+const folder = await run(2, 170, [ALL, 'No, something is missing', 'Save to a folder'])
+check('blocked, then a folder: six links ticked, five whole files', folder.saved === 6 && folder.folder.length === 5 && folder.folder.every(([, size]) => size > 100_000), folder)
 server.close()
 server.closeAllConnections()
 process.exit(failed ? 1 : 0)

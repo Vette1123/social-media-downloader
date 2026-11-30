@@ -35,7 +35,7 @@ export function isZippable(kind: ResultKind): boolean {
 }
 
 /** What happened to a resolved row's file; absent until there is one to save. */
-export type SaveState = 'saving' | 'saved' | 'failed'
+export type SaveState = 'saving' | 'ready' | 'sent' | 'saved' | 'failed'
 
 export function isCancelled(item: BatchItem): boolean {
   return item.status === 'failed' && item.error === CANCELLED_ERROR
@@ -60,6 +60,8 @@ export function rowStatusText(item: BatchItem, save?: SaveState): string {
   if (item.status === 'done') {
     if (categorizeResult(item.result) === 'none') return d('No downloadable media')
     if (save === 'saved') return d('Saved')
+    if (save === 'ready') return d('Ready to save')
+    if (save === 'sent') return d('Sent')
     if (save === 'failed') return d('Could not save')
     // Resolved is not saved: green is only for a file that has left the page.
     return d('Saving…')
@@ -75,6 +77,7 @@ export function rowStatusText(item: BatchItem, save?: SaveState): string {
 export function rowStatusColorClass(item: BatchItem, save?: SaveState): string {
   if (item.status === 'done') {
     if (categorizeResult(item.result) === 'none') return 'text-white/50'
+    if (save === 'sent') return 'text-white/60'
     if (save === 'saved') return 'text-emerald-300'
     return save === 'failed' ? 'text-red-300' : 'text-cyan-300'
   }

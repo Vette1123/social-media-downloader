@@ -245,5 +245,18 @@
   "Your browser is asking about a file. Answer it to continue.": "Tu navegador pregunta por un archivo. Responde para continuar.",
   "Check your browser’s downloads.": "Revisa las descargas del navegador.",
   "Videos go to your browser’s downloads and keep going if you close the app. If the browser asks, allow multiple downloads. Photos save as one ZIP.": "Los videos pasan a las descargas del navegador y siguen aunque cierres la app. Si el navegador pregunta, permite varias descargas. Las fotos se guardan en un ZIP.",
-  "Audio tracks save as one ZIP when the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.": "Las pistas de audio se guardan en un ZIP cuando termina la cola. Un enlace sin nada descargable (por ejemplo, solo reproducible) se marca así, no como error."
+  "Audio tracks save as one ZIP when the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.": "Las pistas de audio se guardan en un ZIP cuando termina la cola. Un enlace sin nada descargable (por ejemplo, solo reproducible) se marca así, no como error.",
+  "Sent": "Enviado",
+  "{n} sent": "{n} enviados",
+  "Save to a folder": "Guardar en una carpeta",
+  "That folder could not be used. Pick another one.": "No se pudo usar esa carpeta. Elige otra.",
+  "Press “Save to a folder”: your browser cannot hold those files back.": "Pulsa «Guardar en una carpeta»: tu navegador no puede retener esos archivos.",
+  "Allow multiple downloads for this site in your browser’s settings, reload the page, then try again.": "Permite varias descargas para este sitio en los ajustes del navegador, recarga la página e inténtalo de nuevo.",
+  "Is the file in your downloads?": "¿Está el archivo en tus descargas?",
+  "Are all {n} links’ files in your downloads?": "¿Están en tus descargas los archivos de los {n} enlaces?",
+  "Yes, mark as saved": "Sí, marcar como guardados",
+  "No, something is missing": "No, falta algo",
+  "Ready to save": "Listo para guardar",
+  "{n} ready to save": "{n} listos para guardar",
+  "Press the button, then choose Save to Files or Photos.": "Pulsa el botón y elige guardar en Archivos o en Fotos."
 }

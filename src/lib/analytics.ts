@@ -140,6 +140,7 @@ export const FEATURE_AREA = {
   save_both: 'download',
   send_to_app: 'sharing',
   batch_lanes: 'batch',
+  batch_folder: 'batch',
   batch_format: 'batch',
   send_to_queue: 'batch',
   batch_save_all: 'batch',
@@ -359,6 +360,7 @@ export type DownloadKind =
   | 'thumbnail'
   | 'lightbox_image'
   | 'batch_zip'
+  | 'batch_share'
   | 'batch_video'
 
 export interface DownloadHandle {

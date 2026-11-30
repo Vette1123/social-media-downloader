@@ -123,6 +123,31 @@ export function shareOutcomeForError(error: unknown): 'dismissed' | 'failed' {
   return name === 'AbortError' ? 'dismissed' : 'failed'
 }
 
+/**
+ * Open the OS share sheet for several files at once. Never throws, and is
+ * 'unsupported' where the sheet would refuse them. 'shared' is the sheet's own
+ * word that the visitor completed it.
+ */
+export async function shareFiles(
+  files: readonly File[],
+  nav: ShareCapableNavigator | undefined = typeof navigator === 'undefined'
+    ? undefined
+    : navigator,
+): Promise<ShareOutcome | 'unsupported'> {
+  const data = { files: [...files] }
+  try {
+    if (!nav?.share || !nav.canShare?.(data)) return 'unsupported'
+  } catch {
+    return 'unsupported'
+  }
+  try {
+    await nav.share(data)
+    return 'shared'
+  } catch (error) {
+    return shareOutcomeForError(error)
+  }
+}
+
 /** Open the OS share sheet for an already-saved file. Never throws. */
 export async function shareFile(
   file: File,

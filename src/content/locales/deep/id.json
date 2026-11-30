@@ -245,5 +245,18 @@
   "Your browser is asking about a file. Answer it to continue.": "Browser Anda menanyakan sebuah file. Jawab untuk melanjutkan.",
   "Check your browser’s downloads.": "Cek unduhan browser Anda.",
   "Videos go to your browser’s downloads and keep going if you close the app. If the browser asks, allow multiple downloads. Photos save as one ZIP.": "Video masuk ke unduhan browser dan tetap berjalan saat aplikasi ditutup. Jika browser bertanya, izinkan beberapa unduhan. Foto disimpan dalam satu ZIP.",
-  "Audio tracks save as one ZIP when the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.": "Trek audio disimpan dalam satu ZIP saat antrean selesai. Tautan tanpa media yang bisa diunduh (misalnya hanya bisa diputar) ditandai begitu, bukan sebagai kegagalan."
+  "Audio tracks save as one ZIP when the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.": "Trek audio disimpan dalam satu ZIP saat antrean selesai. Tautan tanpa media yang bisa diunduh (misalnya hanya bisa diputar) ditandai begitu, bukan sebagai kegagalan.",
+  "Sent": "Terkirim",
+  "{n} sent": "{n} terkirim",
+  "Save to a folder": "Simpan ke folder",
+  "That folder could not be used. Pick another one.": "Folder itu tidak dapat digunakan. Pilih folder lain.",
+  "Press “Save to a folder”: your browser cannot hold those files back.": "Tekan “Simpan ke folder”: browser Anda tidak dapat menahan file tersebut.",
+  "Allow multiple downloads for this site in your browser’s settings, reload the page, then try again.": "Izinkan beberapa unduhan untuk situs ini di setelan browser, muat ulang halaman, lalu coba lagi.",
+  "Is the file in your downloads?": "Apakah file ada di unduhan Anda?",
+  "Are all {n} links’ files in your downloads?": "Apakah file dari {n} tautan ada di unduhan Anda?",
+  "Yes, mark as saved": "Ya, tandai tersimpan",
+  "No, something is missing": "Tidak, ada yang kurang",
+  "Ready to save": "Siap disimpan",
+  "{n} ready to save": "{n} siap disimpan",
+  "Press the button, then choose Save to Files or Photos.": "Tekan tombolnya, lalu pilih simpan ke File atau Foto."
 }

@@ -19,8 +19,7 @@ a gone one, judged against a known-good control.
 - Desktop was reported as verified for the prompt from a run under the browser debugger, where
   focus is always true. That run had ticked rows with one file on disk, and the missing files were
   blamed on a Save As window that nothing showed. `pnpm batch:desktop` runs without a debugger.
-- Known limit it exposed: if the window is covered or the tab is switched when the prompt appears,
-  the page is hidden, the wait is skipped and rows are ticked early.
+- A covered window or switched tab still ticked rows early; see 2026-11-30-sent-is-not-saved.md.
 
 ## What worked
 - `pnpm batch:phone`: real Worker, real files, `adb reverse`, every file logged complete or CUT.
@@ -30,4 +29,4 @@ a gone one, judged against a known-good control.
 - Restart wrangler dev after every cf:build; a killed one can leave its port half-open, use a new one.
 - A resolver's tunnel is a promise. Read its first bytes before offering it.
 - A page under the debugger always reports focus; test focus logic on a real device.
-- Block cannot be told from Allow by a page. Known limit.
+- Block cannot be told from Allow by a page, so a hand-off is "sent", never "saved".

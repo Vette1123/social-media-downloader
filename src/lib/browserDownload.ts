@@ -6,7 +6,8 @@
  * the iframe stays blank; a document appearing in it means an error page came
  * back instead of a file, and that is the only outcome a page can observe.
  */
-const FRAME_LIFETIME_MS = 120_000
+// Longer than the longest wait for the browser's own prompt.
+const FRAME_LIFETIME_MS = 30 * 60_000
 
 /** Whether the frame ended up showing a page instead of saving a file. */
 export function frameShowsPage(frame: Pick<HTMLIFrameElement, 'contentWindow'>): boolean {
@@ -39,9 +40,12 @@ const PROMPT_WAIT_MS = 60_000
 /** A phone has no other window to be working in, so there it is a real prompt. */
 const PROMPT_WAIT_TOUCH_MS = 10 * 60_000
 
+export function onTouch(): boolean {
+  return !!window.matchMedia?.('(pointer: coarse)').matches
+}
+
 function promptWaitMs(): number {
-  const touch = window.matchMedia?.('(pointer: coarse)').matches
-  return touch ? PROMPT_WAIT_TOUCH_MS : PROMPT_WAIT_MS
+  return onTouch() ? PROMPT_WAIT_TOUCH_MS : PROMPT_WAIT_MS
 }
 
 const PROMPT_POLL_MS = 250

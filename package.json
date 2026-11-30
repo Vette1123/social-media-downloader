@@ -24,6 +24,7 @@
     "cls:flow": "node scripts/cls-flow.mjs",
     "batch:phone": "node scripts/batch-phone.mjs",
     "batch:desktop": "node scripts/batch-desktop.mjs",
+    "batch:ios": "node scripts/batch-ios.mjs",
     "batch:flow": "node scripts/batch-flow.mjs",
     "inp:flow": "node scripts/inp-flow.mjs",
     "i18n:deep": "node scripts/i18n-deep.mjs",

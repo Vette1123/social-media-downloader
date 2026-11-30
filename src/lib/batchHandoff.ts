@@ -122,6 +122,12 @@ export function withoutLink(text: string, url: string): string {
   return links.includes(url) ? links.filter((link) => link !== url).join('\n') : text
 }
 
+/** The text box with a link put back: its file never arrived. */
+export function withLink(text: string, url: string): string {
+  const links = text.split(/[\s,]+/).filter(Boolean)
+  return links.includes(url) ? text : [...links, url].join('\n')
+}
+
 export function usePendingBatchLinks(): BatchLinksRequest | null {
   return useSyncExternalStore(
     subscribeBatchLinks,

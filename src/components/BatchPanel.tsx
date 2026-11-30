@@ -13,7 +13,7 @@ import {
 } from '@/lib/analytics'
 import { failureTitle } from '@/lib/errorMessages'
 import { d, useDeepWords } from '@/lib/i18nDeep'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Surface } from '@/components/Surface'
 import {
   MAX_BATCH_URLS,
@@ -45,9 +45,14 @@ import {
 } from '@/lib/entitlements'
 import { CheckIcon, SpinnerIcon } from '@/components/icons'
 import { batchSaveSources } from '@/lib/batchSave'
-import { linksToRun, takeBatchLinks, withoutLink } from '@/lib/batchHandoff'
-import { promptWatch, startBrowserDownload } from '@/lib/browserDownload'
+import { linksToRun, takeBatchLinks, withLink, withoutLink } from '@/lib/batchHandoff'
+import { onTouch, promptWatch, startBrowserDownload } from '@/lib/browserDownload'
 import { useIsIOSLike } from '@/lib/clientEnv'
+import { getHeld, holdFiles, releaseHeld, roomToHold, useHeld } from '@/lib/batchHeld'
+import { correctExtension } from '@/lib/mediaFormat'
+import { fileFromBlob, shareFiles } from '@/lib/shareFile'
+import { addSent, arrivalQuestion, dropSent, getAnswer, getSent, mustAsk, setAnswer, useSent } from '@/lib/batchDelivery'
+import { canSaveToFolder, pickFolder, saveToFolder } from '@/lib/folderSave'
 import { markSaved, markViewOnly, unmarkSaved } from '@/lib/history'
 
 /**
@@ -77,6 +82,10 @@ type BatchFormat = 'video' | 'audio'
 // Between two hand-offs: browsers drop downloads started in the same instant.
 const HANDOFF_GAP_MS = 600
 
+const ANSWER_BUTTON = 'btn-ghost btn-press min-h-11 rounded-xl px-4 py-2 text-sm font-medium'
+
+const noSubscribe = () => () => {}
+
 const GHOST =
   'btn-ghost btn-press min-h-9 rounded-xl px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
 
@@ -90,7 +99,11 @@ async function saveVideoResult(
   options: {
     template?: string
     canHandOff: boolean
+    /** Write here instead of handing over; the only save a page can verify. */
+    dir: FileSystemDirectoryHandle | null
     signal?: AbortSignal
+    /** Keep the file for the share sheet instead of saving it now. */
+    hold?: (file: File) => void
     onLateFail: () => void
     /** The browser may be asking the visitor something; resolves once it is not. */
     promptSettled: () => Promise<void>
@@ -107,7 +120,7 @@ async function saveVideoResult(
   const transfer = beginDownload('batch_video', contentProps(meta, url))
   try {
     const sources = batchSaveSources(meta, result.downloadUrl, filename, options.canHandOff)
-    if (sources.handoff) {
+    if (sources.handoff && !options.dir) {
       startBrowserDownload(sources.handoff, options.onLateFail)
       transfer.completed({ delivery: 'background' })
       await new Promise((resume) => setTimeout(resume, HANDOFF_GAP_MS))
@@ -125,9 +138,15 @@ async function saveVideoResult(
           signal: options.signal,
           ...(viaProxy ? {} : { referrerPolicy: 'no-referrer' as const }),
         })
+        if (options.dir) {
+          const size = await saveToFolder(options.dir, filename, response)
+          transfer.completed({ size_bytes: size, delivery: viaProxy ? 'proxy' : 'direct' })
+          return true
+        }
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         const blob = await response.blob()
-        await saveMedia(blob, filename)
+        if (options.hold) options.hold(await namedFile(blob, filename))
+        else await saveMedia(blob, filename)
         transfer.completed({ size_bytes: blob.size, delivery: viaProxy ? 'proxy' : 'direct' })
         return true
       } catch (error) {
@@ -140,6 +159,48 @@ async function saveVideoResult(
     if (options.signal?.aborted) transfer.canceled()
     else transfer.failed(error)
     return false
+  }
+}
+
+/** A fetched body under the name its bytes justify. */
+async function namedFile(blob: Blob, filename: string): Promise<File> {
+  if (blob.size === 0) throw new Error('Empty file')
+  const head = new Uint8Array(await blob.slice(0, 16).arrayBuffer())
+  return fileFromBlob(blob, correctExtension(filename, head))
+}
+
+/**
+ * Every photo or track of one item; null unless all of them arrived.
+ */
+async function fetchParts(item: BatchItem, template?: string, signal?: AbortSignal): Promise<File[] | null> {
+  const meta = item.result?.metadata
+  const images = meta?.images ?? []
+  const parts =
+    images.length > 0
+      ? images.map((img, i) => ({
+          url: img.url,
+          ext: img.kind === 'video' ? 'mp4' : 'jpg',
+          index: i + 1,
+          total: images.length,
+        }))
+      : [{ url: item.result?.audioUrl ?? '', ext: 'mp3' }]
+  const files: File[] = []
+  try {
+    for (const { url, ...name } of parts) {
+      const response = await fetch(url, { signal })
+      if (!response.ok) return null
+      const filename = buildDownloadFilename({
+        platform: meta?.platform,
+        author: meta?.author,
+        title: meta?.title,
+        template,
+        ...name,
+      })
+      files.push(await namedFile(await response.blob(), filename))
+    }
+    return files
+  } catch {
+    return null
   }
 }
 
@@ -231,6 +292,13 @@ function StatusIcon({ item, save }: { item: BatchItem; save?: SaveState }) {
         </span>
       )
     }
+    if (save === 'sent' || save === 'ready') {
+      return (
+        <span aria-hidden className='w-3.5 shrink-0 text-center text-white/60'>
+          ↓
+        </span>
+      )
+    }
     if (save === 'saved') return <CheckIcon className='h-3.5 w-3.5 shrink-0 text-emerald-300' />
   }
   if (item.status === 'resolving' || (item.status === 'done' && save !== 'failed')) {
@@ -291,6 +359,13 @@ export function BatchPanel() {
   // A list of links handed over from the Recent panel; see lib/batchHandoff.
   const pendingLinks = usePendingBatchLinks()
   const canHandOff = !useIsIOSLike()
+  const folderOffered = useSyncExternalStore(noSubscribe, canSaveToFolder, () => false)
+  // Handed to the browser and not confirmed yet, this visit or an earlier one.
+  const sent = useSent()
+  const dirRef = useRef<FileSystemDirectoryHandle | null>(null)
+  // Whether the browser put a prompt up this run, and what the run handed over.
+  const askedRef = useRef(false)
+  const sentInRunRef = useRef(new Set<string>())
   // What became of each resolved row's file. The ref is the truth async code
   // reads; the state is what renders.
   const [saves, setSaves] = useState<Record<string, SaveState>>({})
@@ -352,6 +427,10 @@ export function BatchPanel() {
     el.style.height = `${el.scrollHeight}px`
   }, [rawInput])
 
+  const held = useHeld()
+  // No download manager to hand files to: fetch them, then save in one press.
+  const holding = !canHandOff
+
   const parsedUrls = useMemo(() => parseBatchInput(rawInput), [rawInput])
 
   const unsavedZippable = useMemo(
@@ -360,9 +439,12 @@ export function BatchPanel() {
         (item) =>
           item.status === 'done' &&
           saves[item.url] !== 'saved' &&
+          saves[item.url] !== 'sent' &&
+          !held.has(item.url) &&
+          !holding &&
           isZippable(categorizeResult(item.result)),
       ),
-    [items, saves],
+    [held, holding, items, saves],
   )
 
   // Mirror of the rendered list, so a retry can merge incoming rows into what
@@ -387,8 +469,43 @@ export function BatchPanel() {
     setSaves(next)
   }, [])
 
+  const queueHold = useCallback(
+    (item: BatchItem, signal: AbortSignal | undefined) => {
+      const { result, url } = item
+      if (!result) return
+      setSave(url, 'saving')
+      setSavingCount((n) => n + 1)
+      saveChainRef.current = saveChainRef.current.then(async () => {
+        await roomToHold(signal)
+        let files: File[] | null = null
+        if (!signal?.aborted) {
+          if (categorizeResult(result) === 'video') {
+            await saveVideoResult(result, url, {
+              template: templateRef.current,
+              canHandOff: false,
+              dir: null,
+              signal,
+              hold: (file) => {
+                files = [file]
+              },
+              promptSettled: async () => {},
+              onLateFail: () => {},
+            }).catch(() => false)
+          } else {
+            files = await fetchParts(item, templateRef.current, signal)
+          }
+        }
+        if (files) holdFiles(url, files)
+        setSave(url, files ? 'ready' : 'failed')
+        setSavingCount((n) => n - 1)
+      })
+    },
+    [setSave],
+  )
+
   const noteSaved = useCallback(
     (url: string, at: number) => {
+      dropSent([url])
       setSave(url, 'saved')
       // Recent counts what was never saved, and the box holds what is left.
       markSaved(url, at)
@@ -397,11 +514,35 @@ export function BatchPanel() {
     [setSave],
   )
 
+  /** A file is out of the page. Saved if that is known, sent if it is not. */
+  const noteOut = useCallback(
+    (url: string, at: number) => {
+      if (dirRef.current) {
+        noteSaved(url, at)
+        return
+      }
+      sentInRunRef.current.add(url)
+      addSent(url)
+      setSave(url, 'sent')
+    },
+    [noteSaved, setSave],
+  )
+
+  /** The run is over: tick what needs no answer, leave the rest to be asked. */
+  const settleSent = useCallback(() => {
+    const out = sentInRunRef.current
+    if (!mustAsk({ sent: out.size && getSent().length, asked: askedRef.current, answer: getAnswer() })) {
+      for (const url of out) if (savesRef.current[url] === 'sent') noteSaved(url, Date.now())
+    }
+    sentInRunRef.current = new Set()
+  }, [noteSaved])
+
   const promptRef = useRef<ReturnType<typeof promptWatch> | null>(null)
   const promptSettled = useCallback(async (signal?: AbortSignal) => {
     let asked = false
     await promptRef.current?.settled(() => {
       asked = true
+      askedRef.current = true
       setNote(d('Your browser is asking about a file. Answer it to continue.'))
     }, signal)
     if (asked) setNote('')
@@ -420,20 +561,23 @@ export function BatchPanel() {
           (await saveVideoResult(result, url, {
             template: templateRef.current,
             canHandOff,
+            dir: dirRef.current,
             signal,
             promptSettled: () => promptSettled(signal),
             onLateFail: () => {
               unmarkSaved(url, at)
+              dropSent([url])
+              sentInRunRef.current.delete(url)
               setSave(url, 'failed')
             },
           }).catch(() => false))
         // A hand-off that has already come back as an error page stays failed.
         if (!saved) setSave(url, 'failed')
-        else if (savesRef.current[url] !== 'failed') noteSaved(url, at)
+        else if (savesRef.current[url] !== 'failed') noteOut(url, at)
         setSavingCount((n) => n - 1)
       })
     },
-    [canHandOff, noteSaved, promptSettled, setSave],
+    [canHandOff, noteOut, promptSettled, setSave],
   )
 
   const publish = useCallback(
@@ -448,13 +592,15 @@ export function BatchPanel() {
       setItems(next)
       for (const item of incoming) {
         const justDone = before.get(item.url) !== 'done' && item.status === 'done'
-        if (justDone && categorizeResult(item.result) === 'video') {
+        if (justDone && holding && !dirRef.current && categorizeResult(item.result) !== 'none') {
+          queueHold(item, abortRef.current?.signal)
+        } else if (justDone && categorizeResult(item.result) === 'video') {
           queueVideoSave(item, abortRef.current?.signal)
         }
         if (justDone && categorizeResult(item.result) === 'none') markViewOnly(item.url)
       }
     },
-    [queueVideoSave],
+    [holding, queueHold, queueVideoSave],
   )
 
   /** One honest sentence when a run ends: wall time plus the scoreboard. */
@@ -467,7 +613,11 @@ export function BatchPanel() {
       (it) => saveOf(it) === 'failed' || (it.status === 'failed' && !isCancelled(it)),
     ).length
     const seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000))
+    const out = itemsRef.current.filter((it) => saveOf(it) === 'sent').length
+    const ready = itemsRef.current.filter((it) => saveOf(it) === 'ready').length
     const parts = [done === 1 ? d('1 link saved') : d('{n} links saved', { n: done })]
+    if (ready > 0) parts.push(d('{n} ready to save', { n: ready }))
+    if (out > 0) parts.push(d('{n} sent', { n: out }))
     if (failed > 0) parts.push(failed === 1 ? d('1 failed') : d('{n} failed', { n: failed }))
     parts.push(seconds >= 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60}s` : `${seconds}s`)
     return parts.join(' · ')
@@ -493,12 +643,11 @@ export function BatchPanel() {
     try {
       const { blob, complete } = await buildBatchZip(zipCandidates, templateRef.current)
       if (complete.size === 0) throw new Error('No file could be added to the ZIP')
-      saveBlob(
-        blob,
-        buildDownloadFilename({ title: 'batch', ext: 'zip', template: templateRef.current }),
-      )
+      const name = buildDownloadFilename({ title: 'batch', ext: 'zip', template: templateRef.current })
+      if (dirRef.current) await saveToFolder(dirRef.current, name, new Response(blob))
+      else saveBlob(blob, name)
       for (const item of zipCandidates) {
-        if (complete.has(item.url)) noteSaved(item.url, Date.now())
+        if (complete.has(item.url)) noteOut(item.url, Date.now())
         else setSave(item.url, 'failed')
       }
       setNote(d('{n} photo/audio item(s) saved as a ZIP.', { n: complete.size }))
@@ -511,14 +660,17 @@ export function BatchPanel() {
       setIsZipping(false)
       setSavingCount((n) => n - 1)
     }
-  }, [noteSaved, setSave])
+  }, [noteOut, setSave])
 
   /**
    * Work through these links, then through anything sent meanwhile. Rows
    * already on screen stay when `keepRows` says so.
    */
   const run = useCallback(
-    async (urls: string[], options: { keepRows: boolean; isRetry?: boolean }) => {
+    async (
+      urls: string[],
+      options: { keepRows: boolean; isRetry?: boolean; dir?: FileSystemDirectoryHandle | null },
+    ) => {
       if (runningRef.current || urls.length === 0) return
       runningRef.current = true
       const controller = new AbortController()
@@ -526,7 +678,12 @@ export function BatchPanel() {
       setNote('')
       setIsRunning(true)
       runStartedAtRef.current = Date.now()
-      promptRef.current = promptWatch()
+      dirRef.current = options.dir ?? null
+      askedRef.current = false
+      sentInRunRef.current = new Set()
+      // Known to be allowed: a desktop window losing focus is then just that.
+      const noPrompt = options.dir || (getAnswer() === 'yes' && !onTouch())
+      promptRef.current = noPrompt ? null : promptWatch()
       if (!options.keepRows) {
         settledRef.current = new Map()
         savesRef.current = {}
@@ -568,7 +725,7 @@ export function BatchPanel() {
           await saveChainRef.current
           // A slow file raises the prompt late, after its row was passed.
           await promptSettled(controller.signal)
-          if (!controller.signal.aborted) {
+          if (!controller.signal.aborted && (!holding || options.dir)) {
             await saveZip(
               itemsRef.current.filter(
                 (it) =>
@@ -578,6 +735,8 @@ export function BatchPanel() {
               ),
             )
           }
+          await promptSettled(controller.signal)
+          settleSent()
           reportBatchEnd()
           todo = waitingRef.current
           waitingRef.current = []
@@ -586,7 +745,7 @@ export function BatchPanel() {
         setNote(
           [
             summarizeRun(),
-            canHandOff && format === 'video' ? d('Check your browser’s downloads.') : null,
+            !options.dir && canHandOff && format === 'video' ? d('Check your browser’s downloads.') : null,
           ]
             .filter(Boolean)
             .join(' — '),
@@ -597,7 +756,7 @@ export function BatchPanel() {
         abortRef.current = null
       }
     },
-    [canHandOff, format, lanes, proToken, promptSettled, publish, reportBatchEnd, saveZip, setSave, summarizeRun],
+    [canHandOff, format, holding, lanes, proToken, promptSettled, publish, reportBatchEnd, saveZip, setSave, settleSent, summarizeRun],
   )
 
   const handleStart = useCallback(
@@ -612,7 +771,7 @@ export function BatchPanel() {
       if (runningRef.current) {
         for (const it of itemsRef.current) {
           const underWay = it.status === 'queued' || it.status === 'resolving'
-          if (underWay || savesRef.current[it.url] === 'saving') busy.add(it.url)
+          if (underWay || ['saving', 'ready'].includes(savesRef.current[it.url])) busy.add(it.url)
         }
       }
       const todo = linksToRun(requested, busy)
@@ -641,8 +800,86 @@ export function BatchPanel() {
   const handleRetryFailed = useCallback(() => {
     if (isRunning || failedUrls.length === 0) return
     trackRetryClicked({ surface: 'batch_failed' })
-    void run(failedUrls, { keepRows: true, isRetry: true })
+    void run(failedUrls, { keepRows: true, isRetry: true, dir: dirRef.current })
   }, [failedUrls, isRunning, run])
+
+  /** Everything still to save, written straight into a folder. */
+  const handleFolder = useCallback(async () => {
+    trackFeatureUsed('batch_folder')
+    try {
+      const dir = await pickFolder()
+      if (!dir) return
+      const todo = [...new Set([...failedUrls, ...parsedUrls])].slice(0, MAX_BATCH_URLS)
+      await run(todo, { keepRows: failedUrls.length > 0, dir })
+    } catch {
+      setNote(d('That folder could not be used. Pick another one.'))
+    }
+  }, [failedUrls, parsedUrls, run])
+
+  /** One press for everything fetched. Called straight from the click: the sheet needs it. */
+  const handleHeld = useCallback(async () => {
+    const entries = [...getHeld()]
+    const urls = entries.map(([url]) => url)
+    const files = entries.flatMap(([, list]) => list)
+    const transfer = beginDownload('batch_share', {}, { count: files.length })
+    const outcome = await shareFiles(files)
+    if (outcome === 'shared') {
+      for (const url of urls) noteSaved(url, Date.now())
+      releaseHeld(urls)
+      setNote('')
+      transfer.completed({ delivery: 'share' })
+      return
+    }
+    if (outcome === 'dismissed') {
+      transfer.canceled()
+      return
+    }
+    // No sheet for these files: one archive, one prompt, and then the question.
+    try {
+      const { default: JSZip } = await import('jszip')
+      const zip = new JSZip()
+      for (const [i, file] of files.entries()) zip.file(`${i + 1}-${file.name}`, file)
+      const name = buildDownloadFilename({ title: 'batch', ext: 'zip', template: templateRef.current })
+      saveBlob(await zip.generateAsync({ type: 'blob', compression: 'STORE' }), name)
+      for (const url of urls) {
+        addSent(url)
+        setSave(url, 'sent')
+      }
+      releaseHeld(urls)
+      transfer.completed({ delivery: 'zip' })
+    } catch (error) {
+      transfer.failed(error)
+      setNote(d('Could not build the ZIP — try again.'))
+    }
+  }, [noteSaved, setSave])
+
+  /** The visitor says whether the files they were sent are there. */
+  const handleArrived = useCallback(
+    (all: boolean) => {
+      setAnswer(all ? 'yes' : 'no')
+      if (all) {
+        for (const url of sent) noteSaved(url, Date.now())
+        setNote('')
+        return
+      }
+      const onScreen = new Set(itemsRef.current.map((it) => it.url))
+      for (const url of sent) if (onScreen.has(url)) setSave(url, 'failed')
+      const others = sent.filter((url) => !onScreen.has(url))
+      setRawInput((text) => others.reduce(withLink, text))
+      dropSent(sent)
+      // One archive, not many downloads: nothing to allow, only to try again.
+      if (holding) {
+        setNote('')
+        return
+      }
+      setNote(
+        folderOffered
+          ? d('Press “Save to a folder”: your browser cannot hold those files back.')
+          : d('Allow multiple downloads for this site in your browser’s settings, reload the page, then try again.'),
+      )
+    },
+    [folderOffered, holding, noteSaved, sent, setSave],
+  )
 
   const handleCancel = useCallback(() => {
     trackBatchCanceled({ count: itemsRef.current.length })
@@ -752,11 +989,11 @@ export function BatchPanel() {
 
   // Ask before a refresh or a close throws away files that are still arriving.
   useEffect(() => {
-    if (savingCount === 0) return
+    if (savingCount === 0 && held.size === 0) return
     const ask = (event: BeforeUnloadEvent) => event.preventDefault()
     window.addEventListener('beforeunload', ask)
     return () => window.removeEventListener('beforeunload', ask)
-  }, [savingCount])
+  }, [held, savingCount])
 
   if (tier !== 'pro') return null
 
@@ -900,6 +1137,17 @@ export function BatchPanel() {
           {isRunning ? d('Saving…') : d('Start batch')}
         </button>
 
+        {folderOffered && !isRunning && (
+          <button
+            type='button'
+            onClick={() => void handleFolder()}
+            disabled={parsedUrls.length === 0 && failedUrls.length === 0}
+            className={GHOST}
+          >
+            {d('Save to a folder')}
+          </button>
+        )}
+
         {isRunning && (
           <button
             type='button'
@@ -936,6 +1184,38 @@ export function BatchPanel() {
         <p role='status' className='mt-2 text-xs text-white/60'>
           {note}
         </p>
+      )}
+
+      {held.size > 0 && (
+        <div className='mt-3 rounded-xl border border-cyan-300/25 bg-cyan-300/[0.06] p-3'>
+          <p className='text-sm font-medium text-white/90'>{d('Ready to save')}</p>
+          <p className='mt-0.5 text-xs text-white/60'>
+            {d('Press the button, then choose Save to Files or Photos.')}
+          </p>
+          <button
+            type='button'
+            onClick={() => void handleHeld()}
+            className='btn-grad btn-press mt-2 min-h-11 w-full rounded-xl px-4 text-sm font-semibold sm:w-auto'
+          >
+            {d('Save all ({n})', { n: held.size })}
+          </button>
+        </div>
+      )}
+
+      {sent.length > 0 && !isRunning && (
+        <div className='mt-3 rounded-xl border border-cyan-300/25 bg-cyan-300/[0.06] p-3'>
+          <p className='text-sm font-medium text-white/90'>
+            {arrivalQuestion(sent.length)}
+          </p>
+          <div className='mt-2 flex flex-wrap gap-2'>
+            <button type='button' onClick={() => handleArrived(true)} className={ANSWER_BUTTON}>
+              {d('Yes, mark as saved')}
+            </button>
+            <button type='button' onClick={() => handleArrived(false)} className={ANSWER_BUTTON}>
+              {d('No, something is missing')}
+            </button>
+          </div>
+        </div>
       )}
 
       {items.length > 0 && (

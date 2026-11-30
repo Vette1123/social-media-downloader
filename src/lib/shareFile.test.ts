@@ -4,6 +4,7 @@ import {
   fileFromBlob,
   mimeForFilename,
   shareFile,
+  shareFiles,
   shareOutcomeForError,
   sharePayload,
   type ShareCapableNavigator,
@@ -116,5 +117,22 @@ describe('reading the result', () => {
     const nav = fakeNavigator(() => true, () => Promise.reject(new Error('x')))
     await expect(shareFile(clip(), 'Clip', nav)).resolves.toBe('failed')
     await expect(shareFile(clip(), 'Clip', undefined)).resolves.toBe('failed')
+  })
+})
+
+describe('shareFiles', () => {
+  const files = [new File(['a'], 'a.mp4'), new File(['b'], 'b.jpg')]
+  const nav = (share: () => Promise<void>, can = true) => ({ share, canShare: () => can })
+  const abort = () => Promise.reject(Object.assign(new Error('closed'), { name: 'AbortError' }))
+
+  it.each([
+    ['shared', nav(async () => {})],
+    // Closing the sheet saved nothing, and must not read as saved.
+    ['dismissed', nav(abort)],
+    ['failed', nav(() => Promise.reject(new Error('no')))],
+    ['unsupported', nav(async () => {}, false)],
+    ['unsupported', {}],
+  ])('%s', async (outcome, fake) => {
+    expect(await shareFiles(files, fake)).toBe(outcome)
   })
 })

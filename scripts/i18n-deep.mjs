@@ -36,7 +36,7 @@ export function collectDeepStrings() {
   for (const file of sourceFiles('src')) {
     const source = readFileSync(file, 'utf8')
     const messages = MESSAGE_MODULES.includes(file.replaceAll('\\', '/'))
-    if (!messages && !source.includes('@/lib/i18nDeep')) continue
+    if (!messages && !source.includes("/i18nDeep'")) continue
     const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
     const visit = (node) => {
       if (ts.isCallExpression(node) && ['d', 'dn'].includes(node.expression.getText())) {

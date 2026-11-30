@@ -245,5 +245,18 @@
   "Your browser is asking about a file. Answer it to continue.": "متصفحك يسألك عن ملف. أجب لمتابعة الحفظ.",
   "Check your browser’s downloads.": "تحقق من تنزيلات المتصفح.",
   "Videos go to your browser’s downloads and keep going if you close the app. If the browser asks, allow multiple downloads. Photos save as one ZIP.": "تنتقل مقاطع الفيديو إلى تنزيلات المتصفح وتستمر حتى لو أغلقت التطبيق. إذا سألك المتصفح، فاسمح بتنزيل عدة ملفات. تُحفظ الصور في ملف ZIP واحد.",
-  "Audio tracks save as one ZIP when the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.": "تُحفظ المقاطع الصوتية في ملف ZIP واحد عند انتهاء القائمة. الرابط الذي لا يحتوي على ما يمكن تنزيله (مثل المقاطع المخصصة للتشغيل فقط) يُوضَّح كذلك ولا يُعدّ فشلًا."
+  "Audio tracks save as one ZIP when the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.": "تُحفظ المقاطع الصوتية في ملف ZIP واحد عند انتهاء القائمة. الرابط الذي لا يحتوي على ما يمكن تنزيله (مثل المقاطع المخصصة للتشغيل فقط) يُوضَّح كذلك ولا يُعدّ فشلًا.",
+  "Sent": "أُرسل",
+  "{n} sent": "أُرسل {n}",
+  "Save to a folder": "حفظ في مجلد",
+  "That folder could not be used. Pick another one.": "تعذّر استخدام هذا المجلد. اختر مجلدًا آخر.",
+  "Press “Save to a folder”: your browser cannot hold those files back.": "اضغط «حفظ في مجلد»: لا يستطيع متصفحك منع هذه الملفات.",
+  "Allow multiple downloads for this site in your browser’s settings, reload the page, then try again.": "اسمح بالتنزيلات المتعددة لهذا الموقع في إعدادات متصفحك، ثم أعد تحميل الصفحة وحاول مجددًا.",
+  "Is the file in your downloads?": "هل الملف موجود في تنزيلاتك؟",
+  "Are all {n} links’ files in your downloads?": "هل ملفات الروابط كلها ({n}) موجودة في تنزيلاتك؟",
+  "Yes, mark as saved": "نعم، ضع علامة محفوظ",
+  "No, something is missing": "لا، هناك ملف ناقص",
+  "Ready to save": "جاهز للحفظ",
+  "{n} ready to save": "جاهز للحفظ: {n}",
+  "Press the button, then choose Save to Files or Photos.": "اضغط الزر، ثم اختر الحفظ في الملفات أو الصور."
 }

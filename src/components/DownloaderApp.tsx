@@ -127,6 +127,7 @@ import {
   worthHandingOff,
 } from '@/lib/downloadProgress'
 import { handoffUrl } from '@/lib/directSave'
+import { arrivalQuestion, dropSent, noteDelivered, useSent } from '@/lib/batchDelivery'
 import { startBrowserDownload } from '@/lib/browserDownload'
 import { TransferButton, TransferStatus } from '@/components/TransferProgress'
 import {
@@ -146,7 +147,6 @@ import {
   getHistoryServerSnapshot,
   importHistory,
   isLeftToSave,
-  markSaved,
   unmarkSaved,
   removeHistory,
   subscribeHistory,
@@ -805,6 +805,7 @@ function ProBatchPanel() {
   const tier = useTier()
   const pendingLinks = usePendingBatchLinks()
   const pendingImport = usePendingCollectionImport()
+  const sent = useSent()
   const [open, setOpen] = useState(false)
   if (!open && (pendingLinks !== null || pendingImport !== null)) setOpen(true)
 
@@ -820,7 +821,10 @@ function ProBatchPanel() {
       <span className='flex min-w-0 flex-1 flex-col gap-x-3 sm:flex-row sm:items-center'>
         <span className='shrink-0 text-sm font-semibold text-white/85'>{d('Batch download')}</span>
         <span className='min-w-0 flex-1 text-xs text-white/50'>
-          {d('Paste up to {max} links, one per line or separated by spaces/commas', { max: MAX_BATCH_URLS })}
+          {/* The same slot asks about files sent on an earlier visit. */}
+          {sent.length > 0
+            ? arrivalQuestion(sent.length)
+            : d('Paste up to {max} links, one per line or separated by spaces/commas', { max: MAX_BATCH_URLS })}
         </span>
       </span>
       <ChevronDownIcon className='h-4 w-4 shrink-0 text-white/50' aria-hidden />
@@ -1937,7 +1941,7 @@ export function DownloaderApp() {
     // cleared its row has to be ticked again.
     if (lastSavedMessage.current === message) return
     lastSavedMessage.current = message
-    markSaved(state.originalUrl, nowMs())
+    noteDelivered(state.originalUrl, nowMs())
   }, [state.message, state.originalUrl])
 
   /**
@@ -2077,12 +2081,13 @@ export function DownloaderApp() {
     const at = nowMs()
     startBrowserDownload(url, () => {
       unmarkSaved(link, at)
+      dropSent([link])
       dispatch({
         type: 'SET_MESSAGE',
         payload: { kind: 'error', text: d('Could not save') },
       })
     })
-    markSaved(link, at)
+    noteDelivered(link, at)
   }
 
   /**

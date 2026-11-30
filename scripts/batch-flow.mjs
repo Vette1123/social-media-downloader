@@ -13,10 +13,10 @@
  * says nothing about extractors. Headless never shows the "download multiple
  * files" prompt.
  */
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { BROKEN, GONE, idOf, LINKS, MP4, PHOTO, serveStub, SINGLE, SLOW, SLOW_MS, state } from './lib/batch-stub.mjs'
 import { connect, launchChrome, wait } from './lib/cdp.mjs'
 import { OUT_DIR, serve } from './lib/static-serve.mjs'
 
@@ -29,99 +29,8 @@ if (!LIVE && !existsSync(OUT_DIR)) throw new Error(`no build in ${OUT_DIR}: run 
 const site = LIVE ? null : await serve()
 const BASE = site ? `http://127.0.0.1:${site.address().port}` : LIVE.replace(/\/$/, '')
 const SHOTS = arg('shots', '')
-const SLOW_MS = 4000
-const LINKS = Array.from({ length: 8 }, (_, i) => `https://x.com/creator/status/185000000000000000${i}`)
-const BROKEN = LINKS[2]
-const PHOTO = LINKS[5]
-const SLOW = LINKS[7]
-const SINGLE = 'https://x.com/creator/status/1850000000000000099'
-const GONE = [91, 92].map((n) => `https://x.com/creator/status/18500000000000000${n}`)
-// The longest reason a row has been seen to carry.
-const GONE_REASON = 'Could not download this dailymotion content. The post may be private, region-locked, unavailable, or not supported by our extractor.'
-const idOf = (url) => url.slice(-2)
-let brokenNow = true
-
-const MP4 = Buffer.concat([Buffer.from('\0\0\0\x18ftypmp42', 'latin1'), Buffer.alloc(200_000)])
-
-function answer(url) {
-  const id = idOf(url)
-  const metadata = {
-    title: `Clip ${id} with a long enough title to run past the edge of a phone`,
-    author: 'creator',
-    platform: 'twitter',
-    thumbnail: '',
-  }
-  if (url === PHOTO) {
-    metadata.images = [1, 2].map((n) => ({ id: `${n}`, url: `/api/image?n=${n}`, thumbnail: '', selected: true }))
-    return { success: true, metadata }
-  }
-  return { success: true, downloadUrl: `/api/video?url=clip${id}`, metadata }
-}
-
-async function stub(req, res) {
-  const url = new URL(req.url, 'http://x')
-  const json = (body, status = 200) => {
-    res.writeHead(status, { 'content-type': 'application/json' })
-    res.end(JSON.stringify(body))
-  }
-  if (url.pathname === '/api/auth/refresh') {
-    json({ success: true, token: 't', expiresAt: Date.now() + 9e5, pro: true, email: 'a@b.test' })
-    return true
-  }
-  if (url.pathname === '/api/download') {
-    let body = ''
-    for await (const chunk of req) body += chunk
-    const link = JSON.parse(body).url
-    if (GONE.includes(link)) json({ success: false, error: GONE_REASON }, 422)
-    else json(answer(link))
-    return true
-  }
-  if (url.pathname === '/api/image') {
-    res.writeHead(200, { 'content-type': 'image/jpeg' })
-    res.end(Buffer.from([0xff, 0xd8, 0xff, 0xe0]))
-    return true
-  }
-  if (url.pathname === '/api/video') {
-    const id = url.searchParams.get('url').slice(-2)
-    if (brokenNow && id === idOf(BROKEN)) {
-      json({ error: 'upstream' }, 502)
-      return true
-    }
-    const name = url.searchParams.get('dl')
-    res.writeHead(200, {
-      'content-type': 'video/mp4',
-      // In the page the single clip claims to be huge, so the readout shows
-      // its longest figures.
-      'content-length': !name && id === idOf(SINGLE) ? 1_040_000_000 : MP4.length,
-      ...(name ? { 'content-disposition': `attachment; filename="clip-${id}.mp4"` } : {}),
-    })
-    const slow = id === idOf(SLOW) || id === idOf(SINGLE)
-    res.write(MP4.subarray(0, 50_000))
-    if (!name && id === idOf(SINGLE)) return true
-    setTimeout(() => res.end(MP4.subarray(50_000)), slow ? SLOW_MS : 50)
-    return true
-  }
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ingest')) {
-    json({})
-    return true
-  }
-  return false
-}
-
-const server = createServer(async (req, res) => {
-  try {
-    if (await stub(req, res)) return
-    const upstream = await fetch(BASE + req.url)
-    res.writeHead(upstream.status, {
-      'content-type': upstream.headers.get('content-type') ?? 'text/plain',
-    })
-    res.end(Buffer.from(await upstream.arrayBuffer()))
-  } catch (error) {
-    res.writeHead(502)
-    res.end(String(error))
-  }
-})
-await new Promise((ready) => server.listen(0, '127.0.0.1', ready))
+const YES_AR = JSON.parse(readFileSync('src/content/locales/deep/ar.json', 'utf8'))['Yes, mark as saved']
+const server = await serveStub(BASE)
 const ORIGIN = `http://127.0.0.1:${server.address().port}`
 const downloads = mkdtempSync(join(tmpdir(), 'batch-flow-'))
 if (SHOTS) mkdirSync(SHOTS, { recursive: true })
@@ -166,7 +75,7 @@ const press = (text) =>
   ev(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim().startsWith(${JSON.stringify(text)}) && !b.disabled && b.offsetParent); b?.click(); return !!b })()`)
 const unsaved = () =>
   ev(`JSON.parse(localStorage.getItem('smd:history:v1')).filter(e => !e.savedAt).map(e => e.url)`)
-const rows = () => ev(`[...document.querySelectorAll('li')].map(l => l.innerText.replace(/\\s+/g, ' ')).filter(t => /Sav|Queued|Resolving/.test(t))`)
+const rows = () => ev(`[...document.querySelectorAll('li')].map(l => l.innerText.replace(/\\s+/g, ' ')).filter(t => /Sav|Sent|Queued|Resolving|Could not/.test(t))`)
 const check = (what, ok, detail) => {
   if (!ok) throw new Error(`FAILED: ${what}: ${JSON.stringify(detail)}`)
   console.log(`ok   ${what}`)
@@ -199,10 +108,13 @@ try {
   await until('the photo ZIP on disk', () => files().some((f) => f.endsWith('.zip')))
   await until('the run to end', () => ev(`[...document.querySelectorAll('button')].some(b => b.textContent === 'Start batch')`))
   check('all 8 sent links ran with 20 old links in the box', (await rows()).length >= 8, await rows())
+  check('nothing is ticked before the visitor confirms', (await unsaved()).length === 8, await unsaved())
+  if (SHOTS) await shot('question')
+  await until('the question answered', () => press('Yes, mark as saved'))
   check('only the link that answered an error page is left', JSON.stringify(await unsaved()) === JSON.stringify([BROKEN]), await unsaved())
   await wait(500)
   if (SHOTS) await shot('one-failed')
-  brokenNow = false
+  state.brokenNow = false
   check('Retry is offered for the failed file', await press('Retry failed (1)'), await rows())
   await until('the retried file on disk', () => files().includes(clip(BROKEN)))
   await until('every row ticked', async () => (await unsaved()).length === 0)
@@ -211,11 +123,61 @@ try {
   console.log('ok   every file is on disk and every row is ticked')
   if (SHOTS) await shot('all-saved')
 
+  // Blocked by the browser: the visitor says so, and a folder gets every file.
+  const reseed = `localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(history))}); sessionStorage.clear()`
+  await ev(`${reseed}; localStorage.removeItem('smd:batch:arrives')`)
+  await cdp.send('Target.closeTarget', { targetId })
+  await openPage(1100, 'window.showDirectoryPicker = () => navigator.storage.getDirectory()')
+  await until('the Recent button again', () => press('Download them all'))
+  await until('the question', () => ev(`[...document.querySelectorAll('button')].some(b => b.textContent === 'No, something is missing')`))
+  await cdp.send('Target.closeTarget', { targetId })
+  await openPage(1100, 'window.showDirectoryPicker = () => navigator.storage.getDirectory()')
+  check('the closed batch bar asks after a reload', await until('the bar', () => press('Batch downloadAre all')).then(() => true), 0)
+  await until('the question after a reload', () => press('No, something is missing'))
+  check('a "no" leaves all 8 unticked', (await unsaved()).length === 8, await unsaved())
+  await until('the folder button', () => press('Save to a folder'))
+  await until('the folder run ticked', async () => (await unsaved()).length === 0)
+  const written = await ev(`(async () => { const out = []; for await (const [name, h] of (await navigator.storage.getDirectory()).entries()) out.push([name, (await h.getFile()).size]); return out })()`)
+  check('every file is whole in the folder', written.filter(([n, s]) => n.endsWith('.mp4') && s === MP4.length).length === 7 && written.some(([n]) => n.endsWith('.zip')), written)
+  if (SHOTS) await shot('folder')
+
+  // An iPhone: nothing is saved behind its back, and one press saves the lot.
+  await ev(`${reseed}; localStorage.removeItem('smd:batch:arrives')`)
+  await cdp.send('Target.closeTarget', { targetId })
+  const before = readdirSync(downloads).length
+  await openPage(390, `
+    Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) Version/26.2 Safari/604.1' })
+    window.sheets = []
+    navigator.canShare = () => true
+    navigator.share = async ({ files }) => {
+      sheets.push(files.map(f => [f.name, f.size]))
+      if (sheets.length === 1) throw Object.assign(new Error('closed'), { name: 'AbortError' })
+    }`)
+  await until('the Recent button on iPhone', () => press('Download them all'))
+  await until('every file ready', () => ev(`[...document.querySelectorAll('button')].some(b => b.textContent === 'Save all (8)')`))
+  check('iPhone: no file leaves before the press', readdirSync(downloads).length === before && (await unsaved()).length === 8)
+  if (SHOTS) await shot('iphone')
+  await press('Save all (8)')
+  await wait(500)
+  check('iPhone: closing the sheet ticks nothing', (await unsaved()).length === 8, await unsaved())
+  await press('Save all (8)')
+  await until('the sheet completed', async () => (await unsaved()).length === 0)
+  const sheet = await ev('sheets.at(-1)')
+  check('iPhone: one sheet holds all 7 clips whole and the photos', sheet.filter(([n, s]) => n.endsWith('.mp4') && s === MP4.length).length === 7 && sheet.length > 7, sheet)
+
+  // A yes from an earlier run ticks nothing in this one.
+  await ev(`${reseed}; localStorage.setItem('smd:batch:arrives', 'yes')`)
+
   // The narrowest phone, right to left: the same run, nothing sticks out.
   await ev(`localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(history))}); sessionStorage.clear()`)
   await cdp.send('Target.closeTarget', { targetId })
   await openPage(320, '', '/ar')
   await until('the Arabic Recent button', () => press('تنزيل الكل'))
+  await until('the Arabic question', () => ev(`[...document.querySelectorAll('button')].some(b => b.textContent === ${JSON.stringify(YES_AR)})`))
+  check('an old yes does not tick new files', (await unsaved()).length === 8, await unsaved())
+  if (SHOTS) await shot('ar-question-320')
+  check('the Arabic answers are 44 px tall and inside the card', await ev(`[...document.querySelectorAll('button')].filter(b => b.textContent === ${JSON.stringify(YES_AR)}).every(b => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.left >= 0 && r.right <= innerWidth })`))
+  await press(YES_AR)
   await until('the Arabic rows ticked', async () => (await unsaved()).length === 0)
   await wait(800)
   if (SHOTS) await shot('ar-320')
