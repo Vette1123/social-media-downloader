@@ -64,7 +64,7 @@
     "youtube-dl-exec": "^3.1.19"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261121.1",
+    "@cloudflare/workers-types": "^5.20261123.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
