@@ -45,6 +45,8 @@ import {
 } from '@/lib/entitlements'
 import { CheckIcon, SpinnerIcon } from '@/components/icons'
 import { batchSaveSources } from '@/lib/batchSave'
+import { mergeLinks } from '@/lib/batchHandoff'
+import { markSaved } from '@/lib/history'
 
 /**
  * Pro's headline feature: paste up to MAX_BATCH_URLS links and resolve them as
@@ -95,7 +97,7 @@ async function saveVideoResult(
   result: ResolveResult,
   url: string,
   template?: string,
-): Promise<void> {
+): Promise<boolean> {
   const meta = result.metadata
   const filename = buildDownloadFilename({
     platform: meta?.platform,
@@ -110,7 +112,7 @@ async function saveVideoResult(
     if (sources.navigate) {
       triggerTunnelDownload(sources.navigate)
       transfer.completed({ delivery: 'direct' })
-      return
+      return true
     }
     if (sources.fetch.length === 0) throw new Error('No download link')
     let lastError: unknown
@@ -125,7 +127,7 @@ async function saveVideoResult(
         await saveMedia(blob, filename)
         const delivery = viaProxy ? 'proxy' : 'direct'
         transfer.completed({ size_bytes: blob.size, delivery })
-        return
+        return true
       } catch (error) {
         lastError = error
       }
@@ -135,6 +137,7 @@ async function saveVideoResult(
     // Network hiccup or an expired proxy URL — silent to the visitor, matches
     // the best-effort contract described above.
     transfer.failed(error)
+    return false
   }
 }
 
@@ -279,7 +282,13 @@ export function BatchPanel() {
   const pendingImport = usePendingCollectionImport()
   // A list of links handed over from the Recent panel; see lib/batchHandoff.
   const pendingLinks = usePendingBatchLinks()
-  const [linksSeededFrom, setLinksSeededFrom] = useState<string | null>(null)
+  const [linksSeededFrom, setLinksSeededFrom] = useState<number | null>(null)
+  // The request whose run has been started, so one press starts one run.
+  const startedRequestRef = useRef<number | null>(null)
+  // Files still being written. A row reads "done" the moment its link
+  // resolves, while the bytes are still arriving: a refresh then lost every
+  // one of them without a word.
+  const [savingCount, setSavingCount] = useState(0)
   // The last hand-off applied, so a re-render cannot overwrite typing.
   const [seededFrom, setSeededFrom] = useState<string | null>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -368,7 +377,13 @@ export function BatchPanel() {
       prevStatusRef.current.set(item.url, item.status)
       if (prevStatus !== 'done' && item.status === 'done' && item.result) {
         if (categorizeResult(item.result) === 'video') {
-          void saveVideoResult(item.result, item.url, templateRef.current)
+          setSavingCount((n) => n + 1)
+          void saveVideoResult(item.result, item.url, templateRef.current).then((saved) => {
+            setSavingCount((n) => n - 1)
+            // Recent counts what was never saved; without this the queue's
+            // own saves stayed in that count forever.
+            if (saved) markSaved(item.url, Date.now())
+          })
         }
       }
     }
@@ -615,11 +630,9 @@ export function BatchPanel() {
   // rather than the importer. Appended, never replacing: somebody who has
   // already pasted a few links and then sends their unsaved Recent rows over
   // meant both.
-  if (pendingLinks !== null && pendingLinks !== linksSeededFrom) {
-    setLinksSeededFrom(pendingLinks)
-    setRawInput((current) =>
-      current.trim() ? [current.trimEnd(), pendingLinks].join('\n') : pendingLinks,
-    )
+  if (pendingLinks !== null && pendingLinks.id !== linksSeededFrom) {
+    setLinksSeededFrom(pendingLinks.id)
+    setRawInput((current) => mergeLinks(current, pendingLinks.text))
   }
 
   // Scrolled into view because the panel is below the fold on most screens:
@@ -629,6 +642,24 @@ export function BatchPanel() {
     if (!seededFrom && !linksSeededFrom) return
     panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }, [seededFrom, linksSeededFrom])
+
+  // Sending links here is asking for them to be saved, so the run starts.
+  // Filling the well and waiting for a second press read as a dead button.
+  // `handleStart` already refuses while a run is going; those links wait in
+  // the well for the next one.
+  useEffect(() => {
+    if (linksSeededFrom === null || startedRequestRef.current === linksSeededFrom) return
+    startedRequestRef.current = linksSeededFrom
+    void handleStart()
+  }, [linksSeededFrom, handleStart])
+
+  // Ask before a refresh or a close throws away files that are still arriving.
+  useEffect(() => {
+    if (savingCount === 0) return
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', ask)
+    return () => window.removeEventListener('beforeunload', ask)
+  }, [savingCount])
 
   if (tier !== 'pro') return null
 

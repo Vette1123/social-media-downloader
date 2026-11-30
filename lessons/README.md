@@ -218,3 +218,5 @@ the index for exactly that.
 | 2026-11-29 | [A seek waited for the whole file](2026-11-29-seek-fills-the-cache.md) | A Worker `fetch` with `Range` on an uncached file makes the edge read from byte 0; ranged media reads use `cache: 'no-store'` |
 | 2026-11-29 | [A throttle alert, and the Threads link that is gone](2026-11-29-throttle-alert-threads-gone.md) | Set an alert's threshold from a month of real days; a 'deleted' verdict needs a live control beside it |
 | 2026-11-30 | [X web status misroute](2026-11-30-x-web-status-misroute.md) | `/i/web/status/` failed in the validator and both readers; a 403 the edge never logged is on the visitor's side |
+| 2026-11-30 | [A download that outlives the app](2026-11-30-background-download-handoff.md) | A URL handed to a navigation must answer `attachment`; the old big-file handoff played inline in a hidden iframe and saved nothing |
+| 2026-11-30 | [Send to queue: the dead press](2026-11-30-send-to-queue-dead-press.md) | Deduplicate the data, never the press; simultaneous `Failed to fetch` at a `$pageleave` is a refresh, not the network |

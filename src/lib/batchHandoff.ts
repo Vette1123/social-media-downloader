@@ -55,17 +55,24 @@ export function requestCollectionImport(url: string): void {
   emit()
 }
 
-let pendingLinks: string | null = null
+/** One press of "send to the queue". `id` tells two presses of the same list apart. */
+export interface BatchLinksRequest {
+  id: number
+  text: string
+}
+
+let pendingLinks: BatchLinksRequest | null = null
+let lastRequestId = 0
 const linkListeners = new Set<() => void>()
 
-function subscribeLinks(listener: () => void): () => void {
+export function subscribeBatchLinks(listener: () => void): () => void {
   linkListeners.add(listener)
   return () => {
     linkListeners.delete(listener)
   }
 }
 
-function getLinksSnapshot(): string | null {
+export function getPendingBatchLinks(): BatchLinksRequest | null {
   return pendingLinks
 }
 
@@ -81,21 +88,34 @@ function getLinksServerSnapshot(): null {
  * a list goes straight into the queue's own well. Sharing one slot would mean
  * every reader guessing which kind it had.
  *
- * The joined text is the value, not the array: it is what the textarea holds,
- * and it makes the "same request twice" guard a string comparison rather than
- * a deep one.
+ * Every press is a new request, even with the same list. Dropping a repeat
+ * left a dead button: the panel had been scrolled away, or its run had ended,
+ * and pressing again did nothing. `mergeLinks` is what keeps a repeat from
+ * doubling the list instead.
  */
 export function requestBatchLinks(urls: readonly string[]): void {
   const text = urls.join('\n')
-  if (!text || pendingLinks === text) return
-  pendingLinks = text
+  if (!text) return
+  lastRequestId += 1
+  pendingLinks = { id: lastRequestId, text }
   for (const listener of linkListeners) listener()
 }
 
-export function usePendingBatchLinks(): string | null {
+/**
+ * The queue's well after sent links are added: after what is already there,
+ * never replacing it, and without repeating a link it already holds.
+ */
+export function mergeLinks(current: string, incoming: string): string {
+  const held = new Set(current.split('\n').map((line) => line.trim()))
+  const fresh = incoming.split('\n').filter((line) => line && !held.has(line))
+  if (fresh.length === 0) return current.trim() ? current : incoming
+  return current.trim() ? [current.trimEnd(), ...fresh].join('\n') : fresh.join('\n')
+}
+
+export function usePendingBatchLinks(): BatchLinksRequest | null {
   return useSyncExternalStore(
-    subscribeLinks,
-    getLinksSnapshot,
+    subscribeBatchLinks,
+    getPendingBatchLinks,
     getLinksServerSnapshot,
   )
 }
