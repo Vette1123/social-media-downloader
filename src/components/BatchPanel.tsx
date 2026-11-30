@@ -20,7 +20,6 @@ import {
   parseBatchInput,
   runBatch,
   type BatchItem,
-  type BatchItemStatus,
 } from '@/lib/batchQueue'
 import {
   categorizeResult,
@@ -30,6 +29,7 @@ import {
   isZippable,
   rowStatusColorClass,
   rowStatusText,
+  type SaveState,
 } from '@/lib/batchPresentation'
 import { buildDownloadFilename } from '@/lib/filename'
 import { saveBlob, saveMedia } from '@/lib/blobSaver'
@@ -45,19 +45,21 @@ import {
 } from '@/lib/entitlements'
 import { CheckIcon, SpinnerIcon } from '@/components/icons'
 import { batchSaveSources } from '@/lib/batchSave'
-import { mergeLinks } from '@/lib/batchHandoff'
-import { markSaved } from '@/lib/history'
+import { linksToRun, takeBatchLinks, withoutLink } from '@/lib/batchHandoff'
+import { startBrowserDownload } from '@/lib/browserDownload'
+import { useIsIOSLike } from '@/lib/clientEnv'
+import { markSaved, unmarkSaved } from '@/lib/history'
 
 /**
  * Pro's headline feature: paste up to MAX_BATCH_URLS links and resolve them as
  * a queue (see `src/lib/batchQueue.ts` for the driver). Delivery is
  * deliberately not "always ZIP" — a client-side archive of twenty videos would
  * exhaust memory on the phones this audience uses:
- *  - Video results save individually, one per finished item, reusing the same
- *    direct-tunnel-first / proxy-fallback path the single-link flow uses so
- *    Cobalt tunnel bytes keep bypassing the Worker.
- *  - Image and audio results collect into a single ZIP, built with the same
- *    lazily-imported JSZip the single-link image gallery already uses.
+ *  - Videos go one by one to the browser's download manager, the same hand-off
+ *    the single card's Background button uses (see `src/lib/batchSave.ts`).
+ *  - Image and audio results collect into a single ZIP, saved when the run
+ *    ends, built with the same lazily-imported JSZip the single-link gallery
+ *    already uses.
  *
  * The pure routing/labeling logic (`categorizeResult`, `isCancelled`,
  * `rowStatusText`, `rowStatusColorClass`) lives in `@/lib/batchPresentation`,
@@ -72,31 +74,25 @@ import { markSaved } from '@/lib/history'
 // bulk. Threaded straight into `resolve()`'s existing `format` option.
 type BatchFormat = 'video' | 'audio'
 
-// Hand a Cobalt tunnel URL straight to the browser's download manager via a
-// throwaway iframe — same technique `triggerDirectDownload` uses in
-// DownloaderApp.tsx, kept local for the same reason as saveBlobLocally above.
-function triggerTunnelDownload(url: string) {
-  const iframe = document.createElement('iframe')
-  iframe.style.display = 'none'
-  // Same reason as triggerDirectDownload: some origins truncate the file for
-  // any request carrying a referrer that is not their own.
-  iframe.referrerPolicy = 'no-referrer'
-  iframe.src = url
-  document.body.appendChild(iframe)
-  window.setTimeout(() => iframe.remove(), 120000)
-}
+// Between two hand-offs: browsers drop downloads started in the same instant.
+const HANDOFF_GAP_MS = 600
+
+const GHOST =
+  'btn-ghost btn-press min-h-9 rounded-xl px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
 
 /**
- * Save a finished video item the moment it resolves. Prefers the direct
- * Cobalt tunnel URL (bytes flow browser→instance, never through our Worker);
- * falls back to fetching the proxied URL when no tunnel was issued. Best
- * effort — a save failure here doesn't change the item's resolved status, it
- * just means that one video needs a manual re-download.
+ * Save one finished video. `onLateFail` fires if the browser's download manager
+ * was handed the file and got an error page instead.
  */
 async function saveVideoResult(
   result: ResolveResult,
   url: string,
-  template?: string,
+  options: {
+    template?: string
+    canHandOff: boolean
+    signal?: AbortSignal
+    onLateFail: () => void
+  },
 ): Promise<boolean> {
   const meta = result.metadata
   const filename = buildDownloadFilename({
@@ -104,14 +100,15 @@ async function saveVideoResult(
     author: meta?.author,
     title: meta?.title,
     ext: 'mp4',
-    template,
+    template: options.template,
   })
   const transfer = beginDownload('batch_video', contentProps(meta, url))
   try {
-    const sources = batchSaveSources(meta, result.downloadUrl)
-    if (sources.navigate) {
-      triggerTunnelDownload(sources.navigate)
-      transfer.completed({ delivery: 'direct' })
+    const sources = batchSaveSources(meta, result.downloadUrl, filename, options.canHandOff)
+    if (sources.handoff) {
+      startBrowserDownload(sources.handoff, options.onLateFail)
+      transfer.completed({ delivery: 'background' })
+      await new Promise((resume) => setTimeout(resume, HANDOFF_GAP_MS))
       return true
     }
     if (sources.fetch.length === 0) throw new Error('No download link')
@@ -121,22 +118,24 @@ async function saveVideoResult(
         const viaProxy = source === result.downloadUrl
         // A third-party CDN gets the single download's referrer rule; our own
         // proxy keeps the referrer the zone's rules expect.
-        const response = await fetch(source, viaProxy ? undefined : { referrerPolicy: 'no-referrer' })
+        const response = await fetch(source, {
+          signal: options.signal,
+          ...(viaProxy ? {} : { referrerPolicy: 'no-referrer' as const }),
+        })
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         const blob = await response.blob()
         await saveMedia(blob, filename)
-        const delivery = viaProxy ? 'proxy' : 'direct'
-        transfer.completed({ size_bytes: blob.size, delivery })
+        transfer.completed({ size_bytes: blob.size, delivery: viaProxy ? 'proxy' : 'direct' })
         return true
       } catch (error) {
         lastError = error
+        if (options.signal?.aborted) break
       }
     }
     throw lastError
   } catch (error) {
-    // Network hiccup or an expired proxy URL — silent to the visitor, matches
-    // the best-effort contract described above.
-    transfer.failed(error)
+    if (options.signal?.aborted) transfer.canceled()
+    else transfer.failed(error)
     return false
   }
 }
@@ -151,9 +150,11 @@ async function saveVideoResult(
 async function buildBatchZip(
   zipCandidates: BatchItem[],
   template?: string,
-): Promise<Blob> {
+): Promise<{ blob: Blob; complete: Set<string> }> {
   const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
+  // Links whose every file made it in: only these may be marked as saved.
+  const complete = new Set<string>()
 
   for (const item of zipCandidates) {
     const result = item.result
@@ -163,6 +164,7 @@ async function buildBatchZip(
 
     if (kind === 'image') {
       const images = meta?.images ?? []
+      let added = 0
       for (let i = 0; i < images.length; i++) {
         const img = images[i]
         try {
@@ -183,10 +185,12 @@ async function buildBatchZip(
             }),
             await response.arrayBuffer(),
           )
+          added += 1
         } catch {
           // One bad image shouldn't drop the rest of the archive.
         }
       }
+      if (added === images.length) complete.add(item.url)
     } else if (kind === 'audio' && result.audioUrl) {
       try {
         const response = await fetch(result.audioUrl)
@@ -201,6 +205,7 @@ async function buildBatchZip(
             }),
             await response.arrayBuffer(),
           )
+          complete.add(item.url)
         }
       } catch {
         // Same best-effort contract as the image branch above.
@@ -211,10 +216,10 @@ async function buildBatchZip(
   // STORE, not DEFLATE: these are already-compressed JPEGs/MP3s, so deflating
   // them buys nothing but a frozen tab on a big batch (mirrors the single-link
   // image ZIP in DownloaderApp.tsx).
-  return zip.generateAsync({ type: 'blob', compression: 'STORE' })
+  return { blob: await zip.generateAsync({ type: 'blob', compression: 'STORE' }), complete }
 }
 
-function StatusIcon({ item }: { item: BatchItem }) {
+function StatusIcon({ item, save }: { item: BatchItem; save?: SaveState }) {
   if (item.status === 'done') {
     if (categorizeResult(item.result) === 'none') {
       return (
@@ -223,15 +228,15 @@ function StatusIcon({ item }: { item: BatchItem }) {
         </span>
       )
     }
-    return <CheckIcon className='h-3.5 w-3.5 shrink-0 text-emerald-300' />
+    if (save === 'saved') return <CheckIcon className='h-3.5 w-3.5 shrink-0 text-emerald-300' />
   }
-  if (item.status === 'resolving') {
+  if (item.status === 'resolving' || (item.status === 'done' && save !== 'failed')) {
     return <SpinnerIcon className='h-3.5 w-3.5 shrink-0 text-cyan-300' />
   }
-  if (item.status === 'failed' && !isCancelled(item)) {
+  if (save === 'failed' || (item.status === 'failed' && !isCancelled(item))) {
     return (
-      <span aria-hidden className='shrink-0 text-red-300'>
-        ⚠
+      <span aria-hidden className='w-3.5 shrink-0 text-center font-bold text-red-300'>
+        !
       </span>
     )
   }
@@ -282,9 +287,18 @@ export function BatchPanel() {
   const pendingImport = usePendingCollectionImport()
   // A list of links handed over from the Recent panel; see lib/batchHandoff.
   const pendingLinks = usePendingBatchLinks()
-  const [linksSeededFrom, setLinksSeededFrom] = useState<number | null>(null)
-  // The request whose run has been started, so one press starts one run.
-  const startedRequestRef = useRef<number | null>(null)
+  const canHandOff = !useIsIOSLike()
+  // What became of each resolved row's file. The ref is the truth async code
+  // reads; the state is what renders.
+  const [saves, setSaves] = useState<Record<string, SaveState>>({})
+  const savesRef = useRef<Record<string, SaveState>>({})
+  // Saves happen one after another: in parallel they competed for memory and
+  // bandwidth, and none of them finished.
+  const saveChainRef = useRef<Promise<void>>(Promise.resolve())
+  // Links sent while a run was going, which run right after it.
+  const waitingRef = useRef<string[]>([])
+  const runningRef = useRef(false)
+  const actionsRef = useRef<HTMLDivElement>(null)
   // Files still being written. A row reads "done" the moment its link
   // resolves, while the bytes are still arriving: a refresh then lost every
   // one of them without a word.
@@ -317,10 +331,6 @@ export function BatchPanel() {
     }
   }, [rawInput])
 
-  // Tracks each url's previous status across successive `onUpdate` broadcasts
-  // so a video is auto-saved exactly once, on the transition into 'done' —
-  // not on every later broadcast that merely repeats it.
-  const prevStatusRef = useRef<Map<string, BatchItemStatus>>(new Map())
   // Finish order per url, so finished rows sink to the bottom in the order
   // they finished instead of staying wherever they were pasted.
   const settledRef = useRef<Map<string, number>>(new Map())
@@ -341,12 +351,15 @@ export function BatchPanel() {
 
   const parsedUrls = useMemo(() => parseBatchInput(rawInput), [rawInput])
 
-  const zipCandidateCount = useMemo(
+  const unsavedZippable = useMemo(
     () =>
       items.filter(
-        (item) => item.status === 'done' && isZippable(categorizeResult(item.result)),
-      ).length,
-    [items],
+        (item) =>
+          item.status === 'done' &&
+          saves[item.url] !== 'saved' &&
+          isZippable(categorizeResult(item.result)),
+      ),
+    [items, saves],
   )
 
   // Mirror of the rendered list, so a retry can merge incoming rows into what
@@ -363,44 +376,80 @@ export function BatchPanel() {
     templateRef.current = filenameTemplate
   }, [filenameTemplate])
 
-  const publish = useCallback((nextItems: BatchItem[], merge: boolean) => {
-    let next = nextItems
-    if (merge) {
-      const byUrl = new Map(nextItems.map((n) => [n.url, n]))
-      next = itemsRef.current.map((it) => byUrl.get(it.url) ?? it)
-    }
-    next = displayOrder(next, settledRef.current)
-    itemsRef.current = next
-    setItems(next)
-    for (const item of next) {
-      const prevStatus = prevStatusRef.current.get(item.url)
-      prevStatusRef.current.set(item.url, item.status)
-      if (prevStatus !== 'done' && item.status === 'done' && item.result) {
-        if (categorizeResult(item.result) === 'video') {
-          setSavingCount((n) => n + 1)
-          void saveVideoResult(item.result, item.url, templateRef.current).then((saved) => {
-            setSavingCount((n) => n - 1)
-            // Recent counts what was never saved; without this the queue's
-            // own saves stayed in that count forever.
-            if (saved) markSaved(item.url, Date.now())
-          })
-        }
-      }
-    }
+  const setSave = useCallback((url: string, state: SaveState | undefined) => {
+    const next = { ...savesRef.current }
+    if (state) next[url] = state
+    else delete next[url]
+    savesRef.current = next
+    setSaves(next)
   }, [])
 
-  const handleUpdate = useCallback(
-    (nextItems: BatchItem[]) => publish(nextItems, false),
-    [publish],
+  const noteSaved = useCallback(
+    (url: string, at: number) => {
+      setSave(url, 'saved')
+      // Recent counts what was never saved, and the box holds what is left.
+      markSaved(url, at)
+      setRawInput((text) => withoutLink(text, url))
+    },
+    [setSave],
+  )
+
+  const queueVideoSave = useCallback(
+    (item: BatchItem, signal: AbortSignal | undefined) => {
+      const { result, url } = item
+      if (!result) return
+      setSave(url, 'saving')
+      setSavingCount((n) => n + 1)
+      saveChainRef.current = saveChainRef.current.then(async () => {
+        const at = Date.now()
+        const saved =
+          !signal?.aborted &&
+          (await saveVideoResult(result, url, {
+            template: templateRef.current,
+            canHandOff,
+            signal,
+            onLateFail: () => {
+              unmarkSaved(url, at)
+              setSave(url, 'failed')
+            },
+          }).catch(() => false))
+        // A hand-off that has already come back as an error page stays failed.
+        if (!saved) setSave(url, 'failed')
+        else if (savesRef.current[url] !== 'failed') noteSaved(url, at)
+        setSavingCount((n) => n - 1)
+      })
+    },
+    [canHandOff, noteSaved, setSave],
+  )
+
+  const publish = useCallback(
+    (incoming: BatchItem[]) => {
+      const before = new Map(itemsRef.current.map((it) => [it.url, it.status]))
+      const byUrl = new Map(incoming.map((n) => [n.url, n]))
+      const next = displayOrder(
+        itemsRef.current.map((it) => byUrl.get(it.url) ?? it),
+        settledRef.current,
+      )
+      itemsRef.current = next
+      setItems(next)
+      for (const item of incoming) {
+        const justDone = before.get(item.url) !== 'done' && item.status === 'done'
+        if (justDone && categorizeResult(item.result) === 'video') {
+          queueVideoSave(item, abortRef.current?.signal)
+        }
+      }
+    },
+    [queueVideoSave],
   )
 
   /** One honest sentence when a run ends: wall time plus the scoreboard. */
   const summarizeRun = useCallback(() => {
     const startedAt = runStartedAtRef.current
     if (!startedAt) return null
-    const done = itemsRef.current.filter((it) => it.status === 'done').length
+    const saveOf = (it: BatchItem) => savesRef.current[it.url]
+    const done = itemsRef.current.filter((it) => saveOf(it) === 'saved').length
     const failed = itemsRef.current.filter(
-      (it) => it.status === 'failed' && !isCancelled(it),
+      (it) => saveOf(it) === 'failed' || (it.status === 'failed' && !isCancelled(it)),
     ).length
     const seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000))
     const parts = [done === 1 ? d('1 link saved') : d('{n} links saved', { n: done })]
@@ -420,50 +469,141 @@ export function BatchPanel() {
     })
   }, [])
 
-  const handleStart = useCallback(async () => {
-    if (isRunning || parsedUrls.length === 0) return
-    const controller = new AbortController()
-    abortRef.current = controller
-    prevStatusRef.current = new Map()
-    settledRef.current = new Map()
-    setNote('')
-    setIsRunning(true)
-    runStartedAtRef.current = Date.now()
-    const fresh: BatchItem[] = parsedUrls.map((url) => ({ url, status: 'queued' }))
-    itemsRef.current = fresh
-    setItems(fresh)
-    trackBatchStarted({
-      surface: 'batch_panel',
-      count: parsedUrls.length,
-      format,
-      lanes,
-    })
+  /** Put every finished photo and track in one ZIP, and mark what went in. */
+  const saveZip = useCallback(async (zipCandidates: BatchItem[]) => {
+    if (zipCandidates.length === 0) return
+    setIsZipping(true)
+    setSavingCount((n) => n + 1)
+    const transfer = beginDownload('batch_zip', {}, { count: zipCandidates.length })
     try {
-      await runBatch(
-        parsedUrls,
-        (url, signal) => resolve(url, { format, proToken, signal, source: 'batch' }),
-        handleUpdate,
-        controller.signal,
-        lanes,
+      const { blob, complete } = await buildBatchZip(zipCandidates, templateRef.current)
+      if (complete.size === 0) throw new Error('No file could be added to the ZIP')
+      saveBlob(
+        blob,
+        buildDownloadFilename({ title: 'batch', ext: 'zip', template: templateRef.current }),
       )
-      setNote(
-        [summarizeRun(), d('Videos save as they finish.')].filter(Boolean).join(' — '),
-      )
-      reportBatchEnd()
+      for (const item of zipCandidates) {
+        if (complete.has(item.url)) noteSaved(item.url, Date.now())
+        else setSave(item.url, 'failed')
+      }
+      setNote(d('{n} photo/audio item(s) saved as a ZIP.', { n: complete.size }))
+      transfer.completed({ size_bytes: blob.size, delivery: 'zip' })
+    } catch (error) {
+      transfer.failed(error)
+      for (const item of zipCandidates) setSave(item.url, 'failed')
+      setNote(d('Could not build the ZIP — try again.'))
     } finally {
-      setIsRunning(false)
-      abortRef.current = null
+      setIsZipping(false)
+      setSavingCount((n) => n - 1)
     }
-  }, [
-    format,
-    handleUpdate,
-    isRunning,
-    lanes,
-    parsedUrls,
-    proToken,
-    reportBatchEnd,
-    summarizeRun,
-  ])
+  }, [noteSaved, setSave])
+
+  /**
+   * Work through these links, then through anything sent meanwhile. Rows
+   * already on screen stay when `keepRows` says so.
+   */
+  const run = useCallback(
+    async (urls: string[], options: { keepRows: boolean; isRetry?: boolean }) => {
+      if (runningRef.current || urls.length === 0) return
+      runningRef.current = true
+      const controller = new AbortController()
+      abortRef.current = controller
+      setNote('')
+      setIsRunning(true)
+      runStartedAtRef.current = Date.now()
+      if (!options.keepRows) {
+        settledRef.current = new Map()
+        savesRef.current = {}
+        itemsRef.current = []
+      }
+      let todo = urls
+      let isRetry = options.isRetry
+      requestAnimationFrame(() =>
+        actionsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      )
+      try {
+        while (todo.length > 0) {
+          const inThisRun = new Set(todo)
+          for (const url of todo) {
+            setSave(url, undefined)
+            settledRef.current.delete(url)
+          }
+          const fresh: BatchItem[] = todo.map((url) => ({ url, status: 'queued' }))
+          itemsRef.current = [
+            ...fresh,
+            ...itemsRef.current.filter((it) => !inThisRun.has(it.url)),
+          ]
+          setItems(itemsRef.current)
+          trackBatchStarted({
+            surface: 'batch_panel',
+            count: todo.length,
+            format,
+            lanes,
+            ...(isRetry ? { is_retry: true } : {}),
+          })
+          await runBatch(
+            todo,
+            (url, signal) => resolve(url, { format, proToken, signal, source: 'batch' }),
+            publish,
+            controller.signal,
+            lanes,
+          )
+          // The files, not just the links: the run is over when they are out.
+          await saveChainRef.current
+          if (!controller.signal.aborted) {
+            await saveZip(
+              itemsRef.current.filter(
+                (it) =>
+                  inThisRun.has(it.url) &&
+                  it.status === 'done' &&
+                  isZippable(categorizeResult(it.result)),
+              ),
+            )
+          }
+          reportBatchEnd()
+          todo = waitingRef.current
+          waitingRef.current = []
+          isRetry = false
+        }
+        setNote(
+          [
+            summarizeRun(),
+            canHandOff && format === 'video' ? d('Check your browser’s downloads.') : null,
+          ]
+            .filter(Boolean)
+            .join(' — '),
+        )
+      } finally {
+        runningRef.current = false
+        setIsRunning(false)
+        abortRef.current = null
+      }
+    },
+    [canHandOff, format, lanes, proToken, publish, reportBatchEnd, saveZip, setSave, summarizeRun],
+  )
+
+  const handleStart = useCallback(
+    () => run(parsedUrls, { keepRows: false }),
+    [parsedUrls, run],
+  )
+
+  /** Links sent from Recent: run now, or straight after the run in progress. */
+  const runSent = useCallback(
+    (requested: readonly string[]) => {
+      const busy = new Set(waitingRef.current)
+      if (runningRef.current) {
+        for (const it of itemsRef.current) {
+          const underWay = it.status === 'queued' || it.status === 'resolving'
+          if (underWay || savesRef.current[it.url] === 'saving') busy.add(it.url)
+        }
+      }
+      const todo = linksToRun(requested, busy)
+      if (runningRef.current) waitingRef.current.push(...todo)
+      else void run(todo, { keepRows: true })
+      actionsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    },
+    [run],
+  )
 
   /**
    * Re-run only the failed rows a retry can help (see isRetryableFailure).
@@ -475,45 +615,20 @@ export function BatchPanel() {
   const failedUrls = useMemo(
     () =>
       items
-        .filter(isRetryableFailure)
+        .filter((it) => isRetryableFailure(it, saves[it.url]))
         .map((it) => it.url),
-    [items],
+    [items, saves],
   )
 
-  const handleRetryFailed = useCallback(async () => {
+  const handleRetryFailed = useCallback(() => {
     if (isRunning || failedUrls.length === 0) return
     trackRetryClicked({ surface: 'batch_failed' })
-    trackBatchStarted({
-      surface: 'batch_panel',
-      count: failedUrls.length,
-      format,
-      lanes,
-      is_retry: true,
-    })
-    const controller = new AbortController()
-    abortRef.current = controller
-    setNote('')
-    setIsRunning(true)
-    runStartedAtRef.current = Date.now()
-    prevStatusRef.current = new Map(itemsRef.current.map((it) => [it.url, it.status]))
-    try {
-      await runBatch(
-        failedUrls,
-        (url, signal) => resolve(url, { format, proToken, signal, source: 'batch' }),
-        (next) => publish(next, true),
-        controller.signal,
-        lanes,
-      )
-      setNote(summarizeRun() ?? d('Retried {n} link(s).', { n: failedUrls.length }))
-      reportBatchEnd()
-    } finally {
-      setIsRunning(false)
-      abortRef.current = null
-    }
-  }, [failedUrls, format, isRunning, lanes, proToken, publish, reportBatchEnd, summarizeRun])
+    void run(failedUrls, { keepRows: true, isRetry: true })
+  }, [failedUrls, isRunning, run])
 
   const handleCancel = useCallback(() => {
     trackBatchCanceled({ count: itemsRef.current.length })
+    waitingRef.current = []
     abortRef.current?.abort()
   }, [])
 
@@ -580,33 +695,11 @@ export function BatchPanel() {
   }, [isImporting, parsedUrls, playlistUrl, proToken])
 
   const handleSaveAll = useCallback(async () => {
-    const zipCandidates = items.filter(
-      (item) => item.status === 'done' && isZippable(categorizeResult(item.result)),
-    )
-    if (zipCandidates.length === 0 || isZipping) return
-    setIsZipping(true)
+    if (unsavedZippable.length === 0 || isZipping) return
     setNote('')
-    trackFeatureUsed('batch_save_all', { count: zipCandidates.length })
-    const transfer = beginDownload('batch_zip', {}, { count: zipCandidates.length })
-    try {
-      const blob = await buildBatchZip(zipCandidates, filenameTemplate)
-      saveBlob(
-        blob,
-        buildDownloadFilename({
-          title: 'batch',
-          ext: 'zip',
-          template: filenameTemplate,
-        }),
-      )
-      setNote(d('{n} photo/audio item(s) saved as a ZIP.', { n: zipCandidates.length }))
-      transfer.completed({ size_bytes: blob.size, delivery: 'zip' })
-    } catch (error) {
-      transfer.failed(error)
-      setNote(d('Could not build the ZIP — try again.'))
-    } finally {
-      setIsZipping(false)
-    }
-  }, [filenameTemplate, isZipping, items])
+    trackFeatureUsed('batch_save_all', { count: unsavedZippable.length })
+    await saveZip(unsavedZippable)
+  }, [isZipping, saveZip, unsavedZippable])
 
   /**
    * A collection pasted into the main bar arrives here.
@@ -626,32 +719,18 @@ export function BatchPanel() {
     setPlaylistUrl(pendingImport)
   }
 
-  // The same pattern for a list of links, which lands in the queue itself
-  // rather than the importer. Appended, never replacing: somebody who has
-  // already pasted a few links and then sends their unsaved Recent rows over
-  // meant both.
-  if (pendingLinks !== null && pendingLinks.id !== linksSeededFrom) {
-    setLinksSeededFrom(pendingLinks.id)
-    setRawInput((current) => mergeLinks(current, pendingLinks.text))
-  }
-
   // Scrolled into view because the panel is below the fold on most screens:
   // filling a field nobody can see looks exactly like nothing happening. A DOM
   // call, not state, so it belongs in an effect.
   useEffect(() => {
-    if (!seededFrom && !linksSeededFrom) return
+    if (!seededFrom) return
     panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }, [seededFrom, linksSeededFrom])
+  }, [seededFrom])
 
   // Sending links here is asking for them to be saved, so the run starts.
-  // Filling the well and waiting for a second press read as a dead button.
-  // `handleStart` already refuses while a run is going; those links wait in
-  // the well for the next one.
   useEffect(() => {
-    if (linksSeededFrom === null || startedRequestRef.current === linksSeededFrom) return
-    startedRequestRef.current = linksSeededFrom
-    void handleStart()
-  }, [linksSeededFrom, handleStart])
+    if (pendingLinks && takeBatchLinks(pendingLinks)) runSent(pendingLinks.urls)
+  }, [pendingLinks, runSent])
 
   // Ask before a refresh or a close throws away files that are still arriving.
   useEffect(() => {
@@ -715,7 +794,7 @@ export function BatchPanel() {
             placeholder={d('Playlist, subreddit, board, or channel link — expand into the queue')}
             aria-label={d('Collection link')}
             disabled={isRunning || isImporting}
-            className='min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1.5 text-xs text-white caret-cyan-300 outline-none placeholder:text-white/50 disabled:opacity-60'
+            className='min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1.5 text-xs text-white caret-cyan-300 outline-none placeholder:text-ellipsis placeholder:text-white/50 disabled:opacity-60'
           />
           <button
             type='button'
@@ -793,21 +872,21 @@ export function BatchPanel() {
         </div>
       </div>
 
-      <div className='mt-2 flex flex-wrap items-center gap-2'>
+      <div ref={actionsRef} className='mt-3 flex flex-wrap items-center gap-2'>
         <button
           type='button'
           onClick={() => void handleStart()}
           disabled={isRunning || parsedUrls.length === 0}
-          className='btn-grad btn-press rounded-xl px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50'
+          className='btn-grad btn-press min-h-9 rounded-xl px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50'
         >
-          {isRunning ? d('Resolving…') : d('Start batch')}
+          {isRunning ? d('Saving…') : d('Start batch')}
         </button>
 
         {isRunning && (
           <button
             type='button'
             onClick={handleCancel}
-            className='rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:text-white'
+            className={GHOST}
           >
             {d('Cancel')}
           </button>
@@ -816,42 +895,50 @@ export function BatchPanel() {
         {failedUrls.length > 0 && !isRunning && (
           <button
             type='button'
-            onClick={() => void handleRetryFailed()}
-            className='rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:text-white'
+            onClick={() => handleRetryFailed()}
+            className={GHOST}
           >
             {d('Retry failed ({n})', { n: failedUrls.length })}
           </button>
         )}
 
-        {zipCandidateCount > 0 && (
+        {unsavedZippable.length > 0 && !isRunning && (
           <button
             type='button'
             onClick={() => void handleSaveAll()}
             disabled={isZipping}
-            className='rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-50'
+            className={GHOST}
           >
-            {isZipping ? d('Zipping…') : d('Save all ({n})', { n: zipCandidateCount })}
+            {isZipping ? d('Zipping…') : d('Save all ({n})', { n: unsavedZippable.length })}
           </button>
         )}
       </div>
 
-      {note && <p className='mt-2 text-xs text-white/50'>{note}</p>}
+      {note && (
+        <p role='status' className='mt-2 text-xs text-white/60'>
+          {note}
+        </p>
+      )}
 
       {items.length > 0 && (
         <ul className='mt-3 flex flex-col gap-1.5'>
           {items.map((item) => (
             <li
               key={item.url}
-              className='animate-section-in flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs'
+              className='animate-section-in flex min-h-12 items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs sm:min-h-0'
             >
-              <StatusIcon item={item} />
+              <StatusIcon item={item} save={saves[item.url]} />
               {/* Once a link resolves, the row reads as content (its title),
                   not plumbing (its URL) — same rule the Recent list follows. */}
-              <span className='min-w-0 flex-1 truncate text-white/70'>
+              <span
+                dir='auto'
+                title={item.result?.metadata?.title || item.url}
+                className='line-clamp-2 min-w-0 flex-1 text-start leading-4 text-white/70 [overflow-wrap:anywhere] sm:line-clamp-1'
+              >
                 {item.result?.metadata?.title || item.url}
               </span>
-              <span className={`shrink-0 font-medium ${rowStatusColorClass(item)}`}>
-                {rowStatusText(item)}
+              <span className={`shrink-0 font-medium ${rowStatusColorClass(item, saves[item.url])}`}>
+                {rowStatusText(item, saves[item.url])}
               </span>
             </li>
           ))}
@@ -860,8 +947,8 @@ export function BatchPanel() {
 
       <p className='mt-3 text-xs text-white/50'>
         {format === 'video'
-          ? d('Videos save individually as each one finishes. Photos collect into one ZIP — tap “Save all” once the queue is done.')
-          : d('Audio tracks collect into one ZIP — tap “Save all” once the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.')}
+          ? d('Videos go to your browser’s downloads and keep going if you close the app. If the browser asks, allow multiple downloads. Photos save as one ZIP.')
+          : d('Audio tracks save as one ZIP when the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.')}
       </p>
     </Surface>
   )

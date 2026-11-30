@@ -34,6 +34,9 @@ export function isZippable(kind: ResultKind): boolean {
   return kind === 'image' || kind === 'audio'
 }
 
+/** What happened to a resolved row's file; absent until there is one to save. */
+export type SaveState = 'saving' | 'saved' | 'failed'
+
 export function isCancelled(item: BatchItem): boolean {
   return item.status === 'failed' && item.error === CANCELLED_ERROR
 }
@@ -43,18 +46,23 @@ export function isCancelled(item: BatchItem): boolean {
  * not one that cannot work as pasted (an unsupported link, an Instagram story) —
  * re-running those only repeats the same red row.
  */
-export function isRetryableFailure(item: BatchItem): boolean {
+export function isRetryableFailure(item: BatchItem, save?: SaveState): boolean {
+  if (item.status === 'done') return save === 'failed'
   if (item.status !== 'failed' || isCancelled(item)) return false
   return failureRetry(item.error, item.url)
 }
 
-export function rowStatusText(item: BatchItem): string {
+export function rowStatusText(item: BatchItem, save?: SaveState): string {
   if (isCancelled(item)) return d('Cancelled')
   if (item.status === 'failed') {
     return item.error ? failureTitle(item.error) : d('Failed to resolve')
   }
   if (item.status === 'done') {
-    return categorizeResult(item.result) === 'none' ? d('No downloadable media') : d('Done')
+    if (categorizeResult(item.result) === 'none') return d('No downloadable media')
+    if (save === 'saved') return d('Saved')
+    if (save === 'failed') return d('Could not save')
+    // Resolved is not saved: green is only for a file that has left the page.
+    return d('Saving…')
   }
   if (item.status === 'resolving') return d('Resolving…')
   return d('Queued')
@@ -64,9 +72,11 @@ export function rowStatusText(item: BatchItem): string {
 // tone as "queued", never the red used for a real resolve error. A 'done'
 // item with nothing downloadable ('none') gets that same neutral tone rather
 // than the green used for an item that actually produced a file.
-export function rowStatusColorClass(item: BatchItem): string {
+export function rowStatusColorClass(item: BatchItem, save?: SaveState): string {
   if (item.status === 'done') {
-    return categorizeResult(item.result) === 'none' ? 'text-white/50' : 'text-emerald-300'
+    if (categorizeResult(item.result) === 'none') return 'text-white/50'
+    if (save === 'saved') return 'text-emerald-300'
+    return save === 'failed' ? 'text-red-300' : 'text-cyan-300'
   }
   if (item.status === 'failed') return isCancelled(item) ? 'text-white/50' : 'text-red-300'
   if (item.status === 'resolving') return 'text-cyan-300'

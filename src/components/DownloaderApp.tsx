@@ -127,6 +127,7 @@ import {
   worthHandingOff,
 } from '@/lib/downloadProgress'
 import { handoffUrl } from '@/lib/directSave'
+import { startBrowserDownload } from '@/lib/browserDownload'
 import { TransferButton, TransferStatus } from '@/components/TransferProgress'
 import {
   useAudioTags,
@@ -145,6 +146,7 @@ import {
   getHistoryServerSnapshot,
   importHistory,
   markSaved,
+  unmarkSaved,
   removeHistory,
   subscribeHistory,
   type HistoryEntry,
@@ -444,30 +446,6 @@ async function captureThumbnail(srcUrl: string): Promise<string> {
   return ''
 }
 
-// Hand a tunnel URL straight to the browser's download manager WITHOUT leaving
-// the app. The bytes go browser→instance directly (Content-Disposition:
-// attachment), skipping our function. A cross-origin <a download> is ignored by
-// browsers, so an anchor just navigates the tab to the file (or pops a new tab
-// showing the URL). A hidden iframe avoids that: the browser starts the
-// attachment download from the iframe navigation while the page stays exactly
-// where it is. The `filename` is advisory only — the instance's own attachment
-// filename wins cross-origin — so it's unused here.
-function triggerDirectDownload(url: string, filename: string) {
-  void filename
-  const iframe = document.createElement('iframe')
-  iframe.style.display = 'none'
-  // Some origins serve a truncated file to any request carrying a referrer
-  // that is not their own, and ours always is. Navigating with the referrer
-  // stripped is indistinguishable from a fresh address-bar visit, which is
-  // the request shape such hosts answer in full — with the attachment header
-  // that turns the navigation into a download.
-  iframe.referrerPolicy = 'no-referrer'
-  iframe.src = url
-  document.body.appendChild(iframe)
-  // Give the navigation→download time to start, then tear the iframe down.
-  setTimeout(() => iframe.remove(), 120000)
-}
-
 /**
  * Which URL (if any) to hand to the browser's download manager after a direct
  * stream didn't finish.
@@ -503,29 +481,15 @@ function downloadManagerUrl(
  * clearest possible statement of what the queue is for, at the moment they can
  * see the pile themselves.
  */
-function UnsavedRow({
-  count,
-  total,
-  urls,
-}: {
-  count: number
-  total: number
-  urls: string[]
-}) {
+function UnsavedRow({ urls }: { urls: string[] }) {
   useDeepWords()
   const to = useLocalePath()
   const tier = useTier()
-  // The queue can only take so many per run; when Recent holds more unsaved
-  // links than fit, the button sends the oldest batch and the note says so —
-  // a silent drop is exactly what a count would hide.
-  const label =
-    count < total
-      ? d('Queueing the oldest {count} of {total}', { count, total })
-      : d('{count} not saved yet', { count })
+  const label = d('{count} not saved yet', { count: urls.length })
 
   return (
-    <div className='mb-2 flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-1.5'>
-      <span className='text-[11px] text-white/55'>{label}</span>
+    <div className='mb-2 flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] py-1.5 pe-1.5 ps-3'>
+      <span className='min-w-0 text-xs tabular-nums text-white/65'>{label}</span>
       {tier === 'pro' ? (
         <button
           type='button'
@@ -533,9 +497,10 @@ function UnsavedRow({
             trackFeatureUsed('send_to_queue', { action: 'links', count: urls.length })
             requestBatchLinks(urls)
           }}
-          className='card-hover rounded-md border border-cyan-400/25 bg-cyan-400/10 px-2 py-1 text-[11px] font-medium text-cyan-200'
+          className='btn-ghost btn-press flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap'
         >
-          {d('Send them to the queue')}
+          <DownloadIcon className='h-3.5 w-3.5 shrink-0' aria-hidden />
+          {d('Download them all')}
         </button>
       ) : (
         <Link
@@ -849,11 +814,13 @@ function ProBatchPanel() {
       data-pro-only
       onClick={() => setOpen(true)}
       aria-expanded={false}
-      className='card-hover btn-press mt-4 flex h-12 w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 text-start'
+      className='card-hover btn-press mt-4 flex min-h-12 w-full items-center gap-x-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-start'
     >
-      <span className='shrink-0 text-sm font-semibold text-white/85'>{d('Batch download')}</span>
-      <span className='min-w-0 flex-1 truncate text-xs text-white/50'>
-        {d('Paste up to {max} links, one per line or separated by spaces/commas', { max: MAX_BATCH_URLS })}
+      <span className='flex min-w-0 flex-1 flex-col gap-x-3 sm:flex-row sm:items-center'>
+        <span className='shrink-0 text-sm font-semibold text-white/85'>{d('Batch download')}</span>
+        <span className='min-w-0 flex-1 text-xs text-white/50'>
+          {d('Paste up to {max} links, one per line or separated by spaces/commas', { max: MAX_BATCH_URLS })}
+        </span>
       </span>
       <ChevronDownIcon className='h-4 w-4 shrink-0 text-white/50' aria-hidden />
     </button>
@@ -1959,14 +1926,16 @@ export function DownloaderApp() {
    * success too, and a link somebody merely pasted is exactly what this must
    * not mark.
    */
-  const lastSavedMessage = useRef('')
+  const lastSavedMessage = useRef<typeof state.message>(null)
 
   useEffect(() => {
     const message = state.message
     if (!state.originalUrl) return
     if (!message || message.kind !== 'saved') return
-    if (lastSavedMessage.current === message.text + state.originalUrl) return
-    lastSavedMessage.current = message.text + state.originalUrl
+    // By identity: the same words again are a new save, and after Recent was
+    // cleared its row has to be ticked again.
+    if (lastSavedMessage.current === message) return
+    lastSavedMessage.current = message
     markSaved(state.originalUrl, nowMs())
   }, [state.message, state.originalUrl])
 
@@ -2098,6 +2067,24 @@ export function DownloaderApp() {
   }
 
   /**
+   * Give the file to the browser and tick its Recent row at once: the app may
+   * be closed the next second, and a tick waiting for later would be lost. If
+   * an error page comes back instead of a file, the tick is taken back.
+   */
+  const giveToBrowser = (url: string) => {
+    const link = state.originalUrl
+    const at = nowMs()
+    startBrowserDownload(url, () => {
+      unmarkSaved(link, at)
+      dispatch({
+        type: 'SET_MESSAGE',
+        payload: { kind: 'error', text: d('Could not save') },
+      })
+    })
+    markSaved(link, at)
+  }
+
+  /**
    * Finish a transfer that was moved out of the page, if this abort was one.
    * False means it was an ordinary cancel and the caller reports that.
    */
@@ -2109,7 +2096,7 @@ export function DownloaderApp() {
     const via = handoffRef.current
     handoffRef.current = null
     if (!via || !url) return false
-    triggerDirectDownload(url, '')
+    giveToBrowser(url)
     transfer.completed({ delivery: 'background' })
     trackFeatureUsed('background_download', { action: via })
     dispatch({ type: busyFlag, payload: false })
@@ -2213,7 +2200,7 @@ export function DownloaderApp() {
         // The browser's own downloader streams to disk instead of holding the
         // file in a tab. The navigation is opaque to us, so release after a
         // short beat with a confirmation rather than a completion.
-        triggerDirectDownload(handoff, filename)
+        giveToBrowser(handoff)
         transfer.completed({ delivery: 'browser' })
         window.setTimeout(() => {
           dispatch({ type: 'SET_DOWNLOADING', payload: false })
@@ -2400,7 +2387,7 @@ export function DownloaderApp() {
         filename,
       )
       if (handoff) {
-        triggerDirectDownload(handoff, filename)
+        giveToBrowser(handoff)
         transfer.completed({ delivery: 'browser' })
         window.setTimeout(() => {
           dispatch({ type: 'SET_DOWNLOADING_AUDIO', payload: false })
@@ -2846,24 +2833,9 @@ export function DownloaderApp() {
    * would keep saying "this minute" for an hour. The list is capped at thirty,
    * so the lookup is free.
    */
-  /**
-   * Recent rows that were resolved but never downloaded, newest first.
-   *
-   * Capped at the queue's own limit, because offering to send twenty-five links
-   * to a queue that takes twenty would fail at the far end for a reason nobody
-   * could see from here.
-   */
-  // The queue takes a capped batch, so the true unsaved count arrives
-  // alongside the (possibly trimmed) list rather than being read off
-  // `unsavedLinks.length`, which no longer sees past the cap.
-  const { unsavedLinks, totalUnsaved } = useMemo(
-    () => {
-      const all = history.filter((entry) => !entry.savedAt)
-      return {
-        unsavedLinks: all.slice(0, MAX_BATCH_URLS).map((entry) => entry.url),
-        totalUnsaved: all.length,
-      }
-    },
+  /** Recent rows that were resolved but never downloaded, newest first. */
+  const unsavedLinks = useMemo(
+    () => history.filter((entry) => !entry.savedAt).map((entry) => entry.url),
     [history],
   )
 
@@ -3327,13 +3299,7 @@ export function DownloaderApp() {
               piece of work sitting there: links pasted while browsing that
               nobody has saved yet. The queue is what does that work, so the
               count is the offer. */}
-          {totalUnsaved > 1 && (
-            <UnsavedRow
-              count={unsavedLinks.length}
-              total={totalUnsaved}
-              urls={unsavedLinks}
-            />
-          )}
+          {unsavedLinks.length > 1 && <UnsavedRow urls={unsavedLinks} />}
           {historyNote && (
             <p className='mb-2 text-end text-xs text-white/55'>
               {historyNote}

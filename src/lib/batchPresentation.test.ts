@@ -81,7 +81,11 @@ describe('rowStatusText', () => {
 
   it('reads "Done" for a finished video/image/audio item', () => {
     const done = item({ status: 'done', result: { success: true, downloadUrl: 'x' } })
-    expect(rowStatusText(done)).toBe('Done')
+    expect(rowStatusText(done)).toBe('Saving…')
+    expect(rowStatusText(done, 'saved')).toBe('Saved')
+    expect(rowStatusText(done, 'failed')).toBe('Could not save')
+    expect(isRetryableFailure(done, 'failed')).toBe(true)
+    expect(isRetryableFailure(done, 'saved')).toBe(false)
   })
 
   it('reads a plain "nothing downloadable" note for a "none" result, not "Done"', () => {
@@ -108,7 +112,9 @@ describe('rowStatusColorClass', () => {
 
   it('is green for a real done result', () => {
     const done = item({ status: 'done', result: { success: true, downloadUrl: 'x' } })
-    expect(rowStatusColorClass(done)).toContain('emerald')
+    expect(rowStatusColorClass(done, 'saved')).toContain('emerald')
+    expect(rowStatusColorClass(done)).not.toContain('emerald')
+    expect(rowStatusColorClass(done, 'failed')).toContain('red')
   })
 })
 

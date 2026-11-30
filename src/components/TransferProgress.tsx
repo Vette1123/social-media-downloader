@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
-import { CheckIcon, SpinnerIcon } from '@/components/icons'
+import { CheckIcon, CloseIcon, DownloadIcon, SpinnerIcon } from '@/components/icons'
 import {
   describeProgress,
   getProgressServerSnapshot,
@@ -131,11 +131,13 @@ export function TransferStatus({
   )
   const readout = readoutText(busy, pct, describeProgress(detail, undefined, words), t)
   return (
-    <div className='grid h-8 items-center text-xs'>
+    // A phone gets two rows: the numbers on their own line, so nothing is cut,
+    // and two full-size buttons under them. A wide screen fits it all on one.
+    <div className='grid h-17 items-center text-xs sm:h-9'>
       <IdleFace on={!busy} note={note} action={idleAction} hint={t('clickToDownload')} />
       <div
         data-on={busy}
-        className='xfer-layer flex h-full min-w-0 items-center justify-between gap-3'
+        className='xfer-layer flex h-full min-w-0 flex-col justify-between sm:flex-row sm:items-center sm:gap-4'
       >
         <span
           role='progressbar'
@@ -143,20 +145,19 @@ export function TransferStatus({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct ?? undefined}
-          className='min-w-0 truncate tabular-nums text-white/60'
+          className='flex h-4 min-w-0 items-center justify-between gap-3 whitespace-nowrap tabular-nums text-white/60 sm:justify-start'
         >
           {/* Each segment isolated: in Arabic, "1.2 MB / 8.4 MB" next to
               RTL words otherwise reorders its own numbers. */}
-          {readout.split(READOUT_SEPARATOR).map((part, i) => (
-            <span key={i}>
-              {i > 0 && READOUT_SEPARATOR}
-              <bdi>{part}</bdi>
-            </span>
+          {readout.split(READOUT_SEPARATOR).map((part, i, all) => (
+            <bdi key={i} className={readoutPartClass(i, all.length)}>
+              {part}
+            </bdi>
           ))}
         </span>
         {/* Cancel owns the transfer: for a long file stopping is the
             second-most-likely action, and pressing Download again undoes it. */}
-        <span className='flex flex-shrink-0 items-center gap-1'>
+        <span className='flex flex-shrink-0 gap-2'>
           {/* Only offered when the browser's download manager can take the
               file over without losing anything the page would have added. */}
           {onBackground && (
@@ -164,22 +165,33 @@ export function TransferStatus({
               type='button'
               onClick={onBackground}
               title={t('keepInBackgroundHint')}
-              className='btn-press whitespace-nowrap rounded-lg px-2.5 py-1 font-semibold text-white/60 transition-colors hover:bg-white/10 hover:text-white'
+              className={`xfer-background btn-press ${STATUS_BUTTON}`}
             >
+              <DownloadIcon className='xfer-background-icon h-4 w-4 flex-shrink-0' aria-hidden />
               {t('keepInBackground')}
             </button>
           )}
           <button
             type='button'
             onClick={onCancel}
-            className='btn-press whitespace-nowrap rounded-lg px-2.5 py-1 font-semibold text-white/60 transition-colors hover:bg-white/10 hover:text-white'
+            className={`btn-ghost btn-press ${STATUS_BUTTON}`}
           >
+            <CloseIcon className='h-3.5 w-3.5 flex-shrink-0 opacity-70' aria-hidden />
             {t('cancelDownload')}
           </button>
         </span>
       </div>
     </div>
   )
+}
+
+const STATUS_BUTTON =
+  'flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 font-semibold sm:h-9 sm:flex-none'
+
+/** Size first and brightest. Of three figures the speed is the one a phone drops. */
+function readoutPartClass(index: number, count: number): string {
+  if (index === 0) return 'font-semibold text-white/85'
+  return index === 1 && count > 2 ? 'max-[430px]:hidden' : ''
 }
 
 function IdleFace({
@@ -221,7 +233,7 @@ function IdleFace({
         className={`animate-section-in flex min-w-0 items-center gap-1.5 ${saved ? 'text-emerald-300' : 'text-white/60'}`}
       >
         {saved && <CheckIcon className='h-3.5 w-3.5 flex-shrink-0' aria-hidden />}
-        <span className='truncate'>{note.text}</span>
+        <span className='line-clamp-2 leading-4'>{note.text}</span>
       </p>
       {button}
     </div>

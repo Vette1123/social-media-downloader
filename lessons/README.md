@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-11-30 | [Batch saves reach the disk](2026-11-30-batch-saves-to-disk.md) | Count files on disk; status text proves nothing |
 | 2026-11-10 | [Resolver failures: name the host, accept the link inside the text](2026-11-10-resolver-failures-by-host.md) | Failure events carry the site's domain, shared text with a link in it parses, pin.it reaches the pin extractor, and the generic error stops blaming the post. |
 | 2026-11-10 | [YouTube audio 403, a dead slideshow button, early-error noise](2026-11-10-youtube-audio-403-and-error-noise.md) | IOS audio URLs 403 past the first MB; probe a read past it before offering the file, and filter early errors by message too. |
 | 2026-11-03 | [IndexNow by content, and the error board](2026-11-03-indexnow-content-diff-and-error-board.md) | Compare built pages with the live ones before the deploy, not lastmod; a proxy that answers 500 for an upstream refusal opens issues that are not ours. |

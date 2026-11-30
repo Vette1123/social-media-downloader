@@ -1,17 +1,25 @@
+import { handoffUrl } from './directSave'
+
 /**
- * Where a batch item's video bytes come from.
+ * How a batch item's video reaches the disk.
  *
- * Only an attachment URL (a Cobalt tunnel) may be handed
- * to a hidden navigation: the browser saves it. A raw CDN file navigated to
- * plays inline and nothing is saved, while the batch logged it as delivered.
- * Such a URL is read with fetch() instead, before the proxy, which stays the
- * last resort.
+ * The browser's download manager wherever it can take the file: it streams to
+ * disk, shows its own progress and outlives the tab. Reading eight whole videos
+ * into this page's memory at once is what used to run for minutes, save
+ * nothing, and die together when the page was left.
+ *
+ * `fetch` is the in-page path for a device with no such manager (iOS) or a URL
+ * no route of ours can serve as an attachment.
  */
 export function batchSaveSources(
   meta: { directVideoUrl?: string; directIsAttachment?: boolean } | undefined,
-  proxiedUrl: string | undefined,
-): { navigate?: string; fetch: string[] } {
+  proxied: string | undefined,
+  filename: string,
+  canHandOff: boolean,
+): { handoff: string | null; fetch: string[] } {
   const direct = meta?.directVideoUrl
-  if (direct && meta?.directIsAttachment === true) return { navigate: direct, fetch: [] }
-  return { fetch: [direct, proxiedUrl].filter((u): u is string => Boolean(u)) }
+  const handoff = canHandOff
+    ? handoffUrl({ direct, isAttachment: meta?.directIsAttachment, proxied }, filename)
+    : null
+  return { handoff, fetch: [direct, proxied].filter((u): u is string => Boolean(u)) }
 }

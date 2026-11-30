@@ -719,7 +719,29 @@ summary {
     opacity 160ms ease,
     visibility 0s linear 160ms;
 }
+/* The hand-off to the browser's downloads: the accent, but quieter than the
+   Download button above it, and kept inside its own edge. */
+.xfer-background {
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.2), rgba(34, 211, 238, 0.08));
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #cffafe;
+}
+.xfer-background-icon {
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) {
+  .xfer-background:hover {
+    border-color: rgba(34, 211, 238, 0.7);
+  }
+  .xfer-background:hover .xfer-background-icon {
+    transform: translateY(2px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .xfer-background-icon {
+    transition: none;
+  }
   .xfer-sheen {
     animation: none;
     opacity: 0;

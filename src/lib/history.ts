@@ -80,10 +80,11 @@ export function addHistory(entry: HistoryEntry): HistoryEntry[] {
   // "already saved" mark is wiped by the very act of looking the post up
   // again — which is exactly the moment somebody wants to be told.
   const previous = current.find((e) => e.url === entry.url)
-  const merged =
-    previous?.savedAt && !entry.savedAt
-      ? { ...entry, savedAt: previous.savedAt }
-      : entry
+  // `savedBeforeRow` covers the row being written late: the thumbnail is fetched
+  // first, and a file can be handed to the browser before that finishes.
+  const savedAt = entry.savedAt ?? previous?.savedAt ?? savedBeforeRow.get(entry.url)
+  savedBeforeRow.delete(entry.url)
+  const merged = savedAt ? { ...entry, savedAt } : entry
   const existing = current.filter((e) => e.url !== entry.url)
   const next = [merged, ...existing].slice(0, MAX)
   try {
@@ -94,6 +95,9 @@ export function addHistory(entry: HistoryEntry): HistoryEntry[] {
   commit(next)
   return next
 }
+
+/** Saves whose Recent row was not written yet; see addHistory. */
+const savedBeforeRow = new Map<string, number>()
 
 /**
  * Record that a file was saved for this link.
@@ -116,7 +120,10 @@ export function markSaved(url: string, at: number): HistoryEntry[] {
     found = true
     return { ...entry, savedAt: at }
   })
-  if (!found) return current
+  if (!found) {
+    savedBeforeRow.set(url, at)
+    return current
+  }
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next))
   } catch {
@@ -126,8 +133,27 @@ export function markSaved(url: string, at: number): HistoryEntry[] {
   return next
 }
 
+/** Take back a mark whose file turned out not to have been saved. */
+export function unmarkSaved(url: string, at: number): void {
+  if (!canUseLocalStorage()) return
+  if (savedBeforeRow.get(url) === at) savedBeforeRow.delete(url)
+  const current = loadHistory()
+  // A later save of the same link owns the mark now; leave it.
+  if (!current.some((entry) => entry.url === url && entry.savedAt === at)) return
+  const next = current.map((entry) =>
+    entry.url === url ? { ...entry, savedAt: undefined } : entry,
+  )
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(next))
+  } catch {
+    // best-effort, as everywhere else here.
+  }
+  commit(next)
+}
+
 export function removeHistory(url: string): HistoryEntry[] {
   if (!canUseLocalStorage()) return []
+  savedBeforeRow.delete(url)
   const next = loadHistory().filter((e) => e.url !== url)
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next))
@@ -139,6 +165,7 @@ export function removeHistory(url: string): HistoryEntry[] {
 }
 
 export function clearHistory(): void {
+  savedBeforeRow.clear()
   if (!canUseLocalStorage()) return
   try {
     window.localStorage.removeItem(KEY)
@@ -264,10 +291,22 @@ function commit(next: HistoryEntry[]): void {
   for (const listener of listeners) listener()
 }
 
+/** Another tab, or the installed app, saved something: show it here too. */
+function onStorage(event: StorageEvent): void {
+  if (event.key !== KEY && event.key !== null) return
+  commit(loadHistory())
+}
+
 export function subscribeHistory(listener: () => void): () => void {
+  if (listeners.size === 0 && typeof window !== 'undefined') {
+    window.addEventListener?.('storage', onStorage)
+  }
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
+    if (listeners.size === 0 && typeof window !== 'undefined') {
+      window.removeEventListener?.('storage', onStorage)
+    }
   }
 }
 

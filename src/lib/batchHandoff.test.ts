@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   getPendingBatchLinks,
-  mergeLinks,
+  linksToRun,
   requestBatchLinks,
   subscribeBatchLinks,
+  takeBatchLinks,
+  withoutLink,
 } from './batchHandoff'
 
 /**
@@ -23,7 +25,7 @@ describe('sending links to the queue', () => {
     const second = getPendingBatchLinks()
     stop()
     expect(heard).toHaveBeenCalledTimes(2)
-    expect(second?.text).toBe(links.join('\n'))
+    expect(second?.urls).toEqual(links)
     expect(second?.id).not.toBe(first?.id)
   })
 
@@ -34,22 +36,26 @@ describe('sending links to the queue', () => {
   })
 })
 
-describe('adding sent links to what the queue already holds', () => {
-  it('fills an empty well', () => {
-    expect(mergeLinks('  \n', 'https://a.example/1')).toBe('https://a.example/1')
+describe('running what was sent', () => {
+  it('keeps every sent link, whatever the count', () => {
+    const many = Array.from({ length: 28 }, (_, i) => `https://a.example/${i}`)
+    requestBatchLinks(many)
+    expect(getPendingBatchLinks()?.urls).toEqual(many)
   })
 
-  it('appends after what was typed, never replacing it', () => {
-    expect(mergeLinks('https://typed.example/x\n', 'https://a.example/1')).toBe(
-      'https://typed.example/x\nhttps://a.example/1',
-    )
+  it('claims a request once, so a remounted panel does not run it again', () => {
+    requestBatchLinks(['https://a.example/1'])
+    const request = getPendingBatchLinks()!
+    expect(takeBatchLinks(request)).toBe(true)
+    expect(takeBatchLinks(request)).toBe(false)
   })
 
-  it('does not repeat a link the well already holds', () => {
-    const held = 'https://a.example/1\nhttps://a.example/2'
-    expect(mergeLinks(held, 'https://a.example/2\nhttps://a.example/3')).toBe(
-      `${held}\nhttps://a.example/3`,
-    )
-    expect(mergeLinks(held, held)).toBe(held)
+  it('skips links already under way', () => {
+    expect(linksToRun(['a', 'b', 'b', 'c'], new Set(['a']))).toEqual(['b', 'c'])
+  })
+
+  it('drops a saved link from the box and leaves the rest', () => {
+    expect(withoutLink('a, b\nc', 'b')).toBe('a\nc')
+    expect(withoutLink('a typed\n', 'zzz')).toBe('a typed\n')
   })
 })

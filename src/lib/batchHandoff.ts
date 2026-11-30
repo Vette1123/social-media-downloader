@@ -55,10 +55,10 @@ export function requestCollectionImport(url: string): void {
   emit()
 }
 
-/** One press of "send to the queue". `id` tells two presses of the same list apart. */
+/** One press of "download them". `id` tells two presses of the same list apart. */
 export interface BatchLinksRequest {
   id: number
-  text: string
+  urls: readonly string[]
 }
 
 let pendingLinks: BatchLinksRequest | null = null
@@ -81,35 +81,45 @@ function getLinksServerSnapshot(): null {
 }
 
 /**
- * Ask the batch panel to work through this list of links.
+ * Ask the batch panel to download this list of links.
  *
- * A second channel rather than a second use of the first, because the two land
- * in different fields: a collection goes to the importer, which expands it, and
- * a list goes straight into the queue's own well. Sharing one slot would mean
- * every reader guessing which kind it had.
+ * A second channel rather than a second use of the first: a collection goes to
+ * the importer, which expands it, and a list is run as it is. It never passes
+ * through the panel's text box, whose 20-link cap dropped the sent links
+ * whenever older ones were still sitting in it.
  *
- * Every press is a new request, even with the same list. Dropping a repeat
- * left a dead button: the panel had been scrolled away, or its run had ended,
- * and pressing again did nothing. `mergeLinks` is what keeps a repeat from
- * doubling the list instead.
+ * Every press is a new request, even with the same list; `linksToRun` is what
+ * keeps a repeat from downloading a file twice.
  */
 export function requestBatchLinks(urls: readonly string[]): void {
-  const text = urls.join('\n')
-  if (!text) return
+  if (urls.length === 0) return
   lastRequestId += 1
-  pendingLinks = { id: lastRequestId, text }
+  pendingLinks = { id: lastRequestId, urls: [...urls] }
   for (const listener of linkListeners) listener()
 }
 
+let takenId = 0
+
 /**
- * The queue's well after sent links are added: after what is already there,
- * never replacing it, and without repeating a link it already holds.
+ * Claim a request, once. Kept here rather than in the panel because the panel
+ * unmounts when the visitor changes page, and a fresh one would otherwise run
+ * the last request again.
  */
-export function mergeLinks(current: string, incoming: string): string {
-  const held = new Set(current.split('\n').map((line) => line.trim()))
-  const fresh = incoming.split('\n').filter((line) => line && !held.has(line))
-  if (fresh.length === 0) return current.trim() ? current : incoming
-  return current.trim() ? [current.trimEnd(), ...fresh].join('\n') : fresh.join('\n')
+export function takeBatchLinks(request: BatchLinksRequest): boolean {
+  if (request.id <= takenId) return false
+  takenId = request.id
+  return true
+}
+
+/** The requested links that are not already being worked on. */
+export function linksToRun(requested: readonly string[], busy: ReadonlySet<string>): string[] {
+  return [...new Set(requested)].filter((url) => !busy.has(url))
+}
+
+/** The text box once this link's file is saved: what is left to do. */
+export function withoutLink(text: string, url: string): string {
+  const links = text.split(/[\s,]+/).filter(Boolean)
+  return links.includes(url) ? links.filter((link) => link !== url).join('\n') : text
 }
 
 export function usePendingBatchLinks(): BatchLinksRequest | null {
