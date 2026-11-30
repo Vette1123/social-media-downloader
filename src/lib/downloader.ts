@@ -1295,6 +1295,8 @@ const TWEET_VERDICTS = new Set([TWEET_NOT_FOUND, TWEET_PROTECTED, TWEET_HAS_NO_M
 
 /** Link shorteners and share redirectors: no media of their own, only a hop. */
 const SHORT_LINK_HOSTS = [
+  "on.soundcloud.com",
+  "snd.sc",
   "b23.tv",
   "share.google",
   "t.co",
@@ -1352,6 +1354,16 @@ const TIKTOK_PREVIEW_CONTROL =
 /** A live post's preview page carries its author in the title; a gone one does not. */
 export function tiktokPreviewIsLive(html: unknown): boolean {
   return typeof html === "string" && /<title>\s*TikTok\s*·/i.test(html);
+}
+
+/** The post an X link names. `/i/status/` and `/i/web/status/` carry no author; the id is enough. */
+export function tweetPath(
+  url: string,
+): { username: string; tweetId: string } | null {
+  const match = url.match(
+    /(?:twitter|x)\.com\/(i(?=\/web\/)|[^/]+)(?:\/web)?\/status\/(\d+)/,
+  );
+  return match ? { username: match[1], tweetId: match[2] } : null;
 }
 
 export function isShortLink(url: string): boolean {
@@ -3970,9 +3982,9 @@ export class Downloader {
   // Twitter/X: use vxtwitter API (open source, no auth required)
   private async tryVxTwitterMethod(url: string): Promise<VideoData | null> {
     // Extract username and tweet ID from URL
-    const match = url.match(/(?:twitter|x)\.com\/([^/]+)\/status\/(\d+)/);
-    if (!match) throw new Error("Could not parse Twitter URL");
-    const [, username, tweetId] = match;
+    const post = tweetPath(url);
+    if (!post) throw new Error("Could not parse Twitter URL");
+    const { username, tweetId } = post;
 
     const response = await http.get(
       `https://api.vxtwitter.com/${username}/status/${tweetId}`,
@@ -4044,9 +4056,9 @@ export class Downloader {
 
   // Twitter/X second opinion: FxTwitter's API, same post, different host.
   private async tryFxTwitterMethod(url: string): Promise<VideoData | null> {
-    const match = url.match(/(?:twitter|x)\.com\/([^/]+)\/status\/(\d+)/);
-    if (!match) throw new Error("Could not parse Twitter URL");
-    const [, username, tweetId] = match;
+    const post = tweetPath(url);
+    if (!post) throw new Error("Could not parse Twitter URL");
+    const { username, tweetId } = post;
 
     const response = await http.get(
       `https://api.fxtwitter.com/${username}/status/${tweetId}`,
