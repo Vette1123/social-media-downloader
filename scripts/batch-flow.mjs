@@ -35,6 +35,9 @@ const BROKEN = LINKS[2]
 const PHOTO = LINKS[5]
 const SLOW = LINKS[7]
 const SINGLE = 'https://x.com/creator/status/1850000000000000099'
+const GONE = [91, 92].map((n) => `https://x.com/creator/status/18500000000000000${n}`)
+// The longest reason a row has been seen to carry.
+const GONE_REASON = 'Could not download this dailymotion content. The post may be private, region-locked, unavailable, or not supported by our extractor.'
 const idOf = (url) => url.slice(-2)
 let brokenNow = true
 
@@ -68,7 +71,9 @@ async function stub(req, res) {
   if (url.pathname === '/api/download') {
     let body = ''
     for await (const chunk of req) body += chunk
-    json(answer(JSON.parse(body).url))
+    const link = JSON.parse(body).url
+    if (GONE.includes(link)) json({ success: false, error: GONE_REASON }, 422)
+    else json(answer(link))
     return true
   }
   if (url.pathname === '/api/image') {
@@ -217,6 +222,21 @@ try {
   check('Arabic at 320px renders RTL with no sideways scroll', await ev(`document.documentElement.dir === 'rtl' && document.documentElement.scrollWidth <= innerWidth`), 320)
   await wait(SLOW_MS)
   for (const f of files()) rmSync(join(downloads, f), { force: true })
+
+  // A failed row says why, in full, without leaving its card.
+  for (const width of [1100, 320]) {
+    await ev(`localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(history.slice(0, 2).map((row, i) => ({ ...row, url: GONE[i] }))))}); sessionStorage.clear()`)
+    await cdp.send('Target.closeTarget', { targetId })
+    await openPage(width, '')
+    await until('the Recent button', () => press('Download them all'))
+    const reasons = `[...document.querySelectorAll('li > span')].filter(e => e.textContent.startsWith('Could not download'))`
+    await until('the failed rows', async () => (await ev(`${reasons}.length`)) === 2)
+    if (SHOTS) {
+      await wait(800)
+      await shot(`failed-${width}`)
+    }
+    check(`a failure reason stays inside its row at ${width}`, await ev(`${reasons}.every(e => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return a.right <= b.right && a.left >= b.left })`), width)
+  }
 
   // The single card: Background ticks the row, and the file outlives the tab.
   for (const width of [1100, 360, 320]) {

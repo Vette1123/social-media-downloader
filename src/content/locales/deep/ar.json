@@ -242,6 +242,7 @@
   "Could not save": "تعذّر الحفظ",
   "Saved": "تم الحفظ",
   "Download them all": "تنزيل الكل",
+  "Your browser is asking about a file. Answer it to continue.": "متصفحك يسألك عن ملف. أجب لمتابعة الحفظ.",
   "Check your browser’s downloads.": "تحقق من تنزيلات المتصفح.",
   "Videos go to your browser’s downloads and keep going if you close the app. If the browser asks, allow multiple downloads. Photos save as one ZIP.": "تنتقل مقاطع الفيديو إلى تنزيلات المتصفح وتستمر حتى لو أغلقت التطبيق. إذا سألك المتصفح، فاسمح بتنزيل عدة ملفات. تُحفظ الصور في ملف ZIP واحد.",
   "Audio tracks save as one ZIP when the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.": "تُحفظ المقاطع الصوتية في ملف ZIP واحد عند انتهاء القائمة. الرابط الذي لا يحتوي على ما يمكن تنزيله (مثل المقاطع المخصصة للتشغيل فقط) يُوضَّح كذلك ولا يُعدّ فشلًا."

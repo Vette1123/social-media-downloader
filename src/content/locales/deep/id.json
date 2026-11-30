@@ -242,6 +242,7 @@
   "Could not save": "Gagal menyimpan",
   "Saved": "Tersimpan",
   "Download them all": "Unduh semuanya",
+  "Your browser is asking about a file. Answer it to continue.": "Browser Anda menanyakan sebuah file. Jawab untuk melanjutkan.",
   "Check your browser’s downloads.": "Cek unduhan browser Anda.",
   "Videos go to your browser’s downloads and keep going if you close the app. If the browser asks, allow multiple downloads. Photos save as one ZIP.": "Video masuk ke unduhan browser dan tetap berjalan saat aplikasi ditutup. Jika browser bertanya, izinkan beberapa unduhan. Foto disimpan dalam satu ZIP.",
   "Audio tracks save as one ZIP when the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.": "Trek audio disimpan dalam satu ZIP saat antrean selesai. Tautan tanpa media yang bisa diunduh (misalnya hanya bisa diputar) ditandai begitu, bukan sebagai kegagalan."

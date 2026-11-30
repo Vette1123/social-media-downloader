@@ -32,6 +32,8 @@ export interface HistoryEntry {
    * saved".
    */
   savedAt?: number
+  /** The post plays but has no file to give, so it never counts as left to save. */
+  viewOnly?: boolean
 }
 
 const KEY = 'smd:history:v1'
@@ -84,7 +86,11 @@ export function addHistory(entry: HistoryEntry): HistoryEntry[] {
   // first, and a file can be handed to the browser before that finishes.
   const savedAt = entry.savedAt ?? previous?.savedAt ?? savedBeforeRow.get(entry.url)
   savedBeforeRow.delete(entry.url)
-  const merged = savedAt ? { ...entry, savedAt } : entry
+  const merged = {
+    ...entry,
+    ...(savedAt ? { savedAt } : {}),
+    ...(previous?.viewOnly ? { viewOnly: true } : {}),
+  }
   const existing = current.filter((e) => e.url !== entry.url)
   const next = [merged, ...existing].slice(0, MAX)
   try {
@@ -131,6 +137,25 @@ export function markSaved(url: string, at: number): HistoryEntry[] {
   }
   commit(next)
   return next
+}
+
+/** Whether a row still has a file waiting to be saved. */
+export function isLeftToSave(entry: HistoryEntry): boolean {
+  return !entry.savedAt && !entry.viewOnly
+}
+
+/** Record that a link resolved to something with no file behind it. */
+export function markViewOnly(url: string): void {
+  if (!canUseLocalStorage()) return
+  const next = loadHistory().map((entry) =>
+    entry.url === url ? { ...entry, viewOnly: true } : entry,
+  )
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(next))
+  } catch {
+    // best-effort, as everywhere else here.
+  }
+  commit(next)
 }
 
 /** Take back a mark whose file turned out not to have been saved. */

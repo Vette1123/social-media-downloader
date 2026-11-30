@@ -145,6 +145,7 @@ import {
   getHistorySnapshot,
   getHistoryServerSnapshot,
   importHistory,
+  isLeftToSave,
   markSaved,
   unmarkSaved,
   removeHistory,
@@ -2835,7 +2836,7 @@ export function DownloaderApp() {
    */
   /** Recent rows that were resolved but never downloaded, newest first. */
   const unsavedLinks = useMemo(
-    () => history.filter((entry) => !entry.savedAt).map((entry) => entry.url),
+    () => history.filter(isLeftToSave).map((entry) => entry.url),
     [history],
   )
 

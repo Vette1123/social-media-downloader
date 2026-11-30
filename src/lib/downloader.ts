@@ -1356,6 +1356,14 @@ export function tiktokPreviewIsLive(html: unknown): boolean {
   return typeof html === "string" && /<title>\s*TikTok\s*·/i.test(html);
 }
 
+/** A public page's reel, live on 2026-11-30. If it goes, the verdict goes quiet. */
+const FACEBOOK_REEL_CONTROL = "https://www.facebook.com/reel/1536569814605331/";
+
+/** A live reel names itself to the link crawler; a gone or private one does not. */
+export function facebookReelIsLive(html: unknown): boolean {
+  return typeof html === "string" && html.includes('property="og:title"');
+}
+
 /** The post an X link names. `/i/status/` and `/i/web/status/` carry no author; the id is enough. */
 export function tweetPath(
   url: string,
@@ -1942,7 +1950,7 @@ export class Downloader {
         throw new EmptyPost(TELEGRAM_PRIVATE_CHANNEL);
       });
     }
-    methods.push(() => this.tryCobaltInstances(url));
+    methods.push(() => this.tryStreamingCobalt(url));
     // Last resort, and the only extractor that runs with nothing configured.
     // Cobalt's public instance serves a fixed platform list, so before this a
     // `generic` link had no path at all unless the operator had stood up a
@@ -2887,6 +2895,8 @@ export class Downloader {
       }
     }
 
+    if (await this.facebookReelGone(resolvedUrl)) throw new Error(FACEBOOK_SHARE_WALLED);
+
     throw landedFailure(
       "Could not download this Facebook video. The post may be private, age-restricted, or unavailable.",
       url,
@@ -3429,6 +3439,25 @@ export class Downloader {
    * bytes are not the media that was asked for, and holding them as a fallback
    * is how the JPEG shipped.
    */
+  /**
+   * Cobalt's answer, kept only when the file behind it has bytes. Its tunnel is
+   * a promise: a Dailymotion one answered 200 with Content-Length 0, and that
+   * empty file was saved and counted as a download (2026-11-30).
+   */
+  private async tryStreamingCobalt(url: string): Promise<VideoData | null> {
+    const result = await this.tryCobaltInstances(url);
+    const stream = result?.downloadUrl || result?.musicUrl;
+    // Only a tunnel: a plain CDN link that refuses us may still serve the visitor.
+    if (!result?.tunnel || !stream || result.isPhotoCarousel) return result;
+    const probe = await this.probeStream(
+      stream,
+      result.downloadUrl ? { expect: "video" } : undefined,
+    );
+    if (probe.verdict !== "ok") return null;
+    result.sizeBytes ??= probe.sizeBytes;
+    return result;
+  }
+
   private async probeStream(
     url: string,
     opts?: { rejectHtml?: boolean; expect?: "video"; pageReferer?: string },
@@ -3601,6 +3630,21 @@ export class Downloader {
     // A link that names no post (a short code that would not expand) has no
     // preview of its own to judge.
     if (!/tiktok\.com\/@[^/]+\/(?:video|photo)\/\d+/i.test(url)) return false;
+    return this.previewGone(url, TIKTOK_PREVIEW_CONTROL, tiktokPreviewIsLive);
+  }
+
+  /** The same verdict for a Facebook reel, the one shape it was measured on. */
+  private async facebookReelGone(url: string): Promise<boolean> {
+    if (!/facebook\.com\/reel\/\d+/i.test(url)) return false;
+    return this.previewGone(url, FACEBOOK_REEL_CONTROL, facebookReelIsLive);
+  }
+
+  /** The link crawler's page is empty for this post WHILE the control's is not. */
+  private async previewGone(
+    url: string,
+    controlUrl: string,
+    isLive: (html: unknown) => boolean,
+  ): Promise<boolean> {
     const preview = async (target: string): Promise<boolean | null> => {
       try {
         const response = await http.get(target, {
@@ -3610,14 +3654,14 @@ export class Downloader {
           },
           timeout: 4000,
         });
-        return tiktokPreviewIsLive(response.data);
+        return isLive(response.data);
       } catch {
         return null;
       }
     };
     const [target, control] = await Promise.all([
       preview(url),
-      preview(TIKTOK_PREVIEW_CONTROL),
+      preview(controlUrl),
     ]);
     return target === false && control === true;
   }

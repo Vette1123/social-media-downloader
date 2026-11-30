@@ -46,9 +46,9 @@ import {
 import { CheckIcon, SpinnerIcon } from '@/components/icons'
 import { batchSaveSources } from '@/lib/batchSave'
 import { linksToRun, takeBatchLinks, withoutLink } from '@/lib/batchHandoff'
-import { startBrowserDownload } from '@/lib/browserDownload'
+import { promptWatch, startBrowserDownload } from '@/lib/browserDownload'
 import { useIsIOSLike } from '@/lib/clientEnv'
-import { markSaved, unmarkSaved } from '@/lib/history'
+import { markSaved, markViewOnly, unmarkSaved } from '@/lib/history'
 
 /**
  * Pro's headline feature: paste up to MAX_BATCH_URLS links and resolve them as
@@ -92,6 +92,8 @@ async function saveVideoResult(
     canHandOff: boolean
     signal?: AbortSignal
     onLateFail: () => void
+    /** The browser may be asking the visitor something; resolves once it is not. */
+    promptSettled: () => Promise<void>
   },
 ): Promise<boolean> {
   const meta = result.metadata
@@ -109,6 +111,7 @@ async function saveVideoResult(
       startBrowserDownload(sources.handoff, options.onLateFail)
       transfer.completed({ delivery: 'background' })
       await new Promise((resume) => setTimeout(resume, HANDOFF_GAP_MS))
+      await options.promptSettled()
       return true
     }
     if (sources.fetch.length === 0) throw new Error('No download link')
@@ -394,6 +397,16 @@ export function BatchPanel() {
     [setSave],
   )
 
+  const promptRef = useRef<ReturnType<typeof promptWatch> | null>(null)
+  const promptSettled = useCallback(async (signal?: AbortSignal) => {
+    let asked = false
+    await promptRef.current?.settled(() => {
+      asked = true
+      setNote(d('Your browser is asking about a file. Answer it to continue.'))
+    }, signal)
+    if (asked) setNote('')
+  }, [])
+
   const queueVideoSave = useCallback(
     (item: BatchItem, signal: AbortSignal | undefined) => {
       const { result, url } = item
@@ -408,6 +421,7 @@ export function BatchPanel() {
             template: templateRef.current,
             canHandOff,
             signal,
+            promptSettled: () => promptSettled(signal),
             onLateFail: () => {
               unmarkSaved(url, at)
               setSave(url, 'failed')
@@ -419,7 +433,7 @@ export function BatchPanel() {
         setSavingCount((n) => n - 1)
       })
     },
-    [canHandOff, noteSaved, setSave],
+    [canHandOff, noteSaved, promptSettled, setSave],
   )
 
   const publish = useCallback(
@@ -437,6 +451,7 @@ export function BatchPanel() {
         if (justDone && categorizeResult(item.result) === 'video') {
           queueVideoSave(item, abortRef.current?.signal)
         }
+        if (justDone && categorizeResult(item.result) === 'none') markViewOnly(item.url)
       }
     },
     [queueVideoSave],
@@ -511,6 +526,7 @@ export function BatchPanel() {
       setNote('')
       setIsRunning(true)
       runStartedAtRef.current = Date.now()
+      promptRef.current = promptWatch()
       if (!options.keepRows) {
         settledRef.current = new Map()
         savesRef.current = {}
@@ -550,6 +566,8 @@ export function BatchPanel() {
           )
           // The files, not just the links: the run is over when they are out.
           await saveChainRef.current
+          // A slow file raises the prompt late, after its row was passed.
+          await promptSettled(controller.signal)
           if (!controller.signal.aborted) {
             await saveZip(
               itemsRef.current.filter(
@@ -579,7 +597,7 @@ export function BatchPanel() {
         abortRef.current = null
       }
     },
-    [canHandOff, format, lanes, proToken, publish, reportBatchEnd, saveZip, setSave, summarizeRun],
+    [canHandOff, format, lanes, proToken, promptSettled, publish, reportBatchEnd, saveZip, setSave, summarizeRun],
   )
 
   const handleStart = useCallback(
@@ -925,7 +943,7 @@ export function BatchPanel() {
           {items.map((item) => (
             <li
               key={item.url}
-              className='animate-section-in flex min-h-12 items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs sm:min-h-0'
+              className='animate-section-in flex min-h-12 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs sm:min-h-0'
             >
               <StatusIcon item={item} save={saves[item.url]} />
               {/* Once a link resolves, the row reads as content (its title),
@@ -937,7 +955,12 @@ export function BatchPanel() {
               >
                 {item.result?.metadata?.title || item.url}
               </span>
-              <span className={`shrink-0 font-medium ${rowStatusColorClass(item, saves[item.url])}`}>
+              {/* A failure is a sentence: it takes its own line under the title. */}
+              <span
+                className={`font-medium ${
+                  item.status === 'failed' && !isCancelled(item) ? 'basis-full ps-[22px]' : 'shrink-0'
+                } ${rowStatusColorClass(item, saves[item.url])}`}
+              >
                 {rowStatusText(item, saves[item.url])}
               </span>
             </li>

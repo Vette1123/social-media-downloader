@@ -54,3 +54,14 @@ describe('the saved mark', () => {
     expect(h.getHistorySnapshot()[0].savedAt).toBe(7)
   })
 })
+
+describe('a link with no file to save', () => {
+  it('stops counting as left to save, even when looked up again', async () => {
+    const h = await import('./history')
+    h.addHistory(row(URL_A))
+    expect(h.loadHistory().filter(h.isLeftToSave)).toHaveLength(1)
+    h.markViewOnly(URL_A)
+    h.addHistory(row(URL_A))
+    expect(h.loadHistory().filter(h.isLeftToSave)).toHaveLength(0)
+  })
+})

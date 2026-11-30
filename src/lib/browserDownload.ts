@@ -33,3 +33,42 @@ export function startBrowserDownload(url: string, onFail?: () => void): void {
   document.body.appendChild(frame)
   setTimeout(() => frame.remove(), FRAME_LIFETIME_MS)
 }
+
+/** The longest a prompt is waited for; a forgotten one must not hold a run. */
+const PROMPT_WAIT_MS = 60_000
+/** A phone has no other window to be working in, so there it is a real prompt. */
+const PROMPT_WAIT_TOUCH_MS = 10 * 60_000
+
+function promptWaitMs(): number {
+  const touch = window.matchMedia?.('(pointer: coarse)').matches
+  return touch ? PROMPT_WAIT_TOUCH_MS : PROMPT_WAIT_MS
+}
+
+const PROMPT_POLL_MS = 250
+
+/**
+ * Watches for the browser's own "download multiple files?" prompt, which holds
+ * every later file until it is answered. No API reports it, but on Android it
+ * takes the page's focus while leaving the page visible. Someone working in
+ * another window looks the same, so one wait that times out ends the watching.
+ */
+export function promptWatch(
+  doc: Pick<Document, 'hasFocus' | 'visibilityState'> = document,
+  waitMs = promptWaitMs(),
+) {
+  let watching = doc.hasFocus()
+  const pending = () => watching && doc.visibilityState === 'visible' && !doc.hasFocus()
+  return {
+    /** Resolves once the prompt is gone. `onAsk` runs if there was one. */
+    async settled(onAsk: () => void, signal?: AbortSignal): Promise<void> {
+      if (!pending()) return
+      onAsk()
+      const giveUpAt = Date.now() + waitMs
+      // Focus alone ends it: a screen that went off is not an answer.
+      while (watching && !doc.hasFocus() && !signal?.aborted) {
+        if (Date.now() >= giveUpAt) watching = false
+        await new Promise((resume) => setTimeout(resume, PROMPT_POLL_MS))
+      }
+    },
+  }
+}

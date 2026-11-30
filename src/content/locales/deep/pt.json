@@ -242,6 +242,7 @@
   "Could not save": "Não foi possível salvar",
   "Saved": "Salvo",
   "Download them all": "Baixar todos",
+  "Your browser is asking about a file. Answer it to continue.": "Seu navegador pergunta sobre um arquivo. Responda para continuar.",
   "Check your browser’s downloads.": "Confira os downloads do navegador.",
   "Videos go to your browser’s downloads and keep going if you close the app. If the browser asks, allow multiple downloads. Photos save as one ZIP.": "Os vídeos vão para os downloads do navegador e continuam mesmo se você fechar o app. Se o navegador perguntar, permita vários downloads. As fotos são salvas em um ZIP.",
   "Audio tracks save as one ZIP when the queue is done. A link with nothing downloadable (e.g. a playable-only embed) is marked as such, not as a failure.": "As faixas de áudio são salvas em um ZIP quando a fila termina. Um link sem nada para baixar (por exemplo, só reproduzível) é marcado assim, não como falha."
