@@ -16,6 +16,12 @@ a gone one, judged against a known-good control.
 - A phone rerun tested the previous build: wrangler dev kept serving the old assets after
   cf:build. Read the served chunk before believing a device run.
 
+- Desktop was reported as verified for the prompt from a run under the browser debugger, where
+  focus is always true. That run had ticked rows with one file on disk, and the missing files were
+  blamed on a Save As window that nothing showed. `pnpm batch:desktop` runs without a debugger.
+- Known limit it exposed: if the window is covered or the tab is switched when the prompt appears,
+  the page is hidden, the wait is skipped and rows are ticked early.
+
 ## What worked
 - `pnpm batch:phone`: real Worker, real files, `adb reverse`, every file logged complete or CUT.
 - A fresh `*.localhost` origin gets a fresh permission prompt.
