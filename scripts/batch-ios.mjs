@@ -141,9 +141,17 @@ await press('Save all (8)')
 const opened = Boolean(await sheetOpen())
 shot('2-sheet')
 // Outside the sheet: what closing it is.
-console.log('outside', device('click', '200', '150').slice(0, 80))
-await wait(4000)
-const afterClose = { ...page, sheet: device('snapshot', '-i').includes('"Save to Files"') }
+// A tap while it still slides is ignored, so let it settle and look again.
+const afterClose = { sheet: true }
+for (let i = 0; i < 3 && afterClose.sheet; i++) {
+  await wait(8000)
+  console.log('outside', device('click', '200', '150').slice(0, 80))
+  await wait(4000)
+  const seen = device('snapshot', '-i')
+  // Only the page itself on screen proves it closed; a failed snapshot does not.
+  Object.assign(afterClose, { saved: page.saved, sheet: seen.includes('"Save to Files"') || !seen.includes('"Save all (8)"') })
+}
+console.log('after closing', JSON.stringify(afterClose))
 shot('3-closed')
 await press('Save all (8)')
 const sheet = await sheetOpen()
