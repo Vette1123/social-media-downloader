@@ -49,6 +49,9 @@ export type TKey =
   | 'preparingDownload'
   | 'cancelDownload'
   | 'downloadCanceled'
+  | 'keepInBackground'
+  | 'keepInBackgroundHint'
+  | 'msgBackgrounded'
   | 'progressLine'
   | 'preparingShort'
   | 'savedShort'
@@ -175,6 +178,9 @@ const en: Record<TKey, string> = {
   preparingDownload: 'Preparing your download…',
   cancelDownload: 'Cancel',
   downloadCanceled: 'Download canceled.',
+  keepInBackground: 'Background',
+  keepInBackgroundHint: 'Move this download to your browser’s downloads, so it keeps going if you close the app',
+  msgBackgrounded: 'Moved to your browser’s downloads. You can close the app.',
   progressLine: 'Downloading… {pct}%',
   preparingShort: 'Preparing…',
   savedShort: 'Saved',

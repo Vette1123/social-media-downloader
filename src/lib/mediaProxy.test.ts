@@ -170,3 +170,61 @@ describe.each([
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })
+
+/**
+ * `dl=<name>` turns the proxy's answer into a saved file. Without it a hidden
+ * iframe handed a proxy URL plays the clip where nobody can see it, and the
+ * page says "download started" about a file that never reaches the disk.
+ */
+describe.each([
+  ['audio', handleAudioProxy, 'mp3'],
+  ['video', handleVideoProxy, 'mp4'],
+])('%s proxy asked for a saved file', (_name, handler, ext) => {
+  const get = (query: string) =>
+    handler(new Request(`https://x.space/api/x?url=${encodeURIComponent('https://cdn.test/f')}${query}`))
+  const disposition = async (query: string) =>
+    (await get(query)).headers.get('Content-Disposition') ?? ''
+
+  it('stays inline without dl, so in-page playback is unchanged', async () => {
+    upstream(200)
+    expect(await disposition('')).toMatch(/^inline; filename="social-/)
+  })
+
+  it('answers as an attachment under the name it was given', async () => {
+    upstream(200)
+    expect(await disposition(`&dl=${encodeURIComponent(`My clip.${ext}`)}`)).toBe(
+      `attachment; filename="My clip.${ext}"; filename*=UTF-8''My%20clip.${ext}`,
+    )
+  })
+
+  it('carries a non-Latin title in filename* and keeps the plain one ASCII', async () => {
+    upstream(200)
+    const value = await disposition(`&dl=${encodeURIComponent(`مقطع.${ext}`)}`)
+    expect(value).toContain(`filename="____.${ext}"`)
+    expect(value).toContain(`filename*=UTF-8''${encodeURIComponent('مقطع')}.${ext}`)
+  })
+
+  it('cannot be used to break out of the header or the folder', async () => {
+    upstream(200)
+    const value = await disposition(`&dl=${encodeURIComponent(`..\\a"/b\r\nX-Evil: 1.${ext}`)}`)
+    expect(value).toBe(
+      `attachment; filename="abX-Evil 1.${ext}"; filename*=UTF-8''abX-Evil%201.${ext}`,
+    )
+  })
+
+  it('falls back to its own name when dl is empty', async () => {
+    upstream(200)
+    expect(await disposition('&dl=')).toMatch(/^attachment; filename="social-/)
+  })
+})
+
+it('a picture is never saved under the video name it was asked for', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('bytes', { headers: { 'content-type': 'image/jpeg' } })),
+  )
+  const response = await handleVideoProxy(
+    new Request(`https://x.space/api/video?url=${encodeURIComponent('https://cdn.test/f')}&dl=clip.mp4`),
+  )
+  expect(response.headers.get('Content-Disposition')).toMatch(/^attachment; filename="social-image-.*\.jpe?g"/)
+})

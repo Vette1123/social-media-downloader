@@ -98,12 +98,15 @@ export function TransferStatus({
   busy,
   pct,
   onCancel,
+  onBackground,
   note,
   idleAction,
 }: {
   busy: boolean
   pct: number | null
   onCancel: () => void
+  /** Hand the transfer to the browser's download manager, when it can be. */
+  onBackground?: () => void
   /**
    * How the last transfer ended ("Video saved", "Download canceled"). Shown
    * here, at the button that caused it, instead of in a banner above the
@@ -153,13 +156,27 @@ export function TransferStatus({
         </span>
         {/* Cancel owns the transfer: for a long file stopping is the
             second-most-likely action, and pressing Download again undoes it. */}
-        <button
-          type='button'
-          onClick={onCancel}
-          className='btn-press flex-shrink-0 rounded-lg px-2.5 py-1 font-semibold text-white/60 transition-colors hover:bg-white/10 hover:text-white'
-        >
-          {t('cancelDownload')}
-        </button>
+        <span className='flex flex-shrink-0 items-center gap-1'>
+          {/* Only offered when the browser's download manager can take the
+              file over without losing anything the page would have added. */}
+          {onBackground && (
+            <button
+              type='button'
+              onClick={onBackground}
+              title={t('keepInBackgroundHint')}
+              className='btn-press whitespace-nowrap rounded-lg px-2.5 py-1 font-semibold text-white/60 transition-colors hover:bg-white/10 hover:text-white'
+            >
+              {t('keepInBackground')}
+            </button>
+          )}
+          <button
+            type='button'
+            onClick={onCancel}
+            className='btn-press whitespace-nowrap rounded-lg px-2.5 py-1 font-semibold text-white/60 transition-colors hover:bg-white/10 hover:text-white'
+          >
+            {t('cancelDownload')}
+          </button>
+        </span>
       </div>
     </div>
   )

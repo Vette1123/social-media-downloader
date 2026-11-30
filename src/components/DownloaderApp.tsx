@@ -121,7 +121,12 @@ import {
 import { resolve } from '@/lib/resolve'
 import { resolveTikTokInBrowser } from '@/lib/tikwmClient'
 import { wantsTikwmFallback } from '@/lib/tunnelFallback'
-import { reportProgress } from '@/lib/downloadProgress'
+import {
+  getProgressSnapshot,
+  reportProgress,
+  worthHandingOff,
+} from '@/lib/downloadProgress'
+import { handoffUrl } from '@/lib/directSave'
 import { TransferButton, TransferStatus } from '@/components/TransferProgress'
 import {
   useAudioTags,
@@ -481,9 +486,12 @@ function downloadManagerUrl(
   directUrl: string,
   isAttachment: boolean | undefined,
   proxiedUrl: string,
+  filename: string,
 ): string | null {
   if (isAttachment) return directUrl
-  if (outcome === 'too-big' && proxiedUrl) return proxiedUrl
+  // In its saving form: the bare proxy URL answers inline, and a hidden
+  // iframe handed that plays the clip unseen instead of downloading it.
+  if (outcome === 'too-big') return handoffUrl({ proxied: proxiedUrl }, filename)
   return null
 }
 
@@ -1859,6 +1867,72 @@ export function DownloaderApp() {
     cancelRef.current?.abort()
   }, [])
 
+  /**
+   * Moving a running download out of the page.
+   *
+   * An in-page transfer lives in this tab's memory, so closing the tab, the
+   * window or the installed app loses it. The browser's own download manager
+   * does not have that problem: it streams to disk and keeps going. The page
+   * path stays the default because it is the better one while the page is
+   * open (a real progress bar, our filename, MP3 tags, the share sheet); this
+   * is the way out for somebody who wants to leave before it finishes.
+   *
+   * `handoffRef` marks an abort as a handoff rather than a cancel. The
+   * transfer that owns the controller reads it where it would otherwise
+   * report "canceled", because only it knows which source it is on.
+   */
+  const handoffRef = useRef<'button' | 'hidden' | null>(null)
+  const [canBackground, setCanBackground] = useState(false)
+
+  /** Every transfer starts here: a fresh controller, and whether this one
+   *  can be moved to the download manager without losing anything. */
+  const beginTransfer = (backgroundable: boolean): AbortController => {
+    const controller = new AbortController()
+    cancelRef.current = controller
+    handoffRef.current = null
+    setCanBackground(backgroundable)
+    return controller
+  }
+
+  const moveToBackground = useCallback((via: 'button' | 'hidden') => {
+    if (!cancelRef.current || cancelRef.current.signal.aborted) return
+    handoffRef.current = via
+    cancelRef.current.abort()
+  }, [])
+
+  // iOS has no download manager a page can hand a file to: a navigation to an
+  // attachment there opens a preview or a prompt that a backgrounded page
+  // never gets answered. It keeps the in-page path, unchanged.
+  const canHandOff = !isIOS
+
+  const mediaBusy = state.downloading || state.downloadingAudio
+  const anyTransferBusy = mediaBusy || state.downloadingImages
+
+  // A phone that leaves the app mid-download: the page may be frozen, or
+  // swiped away, with no later moment to act in. Going hidden is the last
+  // one, so the transfer is handed over there — unless it is about to finish
+  // by itself, which would only throw away what the page adds. Desktop tabs
+  // keep running in the background, so they are left alone.
+  useEffect(() => {
+    if (!canBackground || !mediaBusy || finePointer) return
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden') return
+      if (worthHandingOff(getProgressSnapshot(), nowMs())) moveToBackground('hidden')
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [canBackground, mediaBusy, finePointer, moveToBackground])
+
+  // Closing the tab or window mid-transfer loses the bytes read so far. The
+  // browser's own "leave site?" prompt is the only thing a page can put in
+  // front of that, and it is only armed while something is actually running.
+  useEffect(() => {
+    if (!anyTransferBusy) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [anyTransferBusy])
+
   useEffect(() => {
     const message = state.message
     if (!finePointer) return
@@ -2023,6 +2097,30 @@ export function DownloaderApp() {
     if (outcome === 'failed') noteShareFailed()
   }
 
+  /**
+   * Finish a transfer that was moved out of the page, if this abort was one.
+   * False means it was an ordinary cancel and the caller reports that.
+   */
+  const handedOff = (
+    url: string | null,
+    transfer: { completed(extra?: { delivery?: string }): void },
+    busyFlag: 'SET_DOWNLOADING' | 'SET_DOWNLOADING_AUDIO',
+  ): boolean => {
+    const via = handoffRef.current
+    handoffRef.current = null
+    if (!via || !url) return false
+    triggerDirectDownload(url, '')
+    transfer.completed({ delivery: 'background' })
+    trackFeatureUsed('background_download', { action: via })
+    dispatch({ type: busyFlag, payload: false })
+    dispatch({ type: 'SET_PROGRESS', payload: null })
+    dispatch({
+      type: 'SET_MESSAGE',
+      payload: { kind: 'info', text: t('msgBackgrounded') },
+    })
+    return true
+  }
+
   /** What is on the result card, as the download events record it. */
   const content = () => contentProps(state.videoMetadata, state.originalUrl)
 
@@ -2041,8 +2139,6 @@ export function DownloaderApp() {
         type: 'SET_MESSAGE',
         payload: { kind: 'info', text: t('downloadCanceled') },
       })
-    cancelRef.current = new AbortController()
-    const transfer = beginDownload('video', content())
     // Where the bytes come from. A TikTok tunnel that fails swaps all three for
     // tikwm's answer, so the handoff and the proxy retry below never go back to
     // the dead tunnel.
@@ -2051,10 +2147,15 @@ export function DownloaderApp() {
       isAttachment: state.videoMetadata?.directIsAttachment,
       proxied: state.downloadUrl,
     }
+    const signal = beginTransfer(
+      canHandOff && handoffUrl(source, nameFile('mp4')) !== null,
+    ).signal
+    const transfer = beginDownload('video', content())
+    const backgrounded = () =>
+      handedOff(handoffUrl(source, nameFile('mp4')), transfer, 'SET_DOWNLOADING')
     let delivery = 'direct'
     if (direct) {
       const filename = nameFile('mp4')
-      const signal = cancelRef.current.signal
       const onProgress = (p: number | null) => dispatch({ type: 'SET_PROGRESS', payload: p })
       // The direct path reported no size, so its speed could not be measured
       // (2026-11-19 TikTok audit). The saved blob says it.
@@ -2080,6 +2181,7 @@ export function DownloaderApp() {
         }
       }
       if (cancelled()) {
+        if (backgrounded()) return true
         // A cancel is not a failure — falling through would hand the browser
         // the very file the visitor just told us to stop, or restart the whole
         // transfer through the proxy.
@@ -2105,6 +2207,7 @@ export function DownloaderApp() {
         source.direct,
         source.isAttachment,
         source.proxied,
+        filename,
       )
       if (handoff) {
         // The browser's own downloader streams to disk instead of holding the
@@ -2130,11 +2233,7 @@ export function DownloaderApp() {
     dispatch({ type: 'SET_PROGRESS', payload: 0 })
 
     try {
-      const blob = await fetchFreshMediaBlob(
-        source.proxied,
-        'video',
-        cancelRef.current.signal,
-      )
+      const blob = await fetchFreshMediaBlob(source.proxied, 'video', signal)
       await deliver(blob, nameFile('mp4'))
       transfer.completed({ size_bytes: blob.size, delivery: 'proxy' })
 
@@ -2147,6 +2246,7 @@ export function DownloaderApp() {
     } catch (error) {
       console.error('Download failed:', error)
       if (isAbortError(error)) {
+        if (backgrounded()) return true
         transfer.canceled()
         canceledNote()
       } else {
@@ -2168,7 +2268,7 @@ export function DownloaderApp() {
     const rawMusicUrl = state.videoMetadata?.rawMusicUrl
     if (!images || images.length === 0) return
 
-    cancelRef.current = new AbortController()
+    cancelRef.current = beginTransfer(false)
     const transfer = beginDownload('slideshow', content())
     dispatch({ type: 'SET_DOWNLOADING', payload: true })
     dispatch({
@@ -2247,8 +2347,19 @@ export function DownloaderApp() {
         type: 'SET_MESSAGE',
         payload: { kind: 'info', text: t('downloadCanceled') },
       })
-    cancelRef.current = new AbortController()
+    const source = {
+      direct: direct ?? '',
+      isAttachment: state.videoMetadata?.directIsAttachment,
+      proxied: state.audioUrl,
+    }
+    // Tags and cover art are written into the file by this page. A handoff
+    // would save the bare MP3, so a tagged download stays in the page.
+    const signal = beginTransfer(
+      canHandOff && !tagAudio && handoffUrl(source, nameFile('mp3')) !== null,
+    ).signal
     const transfer = beginDownload('audio', content())
+    const backgrounded = () =>
+      handedOff(handoffUrl(source, nameFile('mp3')), transfer, 'SET_DOWNLOADING_AUDIO')
     if (direct) {
       // Same as the video path: stream it so the bar is real, and fall back to
       // the browser's download manager when the stream can't be read.
@@ -2260,9 +2371,10 @@ export function DownloaderApp() {
         filename,
         (p) => dispatch({ type: 'SET_PROGRESS', payload: p }),
         deliverAudio,
-        cancelRef.current.signal,
+        signal,
       )
       if (cancelled()) {
+        if (backgrounded()) return
         dispatch({ type: 'SET_DOWNLOADING_AUDIO', payload: false })
         dispatch({ type: 'SET_PROGRESS', payload: null })
         canceledNote()
@@ -2285,6 +2397,7 @@ export function DownloaderApp() {
         direct,
         state.videoMetadata?.directIsAttachment,
         state.audioUrl,
+        filename,
       )
       if (handoff) {
         triggerDirectDownload(handoff, filename)
@@ -2305,11 +2418,7 @@ export function DownloaderApp() {
     dispatch({ type: 'SET_PROGRESS', payload: 0 })
 
     try {
-      const blob = await fetchFreshMediaBlob(
-        state.audioUrl,
-        'audio',
-        cancelRef.current.signal,
-      )
+      const blob = await fetchFreshMediaBlob(state.audioUrl, 'audio', signal)
       await deliverAudio(blob, nameFile('mp3'))
       transfer.completed({ size_bytes: blob.size, delivery: 'proxy' })
 
@@ -2321,6 +2430,7 @@ export function DownloaderApp() {
     } catch (error) {
       console.error('Audio download failed:', error)
       if (isAbortError(error)) {
+        if (backgrounded()) return
         transfer.canceled()
         canceledNote()
       } else {
@@ -2399,7 +2509,7 @@ export function DownloaderApp() {
     }
 
     dispatch({ type: 'SET_DOWNLOADING_IMAGES', payload: true })
-    cancelRef.current = new AbortController()
+    cancelRef.current = beginTransfer(false)
     const transfer = beginDownload(
       state.downloadImagesAsZip ? 'zip' : 'images',
       content(),
@@ -3808,6 +3918,9 @@ export function DownloaderApp() {
                   }
                   pct={state.progress}
                   onCancel={cancelTransfer}
+                  onBackground={
+                    canBackground ? () => moveToBackground('button') : undefined
+                  }
                   note={
                     state.message
                       ? transferNote(

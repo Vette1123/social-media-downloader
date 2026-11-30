@@ -78,14 +78,43 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown error'
 }
 
+/**
+ * `Content-Disposition` for a streamed file.
+ *
+ * Inline by default: the page plays these URLs and reads them with fetch().
+ * `saveAs` (the request's `dl` parameter) turns the answer into a saved file
+ * for the one caller that cannot name it itself — a navigation handed to the
+ * browser's download manager, which is how a download outlives the tab. The
+ * name is the caller's, so it is stripped of everything that could end the
+ * header or walk a path; the plain `filename` stays ASCII and `filename*`
+ * carries the real one (Arabic titles are ordinary here).
+ */
+export function contentDisposition(filename: string, saveAs?: string | null): string {
+  if (saveAs === undefined || saveAs === null) return `inline; filename="${filename}"`
+  const name =
+    saveAs
+      // oxlint-disable-next-line no-control-regex -- control characters are exactly what must go
+      .replace(/[\u0000-\u001f\u007f"\\/:*?<>|]/g, '')
+      .replace(/^\.+/, '')
+      .trim()
+      .slice(0, 150) || filename
+  const ascii = name.replace(/[^\x20-\x7e]/g, '_')
+  const encoded = encodeURIComponent(name).replace(
+    /['()]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  )
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encoded}`
+}
+
 /** Shared CORS/streaming headers for the byte-streaming proxies. */
 function streamingHeaders(
   contentType: string,
   filename: string,
+  saveAs?: string | null,
 ): Record<string, string> {
   return {
     'Content-Type': contentType,
-    'Content-Disposition': `inline; filename="${filename}"`,
+    'Content-Disposition': contentDisposition(filename, saveAs),
     'Cache-Control': 'no-cache',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET',
@@ -341,11 +370,15 @@ export async function handleVideoProxy(request: Request): Promise<Response> {
     // this is the last place it could still be relabelled on the way out. See
     // lessons/2026-09-06-the-tunnel-that-served-a-jpeg.md.
     const isPicture = upstreamType.startsWith('image/')
+    const saveAs = params.get('dl')
     const responseHeaders = streamingHeaders(
       isPicture ? upstreamType : 'video/mp4',
       isPicture
         ? timestampedName('social-image', extensionForImageType(upstreamType))
         : timestampedName('social-video', 'mp4'),
+      // A picture keeps its own name even when saved: the caller asked for
+      // an `.mp4`, and that relabelling is the bug described above.
+      isPicture && saveAs !== null ? '' : saveAs,
     )
     if (ranged.contentLength) responseHeaders['Content-Length'] = ranged.contentLength
     if (ranged.contentRange) responseHeaders['Content-Range'] = ranged.contentRange
@@ -415,6 +448,7 @@ export async function handleAudioProxy(request: Request): Promise<Response> {
     const responseHeaders = streamingHeaders(
       'audio/mpeg',
       timestampedName('social-audio', 'mp3'),
+      params.get('dl'),
     )
     if (ranged.contentLength) responseHeaders['Content-Length'] = ranged.contentLength
     if (ranged.contentRange) responseHeaders['Content-Range'] = ranged.contentRange

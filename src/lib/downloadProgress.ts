@@ -157,3 +157,24 @@ export function describeProgress(
   ]
   return parts.filter(Boolean).join(READOUT_SEPARATOR)
 }
+
+/**
+ * How much of a transfer must still be ahead before a hidden page hands it to
+ * the browser's download manager. A handoff restarts the file from zero and
+ * gives up the things only the page can do (our filename on a tunnel, the
+ * share sheet), so a transfer about to finish by itself is left alone.
+ * ponytail: one constant for every device; if slow phones are seen losing
+ * near-finished files to a swipe, lower it.
+ */
+export const HANDOFF_MIN_REMAINING_MS = 5000
+
+/** Whether a page going hidden should hand its transfer over. */
+export function worthHandingOff(
+  detail: ProgressDetail | null,
+  now: number = Date.now(),
+): boolean {
+  if (!detail || detail.received <= 0 || detail.total <= 0) return true
+  const elapsed = now - detail.startedAt
+  const remaining = (elapsed / detail.received) * (detail.total - detail.received)
+  return remaining > HANDOFF_MIN_REMAINING_MS
+}

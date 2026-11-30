@@ -72,3 +72,40 @@ export function directFetch(
   if (isCorsCdn(videoData.downloadUrl)) return { url: videoData.downloadUrl, isAttachment: false }
   return { isAttachment: false }
 }
+
+/** Our byte-streaming proxies, which answer inline unless asked otherwise. */
+const INLINE_PROXY = /^\/api\/(video|audio)\?/
+
+/** Every route of ours that can answer `Content-Disposition: attachment`. */
+const SAVING_ROUTE = /^\/api\/(video|audio|youtube|tiktok)\?/
+
+/**
+ * A proxy URL that saves instead of playing: `dl` carries the name to save
+ * under (see `contentDisposition` in mediaProxy.ts). Routes that already
+ * answer as attachments are returned untouched.
+ */
+export function asAttachment(proxiedUrl: string, filename: string): string {
+  if (!INLINE_PROXY.test(proxiedUrl)) return proxiedUrl
+  return `${proxiedUrl}&dl=${encodeURIComponent(filename)}`
+}
+
+/**
+ * The URL to hand the browser's download manager so the transfer no longer
+ * depends on this page: it streams to disk and outlives the tab, the window
+ * and the installed app. An attachment tunnel goes as it is (the bytes skip
+ * our Worker); anything else goes through our proxy in its saving form. Null
+ * when there is nothing to hand over.
+ */
+export function handoffUrl(
+  source: { direct?: string; isAttachment?: boolean; proxied?: string },
+  filename: string,
+): string | null {
+  if (source.isAttachment && source.direct) return source.direct
+  // Only routes known to answer as a saved file. Anything else handed to a
+  // navigation would open or play instead, which reads as a download that
+  // silently never happened.
+  if (source.proxied && SAVING_ROUTE.test(source.proxied)) {
+    return asAttachment(source.proxied, filename)
+  }
+  return null
+}

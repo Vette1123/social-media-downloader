@@ -127,6 +127,7 @@ export const FEATURE_AREA = {
   quality_reset: 'resolve',
   result_cleared: 'resolve',
   preview: 'download',
+  background_download: 'download',
   gallery: 'download',
   gallery_select_all: 'download',
   image_select: 'download',

@@ -55,6 +55,9 @@ describe('completion messages exist in every locale', () => {
     'preparingDownload',
     'cancelDownload',
     'downloadCanceled',
+    'keepInBackground',
+    'keepInBackgroundHint',
+    'msgBackgrounded',
   ]
 
   for (const locale of LOCALES) {
