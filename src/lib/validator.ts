@@ -31,7 +31,7 @@ const platformPatterns: Record<
     /^(https?:\/\/)?(www\.)?tiktok\.com\/t\/[\w\d]+/,
   ],
   twitter: [
-    /^(https?:\/\/)?(www\.)?(twitter|x)\.com\/[\w]+\/status\/\d+/,
+    /^(https?:\/\/)?(www\.)?(twitter|x)\.com\/(?:i\/web|[\w]+)\/status\/\d+/,
     /^(https?:\/\/)?t\.co\/[\w\d]+/,
   ],
   instagram: [
@@ -136,6 +136,8 @@ const platformPatterns: Record<
     // A track, playlist or artist/track pair — a bare profile URL stays
     // generic on purpose: there is nothing saveable at the top of a profile.
     /^(https?:\/\/)?(www\.)?soundcloud\.com\/[\w.-]+\/[\w.-]+/,
+    // The app's Copy link: a redirect to the track
+    /^(https?:\/\/)?on\.soundcloud\.com\/[\w-]+/,
     // snd.sc short links
     /^(https?:\/\/)?snd\.sc\/[\w-]+/,
   ],
