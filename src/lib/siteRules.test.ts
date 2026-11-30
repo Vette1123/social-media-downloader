@@ -325,6 +325,20 @@ describe('player API recipes', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  /**
+   * The API source is the shape the original short-save bug came through, so
+   * its size has to reach the caller: the client uses it to reject a body that
+   * stops far short of what the origin promised.
+   */
+  it('carries the size an API source stated', async () => {
+    configure([API_RULE])
+    const wanted = 'https://cdn.site.example/v6/a/1-720p.mp4'
+    vi.stubGlobal('fetch', sizedHeadMock({ [wanted]: 63_013_642 }))
+
+    const media = await resolveByRule(WATCH, readBoth())
+    expect(media?.sizeBytes).toBe(63_013_642)
+  })
+
   it('keeps the title and thumbnail from the page that carried the token', async () => {
     configure([API_RULE])
     vi.stubGlobal('fetch', headMock(['https://cdn.site.example/v6/a/1-720p.mp4']))

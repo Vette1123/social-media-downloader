@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Downloader } from './downloader'
+import { resetSiteRules } from './siteRules'
 
 /**
  * The universal long-tail path: what happens for a link no bespoke extractor
@@ -103,17 +104,20 @@ describe('discarded generic responses', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
-  it('still returns a direct media URL without consuming its body', async () => {
+  it('still returns a direct media URL and its stated size, without consuming the body', async () => {
     const cancel = vi.fn()
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
       new Response(new ReadableStream({ cancel }), {
-        headers: { 'Content-Type': 'video/mp4' },
+        headers: { 'Content-Type': 'video/mp4', 'Content-Length': '4096' },
       }),
     ))
 
     await expect(
       priv(new Downloader()).tryPageScrape('https://site.example/clip.mp4'),
-    ).resolves.toMatchObject({ downloadUrl: 'https://site.example/clip.mp4' })
+    ).resolves.toMatchObject({
+      downloadUrl: 'https://site.example/clip.mp4',
+      sizeBytes: 4096,
+    })
     expect(cancel).toHaveBeenCalledTimes(1)
   })
 
@@ -169,6 +173,81 @@ describe('the relay after an empty direct read', () => {
       expect.anything(),
     )
   })
+})
+
+/**
+ * A recipe's HEAD probe is the only thing that knows how big the file is
+ * before the visitor commits. Carrying it into the result is what lets the
+ * client reject a body that stops far short of what the origin promised,
+ * instead of saving a placeholder as a success.
+ */
+describe('a recipe’s stated size reaches the result', () => {
+  const API_SOURCE = 'https://cdn.rule.example/v6/a/1-480p.mp4'
+
+  const RULE = {
+    host: 'www.rule.example',
+    id: '/video-([A-Za-z0-9]+)/',
+    page: 'https://www.rule.example/embed/$1/',
+    fid: '/thumbs/\\d+/(\\d+)/',
+    media: 'https://www.rule.example/dload/$1/{h}/$2-{h}p.mp4',
+    heights: [480],
+    hash: "player\\.hash\\s*=\\s*'([0-9a-f]+)'",
+    api: 'https://www.rule.example/xhr/$1?hash={hash}',
+  }
+
+  const WATCH_PAGE = `<!doctype html><html><head><title>Rule clip</title></head>
+    <body>${'<p>filler</p>'.repeat(300)}</body></html>`
+
+  const EMBED_PAGE = `<!doctype html><html><head><title>Rule clip</title></head><body>
+    <img src="https://static.rule.example/thumbs/7/17187864/4_360.jpg">
+    <script>player.hash = 'f0b823db7573337c77e54205126dcd6f';</script>
+    ${'<p>filler</p>'.repeat(200)}
+    </body></html>`
+
+  it('returns the size the API source stated', async () => {
+    vi.stubEnv('SCRAPE_SITE_RULES', JSON.stringify([RULE]))
+    resetSiteRules()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.startsWith('https://www.rule.example/video-')) {
+          return new Response(WATCH_PAGE, {
+            status: 200,
+            headers: { 'Content-Type': 'text/html' },
+          })
+        }
+        if (url.startsWith('https://www.rule.example/embed/')) {
+          return new Response(EMBED_PAGE, {
+            status: 200,
+            headers: { 'Content-Type': 'text/html' },
+          })
+        }
+        if (url.startsWith('https://www.rule.example/xhr/')) {
+          return new Response(JSON.stringify({ src: API_SOURCE }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        }
+        return new Response(null, {
+          status: 200,
+          headers: {
+            'Content-Type': 'video/mp4',
+            'Content-Length': '63013642',
+          },
+        })
+      }),
+    )
+
+    await expect(
+      priv(new Downloader()).tryPageScrape('https://www.rule.example/video-abc/slug/'),
+    ).resolves.toMatchObject({
+      downloadUrl: API_SOURCE,
+      sizeBytes: 63_013_642,
+    })
+  })
+
+  afterEach(() => resetSiteRules())
 })
 
 describe('the generic chain behind a walled origin', () => {
