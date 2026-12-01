@@ -25,6 +25,7 @@ describe('links that were misrouted to generic', () => {
 
   it('names which X page it was, never whose', () => {
     expect(linkShape('https://x.com/i/broadcasts/1abc')).toBe('|/i/broadcasts/*')
+    expect(linkShape('https://www.tiktok.com/music/some-sound-12')).toBe('www|/music/*')
     expect(linkShape('https://x.com/i/web/status/20')).toBe('|/i/web/status/#')
   })
 })

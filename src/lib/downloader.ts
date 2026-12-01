@@ -3442,20 +3442,22 @@ export class Downloader {
   /**
    * Cobalt's answer, kept only when the file behind it has bytes. Its tunnel is
    * a promise: a Dailymotion one answered 200 with Content-Length 0, and that
-   * empty file was saved and counted as a download (2026-11-30).
+   * empty file was saved and counted as a download (2026-11-30). One instance's
+   * empty tunnel says nothing about the next one's, so the rest are still asked.
    */
   private async tryStreamingCobalt(url: string): Promise<VideoData | null> {
-    const result = await this.tryCobaltInstances(url);
-    const stream = result?.downloadUrl || result?.musicUrl;
-    // Only a tunnel: a plain CDN link that refuses us may still serve the visitor.
-    if (!result?.tunnel || !stream || result.isPhotoCarousel) return result;
-    const probe = await this.probeStream(
-      stream,
-      result.downloadUrl ? { expect: "video" } : undefined,
-    );
-    if (probe.verdict !== "ok") return null;
-    result.sizeBytes ??= probe.sizeBytes;
-    return result;
+    return this.tryCobaltInstances(url, async (result) => {
+      const stream = result.downloadUrl || result.musicUrl;
+      // Only a tunnel: a plain CDN link that refuses us may still serve the visitor.
+      if (!result.tunnel || !stream || result.isPhotoCarousel) return true;
+      const probe = await this.probeStream(
+        stream,
+        result.downloadUrl ? { expect: "video" } : undefined,
+      );
+      if (probe.verdict !== "ok") return false;
+      result.sizeBytes ??= probe.sizeBytes;
+      return true;
+    });
   }
 
   private async probeStream(
@@ -3813,7 +3815,10 @@ export class Downloader {
   }
 
   // Try every cobalt instance in order.
-  private async tryCobaltInstances(url: string): Promise<VideoData | null> {
+  private async tryCobaltInstances(
+    url: string,
+    accept?: (result: VideoData) => Promise<boolean>,
+  ): Promise<VideoData | null> {
     // The MP3 fallback's inner resolve arrives here already knowing Cobalt
     // missed this URL — see skipCobalt.
     if (this.skipCobalt) return null;
@@ -3869,6 +3874,10 @@ export class Downloader {
         if (!result) continue;
         if (result.tunnel === false) {
           redirectFallback ??= result;
+          continue;
+        }
+        if (accept && !(await accept(result))) {
+          errors.push(`${instance}: the tunnel does not stream`);
           continue;
         }
         return result;

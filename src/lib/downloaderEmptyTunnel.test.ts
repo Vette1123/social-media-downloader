@@ -15,13 +15,14 @@ const VIDEO = { title: 'x', downloadUrl: 'https://cobalt.example/tunnel?id=a', t
 
 type Private = {
   downloadVideo(url: string): Promise<{ downloadUrl: string }>
-  tryCobaltInstances(url: string): Promise<unknown>
+  tryCobaltInstance(instance: string, url: string): Promise<unknown>
+  cobaltInstances: string[]
   tryPageScrape(url: string): Promise<unknown>
 }
 
 function setup(body: string, result: object = VIDEO) {
   const d = new Downloader() as unknown as Private
-  vi.spyOn(d, 'tryCobaltInstances').mockResolvedValue(result)
+  vi.spyOn(d, 'tryCobaltInstance').mockImplementation(async () => ({ ...result }))
   vi.spyOn(d, 'tryPageScrape').mockResolvedValue(null)
   vi.stubGlobal(
     'fetch',
@@ -42,6 +43,15 @@ describe('a Cobalt tunnel on a platform with no extractor of its own', () => {
 
   it('is kept when it streams', async () => {
     expect((await setup('video bytes').downloadVideo(LINK)).downloadUrl).toBe(VIDEO.downloadUrl)
+  })
+
+  it('gives way to the next instance, whose tunnel does stream', async () => {
+    const d = setup('video bytes')
+    const dead = 'https://dead.example/tunnel'
+    vi.mocked(d.tryCobaltInstance).mockImplementationOnce(async () => ({ ...VIDEO, downloadUrl: dead }))
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => new Response(u === dead ? '' : 'video bytes')))
+    expect((await d.downloadVideo(LINK)).downloadUrl).toBe(VIDEO.downloadUrl)
+    expect(d.tryCobaltInstance).toHaveBeenCalledTimes(2)
   })
 
   it('a direct CDN link is kept even when it refuses this server', async () => {
