@@ -87,6 +87,7 @@ const ROUTE_WORDS = new Set([
   'shorts', 'comments', 'r', 'u', 'user', 'media', 'story', 'stories', 'clip', 'clips', 'spotlight',
   'pin', 'embed', 'photo', 'photos', 'i', 'v', 'tv', 'live', 'groups', 'permalink.php', 'watch.php',
   'video.php', 'story.php', 'channel', 'c', 'add', 'x', 'sv',
+  'music', 'tag', 'discover', 'search', 'playlist', 'effect', 'sticker', 'shop', 'place', 'player',
   'web', 'broadcasts', 'spaces', 'grok', 'article', 'articles', 'communities', 'events', 'lists',
 ])
 
