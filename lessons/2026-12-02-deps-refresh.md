@@ -21,3 +21,9 @@ playlist cap test. `verify` caught both before the push; the first run was red.
 ## Rules
 - After a lint-tool bump, run `pnpm verify` before anything else; fix new findings in the same commit.
 - Disable a new rule only on the exact line, with the reason in a comment above it.
+
+## Addendum: `video/` Dependabot alerts
+
+`video/` is its own pnpm project, so the root refresh never touched it. Its lockfile still had `cross-spawn` <7.1.0 (critical) and `ws` <8.23.0 (high). Remotion went to 4.0.548, which fixed cross-spawn. `@remotion/renderer` pins `ws` 8.21.0 exactly, so `video/pnpm-workspace.yaml` overrides `ws@<8.23.0` to `^8.23.1`. Remove that override once Remotion lifts the pin.
+
+- Mistake: treated "all deps latest" as one `pnpm outdated` at the root. Every `pnpm-lock.yaml` in the repo is its own refresh.
