@@ -226,3 +226,4 @@ the index for exactly that.
 | 2026-11-30 | [Send to queue: the dead press](2026-11-30-send-to-queue-dead-press.md) | Deduplicate the data, never the press; simultaneous `Failed to fetch` at a `$pageleave` is a refresh, not the network |
 | 2026-12-01 | [An empty tunnel ended the search](2026-12-01-ask-the-next-cobalt.md) | Refusing a source means asking the next one: validate inside the fallback loop, not after it. |
 | 2026-12-02 | [A gallery drop keeps its reason](2026-12-02-gallery-drop-keeps-its-reason.md) | A summary error must not replace a classifiable cause; titles still frozen, re-check 2026-12-09 |
+| 2026-12-02 | [The daily index task serves this site](2026-12-02-daily-index-task-serves-this-site.md) | A shared quota with a fixed order starves the tail; every site gets a floor (2 of 10). |
