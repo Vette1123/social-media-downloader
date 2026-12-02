@@ -2472,6 +2472,8 @@ export function DownloaderApp() {
     })
     if (!what) return
     autoSavedFor.current = target
+    // Auto-save starts a download (an external action) once per resolved link.
+    // oxlint-disable-next-line react/set-state-in-effect
     if (what === 'video') void handleVideoDownload()
     else void handleAudioDownload()
     // eslint-disable-next-line react-hooks/exhaustive-deps

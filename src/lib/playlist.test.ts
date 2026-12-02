@@ -72,11 +72,6 @@ describe('extractPlaylistItems', () => {
   })
 
   it('caps the result at the import limit', () => {
-    const html = Array.from({ length: 80 }, (_, i) => {
-      const id = String(i).padStart(11, 'a').replace(/a/g, (c) => c)
-      return `"playlistVideoRenderer":{"videoId":"${id.slice(0, 11)}","title":{"runs":[{"text":"t"}]}`
-    }).join(',')
-    void html
     const manyIds = Array.from({ length: 120 }, (_, i) => `"videoId":"id${String(i).padStart(9, '0')}"`).join(',')
     expect(extractPlaylistItems(manyIds)).toHaveLength(50)
   })
