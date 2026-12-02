@@ -33,7 +33,17 @@ export function gallerySaveOutcome(saved: number, total: number): 'all' | 'some'
  * 23 `download:image_item` events from 5 people in Nov 2026 were bursts of 5,
  * 2 ms apart. Stop the run on the first one and report it once.
  */
-export function isConnectionDrop(error: unknown): boolean {
+/**
+ * What a gallery run that saved nothing throws. A dropped connection is thrown as
+ * itself, so analytics files it as an expected network failure and the visitor
+ * reads "check your connection", not "the links may have expired".
+ */
+export function galleryFailure(total: number, drop: unknown): Error {
+  if (isConnectionDrop(drop)) return drop
+  return new Error(`all ${total} gallery files failed`)
+}
+
+export function isConnectionDrop(error: unknown): error is TypeError {
   return (
     error instanceof TypeError &&
     /^(Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.?)$/i.test(error.message)

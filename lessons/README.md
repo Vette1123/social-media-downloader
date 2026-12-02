@@ -225,3 +225,4 @@ the index for exactly that.
 | 2026-11-30 | [A download that outlives the app](2026-11-30-background-download-handoff.md) | A URL handed to a navigation must answer `attachment`; the old big-file handoff played inline in a hidden iframe and saved nothing |
 | 2026-11-30 | [Send to queue: the dead press](2026-11-30-send-to-queue-dead-press.md) | Deduplicate the data, never the press; simultaneous `Failed to fetch` at a `$pageleave` is a refresh, not the network |
 | 2026-12-01 | [An empty tunnel ended the search](2026-12-01-ask-the-next-cobalt.md) | Refusing a source means asking the next one: validate inside the fallback loop, not after it. |
+| 2026-12-02 | [A gallery drop keeps its reason](2026-12-02-gallery-drop-keeps-its-reason.md) | A summary error must not replace a classifiable cause; titles still frozen, re-check 2026-12-09 |
