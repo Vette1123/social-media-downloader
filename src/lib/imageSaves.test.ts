@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { IMAGE_SAVE_GAP_MS, gallerySaveOutcome, imageSaveStep, isConnectionDrop } from './imageSaves'
+import { IMAGE_SAVE_GAP_MS, galleryFailure, gallerySaveOutcome, imageSaveStep, isConnectionDrop } from './imageSaves'
 
 describe('imageSaveStep', () => {
   it('does not wait after a single image', () => {
@@ -38,5 +38,19 @@ describe('isConnectionDrop', () => {
     expect(isConnectionDrop(new Error('HTTP 403'))).toBe(false)
     expect(isConnectionDrop(new TypeError("Cannot read properties of undefined (reading 'blob')"))).toBe(false)
     expect(isConnectionDrop('Failed to fetch')).toBe(false)
+  })
+})
+
+describe('galleryFailure', () => {
+  // 2 Dec 2026, iOS Safari: the connection dropped on file 1 of 4 ("Load failed"),
+  // the run stopped, and a made-up "all 4 gallery files failed" replaced the real
+  // error. The board read it as our bug and the visitor was told the links expired.
+  it('keeps the dropped connection as the reason', () => {
+    const drop = new TypeError('Load failed')
+    expect(galleryFailure(4, drop)).toBe(drop)
+  })
+
+  it('names the count when every file failed on its own', () => {
+    expect(galleryFailure(4, undefined).message).toBe('all 4 gallery files failed')
   })
 })

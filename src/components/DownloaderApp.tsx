@@ -155,7 +155,7 @@ import {
 import { rememberRecentHeight } from '@/lib/recentReserve'
 import { saveBlob, saveMedia } from '@/lib/blobSaver'
 import { isStaleLinkError, isTransientError, withRetry } from '@/lib/retry'
-import { gallerySaveOutcome, imageSaveStep, isConnectionDrop } from '@/lib/imageSaves'
+import { galleryFailure, gallerySaveOutcome, imageSaveStep, isConnectionDrop } from '@/lib/imageSaves'
 import { canShareFile, fileFromBlob, shareFile } from '@/lib/shareFile'
 import { audioTagsFor } from '@/lib/audioTags'
 import { slideshowRenderOffered } from '@/lib/nativeMedia'
@@ -2563,6 +2563,7 @@ export function DownloaderApp() {
         }
 
         let zipped = 0
+        let drop: unknown
         await Promise.all(
           entries.map(async (entry) => {
             const signal = cancelRef.current?.signal
@@ -2579,6 +2580,7 @@ export function DownloaderApp() {
               if (isAbortError(error)) throw error
               console.error(`Failed to fetch ${entry.filename}:`, error)
               trackCaughtError('download:zip_item', error)
+              if (isConnectionDrop(error)) drop = error
               // Mirror the previous behaviour: a failed image leaves a note in
               // the archive rather than silently shrinking it.
               zip.file(
@@ -2605,7 +2607,7 @@ export function DownloaderApp() {
         )
         const zipOutcome = gallerySaveOutcome(zipped, entries.length)
         // An archive of nothing but "-failed.txt" notes is a failure, not a save.
-        if (zipOutcome === 'none') throw new Error(`all ${entries.length} gallery files failed`)
+        if (zipOutcome === 'none') throw galleryFailure(entries.length, drop)
         await deliver(blob, nameFile('zip'))
         transfer.completed({ size_bytes: blob.size, delivery: 'zip' })
 
@@ -2642,6 +2644,7 @@ export function DownloaderApp() {
 
         const totalImages = data.images.length
         let saved = 0
+        let drop: unknown
         for (let i = 0; i < data.images.length; i++) {
           if (cancelRef.current.signal.aborted) {
             transfer.canceled()
@@ -2685,7 +2688,10 @@ export function DownloaderApp() {
             trackCaughtError('download:image_item', error)
             // No connection: the rest would fail the same way, one event each.
             // gallerySaveOutcome below still says how many made it.
-            if (isConnectionDrop(error)) break
+            if (isConnectionDrop(error)) {
+              drop = error
+              break
+            }
           }
         }
         if (cancelRef.current.signal.aborted) {
@@ -2693,7 +2699,7 @@ export function DownloaderApp() {
           return
         }
         const outcome = gallerySaveOutcome(saved, totalImages)
-        if (outcome === 'none') throw new Error(`all ${totalImages} gallery files failed`)
+        if (outcome === 'none') throw galleryFailure(totalImages, drop)
         transfer.completed({ delivery: 'images' })
         dispatch({
           type: 'SET_MESSAGE',
@@ -2721,7 +2727,9 @@ export function DownloaderApp() {
           type: 'SET_MESSAGE',
           payload: {
             kind: 'error',
-            text: d('Could not save those {noun}. The links may have expired: paste the post again to refresh them.', { noun: galleryNoun }),
+            text: isConnectionDrop(error)
+              ? failureLine(error.message)
+              : d('Could not save those {noun}. The links may have expired: paste the post again to refresh them.', { noun: galleryNoun }),
           },
         })
       }
