@@ -1,7 +1,7 @@
 'use client'
 
 import { trackFeatureUsed } from '@/lib/analytics'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Surface } from '@/components/Surface'
 import { OFFERS, type Offer, type OfferPlacement } from '@/config/offers'
 import { useHydrated } from '@/lib/clientEnv'
@@ -147,7 +147,7 @@ function OfferCard({
  *  - no third-party script. This is a local <a> with rel="sponsored", or a
  *    display-ad scaffold when NEXT_PUBLIC_ADS_ENABLED === '1'.
  *
- * Not dismissible. The slot is one static card, below the result, with no
+ * Not dismissible. The slot is two static cards, below the result, with no
  * script and no motion — the annoyance a hide button answers isn't present,
  * and the button traded away the revenue this site runs on. Buying it off is
  * what /pro is for. Paying visitors are suppressed by tier, not by a flag in
@@ -162,9 +162,12 @@ export function PromoSlot({
 }) {
   const hydrated = useHydrated()
   const tier = useTier()
+  // One draw per mount: with more sponsors than cards, it picks which share
+  // this download. Content renders only after hydration, so it cannot mismatch.
+  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31))
   const offers = useMemo(
-    () => selectOffers(OFFERS, { placement, platform }),
-    [placement, platform],
+    () => selectOffers(OFFERS, { placement, platform, seed }),
+    [placement, platform, seed],
   )
 
   const adsEnabled = process.env.NEXT_PUBLIC_ADS_ENABLED === '1'

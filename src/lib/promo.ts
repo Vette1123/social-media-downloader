@@ -31,14 +31,34 @@ function candidatesFor(
 /** The slot's two cards. A third would squeeze both on a phone. */
 export const MAX_OFFERS = 2
 
-/** Every offer the slot shows, heaviest first. A tie keeps catalogue order. */
+/**
+ * Sponsor slots are unlimited; the cards are two. When more paid offers tie
+ * for the last cards than there are cards, `seed` turns the tied run like a
+ * wheel, so over many downloads every sponsor gets the same share. A tie that
+ * includes our own apps keeps catalogue order.
+ */
+function shareTie(ranked: Offer[], seed: number): Offer[] {
+  if (ranked.length <= MAX_OFFERS) return ranked
+  const weight = ranked[MAX_OFFERS - 1].weight
+  const start = ranked.findIndex((o) => o.weight === weight)
+  const tied = ranked.filter((o) => o.weight === weight)
+  const end = start + tied.length
+  if (end <= MAX_OFFERS || tied.some((o) => o.ownApp)) return ranked
+  const turn = ((Math.floor(seed) % tied.length) + tied.length) % tied.length
+  return [...ranked.slice(0, start), ...tied.slice(turn), ...tied.slice(0, turn), ...ranked.slice(end)]
+}
+
+/**
+ * Every offer the slot shows, heaviest first. A tie keeps catalogue order,
+ * except a tie between sponsors, which `seed` rotates (see shareTie).
+ */
 export function selectOffers(
   offers: readonly Offer[],
-  opts: { placement: OfferPlacement; platform?: string; now?: number },
+  opts: { placement: OfferPlacement; platform?: string; now?: number; seed?: number },
 ): Offer[] {
-  return candidatesFor(offers, opts.placement, opts.platform, opts.now ?? Date.now())
+  const ranked = candidatesFor(offers, opts.placement, opts.platform, opts.now ?? Date.now())
     .sort((a, b) => b.weight - a.weight)
-    .slice(0, MAX_OFFERS)
+  return shareTie(ranked, opts.seed ?? 0).slice(0, MAX_OFFERS)
 }
 
 /**

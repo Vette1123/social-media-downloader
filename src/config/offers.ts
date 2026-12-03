@@ -12,6 +12,11 @@ import { installLink } from '@/lib/apps'
  * `weight` ranks the matched set, and the slot shows the top two together. Set
  * it to 0 to bench an offer without deleting its config.
  *
+ * Sponsor slots are unlimited. Book every paid sponsor at weight 2, post-result
+ * only, with `until`: one sponsor shares the cards with Masareef, two take both
+ * cards on every download, and three or more rotate so each gets the same share
+ * (shareTie in lib/promo.ts). promo.test.ts fails on a paid weight that differs.
+ *
  * Attribution is via the `subid` query parameter appended by offerHref(), read
  * back in each affiliate network's own dashboard. Shown and clicked counts per
  * offer are in PostHog, as `promo_shown` (mounted), `promo_seen` (half on
@@ -91,7 +96,7 @@ export const OFFERS: readonly Offer[] = [
     // the in-content box's reserved height was measured for the apps' copy).
     // Copy and SMD15 are the sponsor's own, used verbatim as agreed. Live
     // 2026-11-13 with their partner tracking link; ends itself 30 days later.
-    // Weight 2 holds one card for them; the other stays Masareef.
+    // Weight 2, the paid weight every sponsor shares (see the header).
     id: 'proxy-seller',
     headline: 'Proxies for any workflow, 15% off',
     body: 'Proxy-Seller gives you reliable proxy infrastructure for any workflow: private residential, mobile (4G/5G/LTE), ISP, and datacenter IPv4/IPv6 proxies, all with HTTP(S) and SOCKS5 support. Tap into 47M+ residential IPs across 220+ locations, target exactly the country, city, or ISP you need, and count on 99.7% uptime backed by 24/7 support. Get 15% off with promo code SMD15.',
