@@ -89,6 +89,43 @@ describe('selectOffers', () => {
   })
 })
 
+// Sponsor slots are unlimited (owner, 2026-12-03); the cards are two. Two
+// sponsors each get every download; past two, they rotate and share evenly.
+describe('more sponsors than cards', () => {
+  const paid = (id: string) => offer({ id, weight: 2, until: '2027-01-01T00:00:00Z' })
+  const own = offer({ id: 'own', ownApp: true })
+  const shown = (offers: readonly Offer[], seed: number) =>
+    selectOffers(offers, { placement: 'post-result', now: 0, seed }).map((o) => o.id)
+
+  it('gives two sponsors both cards on every download, whatever the seed', () => {
+    for (const seed of [0, 1, 2, 7]) expect(shown([paid('a'), paid('b'), own], seed)).toEqual(['a', 'b'])
+  })
+
+  it('gives each of three sponsors the same share of downloads', () => {
+    const offers = [paid('a'), paid('b'), paid('c'), own]
+    const counts: Record<string, number> = {}
+    for (let seed = 0; seed < 300; seed++) for (const id of shown(offers, seed)) counts[id] = (counts[id] ?? 0) + 1
+    expect(counts).toEqual({ a: 200, b: 200, c: 200 })
+  })
+
+  it('gives each of five sponsors two cards in every five downloads', () => {
+    const offers = ['a', 'b', 'c', 'd', 'e'].map(paid)
+    const counts: Record<string, number> = {}
+    for (let seed = 0; seed < 5; seed++) for (const id of shown(offers, seed)) counts[id] = (counts[id] ?? 0) + 1
+    expect(counts).toEqual({ a: 2, b: 2, c: 2, d: 2, e: 2 })
+  })
+
+  it('keeps our own apps in catalogue order, never rotated', () => {
+    const apps = [offer({ id: 'first', ownApp: true }), offer({ id: 'second', ownApp: true }), offer({ id: 'third', ownApp: true })]
+    for (const seed of [0, 1, 2]) expect(shown(apps, seed)).toEqual(['first', 'second'])
+  })
+
+  it('takes a negative or fractional seed without dropping a card', () => {
+    expect(shown([paid('a'), paid('b'), paid('c')], -1)).toHaveLength(2)
+    expect(shown([paid('a'), paid('b'), paid('c')], 1.5)).toHaveLength(2)
+  })
+})
+
 describe('our own apps', () => {
   const own = OFFERS.filter((o) => o.ownApp)
 
@@ -171,6 +208,13 @@ describe('the shipped offer catalogue', () => {
   it('gives every paid placement an end date, so none runs past what was paid for', () => {
     const paid = OFFERS.filter((o) => o.weight > 0 && !o.ownApp)
     expect(paid.filter((o) => !o.until || Number.isNaN(Date.parse(o.until))).map((o) => o.id)).toEqual([])
+  })
+
+  // Rotation shares a tie. A sponsor booked at another weight would take every
+  // download or none, against the same price.
+  it('books every paid placement at one weight, so sponsors share the cards evenly', () => {
+    const weights = new Set(OFFERS.filter((o) => o.weight > 0 && !o.ownApp).map((o) => o.weight))
+    expect(weights.size).toBeLessThanOrEqual(1)
   })
 
   it('keeps offer ids unique, since the id is the React key and the subid', () => {

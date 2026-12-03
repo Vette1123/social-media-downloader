@@ -26,11 +26,11 @@ https://github.com/user-attachments/assets/68528890-a25f-4f5a-8ded-44c69f1c75ce
 
 ## 📣 Sponsor this project
 
-**Put your brand in front of people saving videos from every major app, at the moment the download lands.** One sponsor card per download, shown after the result. No popups, no redirects, no ad network, nothing in the way of the file.
+**Put your brand in front of people saving videos from every major app, at the moment the download lands.** Sponsor cards show after the result, two on every download. No popups, no redirects, no ad network, nothing in the way of the file.
 
-### 📧 [Email booogado@gmail.com to book the slot](mailto:booogado@gmail.com?subject=Downloader%20sponsor%20slot&body=Hi%2C%20I%20would%20like%20to%20sponsor%20Social%20Media%20Downloader.%0A%0ACompany%20and%20website%3A%0AAffiliate%20%28referral%20link%20%2B%20coupon%29%20or%20a%20fixed%20month%3A%0AMonth%28s%29%20wanted%3A%0ACoupon%20code%20and%20what%20it%20gives%3A%0A)
+### 📧 [Email booogado@gmail.com to book a slot](mailto:booogado@gmail.com?subject=Downloader%20sponsor%20slot&body=Hi%2C%20I%20would%20like%20to%20sponsor%20Social%20Media%20Downloader.%0A%0ACompany%20and%20website%3A%0AAffiliate%20%28referral%20link%20%2B%20coupon%29%20or%20a%20fixed%20month%3A%0AMonth%28s%29%20wanted%3A%0ACoupon%20code%20and%20what%20it%20gives%3A%0A)
 
-Affiliate link with your coupon, or a fixed month. You get a monthly report of shows and clicks. [Slot details →](#supporting-the-project)
+Slots are unlimited, so there is no queue: your month starts the day your card goes live. Affiliate link with your coupon, or a fixed month. You get a monthly report of shows and clicks. [Slot details →](#supporting-the-project)
 
 A free downloader for public posts on **TikTok, Twitter/X, Instagram, Facebook, YouTube, Pinterest, Reddit, Threads, Snapchat, Twitch, Vimeo, Dailymotion, LinkedIn and Telegram**. Paste a link and get an HD video, reel, or Short, MP3 audio, a photo carousel (individual images or a ZIP), or a fully rendered slideshow MP4 with the original soundtrack. No login and no install are required, and it runs in your browser. It reaches only what a logged-out visitor can already see: no private accounts, no paywalled or subscriber-only posts, no DRM.
 
@@ -174,20 +174,23 @@ Built with Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, and Motion 14 by 
 
 ## Supporting the project
 
-The site is free and stays free. It is paid for by one sponsor card shown
+The site is free and stays free. It is paid for by the sponsor cards shown
 after a download, and by its supporters. There are no popups, no redirects, no
 interstitials, and no tracking of what you download.
 
-**Sponsor the slot.** One sponsor holds the card for a calendar month, paid per
-order through your affiliate link or as a fixed month. Your coupon goes on the
-card, and you get a monthly report of shows and clicks.
-**[Email booogado@gmail.com to book it](mailto:booogado@gmail.com?subject=Downloader%20sponsor%20slot&body=Hi%2C%20I%20would%20like%20to%20sponsor%20Social%20Media%20Downloader.%0A%0ACompany%20and%20website%3A%0AAffiliate%20%28referral%20link%20%2B%20coupon%29%20or%20a%20fixed%20month%3A%0AMonth%28s%29%20wanted%3A%0ACoupon%20code%20and%20what%20it%20gives%3A%0A).**
+**Sponsor the site.** Slots are unlimited, so there is no queue: your month
+starts the day your card goes live. Two sponsor cards show after every
+download. With more than two sponsors booked, the cards rotate so each sponsor
+gets the same share. Pay per order through your affiliate link, or as a fixed
+month. Your coupon goes on the card, and you get a monthly report of shows and
+clicks.
+**[Email booogado@gmail.com to book a slot](mailto:booogado@gmail.com?subject=Downloader%20sponsor%20slot&body=Hi%2C%20I%20would%20like%20to%20sponsor%20Social%20Media%20Downloader.%0A%0ACompany%20and%20website%3A%0AAffiliate%20%28referral%20link%20%2B%20coupon%29%20or%20a%20fixed%20month%3A%0AMonth%28s%29%20wanted%3A%0ACoupon%20code%20and%20what%20it%20gives%3A%0A).**
 
 Sponsor lines in this README end on their own date: `pnpm sponsors:expire`
 removes an expired one, and CI runs it daily.
 
 <!-- sponsor:proxy-seller until=2026-12-13T12:00:00Z -->
-This month's sponsor is [Proxy-Seller](https://proxy-seller.com/?partner=YCKV39B16YFQUX): residential, mobile, ISP and datacenter proxies with HTTP(S) and SOCKS5. Code `SMD15` takes 15% off.
+[Proxy-Seller](https://proxy-seller.com/?partner=YCKV39B16YFQUX) sponsors this month: residential, mobile, ISP and datacenter proxies with HTTP(S) and SOCKS5. Code `SMD15` takes 15% off.
 <!-- /sponsor:proxy-seller -->
 
 **Support it yourself.** Supporting is a donation: $5 a month, $50 for a year,

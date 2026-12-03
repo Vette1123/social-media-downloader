@@ -68,7 +68,7 @@ export const legalCopy = {
       {
         heading: 'Sponsor links',
         paragraphs: [
-          'After a successful download we may show one sponsor card. If you click it you are taken to that company’s own site and we may earn a commission on a purchase, at no extra cost to you. We only see that a click happened, reported in aggregate by the advertiser. We never sell your data, and we run no popups, popunders, or redirects.',
+          'After a successful download we may show sponsor cards. If you click one you are taken to that company’s own site and we may earn a commission on a purchase, at no extra cost to you. We only see that a click happened, reported in aggregate by the advertiser. We never sell your data, and we run no popups, popunders, or redirects.',
         ],
       },
       {
