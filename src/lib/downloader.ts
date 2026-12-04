@@ -4549,6 +4549,10 @@ export class Downloader {
    */
   private async expandTikTokShortLink(url: string): Promise<string | null> {
     let current = /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
+    // Every quiet return says what TikTok answered: 14 of 20 TikTok failures
+    // (3 days to 2026-12-04) were codes that came back empty here, unlogged.
+    const quiet = (why: string) =>
+      console.warn(`tiktok short link not expanded: ${url.slice(0, 60)} ${why}`);
     for (let hop = 0; hop < 3; hop++) {
       try {
         const response = await http.get(current, {
@@ -4558,17 +4562,21 @@ export class Downloader {
           timeout: 6000,
         });
         const location = response.headers.get("location");
-        if (response.status < 300 || response.status >= 400 || !location)
+        if (response.status < 300 || response.status >= 400 || !location) {
+          quiet(`hop ${hop} answered ${response.status}${location ? "" : ", no location"} at ${current.slice(0, 100)}`);
           return hop === 0 ? null : current;
+        }
         current = new URL(location, current).toString();
         const post = current.match(
           /^(https?:\/\/[^/]+\/@[^/]*\/(?:video|photo)\/\d+)/i,
         );
         if (post) return post[1];
-      } catch {
+      } catch (e) {
+        quiet(`hop ${hop} threw ${e instanceof Error ? e.message.slice(0, 60) : "?"}`);
         return null;
       }
     }
+    quiet(`3 hops ended at ${current.slice(0, 100)}`);
     return current;
   }
 
