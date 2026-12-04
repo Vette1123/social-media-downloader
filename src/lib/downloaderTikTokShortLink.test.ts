@@ -104,6 +104,46 @@ describe('TikTok short link expansion reads only the 302', () => {
   })
 })
 
+/**
+ * 2026-12-04: 14 of 20 TikTok failures in 3 days were vt|/* and www|/t/* codes
+ * ending "inconclusive", and the Worker logged nothing about why the expansion
+ * came back empty. Each quiet return now says what TikTok answered.
+ */
+describe('a short link that will not expand says why', () => {
+  function lineFor(response: Response | Error) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        if (response instanceof Error) throw response
+        return response
+      }),
+    )
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    return { warn, line: () => warn.mock.calls.map((c) => c.join(' ')).find((l) => l.includes('short link not expanded')) }
+  }
+
+  it('names the status when the first hop is not a redirect', async () => {
+    const { line } = lineFor(new Response('blocked', { status: 403 }))
+    const d = setup('https://vt.tiktok.com/ZSblock/')
+    await d.downloadVideo('https://vt.tiktok.com/ZSblock/').catch(() => undefined)
+    expect(line()).toMatch(/ZSblock.*hop 0 answered 403/)
+  })
+
+  it('names where a non-post hop landed', async () => {
+    const { line } = lineFor(new Response(null, { status: 302, headers: { location: 'https://www.tiktok.com/login?redirect_url=x' } }))
+    const d = setup('https://www.tiktok.com/t/ZSlogin/')
+    await d.downloadVideo('https://www.tiktok.com/t/ZSlogin/').catch(() => undefined)
+    expect(line()).toMatch(/ZSlogin.*tiktok\.com\/login/)
+  })
+
+  it('names a thrown request', async () => {
+    const { line } = lineFor(new Error('connect timeout'))
+    const d = setup('https://vt.tiktok.com/ZSdown/')
+    await d.downloadVideo('https://vt.tiktok.com/ZSdown/').catch(() => undefined)
+    expect(line()).toMatch(/ZSdown.*threw.*timeout/)
+  })
+})
+
 describe('isTikTokHomePage', () => {
   it.each([
     ['https://www.tiktok.com/', true],
