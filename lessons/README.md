@@ -232,3 +232,4 @@ the index for exactly that.
 | 2026-12-03 | [Sponsor slots are unlimited](2026-12-03-sponsor-slots-unlimited.md) | Copy that sells a limit gets quoted to sponsors; paid ties now rotate so any number share the two cards evenly. |
 | 2026-12-04 | [Instagram second try past its cooldown](2026-12-04-ig-retry-past-cooldown.md) | A retry inside the window its first attempt opened is not a retry; mark it and let it past. |
 | 2026-12-04 | [Dailymotion asks its own API; quiet verdicts log why](2026-12-04-dailymotion-api-and-quiet-verdicts.md) | A check against one live control needs a log on its quiet branch, or the control dying is invisible. |
+| 2026-12-04 | [Depth for the Pinterest and Facebook landing pages](2026-12-04-landing-depth.md) | A position problem gets cards and FAQ answering the page-filtered queries, not a retitle during a core update. |

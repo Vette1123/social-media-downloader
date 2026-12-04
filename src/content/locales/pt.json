@@ -803,28 +803,40 @@
         {
           "title": "🔗 Links curtos fb.watch",
           "body": "URLs curtas fb.watch funcionam como as URLs completas do facebook.com — a ferramenta resolve o link curto até o vídeo automaticamente."
+        },
+        {
+          "title": "👥 Publicações públicas de páginas e grupos",
+          "body": "Um vídeo dentro de uma publicação pública (facebook.com/<página>/posts/… ou uma publicação de grupo público) é resolvido como um link direto para o vídeo. Publicações que exigem login ou ser membro não podem ser lidas."
+        },
+        {
+          "title": "📎 Links de compartilhamento do app",
+          "body": "Os links facebook.com/share/… que o menu Compartilhar copia para vídeos, reels e publicações são seguidos automaticamente até o vídeo real, então você pode colar o que o app entrega."
+        },
+        {
+          "title": "🖼️ Publicações com foto também",
+          "body": "Um link facebook.com/photo ou uma publicação de foto é resolvido na imagem, então uma única caixa serve para vídeo, reel ou foto."
         }
       ],
       "faqs": [
         {
-          "q": "Funciona com Reels do Facebook?",
-          "a": "Sim — cole uma URL facebook.com/reel/… e a ferramenta extrai o vídeo no formato vertical nativo."
+          "q": "Como baixo um reel do Facebook no Android ou iPhone?",
+          "a": "Abra o reel, toque em Compartilhar e depois em Copiar link. Abra esta página no navegador do celular, cole o link e salve o arquivo. Não é preciso instalar nada. O reel mantém o formato vertical 9:16 original."
         },
         {
-          "q": "Dá para baixar vídeos do Facebook Watch?",
-          "a": "Sim. Clipes do Watch (facebook.com/watch/?v=…) e vídeos incorporados em posts são compatíveis."
+          "q": "Posso baixar vídeos do Facebook Watch, de páginas e de grupos?",
+          "a": "Sim, desde que sejam públicos. Clipes do Watch (facebook.com/watch/?v=…), vídeos de páginas e vídeos dentro de publicações públicas ou de grupos públicos são resolvidos. Se for preciso fazer login ou entrar no grupo para ver, a ferramenta não consegue ler."
         },
         {
-          "q": "Vídeos privados do Facebook funcionam?",
-          "a": "Não. Só posts públicos, reels públicos e clipes públicos do Watch podem ser baixados. Posts privados e vídeos de grupos privados ficam fora do escopo."
+          "q": "Posso baixar um vídeo privado do Facebook, de grupo privado ou um story?",
+          "a": "Não. A ferramenta abre a publicação como um visitante sem login, então vídeos privados, de grupos privados e stories do Facebook (mostrados só a uma conta logada) falham com uma mensagem clara. Ela nunca pede sua senha do Facebook."
         },
         {
-          "q": "Quais formatos de URL são aceitos?",
-          "a": "facebook.com/.../videos/…, fb.watch/…, facebook.com/reel/… e facebook.com/watch/?v=… funcionam — cole qualquer um deles."
+          "q": "Quais links do Facebook funcionam?",
+          "a": "Funcionam facebook.com/…/videos/…, fb.watch/…, facebook.com/reel/…, facebook.com/watch/?v=…, links facebook.com/share/… e links de publicações públicas. Cole o que o menu Compartilhar entregar."
         },
         {
-          "q": "Quem postou o vídeo original vai saber que eu baixei?",
-          "a": "Não — não existe notificação de \"baixado por\". Respeite o criador e os termos do Facebook ao reutilizar o conteúdo."
+          "q": "Ela adiciona marca d’água e quem postou fica sabendo?",
+          "a": "A ferramenta não adiciona marca d’água nem logo: você salva o arquivo que o Facebook serve para o vídeo. Não existe aviso de «baixado por», então quem postou não é avisado. Respeite o criador e os termos do Facebook ao reutilizar o conteúdo."
         }
       ],
       "featureList": [
@@ -876,28 +888,36 @@
         {
           "title": "📚 Baixe um quadro inteiro",
           "body": "O link de um quadro se expande nos seus pins pelo feed público do quadro — cada pin vira uma linha que você resolve de uma só vez."
+        },
+        {
+          "title": "🎞️ Pins de vídeo, de ideias e de imagem",
+          "body": "Um pin de vídeo é salvo como o maior arquivo MP4 que o Pinterest oferece. Um pin de ideias salva o primeiro vídeo. Um pin que é só uma imagem salva a imagem original."
+        },
+        {
+          "title": "🧼 Sem marca d’água nem logo adicionados",
+          "body": "O arquivo é o mesmo que o Pinterest serve para aquele pin. A ferramenta não carimba nada nele e não o recodifica, então a imagem ou o vídeo salvo fica limpo para sua pasta de referências ou seu mural de inspiração."
         }
       ],
       "faqs": [
         {
-          "q": "Dá para baixar vídeos do Pinterest?",
-          "a": "Sim — cole a URL de um pin de vídeo e a ferramenta resolve o MP4 para você ver a prévia e salvar direto no seu dispositivo."
+          "q": "Posso baixar vídeos, pins de ideias e reels do Pinterest?",
+          "a": "Sim. Cole o link do pin e a ferramenta resolve o MP4 para você ver a prévia e salvar. O Pinterest não tem um link de reel à parte: os vídeos verticais curtos são pins de vídeo e pins de ideias, e cada um tem um link de pin normal que funciona aqui."
         },
         {
-          "q": "Ele salva imagens do Pinterest em tamanho total?",
-          "a": "Sim. Os pins de imagem são baixados na resolução original, e não na prévia comprimida mostrada no feed."
+          "q": "Como baixo imagens do Pinterest sem aplicativo?",
+          "a": "Abra o pin, toque em Compartilhar, Copiar link, cole na caixa desta página e salve a imagem. Funciona em qualquer navegador de celular ou computador, sem app, sem extensão e sem conta no Pinterest. O arquivo é a imagem original em tamanho total, não a prévia comprimida que aparece no feed."
         },
         {
-          "q": "Os links curtos pin.it funcionam?",
-          "a": "Sim. A ferramenta segue o redirecionamento do pin.it até o pin do pinterest.com, então os dois formatos funcionam."
+          "q": "Quais links do Pinterest funcionam? E os do pin.it?",
+          "a": "Links de um único pin: pinterest.com/pin/…, um domínio de país como pinterest.co.uk/pin/… e links curtos pin.it/…, que a ferramenta segue até o pin. Copie o link pelo menu Compartilhar do pin, não de uma página de busca nem de um perfil."
         },
         {
-          "q": "Preciso de uma conta no Pinterest?",
-          "a": "Não. Só pins visíveis publicamente são acessados — sem login, sem extensão. Quadros privados e pins secretos ficam fora do escopo."
+          "q": "Ela remove a marca d’água do Pinterest?",
+          "a": "Não há nada a remover: a ferramenta salva o arquivo que o Pinterest serve para o pin e não adiciona marca d’água nem logo."
         },
         {
-          "q": "Dá para fazer backup de um quadro inteiro do Pinterest?",
-          "a": "Sim. Os apoiadores colam o link do quadro e cada pin vira uma linha da fila pelo feed RSS público do quadro, então imagens e vídeos são resolvidos juntos, sem copiar um link de cada vez."
+          "q": "Posso baixar um quadro inteiro ou um perfil?",
+          "a": "O link de um quadro se expande em seus pins para quem apoia o projeto: cole e cada pin vira uma linha própria na fila. Um link de perfil não é um pin, então a ferramenta pede um link de pin ou de quadro. Quadros privados e pins secretos não podem ser baixados."
         }
       ],
       "featureList": [
