@@ -231,3 +231,4 @@ the index for exactly that.
 | 2026-12-02 | [Dependency refresh](2026-12-02-deps-refresh.md) | A linter minor can add rules; run verify first and fix the new findings in the same commit. |
 | 2026-12-03 | [Sponsor slots are unlimited](2026-12-03-sponsor-slots-unlimited.md) | Copy that sells a limit gets quoted to sponsors; paid ties now rotate so any number share the two cards evenly. |
 | 2026-12-04 | [Instagram second try past its cooldown](2026-12-04-ig-retry-past-cooldown.md) | A retry inside the window its first attempt opened is not a retry; mark it and let it past. |
+| 2026-12-04 | [Dailymotion asks its own API; quiet verdicts log why](2026-12-04-dailymotion-api-and-quiet-verdicts.md) | A check against one live control needs a log on its quiet branch, or the control dying is invisible. |

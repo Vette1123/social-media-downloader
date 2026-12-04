@@ -58,6 +58,20 @@ describe('a TikTok post TikTok itself shows nothing for', () => {
     await expect(chainFails().downloadTikTok(POST)).rejects.toThrow(/might be blocking/)
   })
 
+  // Reopened 2026-12-04: no `unavailable` verdict since 2026-11-30 14:53, every
+  // TikTok give-up inconclusive again, and nothing in the logs says whether the
+  // control post died or TikTok retitled its preview. The quiet branch now
+  // names both answers.
+  it('says why the verdict stayed quiet, with both titles', async () => {
+    pages(GENERIC, '<html><head><title>New preview title | TikTok</title></head></html>')
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await expect(chainFails().downloadTikTok(POST)).rejects.toThrow(/might be blocking/)
+    const line = warn.mock.calls.map((c) => c.join(' ')).find((l) => l.includes('preview verdict'))
+    expect(line).toContain('control not live')
+    expect(line).toContain('New preview title | TikTok')
+    expect(line).toContain('Visit TikTok to discover videos!')
+  })
+
   it('stays inconclusive when the preview request itself fails', async () => {
     pages(GENERIC, new Error('socket hang up'))
     await expect(chainFails().downloadTikTok(POST)).rejects.toThrow(/might be blocking/)
