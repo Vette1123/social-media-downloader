@@ -1362,6 +1362,18 @@ export function tiktokPreviewIsLive(html: unknown): boolean {
   return typeof html === "string" && /<title>\s*TikTok\s*·/i.test(html);
 }
 
+/** The video id a dailymotion.com/video/… or dai.ly/… link names. */
+export function parseDailymotionId(url: string): string | null {
+  return (
+    url.match(/(?:dailymotion\.com\/video|dai\.ly)\/([a-z0-9]+)/i)?.[1] ?? null
+  );
+}
+
+export const DAILYMOTION_PRIVATE =
+  "This Dailymotion video is private. Its owner shares it only with people they choose.";
+export const DAILYMOTION_GONE =
+  "This Dailymotion video was removed or is not available to watch. Dailymotion itself says so.";
+
 /** A public page's reel, live on 2026-11-30. If it goes, the verdict goes quiet. */
 const FACEBOOK_REEL_CONTROL = "https://www.facebook.com/reel/1536569814605331/";
 
@@ -1964,6 +1976,10 @@ export class Downloader {
       });
     }
     methods.push(() => this.tryStreamingCobalt(url));
+    // Behind Cobalt, not in front: Cobalt tunnels a real file when it can, and
+    // Dailymotion's own media is HLS only. For the videos Cobalt tunnels empty
+    // (issue #113) the API still knows whether the video is public.
+    if (platform === "dailymotion") methods.push(() => this.tryDailymotion(url));
     // Last resort, and the only extractor that runs with nothing configured.
     // Cobalt's public instance serves a fixed platform list, so before this a
     // `generic` link had no path at all unless the operator had stood up a
@@ -2265,6 +2281,49 @@ export class Downloader {
       author: v0.owner?.name || "Vimeo",
       description: "",
       downloadUrl: chosen.url,
+      isPhotoCarousel: false,
+    };
+  }
+
+  /**
+   * Dailymotion's public data API, for a video Cobalt could not tunnel. Its
+   * media is HLS only, which this deployment cannot save as one file, so a
+   * public video gets the player (the Vimeo answer) and a private, removed or
+   * refused one gets the API's own verdict instead of "may be private".
+   * An API that does not answer returns null: no verdict is better than a guess.
+   */
+  private async tryDailymotion(url: string): Promise<VideoData | null> {
+    const id = parseDailymotionId(url);
+    if (!id) return null;
+    const response = await http.get(
+      `https://api.dailymotion.com/video/${id}?fields=id,title,thumbnail_720_url,duration,owner.screenname,private,status,access_error,allow_embed`,
+      { timeout: 8000, validateStatus: () => true },
+    );
+    if (response.status === 404) throw new EmptyPost(DAILYMOTION_GONE);
+    if (response.status !== 200) return null;
+    const v = response.data as {
+      title?: string;
+      thumbnail_720_url?: string;
+      duration?: number;
+      "owner.screenname"?: string;
+      private?: boolean;
+      status?: string;
+      access_error?: unknown;
+      allow_embed?: boolean;
+    };
+    if (v.private) throw new EmptyPost(DAILYMOTION_PRIVATE);
+    if (v.status !== "published" || v.access_error) throw new EmptyPost(DAILYMOTION_GONE);
+    if (!v.allow_embed) return null;
+    return {
+      id,
+      title: v.title || "Dailymotion Video",
+      url,
+      thumbnail: v.thumbnail_720_url || "",
+      duration: Math.round(v.duration || 0),
+      author: v["owner.screenname"] || "Dailymotion",
+      description: "",
+      downloadUrl: "",
+      embedUrl: `https://www.dailymotion.com/embed/video/${id}`,
       isPhotoCarousel: false,
     };
   }
@@ -3660,7 +3719,9 @@ export class Downloader {
     controlUrl: string,
     isLive: (html: unknown) => boolean,
   ): Promise<boolean> {
-    const preview = async (target: string): Promise<boolean | null> => {
+    const preview = async (
+      target: string,
+    ): Promise<{ live: boolean | null; title: string }> => {
       try {
         const response = await http.get(target, {
           headers: {
@@ -3669,16 +3730,29 @@ export class Downloader {
           },
           timeout: 4000,
         });
-        return isLive(response.data);
-      } catch {
-        return null;
+        const html = response.data;
+        const title =
+          typeof html === "string" ? pageTitle(html)?.slice(0, 100) : undefined;
+        return { live: isLive(html), title: title ?? "(no title)" };
+      } catch (e) {
+        return { live: null, title: `threw ${e instanceof Error ? e.message.slice(0, 40) : "?"}` };
       }
     };
     const [target, control] = await Promise.all([
       preview(url),
       preview(controlUrl),
     ]);
-    return target === false && control === true;
+    if (target.live === false && control.live === true) return true;
+    // The quiet branch, named: a dead control or a retitled preview silences
+    // every verdict at once (issue #70 reopened with none since 2026-11-30).
+    if (control.live !== true) {
+      console.warn(
+        `preview verdict: control not live (${controlUrl.slice(0, 60)})`,
+        `control "${control.title}"`,
+        `target "${target.title}"`,
+      );
+    }
+    return false;
   }
 
   /**
