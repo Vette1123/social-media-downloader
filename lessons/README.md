@@ -233,3 +233,4 @@ the index for exactly that.
 | 2026-12-04 | [Instagram second try past its cooldown](2026-12-04-ig-retry-past-cooldown.md) | A retry inside the window its first attempt opened is not a retry; mark it and let it past. |
 | 2026-12-04 | [Dailymotion asks its own API; quiet verdicts log why](2026-12-04-dailymotion-api-and-quiet-verdicts.md) | A check against one live control needs a log on its quiet branch, or the control dying is invisible. |
 | 2026-12-04 | [Depth for the Pinterest and Facebook landing pages](2026-12-04-landing-depth.md) | A position problem gets cards and FAQ answering the page-filtered queries, not a retitle during a core update. |
+| 2026-12-04 | [Dailymotion HLS: refused at the edge](2026-12-04-hls-dead-end.md) | A browser-side HLS stitch worked from the PC but the manifest answers Cloudflare egress with 403 E030 and has no CORS for us, so it was not shipped: probe from a `wrangler dev --remote` Worker before building. |
