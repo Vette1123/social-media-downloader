@@ -1362,6 +1362,11 @@ export function tiktokPreviewIsLive(html: unknown): boolean {
   return typeof html === "string" && /<title>\s*TikTok\s*·/i.test(html);
 }
 
+// Dailymotion answers a bare client UA with 403; the player metadata and its
+// playlists want a browser.
+const HLS_META_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
 /** The video id a dailymotion.com/video/… or dai.ly/… link names. */
 export function parseDailymotionId(url: string): string | null {
   return (
@@ -2237,6 +2242,10 @@ export class Downloader {
       request?: {
         files?: {
           progressive?: Array<{ url?: string; height?: number }>;
+          hls?: {
+            default_cdn?: string;
+            cdns?: Record<string, { url?: string }>;
+          };
         };
       };
     };
@@ -2252,6 +2261,10 @@ export class Downloader {
     // the page scraper, hand back the player page itself as if it were a video
     // — offer the embed. Playable, honestly not downloadable.
     if (progressive.length === 0) {
+      const hls = data.request?.files?.hls;
+      const hlsUrl =
+        hls?.cdns?.[hls.default_cdn ?? ""]?.url ||
+        Object.values(hls?.cdns ?? {})[0]?.url;
       return {
         id,
         title: v0.title || "Vimeo Video",
@@ -2262,6 +2275,7 @@ export class Downloader {
         description: "",
         downloadUrl: "",
         embedUrl: `https://player.vimeo.com/video/${id}`,
+        hlsUrl,
         isPhotoCarousel: false,
       };
     }
@@ -2314,6 +2328,7 @@ export class Downloader {
     if (v.private) throw new EmptyPost(DAILYMOTION_PRIVATE);
     if (v.status !== "published" || v.access_error) throw new EmptyPost(DAILYMOTION_GONE);
     if (!v.allow_embed) return null;
+    const hlsUrl = await this.dailymotionHlsUrl(id);
     return {
       id,
       title: v.title || "Dailymotion Video",
@@ -2324,8 +2339,34 @@ export class Downloader {
       description: "",
       downloadUrl: "",
       embedUrl: `https://www.dailymotion.com/embed/video/${id}`,
+      hlsUrl,
       isPhotoCarousel: false,
     };
+  }
+
+  /**
+   * The HLS master playlist of a public Dailymotion video, from the same
+   * player metadata the site uses. Undefined when it will not say: the card
+   * then stays a player, as before.
+   */
+  private async dailymotionHlsUrl(id: string): Promise<string | undefined> {
+    try {
+      const response = await http.get(
+        `https://www.dailymotion.com/player/metadata/video/${id}`,
+        {
+          timeout: 8000,
+          validateStatus: () => true,
+          headers: { "User-Agent": HLS_META_UA },
+        },
+      );
+      if (response.status !== 200) return undefined;
+      const url = (
+        response.data as { qualities?: { auto?: Array<{ url?: string }> } }
+      )?.qualities?.auto?.[0]?.url;
+      return typeof url === "string" && url.startsWith("https://") ? url : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   /**

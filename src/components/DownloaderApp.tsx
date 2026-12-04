@@ -127,6 +127,7 @@ import {
   worthHandingOff,
 } from '@/lib/downloadProgress'
 import { handoffUrl } from '@/lib/directSave'
+import { proxyFetchBytes, stitchHls } from '@/lib/hls'
 import { arrivalQuestion, dropSent, noteDelivered, useSent } from '@/lib/batchDelivery'
 import { startBrowserDownload } from '@/lib/browserDownload'
 import { TransferButton, TransferStatus } from '@/components/TransferProgress'
@@ -2117,10 +2118,55 @@ export function DownloaderApp() {
   /** What is on the result card, as the download events record it. */
   const content = () => contentProps(state.videoMetadata, state.originalUrl)
 
+  /**
+   * An HLS-only video (Dailymotion, Vimeo without progressive files): the
+   * playlists and segments are read through the pass-through proxy and stitched
+   * into one MP4 here, in the page. See lib/hls.ts.
+   */
+  const handleHlsDownload = async (hlsUrl: string): Promise<boolean> => {
+    const signal = beginTransfer(false).signal
+    const transfer = beginDownload('video', content())
+    dispatch({ type: 'SET_DOWNLOADING', payload: true })
+    dispatch({ type: 'SET_PROGRESS', payload: 0 })
+    try {
+      const parts = await stitchHls({
+        masterUrl: hlsUrl,
+        quality,
+        fetchBytes: proxyFetchBytes(signal),
+        signal,
+        onProgress: (p) => dispatch({ type: 'SET_PROGRESS', payload: p }),
+      })
+      const blob = new Blob(parts as BlobPart[], { type: 'video/mp4' })
+      await deliver(blob, nameFile('mp4'))
+      transfer.completed({ size_bytes: blob.size, delivery: 'hls_stitch' })
+      dispatch({ type: 'SET_MESSAGE', payload: { kind: 'saved', text: t('msgVideoDone') } })
+      dispatch({ type: 'SET_URL', payload: '' })
+      return true
+    } catch (error) {
+      console.error('HLS stitch failed:', error)
+      if (isAbortError(error)) {
+        transfer.canceled()
+        dispatch({ type: 'SET_MESSAGE', payload: { kind: 'info', text: t('downloadCanceled') } })
+      } else {
+        transfer.failed(error)
+        dispatch({
+          type: 'SET_MESSAGE',
+          payload: { kind: 'error', text: d('Failed to download video file') },
+        })
+      }
+      return false
+    } finally {
+      dispatch({ type: 'SET_DOWNLOADING', payload: false })
+      dispatch({ type: 'SET_PROGRESS', payload: null })
+    }
+  }
+
   /** Resolves true once the video has gone out (saved, or handed to the
    * browser's downloader); false on a cancel or a failure. */
   const handleVideoDownload = async (): Promise<boolean> => {
-    if (!state.downloadUrl) return false
+    if (!state.downloadUrl) {
+      return state.videoMetadata?.hlsUrl ? handleHlsDownload(state.videoMetadata.hlsUrl) : false
+    }
 
     // Direct path: a Cobalt tunnel downloads browser→Cobalt, skipping our proxy
     // (saves the function's egress). No progress bar — the browser's own
@@ -2808,7 +2854,7 @@ export function DownloaderApp() {
   // Said on the card itself, not inside the collapsed preview: see lib/embedNotice.
   const limitNotice = embedNotice({
     hasEmbed: !!state.videoMetadata?.embedUrl,
-    hasVideo: !!state.downloadUrl,
+    hasVideo: !!state.downloadUrl || !!state.videoMetadata?.hlsUrl,
     hasAudio: !!state.audioUrl,
   })
   const audioLabel = audioPreviewLabel(
@@ -3799,8 +3845,9 @@ export function DownloaderApp() {
                   slideshowRenderOffered(process.env.NEXT_PUBLIC_DEPLOY_TARGET) &&
                   state.videoMetadata?.isPhotoCarousel &&
                   (state.videoMetadata?.images?.length ?? 0) > 0
+                const hasHls = !!state.videoMetadata?.hlsUrl
                 const showVideoButton =
-                  !!state.downloadUrl || hasImagesForSlideshow
+                  !!state.downloadUrl || hasHls || hasImagesForSlideshow
                 const showAudioButton = !!state.audioUrl
                 const isRendering =
                   !!state.videoMetadata?.isPhotoCarousel && !state.downloadUrl
@@ -3816,7 +3863,7 @@ export function DownloaderApp() {
                     {showVideoButton && (
                       <TransferButton
                         onClick={
-                          state.downloadUrl
+                          state.downloadUrl || hasHls
                             ? handleVideoDownload
                             : handleSlideshowRender
                         }

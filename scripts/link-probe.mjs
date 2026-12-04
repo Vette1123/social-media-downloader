@@ -46,6 +46,7 @@ try {
       const media = data.downloadUrl || data.musicUrl;
       // A proxied result is a same-origin path (/api/video?url=…), not a URL.
       let file = "gallery";
+      if (!media && data.hlsUrl) file = `hls ${new URL(data.hlsUrl).host} (stitched in the browser)`;
       if (media) file = media.startsWith("/") ? media.split("?")[0] : new URL(media).host;
       console.log(
         `ok   ${detectPlatform(url)}  ${url}\n     ${items ? `${items} items` : file}  "${String(data.title).slice(0, 60)}"  ${Date.now() - started}ms`,

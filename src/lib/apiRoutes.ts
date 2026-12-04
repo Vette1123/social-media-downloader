@@ -317,7 +317,8 @@ export async function handleDownload(
         !videoData.musicUrl &&
         !videoData.isPhotoCarousel &&
         !hasImages &&
-        !videoData.embedUrl)
+        !videoData.embedUrl &&
+        !videoData.hlsUrl)
     ) {
       // 422, not 500: the extractors ran and the link simply yielded nothing
       // downloadable. See resolveFailure.
@@ -369,6 +370,7 @@ export async function handleDownload(
         platform,
         isPhotoCarousel: videoData.isPhotoCarousel ?? false,
         embedUrl: videoData.embedUrl,
+        hlsUrl: videoData.hlsUrl,
         musicTitle: videoData.musicTitle,
         musicAuthor: videoData.musicAuthor,
         // Raw (non-proxied) URL needed by the /api/slideshow renderer.

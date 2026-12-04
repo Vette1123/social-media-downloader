@@ -50,6 +50,10 @@ export interface VideoData {
   // extraction from datacenters). The UI shows the embed and hides the
   // download/audio buttons.
   embedUrl?: string
+  // HLS master playlist for a video whose media is HLS only (Dailymotion,
+  // Vimeo without progressive renditions). The page stitches it into an MP4
+  // itself (lib/hls.ts); the Worker never touches the segments.
+  hlsUrl?: string
 }
 
 export interface AudioData {

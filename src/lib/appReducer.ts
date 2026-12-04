@@ -32,6 +32,9 @@ export interface VideoMetadata {
   // Present (YouTube fallback) when the video can be played via an embedded
   // player but not downloaded. The UI shows the embed and hides download buttons.
   embedUrl?: string
+  // HLS master playlist the page stitches into an MP4 (lib/hls.ts). Set with
+  // embedUrl when there is no downloadUrl.
+  hlsUrl?: string
   // Cobalt-tunnel URLs the browser can download DIRECTLY (Content-Disposition:
   // attachment, streams from any IP), bypassing our /api/video|audio proxy to
   // save the function's egress. When set, the download button navigates the

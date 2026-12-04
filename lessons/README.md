@@ -232,3 +232,4 @@ the index for exactly that.
 | 2026-12-03 | [Sponsor slots are unlimited](2026-12-03-sponsor-slots-unlimited.md) | Copy that sells a limit gets quoted to sponsors; paid ties now rotate so any number share the two cards evenly. |
 | 2026-12-04 | [Instagram second try past its cooldown](2026-12-04-ig-retry-past-cooldown.md) | A retry inside the window its first attempt opened is not a retry; mark it and let it past. |
 | 2026-12-04 | [Dailymotion asks its own API; quiet verdicts log why](2026-12-04-dailymotion-api-and-quiet-verdicts.md) | A check against one live control needs a log on its quiet branch, or the control dying is invisible. |
+| 2026-12-04 | [HLS to MP4 in the browser](2026-12-04-hls-to-mp4.md) | Dailymotion HLS is fMP4 with a separate audio rendition and no CORS for us: the page reads it through the pass-through proxy and merges two tracks into one moov, no dependency, 171 requests and 25.8 MB for a 4-minute video. |
