@@ -803,28 +803,40 @@
         {
           "title": "🔗 Link pendek fb.watch",
           "body": "URL pendek fb.watch bekerja sama seperti URL facebook.com lengkap — alat ini otomatis menguraikan link pendek ke video di baliknya."
+        },
+        {
+          "title": "👥 Postingan publik Halaman dan grup",
+          "body": "Video di dalam postingan publik (facebook.com/<halaman>/posts/… atau postingan grup publik) diproses sama seperti link langsung ke video. Postingan yang mengharuskan login atau menjadi anggota tidak dapat dibaca."
+        },
+        {
+          "title": "📎 Link bagikan dari aplikasi",
+          "body": "Link facebook.com/share/… yang disalin menu Bagikan untuk video, reel, dan postingan diikuti otomatis sampai ke video aslinya, jadi Anda bisa menempel apa yang diberikan aplikasi."
+        },
+        {
+          "title": "🖼️ Postingan foto juga bisa",
+          "body": "Link facebook.com/photo atau postingan foto diproses menjadi gambarnya, jadi satu kotak cukup untuk video, reel, atau foto."
         }
       ],
       "faqs": [
         {
-          "q": "Apakah ini bisa dipakai untuk Facebook Reels?",
-          "a": "Ya — tempel URL facebook.com/reel/… dan alat ini mengekstrak videonya dalam format vertikal aslinya."
+          "q": "Bagaimana cara mengunduh reel Facebook di Android atau iPhone?",
+          "a": "Buka reel, ketuk Bagikan lalu Salin link. Buka halaman ini di browser ponsel, tempel link, lalu simpan file-nya. Tidak perlu menginstal apa pun. Reel tetap dalam format vertikal 9:16 aslinya."
         },
         {
-          "q": "Bisakah saya mengunduh video dari Facebook Watch?",
-          "a": "Bisa. Klip Watch (facebook.com/watch/?v=…) dan video tersemat di postingan sama-sama didukung."
+          "q": "Bisakah saya mengunduh video dari Facebook Watch, Halaman, dan grup?",
+          "a": "Bisa, selama bersifat publik. Klip Watch (facebook.com/watch/?v=…), video di Halaman, dan video di dalam postingan publik atau grup publik dapat diproses. Jika harus login atau bergabung ke grup untuk melihatnya, alat ini tidak bisa membacanya."
         },
         {
-          "q": "Apakah video Facebook yang dikunci bisa diunduh?",
-          "a": "Tidak. Hanya postingan publik, reels publik, dan klip Watch publik yang bisa diunduh. Postingan yang dikunci dan video dari grup yang dikunci di luar cakupan."
+          "q": "Bisakah saya mengunduh video Facebook privat, video grup privat, atau cerita?",
+          "a": "Tidak. Alat ini membuka postingan seperti pengunjung tanpa login, jadi video privat, video grup privat, dan cerita Facebook (yang hanya ditampilkan untuk akun yang login) gagal dengan pesan yang jelas. Alat ini tidak pernah meminta kata sandi Facebook Anda."
         },
         {
-          "q": "Format URL apa yang didukung?",
-          "a": "facebook.com/.../videos/…, fb.watch/…, facebook.com/reel/…, dan facebook.com/watch/?v=… semuanya berfungsi — tempel yang mana saja."
+          "q": "Link Facebook apa yang berfungsi?",
+          "a": "facebook.com/…/videos/…, fb.watch/…, facebook.com/reel/…, facebook.com/watch/?v=…, link facebook.com/share/…, dan link postingan publik semuanya berfungsi. Tempel yang diberikan menu Bagikan."
         },
         {
-          "q": "Apakah pengunggah aslinya akan tahu saya mengunduh videonya?",
-          "a": "Tidak — tidak ada notifikasi \"diunduh oleh\". Hormati pembuatnya dan ketentuan Facebook saat memakai ulang kontennya."
+          "q": "Apakah ada watermark, dan apakah pengunggah tahu?",
+          "a": "Alat ini tidak menambahkan watermark atau logo: Anda menyimpan file yang disajikan Facebook untuk video itu. Tidak ada pemberitahuan «diunduh oleh», jadi pengunggah tidak diberi tahu. Hormati kreator dan ketentuan Facebook saat memakai ulang kontennya."
         }
       ],
       "featureList": [
@@ -876,28 +888,36 @@
         {
           "title": "📚 Unduh seluruh board",
           "body": "Link board diurai menjadi pin-pinnya lewat feed publik board — setiap pin menjadi satu baris yang bisa kamu proses sekaligus."
+        },
+        {
+          "title": "🎞️ Pin video, pin ide, dan pin gambar",
+          "body": "Pin video disimpan sebagai file MP4 terbesar yang disediakan Pinterest. Pin ide menyimpan video pertamanya. Pin yang hanya berisi gambar menyimpan gambar aslinya."
+        },
+        {
+          "title": "🧼 Tanpa watermark atau logo tambahan",
+          "body": "File yang disimpan adalah file yang disajikan Pinterest untuk pin itu. Alat ini tidak menempelkan apa pun dan tidak meng-encode ulang, jadi gambar atau video yang tersimpan bersih untuk folder referensi atau mood board."
         }
       ],
       "faqs": [
         {
-          "q": "Bisakah saya mengunduh video Pinterest?",
-          "a": "Bisa — tempel URL pin video dan alat ini memproses MP4-nya agar kamu bisa melihat pratinjau dan menyimpannya langsung ke perangkatmu."
+          "q": "Bisakah saya mengunduh video, pin ide, dan reel Pinterest?",
+          "a": "Bisa. Tempel link pin dan alat ini mengambil MP4-nya agar Anda bisa melihat pratinjau dan menyimpannya. Pinterest tidak punya jenis link reel tersendiri: video vertikal pendeknya adalah pin video dan pin ide, dan masing-masing punya link pin biasa yang berfungsi di sini."
         },
         {
-          "q": "Apakah gambar Pinterest disimpan dalam ukuran penuh?",
-          "a": "Ya. Pin gambar diunduh dalam resolusi sumbernya, bukan pratinjau terkompresi yang tampil di feed."
+          "q": "Bagaimana cara mengunduh gambar Pinterest tanpa aplikasi?",
+          "a": "Buka pin, ketuk Bagikan, Salin link, tempel ke kotak di halaman ini, lalu simpan gambarnya. Berfungsi di browser ponsel atau desktop mana pun, tanpa aplikasi, tanpa ekstensi, dan tanpa akun Pinterest. File-nya adalah gambar asli ukuran penuh, bukan pratinjau terkompresi yang tampil di feed."
         },
         {
-          "q": "Apakah link pendek pin.it berfungsi?",
-          "a": "Ya. Alat ini mengikuti pengalihan pin.it ke pin pinterest.com di baliknya, jadi kedua format berfungsi."
+          "q": "Link Pinterest apa yang berfungsi? Bagaimana dengan pin.it?",
+          "a": "Link ke satu pin: pinterest.com/pin/…, domain negara seperti pinterest.co.uk/pin/…, dan link pendek pin.it/… yang diikuti alat ini sampai ke pin. Salin link dari menu Bagikan pada pin, bukan dari halaman pencarian atau profil."
         },
         {
-          "q": "Apakah saya perlu akun Pinterest?",
-          "a": "Tidak. Hanya pin yang terlihat publik yang diakses — tanpa login, tanpa ekstensi. Board yang dikunci dan pin rahasia di luar cakupan."
+          "q": "Apakah alat ini menghapus watermark Pinterest?",
+          "a": "Tidak ada yang perlu dihapus: alat ini menyimpan file yang disajikan Pinterest untuk pin itu dan tidak menambahkan watermark maupun logo."
         },
         {
-          "q": "Bisakah saya mencadangkan seluruh board Pinterest?",
-          "a": "Bisa. Pendukung menempelkan link board dan setiap pin menjadi baris antreannya sendiri lewat feed RSS publik board, jadi gambar dan video diproses bersamaan tanpa menyalin link satu per satu."
+          "q": "Bisakah saya mengunduh satu papan penuh atau profil?",
+          "a": "Link papan diperluas menjadi pin-pinnya bagi pendukung: tempel dan setiap pin menjadi barisnya sendiri di antrean. Link profil bukan pin, jadi alat ini meminta link pin atau papan. Papan privat dan pin rahasia tidak dapat diunduh."
         }
       ],
       "featureList": [

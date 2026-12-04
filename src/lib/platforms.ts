@@ -531,27 +531,39 @@ export const platforms: Platform[] = [
         title: '🔗 fb.watch short links',
         body: 'Short fb.watch URLs work the same as full facebook.com URLs — the tool resolves the short link to the underlying video automatically.',
       },
+      {
+        title: '👥 Public Page and group posts',
+        body: 'A video inside a public post (facebook.com/<page>/posts/… or a public group post) resolves the same as a direct video link. Posts you need to be logged in or a member to see can’t be read.',
+      },
+      {
+        title: '📎 Share links from the app',
+        body: 'The facebook.com/share/… links the Share menu copies for videos, reels and posts are followed to the real video automatically, so you can paste what the app gives you.',
+      },
+      {
+        title: '🖼️ Photo posts too',
+        body: 'A facebook.com/photo link or a photo post resolves to the image, so one box covers a video, a reel or a picture.',
+      },
     ],
     faqs: [
       {
-        q: 'Does this work on Facebook Reels?',
-        a: 'Yes — paste a facebook.com/reel/… URL and the tool extracts the video in its native vertical format.',
+        q: 'How do I download a Facebook reel on Android or iPhone?',
+        a: 'Open the reel, tap Share, then Copy link. Open this page in your phone’s browser, paste the link and save the file. Nothing to install. The reel keeps its native vertical 9:16 format.',
       },
       {
-        q: 'Can I download videos from Facebook Watch?',
-        a: 'Yes. Watch clips (facebook.com/watch/?v=…) and embedded videos in posts are both supported.',
+        q: 'Can I download videos from Facebook Watch, Pages and groups?',
+        a: 'Yes, when they are public. Watch clips (facebook.com/watch/?v=…), videos on Pages and videos inside public posts or public group posts all resolve. If you have to log in or join the group to see it, the tool can’t read it.',
       },
       {
-        q: 'Do private Facebook videos work?',
-        a: 'No. Only public posts, public reels, and public Watch clips can be downloaded. Private posts and videos from private groups aren\'t in scope.',
+        q: 'Can I download a private Facebook video, a private group video or a story?',
+        a: 'No. The tool opens a post the way a logged-out visitor would, so private videos, private-group videos and Facebook stories (which Facebook shows only to a logged-in account) fail with a clear message. It never asks for your Facebook password.',
       },
       {
-        q: 'What URL formats are supported?',
-        a: 'facebook.com/.../videos/…, fb.watch/…, facebook.com/reel/…, and facebook.com/watch/?v=… all work — paste any of them.',
+        q: 'Which Facebook links work?',
+        a: 'facebook.com/…/videos/…, fb.watch/…, facebook.com/reel/…, facebook.com/watch/?v=…, facebook.com/share/… links and public post links all work. Paste whichever the Share menu gives you.',
       },
       {
-        q: 'Will the original poster know I downloaded their video?',
-        a: 'No — there\'s no "downloaded by" notification. Please respect the creator and Facebook\'s terms when re-using their content.',
+        q: 'Does it add a watermark, and will the poster know?',
+        a: 'The tool adds no watermark or logo: you save the file Facebook serves for the video. There is no “downloaded by” notice, so the poster is not told. Please respect the creator and Facebook’s terms when re-using their content.',
       },
     ],
     featureList: [
@@ -621,27 +633,35 @@ export const platforms: Platform[] = [
         title: '📚 Download a whole board',
         body: 'A board link expands into its pins through the board’s public feed — every pin becomes a row you can resolve in one run.',
       },
+      {
+        title: '🎞️ Video pins, idea pins and image pins',
+        body: 'A video pin saves as the tallest MP4 file Pinterest offers. An idea pin saves its first video. A pin that is only a picture saves the original image.',
+      },
+      {
+        title: '🧼 No watermark or logo added',
+        body: 'The file is what Pinterest serves for that pin. This tool stamps nothing on it and does not re-encode it, so a saved image or video is clean for a reference folder or a mood board.',
+      },
     ],
     faqs: [
       {
-        q: 'Can I download Pinterest videos?',
-        a: 'Yes — paste a video pin URL and the tool resolves the MP4 so you can preview it and save it directly to your device.',
+        q: 'Can I download Pinterest videos, idea pins and reels?',
+        a: 'Yes. Paste the pin link and the tool resolves the MP4 so you can preview it and save it. Pinterest has no separate reel link: its short vertical videos are video pins and idea pins, and each has a normal pin link that works here.',
       },
       {
-        q: 'Does it save full-size Pinterest images?',
-        a: 'Yes. Image pins are downloaded at their source resolution rather than the compressed preview shown in the feed.',
+        q: 'How do I download Pinterest images without an app?',
+        a: 'Open the pin, tap Share, then Copy link, paste it into the box on this page and save the image. It runs in any phone or desktop browser, with no app, no extension and no Pinterest account. The file is the original-size image, not the compressed preview shown in the feed.',
       },
       {
-        q: 'Do pin.it short links work?',
-        a: 'Yes. The tool follows the pin.it redirect to the underlying pinterest.com pin, so either format works.',
+        q: 'Which Pinterest links work, and do pin.it links?',
+        a: 'Links to a single pin: pinterest.com/pin/…, a country domain such as pinterest.co.uk/pin/…, and pin.it/… short links, which the tool follows to the pin. Copy the link from the pin’s Share menu, not from a search page or a profile.',
       },
       {
-        q: 'Do I need a Pinterest account?',
-        a: 'No. Only publicly visible pins are accessed — no login, no extension. Private boards and secret pins are out of scope.',
+        q: 'Does it remove the Pinterest watermark?',
+        a: 'There is nothing to remove: the tool saves the file Pinterest serves for the pin and adds no watermark or logo.',
       },
       {
-        q: 'Can I back up an entire Pinterest board?',
-        a: 'Yes. Supporters paste the board link and each pin becomes its own queue row via the board’s public RSS feed, so images and videos resolve together without copying links one at a time.',
+        q: 'Can I download a whole board or a profile?',
+        a: 'A board link expands into its pins for supporters: paste it and each pin becomes its own queue row. A profile link is not a pin, so the tool asks for a pin or board link instead. Private boards and secret pins can’t be fetched.',
       },
     ],
     featureList: [

@@ -803,28 +803,40 @@
         {
           "title": "🔗 Enlaces cortos fb.watch",
           "body": "Las URL cortas fb.watch funcionan igual que las completas de facebook.com: la herramienta convierte el enlace corto en el video original automáticamente."
+        },
+        {
+          "title": "👥 Publicaciones públicas de páginas y grupos",
+          "body": "Un video dentro de una publicación pública (facebook.com/<página>/posts/… o una publicación de un grupo público) se resuelve igual que un enlace directo al video. Las publicaciones que exigen iniciar sesión o ser miembro no se pueden leer."
+        },
+        {
+          "title": "📎 Enlaces para compartir de la app",
+          "body": "Los enlaces facebook.com/share/… que copia el menú Compartir para videos, reels y publicaciones se siguen automáticamente hasta el video real, así que puedes pegar lo que te da la app."
+        },
+        {
+          "title": "🖼️ También publicaciones con fotos",
+          "body": "Un enlace facebook.com/photo o una publicación de foto se resuelve en la imagen, así que una sola caja sirve para un video, un reel o una foto."
         }
       ],
       "faqs": [
         {
-          "q": "¿Cómo descargar reels de Facebook?",
-          "a": "Copia el enlace del reel (facebook.com/reel/… o fb.watch/…), pégalo en la caja de arriba y guarda el video en HD y en formato vertical nativo. Es online: no hay que instalar nada."
+          "q": "¿Cómo descargo un reel de Facebook en Android o iPhone?",
+          "a": "Abre el reel, toca Compartir y luego Copiar enlace. Abre esta página en el navegador del móvil, pega el enlace y guarda el archivo. No hay que instalar nada. El reel conserva su formato vertical 9:16 original."
         },
         {
-          "q": "¿Puedo descargar videos de Facebook Watch?",
-          "a": "Sí. Se admiten tanto los clips de Watch (facebook.com/watch/?v=…) como los videos incrustados en publicaciones."
+          "q": "¿Puedo descargar videos de Facebook Watch, páginas y grupos?",
+          "a": "Sí, siempre que sean públicos. Los clips de Watch (facebook.com/watch/?v=…), los videos de páginas y los videos dentro de publicaciones públicas o de grupos públicos se resuelven. Si hay que iniciar sesión o unirse al grupo para verlo, la herramienta no puede leerlo."
         },
         {
-          "q": "¿Funcionan los videos privados de Facebook?",
-          "a": "No. Solo se pueden descargar publicaciones públicas, reels públicos y clips públicos de Watch. Las publicaciones privadas y los videos de grupos privados quedan fuera."
+          "q": "¿Puedo descargar un video privado de Facebook, de un grupo privado o una historia?",
+          "a": "No. La herramienta abre la publicación como lo haría un visitante sin sesión, así que los videos privados, los de grupos privados y las historias de Facebook (que solo se muestran a una cuenta con sesión iniciada) fallan con un mensaje claro. Nunca te pide tu contraseña de Facebook."
         },
         {
-          "q": "¿Qué formatos de URL se admiten?",
-          "a": "facebook.com/.../videos/…, fb.watch/…, facebook.com/reel/… y facebook.com/watch/?v=… funcionan; pega cualquiera de ellos."
+          "q": "¿Qué enlaces de Facebook funcionan?",
+          "a": "Funcionan facebook.com/…/videos/…, fb.watch/…, facebook.com/reel/…, facebook.com/watch/?v=…, los enlaces facebook.com/share/… y los enlaces de publicaciones públicas. Pega el que te dé el menú Compartir."
         },
         {
-          "q": "¿Sabrá quien publicó el video que lo descargué?",
-          "a": "No: no existe ninguna notificación de «descargado por». Respeta al creador y las condiciones de Facebook si reutilizas su contenido."
+          "q": "¿Añade marca de agua y se entera quien lo publicó?",
+          "a": "La herramienta no añade marca de agua ni logo: guardas el archivo que Facebook sirve para el video. No existe un aviso de «descargado por», así que quien lo publicó no se entera. Respeta al creador y los términos de Facebook al reutilizar su contenido."
         }
       ],
       "featureList": [
@@ -876,28 +888,36 @@
         {
           "title": "📚 Descarga un tablero completo",
           "body": "El enlace de un tablero se expande en sus pines a través del feed público del tablero: cada pin se convierte en una fila que puedes resolver en una sola ejecución."
+        },
+        {
+          "title": "🎞️ Pines de video, de ideas y de imagen",
+          "body": "Un pin de video se guarda como el archivo MP4 más grande que ofrece Pinterest. Un pin de ideas guarda su primer video. Un pin que es solo una imagen guarda la imagen original."
+        },
+        {
+          "title": "🧼 Sin marca de agua ni logo añadidos",
+          "body": "El archivo es el que Pinterest sirve para ese pin. Esta herramienta no le estampa nada y no lo recodifica, así que la imagen o el video guardado queda limpio para tu carpeta de referencias o tu tablero de inspiración."
         }
       ],
       "faqs": [
         {
-          "q": "¿Puedo descargar videos de Pinterest?",
-          "a": "Sí: pega la URL de un pin de video y la herramienta resuelve el MP4 para que lo previsualices y lo guardes directamente en tu dispositivo."
+          "q": "¿Puedo descargar videos, pines de ideas y reels de Pinterest?",
+          "a": "Sí. Pega el enlace del pin y la herramienta resuelve el MP4 para que lo previsualices y lo guardes. Pinterest no tiene un enlace de reel aparte: sus videos verticales cortos son pines de video y pines de ideas, y cada uno tiene un enlace de pin normal que funciona aquí."
         },
         {
-          "q": "¿Guarda las imágenes de Pinterest a tamaño completo?",
-          "a": "Sí. Los pines de imagen se descargan en su resolución de origen y no en la vista previa comprimida que se muestra en el feed."
+          "q": "¿Cómo descargo imágenes de Pinterest sin aplicaciones?",
+          "a": "Abre el pin, toca Compartir, Copiar enlace, pégalo en la caja de esta página y guarda la imagen. Funciona en cualquier navegador de móvil o de escritorio, sin app, sin extensión y sin cuenta de Pinterest. El archivo es la imagen original a tamaño completo, no la vista previa comprimida que se ve en el feed."
         },
         {
-          "q": "¿Funcionan los enlaces cortos pin.it?",
-          "a": "Sí. La herramienta sigue la redirección de pin.it hasta el pin original de pinterest.com, así que sirve cualquiera de los dos formatos."
+          "q": "¿Qué enlaces de Pinterest funcionan? ¿Y los de pin.it?",
+          "a": "Los enlaces a un solo pin: pinterest.com/pin/…, un dominio de país como pinterest.co.uk/pin/… y los enlaces cortos pin.it/…, que la herramienta sigue hasta el pin. Copia el enlace desde el menú Compartir del pin, no desde una página de búsqueda ni desde un perfil."
         },
         {
-          "q": "¿Necesito una cuenta de Pinterest?",
-          "a": "No. Solo se accede a pines visibles públicamente, sin iniciar sesión y sin extensión. Los tableros privados y los pines secretos quedan fuera."
+          "q": "¿Quita la marca de agua de Pinterest?",
+          "a": "No hay nada que quitar: la herramienta guarda el archivo que Pinterest sirve para el pin y no añade ninguna marca de agua ni logo."
         },
         {
-          "q": "¿Puedo hacer una copia de seguridad de un tablero completo de Pinterest?",
-          "a": "Sí. Quienes apoyan el proyecto pegan el enlace del tablero y cada pin se convierte en su propia fila de la cola a través del feed RSS público del tablero, así que las imágenes y los videos se resuelven juntos sin copiar los enlaces uno a uno."
+          "q": "¿Puedo descargar un tablero completo o un perfil?",
+          "a": "El enlace de un tablero se expande en sus pines para quienes apoyan el proyecto: pégalo y cada pin se convierte en su propia fila de la cola. Un enlace de perfil no es un pin, así que la herramienta te pide un enlace de pin o de tablero. Los tableros privados y los pines secretos no se pueden descargar."
         }
       ],
       "featureList": [
