@@ -260,12 +260,15 @@ async function resolveOnServer(
   // network error is retried, and only once: a server answer the app can read
   // is never re-sent, so a resolve that Instagram actually refused costs one
   // extractor run, not two.
-  const ask = async (): Promise<ResolveResult> => {
+  // `attempt: 2` marks the silent second run, which the server lets past its
+  // Instagram crawler cooldown (tryInstagramCrawlerView); unmarked, it landed in
+  // the window the first run had just opened and could only fail again.
+  const ask = async (attempt?: 2): Promise<ResolveResult> => {
     const response = await fetch('/api/download', {
       method: 'POST',
       headers,
       signal: opts.signal,
-      body: JSON.stringify({ url, type, quality, format }),
+      body: JSON.stringify({ url, type, quality, format, attempt }),
     })
     return readResolveAnswer<ResolveResult>(response)
   }
@@ -281,7 +284,7 @@ async function resolveOnServer(
       // keep the second answer whatever it is.
       await new Promise((r) => setTimeout(r, SECOND_TRY_DELAY_MS))
       if (opts.signal?.aborted) return first
-      return ask()
+      return ask(2)
     },
     {
       retries: 1,

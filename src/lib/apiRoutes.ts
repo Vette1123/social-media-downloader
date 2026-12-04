@@ -303,6 +303,7 @@ export async function handleDownload(
       mode,
       priority,
       credentialed,
+      secondTry: input.attempt === 2,
     })
     const videoData = await downloader.downloadVideo(url)
 

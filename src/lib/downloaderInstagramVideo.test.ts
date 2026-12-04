@@ -528,6 +528,46 @@ describe('the crawler view under a rate limit', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1)
   })
 
+  // The page relay that once covered the window is walled too (Workers Logs,
+  // 3 days to 2026-12-04: every relay try answered 302 to /accounts/login), so
+  // the cooldown alone decided the answer. The visitor's silent second run is
+  // the one request allowed past it.
+  it('lets the silent second run ask past the cooldown', async () => {
+    const fetchSpy = vi.fn(
+      async () => new Response('', { status: 429, headers: { 'content-type': 'text/html' } }),
+    )
+    vi.stubGlobal('fetch', fetchSpy)
+
+    await priv(new Downloader()).tryInstagramCrawlerView('DKcalTzoftf', 'https://www.instagram.com/reel/x/')
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+
+    await priv(new Downloader({ secondTry: true })).tryInstagramCrawlerView(
+      'DKcalTzoftf',
+      'https://www.instagram.com/reel/x/',
+    )
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('holds off for a minute, not ten', async () => {
+    const fetchSpy = vi.fn(
+      async () => new Response('', { status: 429, headers: { 'content-type': 'text/html' } }),
+    )
+    vi.stubGlobal('fetch', fetchSpy)
+    const start = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(start)
+
+    const d = new Downloader()
+    await priv(d).tryInstagramCrawlerView('DKcalTzoftf', 'https://www.instagram.com/reel/x/')
+    clock.mockReturnValue(start + 59_000)
+    await priv(d).tryInstagramCrawlerView('DKcalTzoftf', 'https://www.instagram.com/reel/x/')
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+
+    clock.mockReturnValue(start + 61_000)
+    await priv(d).tryInstagramCrawlerView('DKcalTzoftf', 'https://www.instagram.com/reel/x/')
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    clock.mockRestore()
+  })
+
   it('is not held back by an ordinary miss', async () => {
     const fetchSpy = vi.fn(
       async () =>

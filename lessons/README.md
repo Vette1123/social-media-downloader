@@ -230,3 +230,4 @@ the index for exactly that.
 | 2026-12-02 | [Next 16.5.0](2026-12-02-next-16-5.md) | Additive release, no code change; a push run can arrive 6+ min late, so wait 10 min before dispatching by hand. |
 | 2026-12-02 | [Dependency refresh](2026-12-02-deps-refresh.md) | A linter minor can add rules; run verify first and fix the new findings in the same commit. |
 | 2026-12-03 | [Sponsor slots are unlimited](2026-12-03-sponsor-slots-unlimited.md) | Copy that sells a limit gets quoted to sponsors; paid ties now rotate so any number share the two cards evenly. |
+| 2026-12-04 | [Instagram second try past its cooldown](2026-12-04-ig-retry-past-cooldown.md) | A retry inside the window its first attempt opened is not a retry; mark it and let it past. |
