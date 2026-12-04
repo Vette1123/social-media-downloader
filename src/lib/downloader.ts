@@ -156,7 +156,13 @@ export function resetCobaltCooldown(): void {
  * approximately right in each isolate is the whole benefit, and shared state
  * would cost more than it saves.
  */
-const IG_CRAWLER_COOLDOWN_MS = 10 * 60 * 1000;
+// One minute, not ten. The cooldown is per isolate while the address is shared,
+// and the page relay that covered the window is walled as well (every relay try
+// in Workers Logs, 3 days to 2026-12-04, answered 302 to /accounts/login). Ten
+// minutes turned one 429 into ten minutes of "rate-limiting" give-ups for every
+// reel this isolate saw, while visitors who clicked again a minute later on
+// another isolate got their reel.
+const IG_CRAWLER_COOLDOWN_MS = 60 * 1000;
 let instagramCrawlerBlockedUntil = 0;
 
 function instagramCrawlerCoolingDown(): boolean {
@@ -1442,13 +1448,20 @@ export class Downloader {
   // erroring) without changing what could be reached.
   private readonly skipCobalt: boolean;
 
+  // The visitor's silent second resolve (lib/resolve.ts). It may ask the
+  // Instagram crawler view past the cooldown, once: the first run's 429 is
+  // what opened that window, so skipping it made the retry a certain failure.
+  private readonly secondTry: boolean;
+
   constructor(opts?: {
     quality?: "hd" | "sd";
     mode?: "auto" | "audio";
     priority?: boolean;
     credentialed?: boolean;
     skipCobalt?: boolean;
+    secondTry?: boolean;
   }) {
+    this.secondTry = opts?.secondTry === true;
     this.videoQuality = opts?.quality === "sd" ? "sd" : "hd";
     this.mode = opts?.mode === "audio" ? "audio" : "auto";
     this.priority = opts?.priority === true;
@@ -5048,20 +5061,23 @@ export class Downloader {
     const mediaId = instagramMediaId(shortcode);
     if (!mediaId) return null;
     const pageUrl = `https://www.instagram.com/reel/${shortcode}/`;
-    let page = { status: 0, html: "", upstreamLocation: "", region: "" };
+    let page = { status: 0, html: "", upstreamLocation: "", region: "", location: "" };
     // Instagram is rate-limiting this address. Asking again inside the window
     // buys a doomed 731 KB request and another mark against us, so the window
     // goes straight to the relay instead (lib/pageRelay.ts).
-    if (!instagramCrawlerCoolingDown()) {
+    const askDirect = this.secondTry || !instagramCrawlerCoolingDown();
+    if (askDirect) {
       page = await this.getCrawlerPage(pageUrl);
       if (page.status === 429) {
         instagramCrawlerBlockedUntil = Date.now() + IG_CRAWLER_COOLDOWN_MS;
         console.warn(
-          `instagram crawler view: ${shortcode} answered 429 — rate limited, holding off for ${IG_CRAWLER_COOLDOWN_MS / 60000} minutes`,
+          `instagram crawler view: ${shortcode} answered 429 — rate limited, holding off for ${IG_CRAWLER_COOLDOWN_MS / 1000} s`,
         );
       }
     }
-    if (instagramCrawlerCoolingDown()) {
+    // The relay stands in only for a request the direct view did not answer
+    // because of the limit; a direct 302 or miss is that post's own answer.
+    if (!askDirect || page.status === 429) {
       const relayed = await pageRelayUrl(pageUrl, process.env.PAGE_RELAY_KEY);
       if (!relayed) return null;
       page = await this.getCrawlerPage(relayed);
@@ -5081,8 +5097,12 @@ export class Downloader {
     const { html } = page;
     if (page.status !== 200 || !html) {
       if (page.status !== 429) {
+        // The 302 is the commonest failure (231 in 3 days) and its target was
+        // never recorded; it tells a login wall from a plain redirect.
         console.warn(
           `instagram crawler view: ${shortcode} answered ${page.status}, ${html.length} chars`,
+          page.location ? `→ ${page.location.slice(0, 120)}` : "",
+          this.secondTry ? "(second try)" : "",
         );
       }
       return null;
@@ -5121,6 +5141,7 @@ export class Downloader {
     html: string;
     upstreamLocation: string;
     region: string;
+    location: string;
   }> {
     const response = await http.get(url, {
       headers: {
@@ -5136,6 +5157,7 @@ export class Downloader {
       // Only the relay sets these (reely-resolver-relay page.ts).
       upstreamLocation: response.headers.get("x-upstream-location") ?? "",
       region: response.headers.get("x-deno-region") ?? "",
+      location: response.headers.get("location") ?? "",
     };
   }
 

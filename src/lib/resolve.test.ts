@@ -227,6 +227,20 @@ describe('resolving an Instagram link', () => {
     expect(result.metadata?.title).toBe('second')
   })
 
+  // The server skips a rate-limited crawler for a while after a 429. Unmarked,
+  // the silent second run landed in that same window and could only fail again
+  // (PostHog, 7 days to 2026-12-04: 129 "rate-limiting" give-ups).
+  it('marks the silent second run so the server can ask past its cooldown', async () => {
+    const spy = stubSequence({ success: false, error: GIVE_UP }, answer('second'))
+
+    await resolve(REEL)
+
+    const bodyOf = (call: number) =>
+      JSON.parse(String((spy.mock.calls[call][1] as RequestInit).body))
+    expect(bodyOf(0).attempt).toBeUndefined()
+    expect(bodyOf(1).attempt).toBe(2)
+  })
+
   it('stops after the second run, whatever it says', async () => {
     const spy = stubSequence(
       { success: false, error: GIVE_UP },

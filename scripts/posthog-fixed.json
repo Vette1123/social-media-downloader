@@ -1,4 +1,9 @@
 {
+  "01a2346b-8081-7681-8e5c-789a98002aa1": {
+    "fixedOn": "2026-12-02",
+    "what": "gallery save failure rethrows the connection drop instead of a summary error",
+    "commit": "5e0226c"
+  },
   "01a1906f-f716-7f70-9b6d-5def239770ea": {
     "fixedOn": "2026-11-03",
     "what": "proxy 4xx/502 passthrough, failureCode rules, exception noise filter",
