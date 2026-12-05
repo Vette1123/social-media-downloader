@@ -363,10 +363,11 @@ export function parseYouTubeId(url: string): string | null {
  */
 // Outbound-link wrappers: a Google result, or a link tapped inside Facebook,
 // Instagram or a YouTube description, copies as the wrapper with the real link
-// in one query parameter. host -> [path, param].
+// in one query parameter. host -> [path, param]. Google carries it on any path
+// (/url, /imgres, /amp/s/…, /search), so its path matches everything.
 const REDIRECT_WRAPPERS: Array<[RegExp, RegExp, string]> = [
-  [/^(?:www\.)?google\.[a-z.]+$/, /^\/url$/, 'url'],
-  [/^(?:www\.)?google\.[a-z.]+$/, /^\/url$/, 'q'],
+  [/^(?:www\.)?google\.[a-z.]+$/, /^\//, 'url'],
+  [/^(?:www\.)?google\.[a-z.]+$/, /^\//, 'q'],
   [/^lm?\.facebook\.com$/, /^\/l\.php$/, 'u'],
   [/^l\.instagram\.com$/, /^\/?$/, 'u'],
   [/^(?:www\.|m\.)?youtube\.com$/, /^\/redirect$/, 'q'],

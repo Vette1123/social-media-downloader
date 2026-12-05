@@ -128,6 +128,24 @@ describe('extractLink — redirect wrappers', () => {
     )
   })
 
+  // posthog-watch #83 again: the shape key is `www|/*?url`, any path, not just /url.
+  it('unwraps a Google link on any path, by url or q', () => {
+    const ig = 'https://www.instagram.com/reel/ABC/'
+    const enc = encodeURIComponent(ig)
+    expect(extractLink(`https://www.google.com/imgres?url=${enc}&w=1`)).toBe(ig)
+    expect(extractLink(`https://www.google.com/amp/s/x?url=${enc}`)).toBe(ig)
+    expect(extractLink(`www.google.com/search?q=${enc}`)).toBe(ig)
+    expect(extractLink(`https://www.google.com/url?q=${enc}&sa=U`)).toBe(ig)
+    expect(extractLink(`https://www.google.co.uk/x/y?url=${encodeURIComponent('https://www.tiktok.com/@a/video/1')}`)).toBe(
+      'https://www.tiktok.com/@a/video/1',
+    )
+  })
+
+  it('keeps a Google link with no wrapped web link as it was', () => {
+    expect(extractLink('https://www.google.com/search?q=cats')).toBe('https://www.google.com/search?q=cats')
+    expect(extractLink('https://www.google.com/maps')).toBe('https://www.google.com/maps')
+  })
+
   it('keeps a wrapper whose target is not a web link, and ordinary query links', () => {
     expect(extractLink('https://www.google.com/url?url=javascript%3Aalert(1)')).toBe(
       'https://www.google.com/url?url=javascript%3Aalert(1)',
