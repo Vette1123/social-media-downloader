@@ -235,3 +235,4 @@ the index for exactly that.
 | 2026-12-04 | [Depth for the Pinterest and Facebook landing pages](2026-12-04-landing-depth.md) | A position problem gets cards and FAQ answering the page-filtered queries, not a retitle during a core update. |
 | 2026-12-04 | [Dailymotion HLS: refused at the edge](2026-12-04-hls-dead-end.md) | A browser-side HLS stitch worked from the PC but the manifest answers Cloudflare egress with 403 E030 and has no CORS for us, so it was not shipped: probe from a `wrangler dev --remote` Worker before building. |
 | 2026-12-04 | [TikTok short links fail unlogged](2026-12-04-tiktok-short-link-quiet.md) | 14 of 20 TikTok failures were short codes the expansion returned empty without a word; a check that needs an id logs when it cannot find one. |
+| 2026-12-05 | [Google redirect wrapper on any path](2026-12-05-google-redirect-unwrap.md) | A shape key's `/*` means any path: pin the wrapper on the whole shape, not the one path in the issue example. |
