@@ -14,7 +14,12 @@ import { http } from './httpClient'
 type Private = { downloadTikTok(url: string): Promise<unknown> }
 
 const LIVE = '<html><head><title>TikTok · MrBeast</title></head></html>'
-const GENERIC = '<html><head><title>Visit TikTok to discover videos!</title></head></html>'
+// Recorded from production Workers Logs, 2026-12-05: TikTok now prefixes a live
+// preview title, and serves the generic one in the visitor's locale.
+const LIVE_PREFIXED =
+  '<html><head><title>Watch the full video now! TikTok · Scout, Suki & Stella</title></head></html>'
+const GENERIC_VI = '<html><head><title>Truy cập TikTok để khám phá video!</title></head></html>'
+const GENERIC ='<html><head><title>Visit TikTok to discover videos!</title></head></html>'
 const POST = 'https://www.tiktok.com/@someone/video/7400000000000000123'
 
 function chainFails(): Private {
@@ -39,6 +44,17 @@ describe('a TikTok post TikTok itself shows nothing for', () => {
   it('reads a live title and a generic one', () => {
     expect(tiktokPreviewIsLive(LIVE)).toBe(true)
     expect(tiktokPreviewIsLive(GENERIC)).toBe(false)
+  })
+
+  it('reads the prefixed live title TikTok serves since 2026-12-04', () => {
+    expect(tiktokPreviewIsLive(LIVE_PREFIXED)).toBe(true)
+    expect(tiktokPreviewIsLive(GENERIC_VI)).toBe(false)
+  })
+
+  it('ends unavailable against the prefixed control, in any locale of the generic title', async () => {
+    pages(GENERIC_VI, LIVE_PREFIXED)
+    const error = await chainFails().downloadTikTok(POST).catch((e: Error) => e)
+    expect((error as Error).message).toBe(TIKTOK_POST_GONE)
   })
 
   it('ends as a confident unavailable, not inconclusive', async () => {
