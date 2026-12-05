@@ -1357,9 +1357,15 @@ export const TIKTOK_POST_GONE =
 const TIKTOK_PREVIEW_CONTROL =
   "https://www.tiktok.com/@scout2015/video/6718335390845095173";
 
-/** A live post's preview page carries its author in the title; a gone one does not. */
+/**
+ * A live post's preview page carries "TikTok · <author>" in the title; a gone
+ * one does not. Since 2026-12-04 a live title is prefixed ("Watch the full
+ * video now! TikTok · Scout, ..."), which the old anchored match read as dead,
+ * silencing every verdict (#70). The generic title is localized per visitor
+ * ("Truy cập TikTok để khám phá video!"), so only the live shape is matched.
+ */
 export function tiktokPreviewIsLive(html: unknown): boolean {
-  return typeof html === "string" && /<title>\s*TikTok\s*·/i.test(html);
+  return typeof html === "string" && /<title>[^<]*TikTok\s*·/i.test(html);
 }
 
 /** The video id a dailymotion.com/video/… or dai.ly/… link names. */
