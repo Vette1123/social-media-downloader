@@ -6,6 +6,7 @@
 //   pnpm seo:gsc                 last 28 days: totals, striking distance, unclicked pages
 //   pnpm seo:gsc --days 90
 //   pnpm seo:gsc --json
+//   pnpm seo:gsc --page es/pinterest-downloader    the queries one page is shown for
 //
 // LIMITS. Search Console data lags 2-3 days, and Google hides rare queries for privacy, so the
 // query rows add up to less than the totals. Operator queries (-site:, intitle:) are scrapers
@@ -21,14 +22,24 @@ try {
 } catch {}
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
-const bad = args.filter((a, i) => a.startsWith('--') && !['--days', '--json'].includes(a) && args[i - 1] !== '--days')
+const bad = args.filter((a, i) => a.startsWith('--') && !['--days', '--json', '--page'].includes(a) && !['--days', '--page'].includes(args[i - 1]))
 if (bad.length) {
-  console.error(`unknown flag ${bad.join(', ')}; accepts --days <n>, --json`)
+  console.error(`unknown flag ${bad.join(', ')}; accepts --days <n>, --json, --page <path>`)
   process.exit(2)
 }
 const days = Number(args.includes('--days') ? args[args.indexOf('--days') + 1] : 28)
 if (!Number.isInteger(days) || days < 1 || days > 480) throw new Error(`--days must be 1-480, got ${days}`)
 const json = args.includes('--json')
+// A slug, a path or a full URL. Git Bash rewrites a leading-slash argument into a Windows path
+// (/x -> C:/Program Files/Git/x), so the slug form is the one that survives every shell.
+const pageArg = args.includes('--page') ? (args[args.indexOf('--page') + 1] ?? '') : null
+const page = pageArg === null ? null : `/${pageArg.replace(baseUrl, '').replace(/^\/+/, '')}`
+if (page?.includes(':'))
+  throw new Error(`--page got ${pageArg}: Git Bash rewrote a leading /. Pass the slug without it (--page es/pinterest-downloader)`)
+// One page's rows only: Search Console filters server-side, so the totals are that page's too.
+const pageFilter = page
+  ? [{ filters: [{ dimension: 'page', operator: 'equals', expression: baseUrl + page }] }]
+  : undefined
 
 if (!process.env.GSC_SERVICE_ACCOUNT_JSON) throw new Error('GSC_SERVICE_ACCOUNT_JSON is not set (.env.local or env)')
 const sa = JSON.parse(process.env.GSC_SERVICE_ACCOUNT_JSON)
@@ -46,7 +57,7 @@ async function query(dimensions) {
     {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit: ROW_LIMIT }),
+      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit: ROW_LIMIT, dimensionFilterGroups: pageFilter }),
     },
   )
   if (res.status === 403)
@@ -69,14 +80,14 @@ const report = {
   pages,
 }
 if (report.total.impressions === 0)
-  throw new Error(`0 impressions on ${GSC_SITE} from ${startDate} to ${endDate}: wrong property, not a quiet month.`)
+  throw new Error(`0 impressions on ${GSC_SITE}${page ?? ""} from ${startDate} to ${endDate}: wrong property, not a quiet month.`)
 
 if (json) {
   console.log(JSON.stringify(report, null, 2))
 } else {
   const row = (r) =>
     `  ${String(r.impressions).padStart(6)} imp  ${String(r.clicks).padStart(4)} clk  pos ${String(r.position).padStart(5)}  ${r.key}`
-  console.log(`${GSC_SITE}  ${startDate} -> ${endDate} (data lags 2-3 days)`)
+  console.log(`${GSC_SITE}${page ? ` page ${page}` : ""}  ${startDate} -> ${endDate} (data lags 2-3 days)`)
   console.log(`total: ${report.total.clicks} clicks, ${report.total.impressions} impressions, avg position ${report.total.position}`)
   console.log(`\ntop queries by impressions: ${queries.length}`)
   if (report.capped) console.log(`lists capped at ${ROW_LIMIT} rows (Google's limit): top rows only; totals are exact`)
