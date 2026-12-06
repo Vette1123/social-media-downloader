@@ -237,3 +237,4 @@ the index for exactly that.
 | 2026-12-04 | [TikTok short links fail unlogged](2026-12-04-tiktok-short-link-quiet.md) | 14 of 20 TikTok failures were short codes the expansion returned empty without a word; a check that needs an id logs when it cannot find one. |
 | 2026-12-05 | [Google redirect wrapper on any path](2026-12-05-google-redirect-unwrap.md) | A shape key's `/*` means any path: pin the wrapper on the whole shape, not the one path in the issue example. |
 | 2026-12-05 | [TikTok short links were never the gap](2026-12-05-tiktok-short-link-preview-retitle.md) | 0 "not expanded" lines in 7 days: expansion worked; TikTok prefixed live preview titles, so the anchored live check read the control as dead and silenced every gone verdict. |
+| 2026-12-06 | [Sweep: per-page queries, 5xx requestable](2026-12-06-sweep-page-queries.md) | Check a page claim against real completions before rewriting it; the Twitch VOD claim held (3/3). |
