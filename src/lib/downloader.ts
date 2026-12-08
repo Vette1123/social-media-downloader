@@ -1401,6 +1401,9 @@ export function tweetPath(
 export function isShortLink(url: string): boolean {
   // A hop on a site that also hosts posts: no host rule can say it.
   if (isThreadsShareLink(url)) return true;
+  // Snapchat's app shares `snapchat.com/t/<code>`; the post is where it lands
+  // (#124/#125: 9 codes in 2 days ended inconclusive with no landing logged).
+  if (/^(https?:\/\/)?(www\.)?snapchat\.com\/t\/[\w-]+/i.test(url)) return true;
   try {
     const host = new URL(
       /^https?:\/\//i.test(url) ? url : `https://${url}`,

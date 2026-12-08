@@ -25,6 +25,7 @@ import {
 } from './analyticsErrors'
 import { contentLink, linkHost, linkShape, scrubText } from './analyticsPrivacy'
 import { ph } from './posthogClient'
+import { wrapperMiss } from './validator'
 import type { SlowInteractionProps } from './slowInteractions'
 
 export const EVENTS = {
@@ -330,7 +331,9 @@ export function trackResolveFailed(props: {
   const code = failureCode(props.message, props.link)
   const expected = isExpectedFailure(code)
   const message = scrubText(props.message ?? 'no error text').slice(0, 200)
+  const wrapped = props.link ? wrapperMiss(props.link) : undefined
   track(EVENTS.RESOLVE_FAILED, {
+    ...(wrapped ? { wrapped } : {}),
     platform: props.platform,
     code,
     message,
