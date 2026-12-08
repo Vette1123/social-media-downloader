@@ -379,20 +379,66 @@ function withScheme(link: string): string {
   return /^[a-z][a-z0-9+.-]*:/i.test(link) ? link : `https://${link}`
 }
 
-export function unwrapRedirect(link: string): string {
+/** The raw target a wrapper link carries, or null when `link` is not a wrapper. */
+function wrappedTarget(link: string): { raw: string | null } | null {
   let parsed: URL
   try {
     parsed = new URL(withScheme(link))
   } catch {
-    return link
+    return null
   }
+  let seen = false
   for (const [host, path, param] of REDIRECT_WRAPPERS) {
     if (!host.test(parsed.hostname) || !path.test(parsed.pathname)) continue
+    if (!parsed.searchParams.has(param)) continue
+    seen = true
     const raw = parsed.searchParams.get(param)
-    const inner = raw && withScheme(raw)
-    if (inner && /^https?:\/\//i.test(inner) && isHttpUrl(inner)) return inner
+    if (raw) return { raw }
   }
-  return link
+  return seen ? { raw: null } : null
+}
+
+// The Google app on iOS (`?url=…&gsessionid=…`, #73) can hand over a target
+// encoded once more than a browser does, or a Google wrapper inside another.
+function decodedTarget(raw: string): string | null {
+  let value = raw
+  for (let i = 0; i < 2 && /^https?%3A/i.test(value); i++) {
+    try {
+      value = decodeURIComponent(value)
+    } catch {
+      return null
+    }
+  }
+  const inner = withScheme(value)
+  return /^https?:\/\//i.test(inner) && isHttpUrl(inner) ? inner : null
+}
+
+export function unwrapRedirect(link: string): string {
+  let current = link
+  // Three levels is any real chain; more is a loop someone built on purpose.
+  for (let depth = 0; depth < 3; depth++) {
+    const target = wrappedTarget(current)
+    const inner = target?.raw ? decodedTarget(target.raw) : null
+    if (!inner) break
+    current = inner
+  }
+  return current
+}
+
+/**
+ * What a wrapper link held when it could not be unwrapped, for the failure
+ * event: a shape key alone said only `?url&gsessionid`, which left #73 to be
+ * guessed at twice. Never the value itself, only its kind.
+ */
+export function wrapperMiss(link: string): string | undefined {
+  const target = wrappedTarget(link)
+  if (!target) return undefined
+  const raw = target.raw?.trim()
+  if (!raw) return 'empty'
+  if (raw.startsWith('/')) return 'relative'
+  const scheme = raw.match(/^([a-z][a-z0-9+.-]*):/i)?.[1]?.toLowerCase()
+  if (scheme && scheme !== 'http' && scheme !== 'https') return `scheme:${scheme.slice(0, 12)}`
+  return decodedTarget(raw) ? 'web' : 'text'
 }
 
 export function extractLink(text: string | null | undefined): string | null {

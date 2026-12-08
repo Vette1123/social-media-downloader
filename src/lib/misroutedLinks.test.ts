@@ -23,6 +23,16 @@ describe('links that were misrouted to generic', () => {
     expect(isShortLink('https://soundcloud.com/artist/track')).toBe(false)
   })
 
+  // posthog-watch #124/#125, 2026-12-07: 9 `|/t/*` codes ended inconclusive in
+  // 2 days and logged nothing about where the code pointed. Followed once, the
+  // extractors see the post, and a miss records the `landed` shape.
+  it('follows a Snapchat /t/ share code, never a post link', () => {
+    expect(isShortLink('https://snapchat.com/t/AbCdEf12')).toBe(true)
+    expect(isShortLink('www.snapchat.com/t/AbCdEf12')).toBe(true)
+    expect(isShortLink('https://www.snapchat.com/spotlight/W7_EDlXWTBiXAEEniNoMPwAAYZ')).toBe(false)
+    expect(isShortLink('https://www.snapchat.com/@user/spotlight/W7_E')).toBe(false)
+  })
+
   it('names which X page it was, never whose', () => {
     expect(linkShape('https://x.com/i/broadcasts/1abc')).toBe('|/i/broadcasts/*')
     expect(linkShape('https://www.tiktok.com/music/some-sound-12')).toBe('www|/music/*')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { detectPlatform, extractLink, linkTokens, parseVideoId } from './validator'
+import { detectPlatform, extractLink, linkTokens, parseVideoId, wrapperMiss } from './validator'
 
 describe('extractLink', () => {
   it('leaves a single link alone', () => {
@@ -139,6 +139,27 @@ describe('extractLink — redirect wrappers', () => {
     expect(extractLink(`https://www.google.co.uk/x/y?url=${encodeURIComponent('https://www.tiktok.com/@a/video/1')}`)).toBe(
       'https://www.tiktok.com/@a/video/1',
     )
+  })
+
+  // posthog-watch #73, 2026-12-07: `www|/*?url&gsessionid` (Google app on iOS)
+  // still reached `generic` as google.com after the any-path fix, so its `url`
+  // value is not a plain http(s) link once decoded: encoded twice, or a Google
+  // wrapper inside a Google wrapper.
+  it('unwraps a target encoded twice, and a wrapper inside a wrapper', () => {
+    const ig = 'https://www.instagram.com/reel/ABC/'
+    const twice = encodeURIComponent(encodeURIComponent(ig))
+    expect(extractLink(`https://www.google.com/url?url=${twice}&gsessionid=x`)).toBe(ig)
+    const inner = `https://www.google.com/url?q=${encodeURIComponent(ig)}&sa=U`
+    expect(extractLink(`https://www.google.com/url?url=${encodeURIComponent(inner)}&gsessionid=x`)).toBe(ig)
+  })
+
+  it('names what a Google wrapper held when it could not be unwrapped', () => {
+    expect(wrapperMiss('https://www.google.com/url?url=%2Fsearch%3Fq%3Dx&gsessionid=x')).toBe('relative')
+    expect(wrapperMiss('https://www.google.com/url?url=intent%3A%2F%2Fx&gsessionid=x')).toBe('scheme:intent')
+    expect(wrapperMiss('https://www.google.com/url?url=&gsessionid=x')).toBe('empty')
+    expect(wrapperMiss('https://www.google.com/url?url=cats')).toBe('text')
+    expect(wrapperMiss('https://www.instagram.com/reel/ABC/')).toBeUndefined()
+    expect(wrapperMiss('https://www.google.com/maps')).toBeUndefined()
   })
 
   it('keeps a Google link with no wrapped web link as it was', () => {
