@@ -31,7 +31,7 @@ const platformPatterns: Record<
     /^(https?:\/\/)?(www\.)?tiktok\.com\/t\/[\w\d]+/,
   ],
   twitter: [
-    /^(https?:\/\/)?(www\.)?(twitter|x)\.com\/(?:i\/web|[\w]+)\/status\/\d+/,
+    /^(https?:\/\/)?(www\.|mobile\.)?(twitter|x)\.com\/(?:i\/web|[\w]+)\/status\/\d+/,
     /^(https?:\/\/)?t\.co\/[\w\d]+/,
   ],
   instagram: [
