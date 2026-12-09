@@ -268,27 +268,39 @@ export const platforms: Platform[] = [
         title: '🔁 twitter.com & x.com',
         body: 'Both legacy twitter.com URLs and the new x.com URLs are supported. Paste either — the underlying status ID is what matters.',
       },
+      {
+        title: '🖼️ Several videos or photos in one post',
+        body: 'A post with more than one attachment lists every video and photo in the order X shows them, so you can pick the ones to save.',
+      },
+      {
+        title: '🎵 Just the sound as MP3',
+        body: 'Switch the format next to the paste box to MP3 and the sound of the post’s video is saved as an audio file, for a clip you only want to listen to.',
+      },
+      {
+        title: '📱 Links from the X app',
+        body: 'In the X app, tap the share icon under a post, then Copy link. That x.com link works as copied, and so does a t.co short link. A link to a profile is not a post, and the tool asks for the post link.',
+      },
     ],
     faqs: [
       {
-        q: 'Does this work for both twitter.com and x.com?',
-        a: 'Yes. The tool extracts the status ID from either domain, so legacy twitter.com links and new x.com links both work.',
+        q: 'Which Twitter and X links work?',
+        a: 'x.com/user/status/…, twitter.com/user/status/…, x.com/i/web/status/… and t.co short links. Both domains open the same post. X has no separate reels or video section: a video is a normal post, so its status link is the one to paste. A profile link such as x.com/name is not a post.',
       },
       {
         q: 'Can I download a Twitter GIF as a video?',
         a: 'Yes. Twitter GIFs are stored as H.264 MP4s — the tool downloads them as clean MP4 files in their original quality.',
       },
       {
-        q: 'What quality are downloaded Twitter videos?',
-        a: 'You get the highest bitrate the original post offers — typically 720p or 1080p for HD clips, and up to the source quality for longer X Premium posts.',
+        q: 'Can I download Twitter videos in HD?',
+        a: 'Yes. You get the video file X serves for the post, saved as it is and not re-encoded, so a clip uploaded in HD arrives in HD. The tool adds no watermark. A low quality clip stays low quality, because the file is the one the poster uploaded.',
       },
       {
-        q: 'Do I need to log in or follow the account?',
-        a: 'No. The tool fetches only what the post exposes publicly. If a post is from a protected account, it can\'t be downloaded.',
+        q: 'Can I save a post with several videos or photos?',
+        a: 'Yes. A post with more than one attachment lists each video and photo, so you can save the ones you want. A post with only text has no media, and the tool says so.',
       },
       {
-        q: 'Why does my Twitter link fail to process?',
-        a: 'Make sure the tweet is public and the URL is a status link (twitter.com/user/status/… or x.com/user/status/…). Deleted, protected, or geo-restricted posts can\'t be fetched.',
+        q: 'Do I need to log in, and why does my link fail?',
+        a: 'No login, no follow and no API key. The tool reads what a logged-out visitor sees. A protected account is reported as private, a deleted or suspended post as not found, and a text-only post as having no video or image.',
       },
     ],
     featureList: [
@@ -445,27 +457,35 @@ export const platforms: Platform[] = [
         title: '📚 Whole playlists, one paste',
         body: 'Supporters can paste a playlist?list=… link and it expands into individual videos automatically — de-duplicated and queued in order.',
       },
+      {
+        title: '🔗 Every YouTube link shape',
+        body: 'youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…, /embed/ and /live/ links, and the m. and music. versions of watch links all work. A channel or profile link is not a video, and the tool says so.',
+      },
+      {
+        title: '📲 Share, Copy link, paste',
+        body: 'In the YouTube app tap Share under a video or Short, then Copy link, and paste it above. It runs in the browser on iPhone, Android and computers, with no app to install.',
+      },
     ],
     faqs: [
       {
         q: 'Can I download YouTube Shorts?',
-        a: 'Yes — paste any youtube.com/shorts/… link and the tool resolves the stream so you can preview it, download the MP4, or extract the MP3.',
+        a: 'Yes. Paste any youtube.com/shorts/… link, or the youtu.be/… link the Share button copies, and the tool resolves the stream so you can preview it and save the MP4. Shorts are YouTube’s version of reels and keep their vertical shape.',
       },
       {
-        q: 'Can I extract just the MP3 audio?',
-        a: 'Yes, as a supporter. YouTube now keeps its audio behind a login, so MP3 from YouTube is a supporter feature. Saving the video stays free.',
+        q: 'How do I download a YouTube Short as MP3 or audio?',
+        a: 'Paste the Short link and switch the format to MP3. MP3 from YouTube is a supporter feature, because YouTube keeps its audio behind a login. Saving the Short as a video stays free.',
       },
       {
-        q: 'What\'s the maximum quality?',
+        q: 'Which YouTube links work?',
+        a: 'youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…, /embed/ and /live/ links, including the m. and music. versions. A playlist link expands into one row per video for supporters. A channel or profile link is not a video, so paste the link to one video.',
+      },
+      {
+        q: "What's the maximum quality?",
         a: 'Up to 1080p MP4 when the source supports it. Some videos top out at 720p depending on the original upload.',
       },
       {
-        q: 'Does it work on age-restricted or members-only videos?',
-        a: 'No. Age-restricted, private, members-only, and region-blocked videos can\'t be fetched.',
-      },
-      {
-        q: 'Why does my video only load as a preview?',
-        a: 'Some YouTube videos restrict free extraction. In that case the tool falls back to an embedded preview so you can still watch it inline.',
+        q: 'Why can some videos not be saved?',
+        a: 'Age-restricted, private, members-only and region-blocked videos cannot be fetched. When YouTube restricts free extraction for a video, the tool falls back to an embedded preview so you can still watch it inline.',
       },
     ],
     featureList: [
@@ -731,6 +751,18 @@ export const platforms: Platform[] = [
         title: '📚 Import whole subreddits',
         body: 'Paste a subreddit or user page and the media posts become queue rows — videos and images only, pinned mod posts skipped.',
       },
+      {
+        title: '📱 Copy link, paste, save',
+        body: 'In the Reddit app tap Share, then Copy link on the post, or copy the address on a computer. Paste it above and save one MP4 with the sound already in it. No Reddit account, nothing to install.',
+      },
+      {
+        title: '🎚️ HD or Data saver',
+        body: 'HD saves the tallest merged rendition Reddit lists for the post. Data saver saves the smallest, for a lighter file.',
+      },
+      {
+        title: '🔁 GIFs and crossposts',
+        body: 'Reddit-hosted GIFs come through as MP4, and a crosspost resolves to the original hosted video.',
+      },
     ],
     faqs: [
       {
@@ -738,20 +770,20 @@ export const platforms: Platform[] = [
         a: 'Reddit stores the video and audio as two separate streams. A plain “save” grabs only the video. This tool fetches both and merges them so the download has sound.',
       },
       {
+        q: 'How do I download a Reddit video by link?',
+        a: 'Open the post, tap Share, then Copy link. Paste it into the box on this page, pick HD or Data saver and save. You get one MP4 with the sound merged in, free and with no Reddit login.',
+      },
+      {
         q: 'What Reddit URL formats work?',
-        a: 'Full comment permalinks (reddit.com/r/…/comments/…), new-style /s/ share links, and short v.redd.it / redd.it URLs all work.',
+        a: 'reddit.com/r/…/comments/… permalinks (also on old.reddit.com and m.reddit.com), reddit.com/user/…/comments/… posts, /s/ share links from the app, v.redd.it/… video links and redd.it/… short links. A v.redd.it link is followed to its post first. A subreddit or user page link expands into a queue for supporters.',
       },
       {
-        q: 'Can I download videos from any subreddit?',
-        a: 'Any public post works. Videos in private or quarantined communities, or age-gated posts, may not be accessible.',
+        q: 'Can I save Reddit videos in HD?',
+        a: 'Yes. HD saves the tallest rendition Reddit lists for the post, up to 1080p on hosted v.redd.it videos, and Data saver saves the smallest. The video and audio come merged either way.',
       },
       {
-        q: 'Does it work with GIFs and crossposts?',
-        a: 'Yes — Reddit-hosted GIFs come through as MP4, and crossposts resolve to the original hosted video.',
-      },
-      {
-        q: 'Can I save every post from a subreddit or user?',
-        a: 'Yes — supporters paste the subreddit or profile link and it expands into individual post links (media posts only), then resolves them as a queue. Text-only posts are filtered out rather than failing one by one.',
+        q: 'Which Reddit posts cannot be downloaded?',
+        a: 'Text and link posts have no video. Posts in private or quarantined communities, age-gated posts and deleted posts cannot be fetched, and the tool never asks for your Reddit login. A video that Reddit only embeds from another site is not a Reddit video: paste that site’s own link instead.',
       },
     ],
     featureList: [
@@ -817,23 +849,31 @@ export const platforms: Platform[] = [
         title: '🧵 threads.net & threads.com',
         body: 'Both the threads.net and newer threads.com domains work, along with short /t/ links — paste whichever you copied.',
       },
+      {
+        title: '📱 Links from the Threads app',
+        body: 'In the Threads app tap the paper-plane icon under a post, then Copy link. That share link is followed to the real post, so it works as copied. No Threads or Instagram login.',
+      },
+      {
+        title: '📝 Text-only posts say so',
+        body: 'A post with no video or photo returns a plain message that it has nothing to download, instead of an empty file.',
+      },
     ],
     faqs: [
       {
         q: 'Can I download videos from Threads?',
-        a: 'Yes — paste a public Threads post URL and the tool resolves the video so you can preview and download the MP4.',
+        a: 'Yes. Paste a public Threads post link and the tool resolves the video so you can preview and save the MP4. In the app, tap the paper-plane icon, Copy link, then paste it here. No login is needed.',
       },
       {
-        q: 'Does it work with photo posts and carousels?',
-        a: 'Single photos and image posts are saved at full resolution. For a post with several items the tool reads the post’s embed view and saves the main video or image it finds there, so a long carousel may give you only one item.',
+        q: 'How do I download Threads photos and images?',
+        a: 'Paste the post link. A post made of photos lists the photos its embed view shows, and a single photo saves at full size. A post with a video saves that video, and a long carousel may give you fewer photos than the post holds.',
       },
       {
         q: 'Do I need a Threads or Instagram login?',
         a: 'No. Only publicly visible posts are accessed. Posts from private profiles can’t be downloaded.',
       },
       {
-        q: 'What Threads URL formats are supported?',
-        a: 'threads.net/@user/post/…, threads.com/@user/post/…, and short threads.net/t/… links all work.',
+        q: 'Which Threads links work?',
+        a: 'threads.net/@user/post/…, threads.com/@user/post/…, short threads.net/t/… links and the threads.com/share/… links the app copies. A profile link such as threads.net/@user is not a post, and the tool asks for the post link.',
       },
       {
         q: 'What quality is a downloaded Threads video, and is it watermarked?',
@@ -989,6 +1029,14 @@ export const platforms: Platform[] = [
         title: '🔗 Clip & channel links',
         body: 'Both clips.twitch.tv short links and full twitch.tv/<channel>/clip/… URLs are supported — paste whichever you copied.',
       },
+      {
+        title: '🎞️ Clip, VOD or live stream',
+        body: 'A clip is a short MP4 file Twitch keeps. A past broadcast works through its twitch.tv/videos/… link, and a very long one takes longer. A live stream has no file until it ends. The Clip button on Twitch cuts just the part you want.',
+      },
+      {
+        title: '🎚️ HD or Data saver',
+        body: 'HD saves the highest rendition Twitch lists for the clip. Data saver saves the smallest one, for a lighter file on a slow connection.',
+      },
     ],
     faqs: [
       {
@@ -996,20 +1044,20 @@ export const platforms: Platform[] = [
         a: 'Yes — paste a clips.twitch.tv or twitch.tv/<channel>/clip/… link and the tool resolves the MP4 so you can preview and save it.',
       },
       {
+        q: 'Which Twitch links work?',
+        a: 'clips.twitch.tv/<slug> and twitch.tv/<channel>/clip/<slug> links. On Twitch, open the clip, click Share, then Copy link. A channel link such as twitch.tv/name, or a stream that is still live, has no clip or finished broadcast to save yet.',
+      },
+      {
         q: 'Can I download a full Twitch VOD?',
         a: 'Yes, public past broadcasts (twitch.tv/videos/…) can be downloaded. Very long VODs take longer to process.',
       },
       {
-        q: 'Do sub-only VODs work?',
-        a: 'No. Subscriber-only VODs and any content behind a paywall or login can’t be fetched — only publicly viewable clips and VODs.',
-      },
-      {
         q: 'What quality are downloaded clips?',
-        a: 'You get the highest resolution the source offers — typically up to 1080p60 for clips captured from HD streams.',
+        a: 'HD saves the highest rendition Twitch lists for the clip, often 1080p for clips cut from HD streams. Data saver saves the smallest. The file is the clip as Twitch keeps it, with nothing added.',
       },
       {
-        q: 'Why does my Twitch link fail to process?',
-        a: 'Make sure it’s a public clip or VOD link. Sub-only, deleted, or region-restricted content can’t be downloaded.',
+        q: 'Why does my Twitch link fail?',
+        a: 'The clip may be deleted or region restricted, or the link may be a channel or live stream page instead of a clip or VOD. Subscriber-only VODs and anything behind a login cannot be fetched, and the tool never asks for your Twitch password.',
       },
     ],
     featureList: [
@@ -1079,6 +1127,14 @@ export const platforms: Platform[] = [
         title: '📚 Channels & users in one run',
         body: 'A Vimeo channel or user link expands into their public videos through the feed — queue them all instead of pasting one by one.',
       },
+      {
+        title: '🔄 Vimeo to MP4 with no converter',
+        body: 'There is nothing to convert or upload. Vimeo publishes a ready-made MP4 for most public videos, and the tool saves that file straight to your device. Free, with no account.',
+      },
+      {
+        title: '▶️ When a video can only be played',
+        body: 'Some Vimeo videos ship only as adaptive streams with no MP4 file. For those the tool shows the player so you can watch the video, and says it cannot be saved as a file.',
+      },
     ],
     faqs: [
       {
@@ -1086,8 +1142,8 @@ export const platforms: Platform[] = [
         a: 'Paste the vimeo.com link above, check the preview, choose HD or Data saver and save. There is no conversion step: Vimeo publishes a ready-made MP4 for most public videos and the tool downloads that file. If a video has none, it can only be played, not saved.',
       },
       {
-        q: 'Can I download any Vimeo video?',
-        a: 'Public videos that expose a progressive (non-DASH) MP4 can be downloaded. Password-protected, private, and domain-locked videos can’t be fetched.',
+        q: 'Which Vimeo links work?',
+        a: 'vimeo.com/<number>, player.vimeo.com/video/<number> and www.vimeo.com links. Copy the address from the browser bar or from the Share dialog on Vimeo. A channel or user page link expands into a queue of their public videos instead of one video.',
       },
       {
         q: 'What quality do I get?',
@@ -1098,8 +1154,8 @@ export const platforms: Platform[] = [
         a: 'A few Vimeo videos are delivered only as adaptive DASH with no progressive MP4. Those can’t be saved as a single file.',
       },
       {
-        q: 'Why does my Vimeo link fail to process?',
-        a: 'Make sure the video is public and the URL is a vimeo.com/<id> link. Private, password-protected, or unlisted-with-restrictions videos can’t be fetched.',
+        q: 'Why does my Vimeo link fail, and which videos cannot be saved?',
+        a: 'Private, password-protected and domain-restricted videos cannot be fetched, and the tool never asks for a Vimeo login. A deleted video, or a link that is not a vimeo.com/<number> video page, fails too. A video that only streams shows the player instead of a file.',
       },
     ],
     featureList: [
