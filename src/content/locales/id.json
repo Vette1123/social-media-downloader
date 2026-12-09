@@ -592,28 +592,40 @@
         {
           "title": "🔁 twitter.com & x.com",
           "body": "URL twitter.com yang lama dan URL x.com yang baru sama-sama didukung. Tempel yang mana saja — yang penting adalah ID statusnya."
+        },
+        {
+          "title": "🖼️ Beberapa video atau foto dalam satu postingan",
+          "body": "Postingan dengan lebih dari satu lampiran menampilkan setiap video dan foto sesuai urutan di X, jadi Anda bisa memilih mana yang disimpan."
+        },
+        {
+          "title": "🎵 Hanya suaranya sebagai MP3",
+          "body": "Ganti format di samping kotak tempel ke MP3 dan suara video postingan disimpan sebagai file audio, untuk klip yang hanya ingin Anda dengarkan."
+        },
+        {
+          "title": "📱 Tautan dari aplikasi X",
+          "body": "Di aplikasi X, ketuk ikon bagikan di bawah postingan, lalu Salin tautan. Tautan x.com itu langsung berfungsi, begitu juga tautan pendek t.co. Tautan profil bukan postingan, dan alat ini meminta tautan postingannya."
         }
       ],
       "faqs": [
         {
-          "q": "Apakah ini bisa dipakai untuk twitter.com dan x.com?",
-          "a": "Ya. Alat ini mengambil ID status dari kedua domain, jadi link twitter.com yang lama dan link x.com yang baru sama-sama berfungsi."
+          "q": "Tautan Twitter dan X mana yang berfungsi?",
+          "a": "x.com/pengguna/status/…, twitter.com/pengguna/status/…, x.com/i/web/status/… dan tautan pendek t.co. Kedua domain membuka postingan yang sama. X tidak punya bagian reels atau video terpisah: video adalah postingan biasa, jadi tempel tautan status-nya. Tautan profil seperti x.com/nama bukan postingan."
         },
         {
           "q": "Bisakah saya mengunduh GIF Twitter sebagai video?",
           "a": "Bisa. GIF Twitter disimpan sebagai MP4 H.264 — alat ini mengunduhnya sebagai file MP4 bersih dalam kualitas aslinya."
         },
         {
-          "q": "Apa kualitas video Twitter yang diunduh?",
-          "a": "Kamu mendapat bitrate tertinggi yang ditawarkan postingan aslinya — biasanya 720p atau 1080p untuk klip HD, dan sesuai kualitas sumber untuk postingan X Premium yang lebih panjang."
+          "q": "Bisakah saya mengunduh video Twitter dalam HD?",
+          "a": "Bisa. Anda mendapat file video yang disajikan X untuk postingan itu, apa adanya dan tanpa encode ulang, jadi klip yang diunggah dalam HD tiba dalam HD. Alat ini tidak menambahkan watermark. Klip berkualitas rendah tetap rendah, karena filenya adalah yang diunggah pemostingnya."
         },
         {
-          "q": "Apakah saya perlu login atau mengikuti akunnya?",
-          "a": "Tidak. Alat ini hanya mengambil apa yang terbuka untuk publik pada postingan. Jika postingannya dari akun yang diproteksi, postingan itu tidak bisa diunduh."
+          "q": "Bisakah saya menyimpan postingan dengan beberapa video atau foto?",
+          "a": "Bisa. Postingan dengan lebih dari satu lampiran menampilkan setiap video dan foto, dan Anda menyimpan yang diinginkan. Postingan yang hanya berisi teks tidak punya media, dan alat ini memberi tahu hal itu."
         },
         {
-          "q": "Kenapa link Twitter saya gagal diproses?",
-          "a": "Pastikan tweet-nya publik dan URL-nya adalah link status (twitter.com/user/status/… atau x.com/user/status/…). Postingan yang dihapus, diproteksi, atau dibatasi wilayah tidak bisa diambil."
+          "q": "Apakah saya perlu login, dan mengapa tautan saya gagal?",
+          "a": "Tidak perlu login, mengikuti akun, atau kunci API. Alat ini membaca apa yang dilihat pengunjung tanpa login. Akun yang dilindungi dilaporkan sebagai privat, postingan yang dihapus atau ditangguhkan sebagai tidak ditemukan, dan postingan hanya teks sebagai tanpa video atau gambar."
         }
       ],
       "featureList": [
@@ -734,28 +746,36 @@
         {
           "title": "📚 Satu playlist utuh, sekali tempel",
           "body": "Pendukung bisa menempelkan link playlist?list=… dan otomatis diurai jadi video satu per satu — tanpa duplikat dan diantrekan berurutan."
+        },
+        {
+          "title": "🔗 Semua bentuk tautan YouTube",
+          "body": "Tautan youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…, /embed/ dan /live/, serta versi m. dan music. dari tautan watch semuanya berfungsi. Tautan kanal atau profil bukan video, dan alat ini memberi tahu."
+        },
+        {
+          "title": "📲 Bagikan, salin tautan, tempel",
+          "body": "Di aplikasi YouTube ketuk Bagikan di bawah video atau Short, lalu Salin tautan, dan tempel di atas. Berjalan di browser iPhone, Android, dan komputer, tanpa aplikasi tambahan."
         }
       ],
       "faqs": [
         {
           "q": "Bisakah saya mengunduh YouTube Shorts?",
-          "a": "Bisa — tempel link youtube.com/shorts/… apa saja dan alat ini memproses streamnya agar kamu bisa melihat pratinjau, mengunduh MP4, atau mengekstrak MP3."
+          "a": "Bisa. Tempel tautan youtube.com/shorts/… apa pun, atau tautan youtu.be/… yang disalin tombol Bagikan, dan alat ini menyelesaikan alirannya agar Anda bisa melihat pratinjau dan menyimpan MP4. Shorts adalah versi reels YouTube dan tetap vertikal."
         },
         {
-          "q": "Bisakah saya mengekstrak audio MP3-nya saja?",
-          "a": "Bisa, untuk pendukung. YouTube kini menyembunyikan audionya di balik login, jadi MP3 dari YouTube khusus pendukung. Menyimpan video tetap gratis."
+          "q": "Bagaimana cara mengunduh Short YouTube sebagai MP3 atau audio?",
+          "a": "Tempel tautan Short dan ganti format ke MP3. MP3 dari YouTube adalah fitur pendukung, karena YouTube menyimpan audionya di balik login. Menyimpan Short sebagai video tetap gratis."
+        },
+        {
+          "q": "Tautan YouTube mana yang berfungsi?",
+          "a": "Tautan youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…, /embed/ dan /live/, termasuk versi m. dan music. Tautan daftar putar diperluas menjadi satu baris per video untuk pendukung. Tautan kanal atau profil bukan video, jadi tempel tautan satu video."
         },
         {
           "q": "Berapa kualitas maksimumnya?",
           "a": "Hingga MP4 1080p jika sumbernya mendukung. Sebagian video maksimal hanya 720p, tergantung unggahan aslinya."
         },
         {
-          "q": "Apakah bisa untuk video dengan batasan usia atau khusus anggota?",
-          "a": "Tidak. Video dengan batasan usia, yang dikunci, khusus anggota, dan yang diblokir per wilayah tidak bisa diambil."
-        },
-        {
-          "q": "Kenapa video saya hanya dimuat sebagai pratinjau?",
-          "a": "Sebagian video YouTube membatasi ekstraksi gratis. Dalam kasus itu alat ini beralih ke pratinjau tersemat agar kamu tetap bisa menontonnya di tempat."
+          "q": "Mengapa sebagian video tidak bisa disimpan?",
+          "a": "Video dengan batasan usia, privat, khusus anggota, atau diblokir wilayah tidak bisa diambil. Saat YouTube membatasi ekstraksi gratis untuk sebuah video, alat ini beralih ke pratinjau tersemat agar Anda tetap bisa menontonnya."
         }
       ],
       "featureList": [
@@ -969,6 +989,18 @@
         {
           "title": "📚 Impor seluruh subreddit",
           "body": "Tempel halaman subreddit atau pengguna dan postingan bermedia menjadi baris antrean — hanya video dan gambar, postingan sematan moderator dilewati."
+        },
+        {
+          "title": "📱 Salin, tempel, simpan",
+          "body": "Di aplikasi Reddit ketuk Bagikan lalu Salin tautan pada postingan, atau salin alamatnya di komputer. Tempel di atas dan simpan satu MP4 yang sudah berisi suara. Tanpa akun Reddit dan tanpa instalasi."
+        },
+        {
+          "title": "🎚️ HD atau Hemat data",
+          "body": "HD menyimpan versi gabungan tertinggi yang didaftarkan Reddit untuk postingan. Hemat data menyimpan yang terkecil, untuk file lebih ringan."
+        },
+        {
+          "title": "🔁 GIF dan crosspost",
+          "body": "GIF yang di-host Reddit tersimpan sebagai MP4, dan crosspost mengarah ke video asli yang di-host."
         }
       ],
       "faqs": [
@@ -977,20 +1009,20 @@
           "a": "Reddit menyimpan video dan audio sebagai dua stream terpisah. \"Simpan\" biasa hanya mengambil videonya. Alat ini mengambil keduanya lalu menggabungkannya agar unduhan punya suara."
         },
         {
-          "q": "Format URL Reddit apa yang berfungsi?",
-          "a": "Permalink komentar lengkap (reddit.com/r/…/comments/…), link berbagi /s/ gaya baru, dan URL pendek v.redd.it / redd.it semuanya berfungsi."
+          "q": "Bagaimana cara mengunduh video Reddit lewat tautan?",
+          "a": "Buka postingan, ketuk Bagikan, lalu Salin tautan. Tempel di kotak pada halaman ini, pilih HD atau Hemat data, lalu simpan. Anda mendapat satu MP4 dengan suara yang sudah digabung, gratis dan tanpa login Reddit."
         },
         {
-          "q": "Bisakah saya mengunduh video dari subreddit mana pun?",
-          "a": "Postingan publik apa saja bisa. Video di komunitas yang dikunci atau dikarantina, atau postingan yang dibatasi usia, mungkin tidak bisa diakses."
+          "q": "Format tautan Reddit apa yang berfungsi?",
+          "a": "Tautan permanen reddit.com/r/…/comments/… (juga di old.reddit.com dan m.reddit.com), postingan reddit.com/user/…/comments/…, tautan /s/ dari aplikasi, tautan video v.redd.it/… dan tautan pendek redd.it/…. Tautan v.redd.it diikuti dulu ke postingannya. Tautan subreddit atau pengguna diperluas menjadi antrean untuk pendukung."
         },
         {
-          "q": "Apakah bisa untuk GIF dan crosspost?",
-          "a": "Ya — GIF yang di-host Reddit datang sebagai MP4, dan crosspost diproses sampai ke video aslinya yang di-host."
+          "q": "Bisakah saya menyimpan video Reddit dalam HD?",
+          "a": "Bisa. HD menyimpan versi tertinggi yang didaftarkan Reddit untuk postingan, hingga 1080p pada video v.redd.it, dan Hemat data menyimpan yang terkecil. Video dan audio tergabung dalam kedua pilihan."
         },
         {
-          "q": "Bisakah saya menyimpan semua postingan dari sebuah subreddit atau pengguna?",
-          "a": "Bisa — pendukung menempelkan link subreddit atau profil dan diurai menjadi link postingan satu per satu (hanya postingan bermedia), lalu diproses sebagai antrean. Postingan yang hanya berisi teks disaring, bukan gagal satu per satu."
+          "q": "Postingan Reddit mana yang tidak bisa diunduh?",
+          "a": "Postingan teks dan tautan tidak punya video. Postingan di komunitas privat atau karantina, postingan dengan batasan usia, dan postingan yang dihapus tidak bisa diambil, dan alat ini tidak pernah meminta login Reddit Anda. Video yang hanya disematkan Reddit dari situs lain bukan video Reddit: tempel tautan situs aslinya."
         }
       ],
       "featureList": [
@@ -1038,24 +1070,32 @@
         {
           "title": "🧵 threads.net & threads.com",
           "body": "Domain threads.net maupun threads.com yang lebih baru sama-sama berfungsi, begitu juga link pendek /t/ — tempel yang kamu salin."
+        },
+        {
+          "title": "📱 Tautan dari aplikasi Threads",
+          "body": "Di aplikasi Threads ketuk ikon pesawat kertas di bawah postingan, lalu Salin tautan. Tautan bagikan itu diikuti ke postingan aslinya, jadi langsung berfungsi. Tanpa login Threads atau Instagram."
+        },
+        {
+          "title": "📝 Postingan hanya teks diberi tahu",
+          "body": "Postingan tanpa video atau foto mengembalikan pesan jelas bahwa tidak ada yang bisa diunduh, bukan file kosong."
         }
       ],
       "faqs": [
         {
           "q": "Bisakah saya mengunduh video dari Threads?",
-          "a": "Bisa — tempel URL postingan Threads yang publik dan alat ini memproses videonya agar kamu bisa melihat pratinjau dan mengunduh MP4-nya."
+          "a": "Bisa. Tempel tautan postingan Threads yang publik dan alat ini menyelesaikan videonya agar Anda bisa melihat pratinjau dan menyimpan MP4. Di aplikasi, ketuk ikon pesawat kertas, Salin tautan, lalu tempel di sini. Tidak perlu login."
         },
         {
-          "q": "Apakah bisa untuk postingan foto dan carousel?",
-          "a": "Foto tunggal dan postingan gambar disimpan dalam resolusi penuh. Untuk postingan dengan beberapa item, alat ini membaca tampilan embed dan menyimpan video atau gambar utama yang ditemukan, jadi carousel panjang mungkin hanya menghasilkan satu item."
+          "q": "Bagaimana cara mengunduh foto dan gambar Threads?",
+          "a": "Tempel tautan postingan. Postingan berisi foto menampilkan foto yang terlihat di tampilan sematnya, dan satu foto disimpan dalam ukuran penuh. Postingan dengan video menyimpan video itu, dan carousel panjang mungkin memberi lebih sedikit foto daripada isi postingan."
         },
         {
           "q": "Apakah saya perlu login Threads atau Instagram?",
           "a": "Tidak. Hanya postingan yang terlihat publik yang diakses. Postingan dari profil yang dikunci tidak bisa diunduh."
         },
         {
-          "q": "Format URL Threads apa yang didukung?",
-          "a": "threads.net/@user/post/…, threads.com/@user/post/…, dan link pendek threads.net/t/… semuanya berfungsi."
+          "q": "Tautan Threads mana yang berfungsi?",
+          "a": "threads.net/@pengguna/post/…, threads.com/@pengguna/post/…, tautan pendek threads.net/t/… dan tautan threads.com/share/… yang disalin aplikasi. Tautan profil seperti threads.net/@pengguna bukan postingan, dan alat ini meminta tautan postingannya."
         },
         {
           "q": "Apa kualitas video Threads yang diunduh, dan apakah ada watermark?",
@@ -1176,6 +1216,14 @@
         {
           "title": "🔗 Link klip & channel",
           "body": "Link pendek clips.twitch.tv maupun URL lengkap twitch.tv/<channel>/clip/… sama-sama didukung — tempel yang kamu salin."
+        },
+        {
+          "title": "🎞️ Klip, VOD, atau siaran langsung",
+          "body": "Klip adalah file MP4 pendek yang disimpan Twitch. Siaran lampau berfungsi lewat tautan twitch.tv/videos/…, dan yang sangat panjang butuh waktu lebih lama. Siaran langsung belum punya file sampai selesai. Tombol Clip di Twitch memotong hanya bagian yang Anda mau."
+        },
+        {
+          "title": "🎚️ HD atau Hemat data",
+          "body": "HD menyimpan versi beresolusi tertinggi yang didaftarkan Twitch untuk klip. Hemat data menyimpan yang terkecil, untuk file lebih ringan di koneksi lambat."
         }
       ],
       "faqs": [
@@ -1184,20 +1232,20 @@
           "a": "Bisa — tempel link clips.twitch.tv atau twitch.tv/<channel>/clip/… dan alat ini memproses MP4-nya agar kamu bisa melihat pratinjau dan menyimpannya."
         },
         {
+          "q": "Tautan Twitch mana yang berfungsi?",
+          "a": "clips.twitch.tv/<slug> dan twitch.tv/<kanal>/clip/<slug>. Di Twitch, buka klip, klik Bagikan, lalu Salin tautan. Tautan kanal seperti twitch.tv/nama, atau siaran yang masih berlangsung, belum punya klip atau siaran selesai untuk disimpan."
+        },
+        {
           "q": "Bisakah saya mengunduh VOD Twitch utuh?",
           "a": "Bisa, siaran lampau yang publik (twitch.tv/videos/…) bisa diunduh. VOD yang sangat panjang butuh waktu lebih lama untuk diproses."
         },
         {
-          "q": "Apakah VOD khusus subscriber bisa?",
-          "a": "Tidak. VOD khusus subscriber dan konten apa pun di balik paywall atau login tidak bisa diambil — hanya klip dan VOD yang bisa ditonton publik."
-        },
-        {
           "q": "Apa kualitas klip yang diunduh?",
-          "a": "Kamu mendapat resolusi tertinggi yang ditawarkan sumbernya — biasanya hingga 1080p60 untuk klip yang direkam dari siaran HD."
+          "a": "HD menyimpan versi beresolusi tertinggi yang didaftarkan Twitch untuk klip, sering 1080p untuk klip dari siaran HD. Hemat data menyimpan yang terkecil. File-nya adalah klip seperti yang disimpan Twitch, tanpa tambahan apa pun."
         },
         {
-          "q": "Kenapa link Twitch saya gagal diproses?",
-          "a": "Pastikan itu link klip atau VOD yang publik. Konten khusus subscriber, yang dihapus, atau yang dibatasi wilayah tidak bisa diunduh."
+          "q": "Mengapa tautan Twitch saya gagal?",
+          "a": "Klip mungkin sudah dihapus atau dibatasi wilayah, atau tautannya halaman kanal atau siaran langsung, bukan klip atau VOD. VOD khusus pelanggan dan apa pun di balik login tidak bisa diambil, dan alat ini tidak pernah meminta kata sandi Twitch Anda."
         }
       ],
       "featureList": [
@@ -1249,6 +1297,14 @@
         {
           "title": "📚 Channel & pengguna sekali proses",
           "body": "Link channel atau pengguna Vimeo diurai menjadi video publiknya lewat feed — antrekan semuanya, tidak perlu menempel satu per satu."
+        },
+        {
+          "title": "🔄 Vimeo ke MP4 tanpa konverter",
+          "body": "Tidak ada yang perlu dikonversi atau diunggah. Vimeo menerbitkan MP4 siap pakai untuk sebagian besar video publik, dan alat ini menyimpan file itu langsung ke perangkat Anda. Gratis dan tanpa akun."
+        },
+        {
+          "title": "▶️ Saat video hanya bisa diputar",
+          "body": "Sebagian video Vimeo hanya dirilis sebagai aliran adaptif tanpa file MP4. Untuk itu alat ini menampilkan pemutar agar Anda bisa menontonnya, dan menyatakan bahwa video tidak bisa disimpan sebagai file."
         }
       ],
       "faqs": [
@@ -1257,8 +1313,8 @@
           "a": "Tempel link vimeo.com di atas, periksa pratinjau, pilih HD atau Hemat data, lalu simpan. Tidak ada langkah konversi: Vimeo menyediakan MP4 jadi untuk sebagian besar video publik dan alat ini mengunduh file itu. Jika video tidak punya MP4, video hanya bisa diputar, tidak bisa disimpan."
         },
         {
-          "q": "Bisakah saya mengunduh video Vimeo apa saja?",
-          "a": "Video publik yang menyediakan MP4 progresif (non-DASH) bisa diunduh. Video yang diproteksi kata sandi, bersifat pribadi, dan dibatasi per domain tidak bisa diambil."
+          "q": "Tautan Vimeo mana yang berfungsi?",
+          "a": "Tautan vimeo.com/<angka>, player.vimeo.com/video/<angka> dan www.vimeo.com. Salin alamat dari bilah browser atau dari dialog Bagikan di Vimeo. Tautan kanal atau pengguna diperluas menjadi antrean video publik mereka, bukan satu video."
         },
         {
           "q": "Kualitas apa yang saya dapat?",
@@ -1269,8 +1325,8 @@
           "a": "Sebagian video Vimeo hanya disajikan sebagai DASH adaptif tanpa MP4 progresif. Video seperti itu tidak bisa disimpan sebagai satu file."
         },
         {
-          "q": "Kenapa link Vimeo saya gagal diproses?",
-          "a": "Pastikan videonya publik dan URL-nya adalah link vimeo.com/<id>. Video yang dikunci, diproteksi kata sandi, atau tidak terdaftar dengan pembatasan tidak bisa diambil."
+          "q": "Mengapa tautan Vimeo saya gagal, dan video apa yang tidak bisa disimpan?",
+          "a": "Video privat, dilindungi kata sandi, dan yang dibatasi domain tidak bisa diambil, dan alat ini tidak pernah meminta login Vimeo. Video yang dihapus, atau tautan yang bukan halaman video vimeo.com/<angka>, juga gagal. Video yang hanya streaming menampilkan pemutar, bukan file."
         }
       ],
       "featureList": [

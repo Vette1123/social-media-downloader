@@ -592,28 +592,40 @@
         {
           "title": "🔁 twitter.com y x.com",
           "body": "Se admiten tanto las URL antiguas de twitter.com como las nuevas de x.com. Pega cualquiera: lo que importa es el ID del estado."
+        },
+        {
+          "title": "🖼️ Varios vídeos o fotos en una publicación",
+          "body": "Una publicación con más de un adjunto lista cada vídeo y cada foto en el orden en que X los muestra, y eliges cuáles guardar."
+        },
+        {
+          "title": "🎵 Solo el sonido como MP3",
+          "body": "Cambia el formato junto al cuadro de pegado a MP3 y el sonido del vídeo de la publicación se guarda como archivo de audio, para un clip que solo quieres escuchar."
+        },
+        {
+          "title": "📱 Enlaces de la app de X",
+          "body": "En la app de X, toca el icono de compartir bajo la publicación y luego Copiar enlace. Ese enlace de x.com funciona tal cual, y también un enlace corto t.co. El enlace de un perfil no es una publicación, y la herramienta pide el enlace de la publicación."
         }
       ],
       "faqs": [
         {
-          "q": "¿Funciona con twitter.com y x.com?",
-          "a": "Sí. La herramienta extrae el ID del estado de cualquiera de los dos dominios, así que funcionan tanto los enlaces antiguos de twitter.com como los nuevos de x.com."
+          "q": "¿Qué enlaces de Twitter y X funcionan?",
+          "a": "x.com/usuario/status/…, twitter.com/usuario/status/…, x.com/i/web/status/… y los enlaces cortos t.co. Ambos dominios abren la misma publicación. X no tiene una sección aparte de reels o vídeos: un vídeo es una publicación normal, así que se pega su enlace status. El enlace de un perfil como x.com/nombre no es una publicación."
         },
         {
           "q": "¿Puedo descargar un GIF de Twitter como video?",
           "a": "Sí. Los GIF de Twitter se almacenan como MP4 H.264; la herramienta los descarga como archivos MP4 limpios en su calidad original."
         },
         {
-          "q": "¿Qué calidad tienen los videos de Twitter descargados?",
-          "a": "Obtienes la mayor tasa de bits que ofrece la publicación original: normalmente 720p o 1080p en los clips HD, y hasta la calidad de origen en las publicaciones largas de X Premium."
+          "q": "¿Puedo descargar vídeos de Twitter en HD?",
+          "a": "Sí. Obtienes el archivo de vídeo que X sirve para la publicación, tal cual y sin recodificar, así que un clip subido en HD llega en HD. La herramienta no añade marca de agua. Un clip de baja calidad sigue siéndolo, porque el archivo es el que subió el autor."
         },
         {
-          "q": "¿Necesito iniciar sesión o seguir la cuenta?",
-          "a": "No. La herramienta solo obtiene lo que la publicación expone públicamente. Si una publicación es de una cuenta protegida, no se puede descargar."
+          "q": "¿Puedo guardar una publicación con varios vídeos o fotos?",
+          "a": "Sí. Una publicación con más de un adjunto lista cada vídeo y cada foto, y guardas los que quieras. Una publicación solo de texto no tiene contenido multimedia, y la herramienta lo indica."
         },
         {
-          "q": "¿Por qué mi enlace de Twitter no se procesa?",
-          "a": "Comprueba que el tuit sea público y que la URL sea un enlace de estado (twitter.com/user/status/… o x.com/user/status/…). Las publicaciones eliminadas, protegidas o restringidas por región no se pueden descargar."
+          "q": "¿Necesito iniciar sesión, y por qué falla mi enlace?",
+          "a": "No hace falta iniciar sesión, seguir la cuenta ni usar una clave de API. La herramienta lee lo que ve un visitante sin sesión. Una cuenta protegida se indica como privada, una publicación eliminada o suspendida como no encontrada, y una solo de texto como sin vídeo ni imagen."
         }
       ],
       "featureList": [
@@ -734,28 +746,36 @@
         {
           "title": "📚 Listas de reproducción completas, un solo pegado",
           "body": "Quienes apoyan el proyecto pueden pegar un enlace playlist?list=… y se expande automáticamente en videos individuales, sin duplicados y en cola por orden."
+        },
+        {
+          "title": "🔗 Todas las formas de enlace de YouTube",
+          "body": "Funcionan los enlaces youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…, /embed/ y /live/, y las versiones m. y music. de los enlaces watch. El enlace de un canal o de un perfil no es un vídeo, y la herramienta lo indica."
+        },
+        {
+          "title": "📲 Compartir, copiar enlace y pegar",
+          "body": "En la app de YouTube toca Compartir bajo un vídeo o un Short, luego Copiar enlace, y pégalo arriba. Funciona en el navegador del iPhone, Android y ordenadores, sin instalar ninguna app."
         }
       ],
       "faqs": [
         {
           "q": "¿Puedo descargar Shorts de YouTube?",
-          "a": "Sí: pega cualquier enlace youtube.com/shorts/… y la herramienta resuelve el flujo para que lo previsualices, descargues el MP4 o extraigas el MP3."
+          "a": "Sí. Pega cualquier enlace youtube.com/shorts/…, o el enlace youtu.be/… que copia el botón Compartir, y la herramienta resuelve el flujo para que lo previsualices y guardes el MP4. Los Shorts son la versión de reels de YouTube y conservan su formato vertical."
         },
         {
-          "q": "¿Puedo extraer solo el audio MP3?",
-          "a": "Sí, si apoyas el proyecto. YouTube ahora oculta su audio tras un inicio de sesión, así que el MP3 de YouTube es para quienes apoyan. Guardar el video sigue siendo gratis."
+          "q": "¿Cómo descargo un Short de YouTube como MP3 o audio?",
+          "a": "Pega el enlace del Short y cambia el formato a MP3. El MP3 de YouTube es una función para quienes apoyan el proyecto, porque YouTube mantiene su audio tras un inicio de sesión. Guardar el Short como vídeo sigue siendo gratis."
+        },
+        {
+          "q": "¿Qué enlaces de YouTube funcionan?",
+          "a": "Enlaces youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…, /embed/ y /live/, incluidas las versiones m. y music. El enlace de una lista de reproducción se expande en una fila por vídeo para quienes apoyan el proyecto. El enlace de un canal o de un perfil no es un vídeo, así que pega el enlace de un solo vídeo."
         },
         {
           "q": "¿Cuál es la calidad máxima?",
           "a": "Hasta MP4 1080p cuando la fuente lo permite. Algunos videos llegan como máximo a 720p según la subida original."
         },
         {
-          "q": "¿Funciona con videos con restricción de edad o solo para miembros?",
-          "a": "No. Los videos con restricción de edad, privados, solo para miembros o bloqueados por región no se pueden descargar."
-        },
-        {
-          "q": "¿Por qué mi video solo se carga como vista previa?",
-          "a": "Algunos videos de YouTube restringen la extracción gratuita. En ese caso la herramienta recurre a una vista previa incrustada para que puedas verlo igualmente en la página."
+          "q": "¿Por qué algunos vídeos no se pueden guardar?",
+          "a": "Los vídeos con restricción de edad, privados, solo para miembros o bloqueados por región no se pueden obtener. Cuando YouTube restringe la extracción gratuita de un vídeo, la herramienta recurre a una vista previa incrustada para que aún puedas verlo."
         }
       ],
       "featureList": [
@@ -969,6 +989,18 @@
         {
           "title": "📚 Importa subreddits completos",
           "body": "Pega la página de un subreddit o de un usuario y las publicaciones con contenido multimedia se convierten en filas de la cola: solo videos e imágenes, sin las publicaciones fijadas por moderadores."
+        },
+        {
+          "title": "📱 Copiar, pegar y guardar",
+          "body": "En la app de Reddit toca Compartir y luego Copiar enlace en la publicación, o copia la dirección en un ordenador. Pégala arriba y guarda un solo MP4 que ya lleva el sonido. Sin cuenta de Reddit y sin instalar nada."
+        },
+        {
+          "title": "🎚️ HD o Ahorro de datos",
+          "body": "HD guarda la versión ya unida de mayor altura que Reddit lista para la publicación. Ahorro de datos guarda la más pequeña, para un archivo más ligero."
+        },
+        {
+          "title": "🔁 GIF y publicaciones cruzadas",
+          "body": "Los GIF alojados en Reddit se guardan como MP4, y una publicación cruzada se resuelve al vídeo alojado original."
         }
       ],
       "faqs": [
@@ -977,20 +1009,20 @@
           "a": "Reddit almacena el video y el audio como dos flujos separados. Un «guardar» normal solo se lleva el video. Esta herramienta descarga ambos y los une para que la descarga tenga sonido."
         },
         {
-          "q": "¿Qué formatos de URL de Reddit funcionan?",
-          "a": "Funcionan los enlaces permanentes completos de comentarios (reddit.com/r/…/comments/…), los nuevos enlaces para compartir /s/ y las URL cortas v.redd.it / redd.it."
+          "q": "¿Cómo descargo un vídeo de Reddit con su enlace?",
+          "a": "Abre la publicación, toca Compartir y luego Copiar enlace. Pégalo en el cuadro de esta página, elige HD o Ahorro de datos y guarda. Obtienes un solo MP4 con el sonido unido, gratis y sin iniciar sesión en Reddit."
         },
         {
-          "q": "¿Puedo descargar videos de cualquier subreddit?",
-          "a": "Cualquier publicación pública funciona. Los videos de comunidades privadas o en cuarentena, o las publicaciones con verificación de edad, pueden no ser accesibles."
+          "q": "¿Qué formatos de enlace de Reddit funcionan?",
+          "a": "Enlaces permanentes reddit.com/r/…/comments/… (también en old.reddit.com y m.reddit.com), publicaciones reddit.com/user/…/comments/…, enlaces /s/ de la app, enlaces de vídeo v.redd.it/… y enlaces cortos redd.it/…. Un enlace v.redd.it se sigue primero hasta su publicación. El enlace de un subreddit o de un usuario se expande en una cola para quienes apoyan el proyecto."
         },
         {
-          "q": "¿Funciona con GIF y publicaciones cruzadas?",
-          "a": "Sí: los GIF alojados en Reddit llegan como MP4 y las publicaciones cruzadas se resuelven hasta el video original alojado."
+          "q": "¿Puedo guardar vídeos de Reddit en HD?",
+          "a": "Sí. HD guarda la versión de mayor altura que Reddit lista para la publicación, hasta 1080p en vídeos alojados en v.redd.it, y Ahorro de datos guarda la más pequeña. El vídeo y el audio llegan unidos en ambos casos."
         },
         {
-          "q": "¿Puedo guardar todas las publicaciones de un subreddit o usuario?",
-          "a": "Sí: quienes apoyan el proyecto pegan el enlace del subreddit o del perfil y se expande en enlaces de publicaciones individuales (solo las que tienen contenido multimedia), que luego se resuelven como una cola. Las publicaciones de solo texto se filtran en lugar de fallar una por una."
+          "q": "¿Qué publicaciones de Reddit no se pueden descargar?",
+          "a": "Las publicaciones de texto y de enlace no tienen vídeo. Las de comunidades privadas o en cuarentena, las restringidas por edad y las eliminadas no se pueden obtener, y la herramienta nunca pide tu inicio de sesión de Reddit. Un vídeo que Reddit solo incrusta desde otro sitio no es un vídeo de Reddit: pega el enlace propio de ese sitio."
         }
       ],
       "featureList": [
@@ -1038,24 +1070,32 @@
         {
           "title": "🧵 threads.net y threads.com",
           "body": "Funcionan tanto el dominio threads.net como el más nuevo threads.com, además de los enlaces cortos /t/: pega el que hayas copiado."
+        },
+        {
+          "title": "📱 Enlaces de la app de Threads",
+          "body": "En la app de Threads toca el icono del avión de papel bajo la publicación y luego Copiar enlace. Ese enlace de compartir se sigue hasta la publicación real, así que funciona tal cual. Sin iniciar sesión en Threads ni en Instagram."
+        },
+        {
+          "title": "📝 Las publicaciones de solo texto lo indican",
+          "body": "Una publicación sin vídeo ni foto devuelve un mensaje claro de que no hay nada que descargar, en lugar de un archivo vacío."
         }
       ],
       "faqs": [
         {
-          "q": "¿Puedo descargar videos de Threads?",
-          "a": "Sí: pega la URL de una publicación pública de Threads y la herramienta resuelve el video para que lo previsualices y descargues el MP4."
+          "q": "¿Puedo descargar vídeos de Threads?",
+          "a": "Sí. Pega el enlace de una publicación pública de Threads y la herramienta resuelve el vídeo para que lo previsualices y guardes el MP4. En la app, toca el icono del avión de papel, Copiar enlace y pégalo aquí. No hace falta iniciar sesión."
         },
         {
-          "q": "¿Funciona con publicaciones de fotos y carruseles?",
-          "a": "Las fotos sueltas y las publicaciones de imagen se guardan a resolución completa. En una publicación con varios elementos, la herramienta lee la vista incrustada y guarda el video o la imagen principal que encuentra, así que un carrusel largo puede darte solo un elemento."
+          "q": "¿Cómo descargo fotos e imágenes de Threads?",
+          "a": "Pega el enlace de la publicación. Una publicación de fotos lista las fotos que muestra su vista incrustada, y una sola foto se guarda a tamaño completo. Una publicación con vídeo guarda ese vídeo, y un carrusel largo puede darte menos fotos de las que contiene."
         },
         {
           "q": "¿Necesito iniciar sesión en Threads o en Instagram?",
           "a": "No. Solo se accede a publicaciones visibles públicamente. Las publicaciones de perfiles privados no se pueden descargar."
         },
         {
-          "q": "¿Qué formatos de URL de Threads se admiten?",
-          "a": "threads.net/@user/post/…, threads.com/@user/post/… y los enlaces cortos threads.net/t/… funcionan."
+          "q": "¿Qué enlaces de Threads funcionan?",
+          "a": "threads.net/@usuario/post/…, threads.com/@usuario/post/…, los enlaces cortos threads.net/t/… y los enlaces threads.com/share/… que copia la app. El enlace de un perfil como threads.net/@usuario no es una publicación, y la herramienta pide el enlace de la publicación."
         },
         {
           "q": "¿Qué calidad tiene un video de Threads descargado y lleva marca de agua?",
@@ -1176,6 +1216,14 @@
         {
           "title": "🔗 Enlaces de clips y de canal",
           "body": "Se admiten tanto los enlaces cortos clips.twitch.tv como las URL completas twitch.tv/<channel>/clip/…: pega el que hayas copiado."
+        },
+        {
+          "title": "🎞️ Clip, VOD o directo",
+          "body": "Un clip es un archivo MP4 corto que Twitch conserva. Una transmisión pasada funciona con su enlace twitch.tv/videos/…, y una muy larga tarda más. Un directo no tiene archivo hasta que termina. El botón Clip de Twitch corta solo la parte que quieres."
+        },
+        {
+          "title": "🎚️ HD o Ahorro de datos",
+          "body": "HD guarda la versión de mayor resolución que Twitch lista para el clip. Ahorro de datos guarda la más pequeña, para un archivo más ligero con una conexión lenta."
         }
       ],
       "faqs": [
@@ -1184,20 +1232,20 @@
           "a": "Sí: pega un enlace clips.twitch.tv o twitch.tv/<channel>/clip/… y la herramienta resuelve el MP4 para que lo previsualices y lo guardes."
         },
         {
+          "q": "¿Qué enlaces de Twitch funcionan?",
+          "a": "clips.twitch.tv/<slug> y twitch.tv/<canal>/clip/<slug>. En Twitch, abre el clip, pulsa Compartir y luego Copiar enlace. El enlace de un canal como twitch.tv/nombre, o de un directo que sigue en marcha, aún no tiene un clip ni una transmisión terminada que guardar."
+        },
+        {
           "q": "¿Puedo descargar un VOD completo de Twitch?",
           "a": "Sí, se pueden descargar las transmisiones pasadas públicas (twitch.tv/videos/…). Los VOD muy largos tardan más en procesarse."
         },
         {
-          "q": "¿Funcionan los VOD solo para suscriptores?",
-          "a": "No. Los VOD solo para suscriptores y cualquier contenido tras un muro de pago o un inicio de sesión no se pueden descargar: solo los clips y VOD visibles públicamente."
-        },
-        {
           "q": "¿Qué calidad tienen los clips descargados?",
-          "a": "Obtienes la mayor resolución que ofrece la fuente, normalmente hasta 1080p60 en los clips capturados de transmisiones HD."
+          "a": "HD guarda la versión de mayor resolución que Twitch lista para el clip, a menudo 1080p en clips cortados de directos en HD. Ahorro de datos guarda la más pequeña. El archivo es el clip tal como lo conserva Twitch, sin nada añadido."
         },
         {
-          "q": "¿Por qué mi enlace de Twitch no se procesa?",
-          "a": "Comprueba que sea un enlace público de clip o VOD. El contenido solo para suscriptores, eliminado o restringido por región no se puede descargar."
+          "q": "¿Por qué falla mi enlace de Twitch?",
+          "a": "El clip puede haberse eliminado o estar restringido por región, o el enlace puede ser de un canal o de un directo en lugar de un clip o un VOD. Los VOD solo para suscriptores y lo que requiera inicio de sesión no se pueden obtener, y la herramienta nunca pide tu contraseña de Twitch."
         }
       ],
       "featureList": [
@@ -1249,6 +1297,14 @@
         {
           "title": "📚 Canales y usuarios en una sola ejecución",
           "body": "El enlace de un canal o usuario de Vimeo se expande en sus videos públicos a través del feed: ponlos todos en cola en lugar de pegarlos uno a uno."
+        },
+        {
+          "title": "🔄 De Vimeo a MP4 sin conversor",
+          "body": "No hay nada que convertir ni subir. Vimeo publica un MP4 ya hecho para la mayoría de los vídeos públicos, y la herramienta guarda ese archivo directamente en tu dispositivo. Gratis y sin cuenta."
+        },
+        {
+          "title": "▶️ Cuando un vídeo solo se puede reproducir",
+          "body": "Algunos vídeos de Vimeo se publican solo como flujos adaptativos, sin archivo MP4. En esos casos la herramienta muestra el reproductor para que veas el vídeo, e indica que no se puede guardar como archivo."
         }
       ],
       "faqs": [
@@ -1257,8 +1313,8 @@
           "a": "Pega arriba el enlace de vimeo.com, revisa la vista previa, elige HD o Ahorro de datos y guarda. No hay paso de conversión: Vimeo publica un MP4 ya hecho para la mayoría de los videos públicos y la herramienta descarga ese archivo. Si un video no lo tiene, solo se puede reproducir, no guardar."
         },
         {
-          "q": "¿Puedo descargar cualquier video de Vimeo?",
-          "a": "Se pueden descargar los videos públicos que exponen un MP4 progresivo (no DASH). Los videos protegidos con contraseña, privados o bloqueados a un dominio no se pueden descargar."
+          "q": "¿Qué enlaces de Vimeo funcionan?",
+          "a": "Enlaces vimeo.com/<número>, player.vimeo.com/video/<número> y www.vimeo.com. Copia la dirección de la barra del navegador o del cuadro Compartir de Vimeo. El enlace de un canal o de un usuario se expande en una cola con sus vídeos públicos en lugar de un solo vídeo."
         },
         {
           "q": "¿Qué calidad obtengo?",
@@ -1269,8 +1325,8 @@
           "a": "Unos pocos videos de Vimeo se entregan solo como DASH adaptativo, sin MP4 progresivo. Esos no se pueden guardar como un único archivo."
         },
         {
-          "q": "¿Por qué mi enlace de Vimeo no se procesa?",
-          "a": "Comprueba que el video sea público y que la URL sea un enlace vimeo.com/<id>. Los videos privados, protegidos con contraseña o no listados con restricciones no se pueden descargar."
+          "q": "¿Por qué falla mi enlace de Vimeo y qué vídeos no se pueden guardar?",
+          "a": "Los vídeos privados, protegidos con contraseña o restringidos a un dominio no se pueden obtener, y la herramienta nunca pide un inicio de sesión de Vimeo. Un vídeo eliminado, o un enlace que no sea una página de vídeo vimeo.com/<número>, también falla. Un vídeo que solo se transmite muestra el reproductor en lugar de un archivo."
         }
       ],
       "featureList": [
