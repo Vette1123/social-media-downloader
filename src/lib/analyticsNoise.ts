@@ -19,6 +19,9 @@ const NOISE_PATTERNS = [
   // Chromium's text for the same bare abort(). Ours are all caught (tikwm's 6 s
   // timeout); a fetch wrapper outside our code re-raises it. PostHog 01a21eb1.
   /^\s*(DOMException: )?AbortError: signal is aborted without reason\.?\s*$/i,
+  // posthog-js aborting its own request on a slow connection (its transport
+  // builds this exact text). The SDK retries; our code never sees it. PostHog 01a255c6.
+  /^\s*(AbortError: )?PostHog request timed out( after \d+ms)?\s*$/i,
   // A codec this browser cannot decode (Firefox and HEVC): native controls reject
   // play() with no stack. The <video> onError already tells the viewer.
   /^\s*(DOMException: )?NotSupportedError: The media resource indicated by the src attribute or assigned media provider object was not suitable\.?\s*$/i,

@@ -19,6 +19,16 @@ describe('shouldDropException', () => {
     expect(shouldDropException(exception('Failed to fetch'))).toBe(true)
   })
 
+  it("drops posthog-js's own request timeout, even with frames in our bundle", () => {
+    // PostHog 01a255c6 (Dec 2026): the SDK aborts its own fetch after 3 s and the
+    // rejection is reported from the chunk posthog-js is bundled into.
+    const frames = ['https://www.socialdownloader.space/_next/static/chunks/3c8mgjs2wqaj-.js']
+    expect(
+      shouldDropException(exception('AbortError: PostHog request timed out after 3000ms', frames)),
+    ).toBe(true)
+    expect(shouldDropException(exception('AbortError: PostHog request timed out'))).toBe(true)
+  })
+
   it('drops the early-crash "Script error." and the iOS no-stack DOMExceptions', () => {
     expect(shouldDropException(exception('[early_crash] Script error.'))).toBe(true)
     expect(shouldDropException(exception('NotSupportedError: The operation is not supported.'))).toBe(true)
