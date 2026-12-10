@@ -102,3 +102,61 @@ describe('the MP3 video fallback asks Cobalt again unless Cobalt had nothing', (
     expect(await innerSkipCobalt(null)).toBe(true)
   })
 })
+
+/**
+ * 2026-12-10, GitHub #128: Instagram MP3 took 9-12 s against 1.3 s for the same
+ * reel's video, and failed 19 of 36 times in 3 days. The audio path asked both
+ * public Cobalt instances first (each answered 400 for Instagram) before the
+ * platform's own extractor had a turn. Instagram and Facebook extractors return
+ * a stream with its sound, and their video chains keep Cobalt as the last
+ * resort, so their MP3 goes through the video chain first.
+ */
+describe('MP3 for a platform with its own extractor does not wait on Cobalt', () => {
+  const cases = [
+    ['instagram', 'https://www.instagram.com/reel/DKcalTzoftf/'],
+    ['facebook', 'https://www.facebook.com/reel/1234567890'],
+  ] as const
+
+  for (const [platform, link] of cases) {
+    it(`${platform}: resolves through the video chain, Cobalt kept inside it`, async () => {
+      const d = new Downloader({ mode: 'audio' }) as unknown as PrivateDownloader
+      const cobalt = vi.spyOn(d, 'tryCobaltInstances').mockResolvedValue(null)
+      let skipCobalt: boolean | undefined
+      vi.spyOn(Downloader.prototype, 'downloadVideo').mockImplementation(async function (
+        this: unknown,
+      ) {
+        skipCobalt = (this as { skipCobalt: boolean }).skipCobalt
+        return { title: 'Reel', downloadUrl: 'https://scontent.cdninstagram.com/v.mp4' } as never
+      })
+      const out = await d.downloadAudio(link, platform)
+      expect(cobalt).not.toHaveBeenCalled()
+      expect(skipCobalt).toBe(false)
+      expect(out.musicUrl).toBe('https://scontent.cdninstagram.com/v.mp4')
+      expect(out.title).toBe('Reel (audio)')
+    })
+  }
+
+  // The same 3 days: every failed Instagram MP3 said "Could not extract audio"
+  // (code inconclusive) while the video chain's failures were coded private (152)
+  // and rate_limited (64). The video chain's verdict is the honest one.
+  it("passes on the video chain's own verdict", async () => {
+    const d = new Downloader({ mode: 'audio' }) as unknown as PrivateDownloader
+    vi.spyOn(Downloader.prototype, 'downloadVideo').mockRejectedValue(
+      new Error('This Instagram post is private.'),
+    )
+    await expect(
+      d.downloadAudio('https://www.instagram.com/reel/DKcalTzoftf/', 'instagram'),
+    ).rejects.toThrow('This Instagram post is private.')
+  })
+
+  it('says no audio when the post resolves with no stream (a photo post)', async () => {
+    const d = new Downloader({ mode: 'audio' }) as unknown as PrivateDownloader
+    vi.spyOn(Downloader.prototype, 'downloadVideo').mockResolvedValue({
+      title: 'Photos',
+      downloadUrl: '',
+    } as never)
+    await expect(
+      d.downloadAudio('https://www.instagram.com/p/CmUv48DLvxd/', 'instagram'),
+    ).rejects.toThrow(/Could not extract audio/)
+  })
+})

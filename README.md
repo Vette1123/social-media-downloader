@@ -11,6 +11,8 @@
 [![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
 [![Release](https://img.shields.io/github/v/release/Vette1123/social-media-downloader?label=release&color=F38020&logo=cloudflare&logoColor=white)](../../releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Deploy](https://github.com/Vette1123/social-media-downloader/actions/workflows/deploy-cloudflare.yml/badge.svg)](https://github.com/Vette1123/social-media-downloader/actions/workflows/deploy-cloudflare.yml)
+[![Platform monitor](https://github.com/Vette1123/social-media-downloader/actions/workflows/platform-monitor.yml/badge.svg)](https://github.com/Vette1123/social-media-downloader/actions/workflows/platform-monitor.yml)
 
 ### 🚀 [Try it live →](https://www.socialdownloader.space)
 
@@ -38,11 +40,13 @@ It's also an **installable app (PWA)**: add it to your home screen and share lin
 
 The site speaks **English, Arabic (right-to-left), Spanish, Portuguese and Indonesian**, each with its own localized landing pages and share cards.
 
-Open source, with no popups, no redirects, no tracking, and a multi-source fallback chain so downloads keep working when any single provider goes down.
+Open source, with no popups, no redirects, no tracking of what you download, and a multi-source fallback chain so downloads keep working when any single provider goes down.
 
 ⭐ If this tool is useful to you, please [star the repo](https://github.com/Vette1123/social-media-downloader/stargazers). It helps others find it.
 
 Built with Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, and Motion 14 by [Mohamed Gado](https://www.mohamedgado.com).
+
+**Contents:** [Why use it](#why-use-it) · [Features](#features) · [How to use](#how-to-use) · [Getting started](#getting-started) · [Scripts](#scripts) · [API reference](#api-reference) · [Source fallback order](#source-fallback-order) · [Deployment](#deployment) · [Supporting the project](#supporting-the-project) · [Legal](#legal)
 
 ## Why use it
 
@@ -60,19 +64,19 @@ Built with Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, and Motion 14 by 
 
 ### Platforms
 
-**TikTok**
+**[TikTok](https://www.socialdownloader.space/tiktok-downloader)**
 
 - HD video downloads at the source quality
 - Extract the soundtrack as MP3 (re-served with `audio/mpeg`)
 - Photo carousels (slideshows): preview every image, save individually or as a ZIP, keep the original background music
 - Render a TikTok slideshow into a real MP4 video (ffmpeg) when the platform only ships images
 
-**Twitter / X**
+**[Twitter / X](https://www.socialdownloader.space/twitter-video-downloader)**
 
 - Native video and GIF extraction from any `twitter.com` or `x.com` status URL
 - Resolves `t.co` short links
 
-**Instagram**
+**[Instagram](https://www.socialdownloader.space/instagram-downloader)**
 
 - Download reels and feed videos in their original quality
 - Save single-photo posts and multi-image carousels — individually or as a ZIP
@@ -80,14 +84,14 @@ Built with Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, and Motion 14 by 
 - Works with `instagram.com/p/…`, `/reel/…`, `/tv/…` and share links — no login required
 - Posts Instagram will not serve logged-out (private, age- or region-restricted) need `IG_SESSIONID` *and* the `ig` grant, and are the only Instagram links that fail
 
-**YouTube**
+**[YouTube](https://www.socialdownloader.space/youtube-downloader)**
 
 - Download videos and Shorts in HD as MP4
 - Extract the audio track as MP3
 - Metadata (title, channel, thumbnail) pulled from YouTube's public oEmbed
 - Works with `youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`, and `/embed/…`
 
-**Facebook**
+**[Facebook](https://www.socialdownloader.space/facebook-downloader)**
 
 - Download public videos, watch clips, and reels in HD
 - Extract the audio track as MP3
@@ -95,39 +99,39 @@ Built with Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, and Motion 14 by 
 - A share link Facebook only shows to signed-in viewers gets a clear message saying so, instead of a generic failure
 - Works with `facebook.com/…/videos/…`, `facebook.com/watch/?v=…`, and `facebook.com/reel/…`
 
-**Pinterest**
+**[Pinterest](https://www.socialdownloader.space/pinterest-downloader)**
 
 - Download Pin videos and images from `pinterest.com/pin/…` (and `pin.it` short links)
 
-**Reddit**
+**[Reddit](https://www.socialdownloader.space/reddit-video-downloader)**
 
 - Download videos from `reddit.com/r/…/comments/…` posts and `/s/…` share links
 
-**Threads**
+**[Threads](https://www.socialdownloader.space/threads-video-downloader)**
 
 - Download videos, photo posts and carousels from `threads.net` / `threads.com` posts and their share links
 
-**Snapchat**
+**[Snapchat](https://www.socialdownloader.space/snapchat-downloader)**
 
 - Download Spotlight clips and public story/profile media
 
-**Twitch**
+**[Twitch](https://www.socialdownloader.space/twitch-clip-downloader)**
 
 - Download clips from `twitch.tv/…/clip/…` and `clips.twitch.tv/…` (past broadcasts are HLS-only and not supported)
 
-**Vimeo**
+**[Vimeo](https://www.socialdownloader.space/vimeo-downloader)**
 
 - Download videos from `vimeo.com/…` and `player.vimeo.com/…` via a dedicated extractor
 
-**Dailymotion**
+**[Dailymotion](https://www.socialdownloader.space/dailymotion-downloader)**
 
 - Download videos from `dailymotion.com/video/…` and `dai.ly/…`
 
-**LinkedIn**
+**[LinkedIn](https://www.socialdownloader.space/linkedin-video-downloader)**
 
 - Download videos from public posts at `linkedin.com/posts/…`, `linkedin.com/feed/update/…` and `lnkd.in/…`; posts that need a login can't be fetched
 
-**Telegram**
+**[Telegram](https://www.socialdownloader.space/telegram-downloader)**
 
 - Download the clip or photos from public channel posts at `t.me/<channel>/<id>`, `t.me/s/…` and `telegram.me/…`; private chats, groups and non-public channels can't be fetched
 
@@ -135,7 +139,7 @@ Built with Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, and Motion 14 by 
 
 - Public tracks at `soundcloud.com/<artist>/<track>`, best-effort through the Cobalt chain, saved as MP3
 
-**Any other site**
+**[Any other site](https://www.socialdownloader.space/video-downloader)**
 
 - Paste any public link. The generic chain reads the page's own media (og:video, JSON-LD `contentUrl`, `<video>` sources, inline player configs, download anchors), verifies it serves a file rather than an error page, and offers it
 - Sites that wall datacenter IPs are retried at an address they do answer (host-specific recipes read the embed/player page, which usually stays open when the watch page does not); a relay chain and an optional self-hosted yt-dlp resolver (`deploy/resolver/`) sit behind that, but note the free relays now refuse Worker-origin fetches, so on Cloudflare only a configured unlocker or resolver adds anything
@@ -287,6 +291,11 @@ Instagram cookie set, Cobalt, Upstash, scrape rules, Jina and PostHog, with a co
 
 ### Accounts and grants
 
+Only needed to run your own copy with sign-in and the supporter extras.
+
+<details>
+<summary>Grants, what they may cover, and the Google, D1 and Cloudflare setup</summary>
+
 There is no checkout. A $3/month subscription existed for two days in August
 2026 and was withdrawn: two merchants of record refused to underwrite a
 third-party downloader. Supporters arrange a donation by email (see
@@ -381,6 +390,8 @@ Setting this up for a fork or self-hosted deployment, in order:
    enforcement). Editing one list changes both, which is the point: a crawler
    invited in robots.txt and blocked at the edge is invisible until the traffic
    never arrives.
+
+</details>
 
 ## How to use
 
@@ -586,8 +597,9 @@ The downloader tries providers in order and falls back automatically on failure.
 - **Pinterest:** the widget API (`/v3/pidgets/pins/info/`) — video renditions, or the image as a one-image gallery → Cobalt
 - **Snapchat and anything else:** best-effort via public Cobalt instances, then the generic page scrape
 
-Three rules cut across the list:
+Four rules cut across the list:
 
+- **MP3 asks Cobalt's audio tunnel first, except on Instagram and Facebook.** Their own extractors return the clip with its sound, so their MP3 runs the video chain above and keeps its verdict (private, rate-limited). Asking Cobalt first cost Instagram MP3 ~6 s per resolve (`VIDEO_FIRST_AUDIO` in `src/lib/downloader.ts`).
 - **Supporters resolve first through the private Cobalt.** A `pro` request moves the private instance (`COBALT_API_URL`) from last to first (`priority` in `src/lib/downloader.ts`).
 - **A tunnel counts only once it streams.** Cobalt answers `tunnel` even when the tunnel then sends 0 bytes, so a tunnel must prove it streams before it is offered; a dead one falls through to the next source.
 - **Walled pages go through a relay.** Reddit falls back to the vxreddit mirror; Instagram, while it rate-limits the Worker's address, is read through the signed page relay (`PAGE_RELAY_KEY`).

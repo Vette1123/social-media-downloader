@@ -260,6 +260,17 @@ const COBALT_IMAGE_EXTENSIONS = [
 const COBALT_AUDIO_EXTENSIONS = ["mp3", "m4a", "opus", "ogg", "wav", "flac"];
 
 /**
+ * Platforms whose MP3 resolves through their own video extractor before Cobalt.
+ * Their extractors return a stream with its sound and keep Cobalt last in the
+ * chain, so asking Cobalt first only added its misses: Instagram MP3 took 9-12 s
+ * against 1.3 s for the video (2026-12-10, GitHub #128).
+ */
+const VIDEO_FIRST_AUDIO: ReadonlySet<SupportedPlatform> = new Set([
+  "instagram",
+  "facebook",
+]);
+
+/**
  * What Cobalt actually put in the tunnel, from the filename it names.
  *
  * Cobalt answers `status: "tunnel"` whether it extracted the clip or gave up
@@ -1689,8 +1700,9 @@ export class Downloader {
         throw new Error(TIKTOK_LINK_RETIRED);
     }
 
-    // Audio-only mode (the "→ MP3" flow) short-circuits every platform through
-    // Cobalt's audio tunnel — one path, MP3 out.
+    // Audio-only mode (the "→ MP3" flow) has its own chain: Cobalt's audio
+    // tunnel first, except where VIDEO_FIRST_AUDIO says the platform's own
+    // extractor is faster.
     if (this.mode === "audio") {
       return this.downloadAudio(url, platform);
     }
@@ -1779,49 +1791,16 @@ export class Downloader {
     url: string,
     platform: SupportedPlatform,
   ): Promise<VideoData> {
-    let result = await this.tryCobaltInstances(url);
-    // Cobalt answering at all means it can read this link, even when its audio
-    // tunnel then streams nothing: on 2026-11-20 every TikTok audio tunnel from
-    // co.otomir23.me answered `200` with 0 bytes while the same post's video
-    // tunnel streamed. The video fallback below may skip Cobalt only when it
-    // had no answer.
-    const cobaltAnswered = result !== null;
-
-    // A tunnel is not an answer until it streams. For a long YouTube video
-    // (2026-11-18, 1 h 51 min) the instance answered `200` with an empty body,
-    // and the MP3 button waited ~15 s to save nothing. Read the first bytes so
-    // a dead tunnel falls through to the sources below, and when they miss too
-    // the visitor gets the honest message at once.
-    if (
-      result?.musicUrl &&
-      (await this.probeStream(result.musicUrl)).verdict !== "ok"
-    ) {
-      result = null;
-    }
-
-    if (!result || !result.musicUrl) {
-      // Cobalt is the only audio path for most platforms, and for YouTube it is
-      // also the least dependable one — the same public instance already
-      // refuses YouTube *video* with error.api.youtube.login, so treating its
-      // continued willingness to serve YouTube audio as guaranteed would be
-      // optimistic. Innertube gives us a real second option: an audio-only
-      // adaptive stream needs no muxing, so unlike video it comes back at full
-      // quality.
-      const viaInnertube = await this.tryYouTubeInnertubeAudio(url, platform);
-      if (viaInnertube) {
-        result = viaInnertube;
-      } else {
-        const viaFallback = await this.fallbackAudioViaVideo(
-          url,
-          cobaltAnswered,
-        );
-        if (!viaFallback?.musicUrl) {
-          throw new Error(
-            "Could not extract audio from this link. The post may be private, region-locked, or the audio source may be unavailable (YouTube blocks audio extraction from some networks).",
-          );
-        }
-        result = viaFallback;
-      }
+    // Video-first platforms keep the video chain's verdict (private, rate
+    // limited): it is the same chain the video button runs, so it is the honest
+    // answer, and "could not extract audio" would hide it.
+    const result = VIDEO_FIRST_AUDIO.has(platform)
+      ? await this.fallbackAudioViaVideo(url, true, true)
+      : await this.audioCobaltFirst(url, platform);
+    if (!result?.musicUrl) {
+      throw new Error(
+        "Could not extract audio from this link. The post may be private, region-locked, or the audio source may be unavailable (YouTube blocks audio extraction from some networks).",
+      );
     }
 
     // Enrich sparse Cobalt metadata from the platform's public oEmbed.
@@ -1847,6 +1826,44 @@ export class Downloader {
       downloadUrl: "",
       isPhotoCarousel: false,
     };
+  }
+
+  /** Cobalt's audio tunnel first, then Innertube (YouTube), then the video chain. */
+  private async audioCobaltFirst(
+    url: string,
+    platform: SupportedPlatform,
+  ): Promise<VideoData | null> {
+    let result = await this.tryCobaltInstances(url);
+    // Cobalt answering at all means it can read this link, even when its audio
+    // tunnel then streams nothing: on 2026-11-20 every TikTok audio tunnel from
+    // co.otomir23.me answered `200` with 0 bytes while the same post's video
+    // tunnel streamed. The video fallback below may skip Cobalt only when it
+    // had no answer.
+    const cobaltAnswered = result !== null;
+
+    // A tunnel is not an answer until it streams. For a long YouTube video
+    // (2026-11-18, 1 h 51 min) the instance answered `200` with an empty body,
+    // and the MP3 button waited ~15 s to save nothing. Read the first bytes so
+    // a dead tunnel falls through to the sources below, and when they miss too
+    // the visitor gets the honest message at once.
+    if (
+      result?.musicUrl &&
+      (await this.probeStream(result.musicUrl)).verdict !== "ok"
+    ) {
+      result = null;
+    }
+
+    if (result?.musicUrl) return result;
+    // Cobalt is the only audio path for most platforms, and for YouTube it is
+    // also the least dependable one — the same public instance already
+    // refuses YouTube *video* with error.api.youtube.login, so treating its
+    // continued willingness to serve YouTube audio as guaranteed would be
+    // optimistic. Innertube gives us a real second option: an audio-only
+    // adaptive stream needs no muxing, so unlike video it comes back at full
+    // quality.
+    const viaInnertube = await this.tryYouTubeInnertubeAudio(url, platform);
+    if (viaInnertube) return viaInnertube;
+    return this.fallbackAudioViaVideo(url, cobaltAnswered);
   }
 
   /**
@@ -1893,6 +1910,7 @@ export class Downloader {
   private async fallbackAudioViaVideo(
     url: string,
     cobaltAnswered = false,
+    keepVerdict = false,
   ): Promise<VideoData | null> {
     // A real audio-only stream when we can get one. Instant null on Cloudflare.
     if (nativeMediaAvailable()) {
@@ -1925,7 +1943,8 @@ export class Downloader {
         mode: "auto",
         skipCobalt: !cobaltAnswered,
       }).downloadVideo(url);
-    } catch {
+    } catch (e) {
+      if (keepVerdict) throw e;
       return null;
     }
 
