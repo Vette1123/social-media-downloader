@@ -108,6 +108,23 @@ export const OFFERS: readonly Offer[] = [
     until: '2026-12-13T12:00:00Z',
   },
   {
+    // Paid $20 a month, recurring through GitHub Sponsors (Alex-Byteful), from
+    // 2026-12-11, on every download (post-result only, like every sponsor).
+    // Body, link and SOCIALDL10 are the sponsor's own, verbatim as agreed.
+    // `until` is one paid month plus 3 days for the renewal charge to land:
+    // when the next charge shows on github.com/sponsors/Vette1123/dashboard,
+    // move it, and the README marker, on by a month.
+    id: 'byteful',
+    headline: 'Ethical proxies, 10% off',
+    body: 'Byteful supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code SOCIALDL10: 10% off residential proxies.',
+    cta: 'Get 10% off',
+    href: 'https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=social_media_downloader_github_sponsorship',
+    weight: 2,
+    platforms: 'all',
+    placements: ['post-result'],
+    until: '2027-01-14T12:00:00Z',
+  },
+  {
     id: 'hitpaw-converter',
     headline: 'Convert and edit what you just saved',
     body: 'HitPaw Video Converter handles 1000+ formats, batch conversion, and quick edits on desktop.',

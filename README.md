@@ -197,6 +197,10 @@ removes an expired one, and CI runs it daily.
 [Proxy-Seller](https://proxy-seller.com/?partner=YCKV39B16YFQUX) sponsors this month: residential, mobile, ISP and datacenter proxies with HTTP(S) and SOCKS5. Code `SMD15` takes 15% off.
 <!-- /sponsor:proxy-seller -->
 
+<!-- sponsor:byteful until=2027-01-14T12:00:00Z -->
+[Byteful](https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=social_media_downloader_github_sponsorship) sponsors this month: ethical residential, mobile, ISP and datacenter proxies, plus scraping and AI automation tools. Code `SOCIALDL10` takes 10% off residential proxies.
+<!-- /sponsor:byteful -->
+
 **Support it yourself.** Supporting is a donation: $5 a month, $50 for a year,
 or $99 once for life. [Email booogado@gmail.com](mailto:booogado@gmail.com?subject=Downloader%20supporter%20%E2%80%94%20Any%20plan) and the reply has how to pay.
 The extras (batch queue, ZIP bundling, priority resolve, no sponsor card) are
