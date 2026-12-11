@@ -1,7 +1,7 @@
 # Byteful, the first monthly recurring sponsor (2026-12-11)
 
 ## What
-Byteful pays $20 a month, recurring through GitHub Sponsors (Alex-Byteful), for
+Byteful pays monthly, recurring through GitHub Sponsors (Alex-Byteful), for
 a download card and a README line. Booked like every sponsor: weight 2,
 `post-result`, `until`, and a dated README block. `until` is one paid month
 plus 3 days for the renewal charge to land (2027-01-14 12:00 UTC); each renewal
@@ -10,6 +10,9 @@ real timeline: both sponsors until Proxy-Seller ends on Dec 13, then Byteful
 with Masareef, then both apps.
 
 ## Mistakes
+- Put the deal amount in the commit subject, the PR title and a code comment.
+  The repo is public; what a sponsor pays is private. Stripped from the code,
+  the lessons and the PR title; the merged squash subject on main still has it.
 - The catalogue test pinned "Proxy-Seller + Masareef" at a fixed past instant,
   so any new sponsor without a start date broke it. Rewrote it from today's
   date, sorted, since two paid sponsors rotate their order.
@@ -26,6 +29,8 @@ with Masareef, then both apps.
   lacks, so the amount comes from the email.
 
 ## Rules
+- Never write a sponsor's price in anything public: commits, PRs, code,
+  README, lessons. Say "paid", "monthly", "one month".
 - A recurring sponsor still gets `until`: one month plus a short grace, moved
   on each charge. Nothing runs forever by default.
 - Catalogue tests probe from the booking date, not a past fixed instant.

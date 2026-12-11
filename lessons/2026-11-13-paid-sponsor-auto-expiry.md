@@ -1,7 +1,7 @@
 # Paid sponsor card that ends itself (Proxy-Seller, 2026-11-13)
 
 ## What
-Proxy-Seller paid $100 (GitHub Sponsors, one-time) for one month: one of the two
+Proxy-Seller paid (GitHub Sponsors, one-time) for one month: one of the two
 download cards plus a README mention. The card carries `until` in
 `src/config/offers.ts`, checked in the visitor's browser by `selectOffers`, so it
 stops at 2026-12-13 12:00 UTC with no deploy. The README mention sits between
