@@ -92,7 +92,7 @@ export const OFFERS: readonly Offer[] = [
     ownApp: true,
   },
   {
-    // Paid flat fee: $100 for one month, on every download (post-result only;
+    // Paid flat fee for one month, on every download (post-result only;
     // the in-content box's reserved height was measured for the apps' copy).
     // Copy and SMD15 are the sponsor's own, used verbatim as agreed. Live
     // 2026-11-13 with their partner tracking link; ends itself 30 days later.
@@ -108,7 +108,7 @@ export const OFFERS: readonly Offer[] = [
     until: '2026-12-13T12:00:00Z',
   },
   {
-    // Paid $20 a month, recurring through GitHub Sponsors (Alex-Byteful), from
+    // Paid monthly, recurring through GitHub Sponsors (Alex-Byteful), from
     // 2026-12-11, on every download (post-result only, like every sponsor).
     // Body, link and SOCIALDL10 are the sponsor's own, verbatim as agreed.
     // `until` is one paid month plus 3 days for the renewal charge to land:
