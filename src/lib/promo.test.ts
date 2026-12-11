@@ -25,15 +25,20 @@ describe('our own apps in the offer slot', () => {
     }
   })
 
-  // The paid month agreed with Proxy-Seller: one card on every download beside
-  // Masareef, until 2026-12-13 12:00 UTC, then both apps again with no deploy.
-  it('gives Proxy-Seller one download card for its paid month, then hands it back', () => {
+  // The paid sponsors on the download cards. Proxy-Seller's month ends
+  // 2026-12-13 12:00 UTC; Byteful (monthly, from 2026-12-11) runs to its
+  // `until`, sharing with Masareef once alone, then both apps come back. All
+  // with no deploy. Sorted, because two paid sponsors rotate their order.
+  it('runs each paid sponsor to its own end date, then hands the cards back', () => {
     for (const platform of platforms) {
       const at = (iso: string) =>
-        selectOffers(OFFERS, { placement: 'post-result', platform, now: Date.parse(iso) }).map((o) => o.id)
-      expect(at('2026-11-13T13:00:00Z'), `live on ${platform}`).toEqual(['proxy-seller', 'masareef'])
-      expect(at('2026-12-13T11:59:59Z'), `last second on ${platform}`).toEqual(['proxy-seller', 'masareef'])
-      expect(at('2026-12-13T12:00:00Z'), `ended on ${platform}`).toEqual(['masareef', 'rafiq'])
+        selectOffers(OFFERS, { placement: 'post-result', platform, now: Date.parse(iso) })
+          .map((o) => o.id)
+          .sort()
+      expect(at('2026-12-11T13:00:00Z'), `both sponsors on ${platform}`).toEqual(['byteful', 'proxy-seller'])
+      expect(at('2026-12-13T12:00:00Z'), `Proxy-Seller ended on ${platform}`).toEqual(['byteful', 'masareef'])
+      expect(at('2027-01-14T11:59:59Z'), `Byteful last second on ${platform}`).toEqual(['byteful', 'masareef'])
+      expect(at('2027-01-14T12:00:00Z'), `all ended on ${platform}`).toEqual(['masareef', 'rafiq'])
     }
   })
 })
