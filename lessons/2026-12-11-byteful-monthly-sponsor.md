@@ -12,7 +12,9 @@ with Masareef, then both apps.
 ## Mistakes
 - Put the deal amount in the commit subject, the PR title and a code comment.
   The repo is public; what a sponsor pays is private. Stripped from the code,
-  the lessons and the PR title; the merged squash subject on main still has it.
+  the lessons and the PR title, then rewrote the squash subject on main with
+  a force-push. The PR's own branch commit stays in refs/pull/130/head, which
+  only GitHub Support can purge: get it right before the first push.
 - The catalogue test pinned "Proxy-Seller + Masareef" at a fixed past instant,
   so any new sponsor without a start date broke it. Rewrote it from today's
   date, sorted, since two paid sponsors rotate their order.
