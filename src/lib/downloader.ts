@@ -603,15 +603,19 @@ export const PINTEREST_SHORT_NOT_A_PIN =
  * code on the bare home page with `?show_error=true`. Null for a pin.
  */
 export function pinterestShortVerdict(landedAt: string): string | null {
-  let path: string
+  let landed: URL
   try {
-    path = new URL(landedAt).pathname
+    landed = new URL(landedAt)
   } catch {
     return null
   }
+  const path = landed.pathname
   // Any /pin/ path, id-first or slug--id: the id read is not this function's job.
   if (/\/pin\//.test(path)) return null
-  if (/^\/?$/.test(path)) return PINTEREST_SHORT_GONE
+  // Only Pinterest's own `show_error` marks a dead code. A bare home page without
+  // it may be a bot wall or a regional bounce, so the chain keeps trying.
+  if (/^\/?$/.test(path))
+    return landed.searchParams.has('show_error') ? PINTEREST_SHORT_GONE : null
   return PINTEREST_SHORT_NOT_A_PIN
 }
 

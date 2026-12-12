@@ -477,6 +477,11 @@ describe('Pinterest short links', () => {
     expect(failureCode(PINTEREST_SHORT_GONE)).toBe('unavailable')
   })
 
+  it('does not call a live pin gone when Pinterest bounces to a bare home page', () => {
+    expect(pinterestShortVerdict('https://www.pinterest.com/')).toBeNull()
+    expect(pinterestShortVerdict('https://www.pinterest.com/?show_error=true')).toBe(PINTEREST_SHORT_GONE)
+  })
+
   it('reads a slug pin path as a pin, not a board', () => {
     expect(pinterestShortVerdict('https://www.pinterest.com/pin/a-title--123/')).toBeNull()
   })
