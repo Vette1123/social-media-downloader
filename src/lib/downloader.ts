@@ -649,6 +649,32 @@ export function landedFailure(
   return failure;
 }
 
+/**
+ * A Spotlight link whose page Snapchat answers 404: the post was deleted.
+ * Snapchat's own 404 page is a 240 KB shell with no media, so the generic scrape
+ * ended it as a "may be private" guess (15 failures in 14 days).
+ */
+export const SNAPCHAT_SPOTLIGHT_GONE =
+  "Snapchat answers 404 for this Spotlight. The creator deleted it, or Snapchat removed it.";
+
+/**
+ * `snapchat.com/@user/<id>` where the id is not a Spotlight: a Snap shared from
+ * the app. The page is the creator's profile, whose 15 VideoObject entries are
+ * other Spotlights, so scraping it would hand back the wrong video.
+ */
+export const SNAPCHAT_SNAP_SHARE =
+  "A single Snap shared from the Snapchat app is not supported: its web page shows only the creator's profile. Spotlight links (snapchat.com/spotlight/...) can be downloaded.";
+
+/** A Snapchat `/@user/<id>` link that is not under `/spotlight/`. */
+export function isSnapchatSnapShare(url: string): boolean {
+  return /^(https?:\/\/)?(www\.)?snapchat\.com\/@[\w.-]+\/(?!spotlight\b|preview\b)[\w-]{20,}/i.test(url)
+}
+
+/** A Snapchat Spotlight link, with or without the `@user` segment. */
+export function isSnapchatSpotlight(url: string): boolean {
+  return /^(https?:\/\/)?(www\.)?snapchat\.com\/(?:@[\w.-]+\/)?spotlight\/[\w-]+/i.test(url)
+}
+
 /** A Snapchat `/t/<code>` share code. */
 export function isSnapchatShortCode(url: string): boolean {
   return /^(https?:\/\/)?(www\.)?snapchat\.com\/t\/[\w-]+/i.test(url)
@@ -2247,6 +2273,7 @@ export class Downloader {
    * a file needs ffmpeg, which no deployment target here has.
    */
   private async tryPageScrape(url: string): Promise<VideoData | null> {
+    if (isSnapchatSnapShare(url)) throw new EmptyPost(SNAPCHAT_SNAP_SHARE);
     const response = await fetchWithNodeFallback(url, {
       headers: BROWSER_PAGE_HEADERS,
       redirect: "follow",
@@ -2263,6 +2290,8 @@ export class Downloader {
     // refuse an address the site does not serve media to. The recipe may still
     // be able to rebuild a link that does serve from the id in the path, so it
     // gets its turn before the URL is written off. No rule matches, no change.
+    if (isSnapchatSpotlight(url))
+      throw new EmptyPost(SNAPCHAT_SPOTLIGHT_GONE);
     if (!response.ok) {
       const media = await resolveByRule(url, fetchPageDirectThenRelay);
       if (!media || media.isStream) return null;
