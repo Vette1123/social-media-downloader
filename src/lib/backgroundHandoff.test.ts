@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asAttachment, handoffUrl } from './directSave'
+import { asAttachment, handoffUrl, isOutOfMemory, memoryHandoffUrl } from './directSave'
 import { worthHandingOff } from './downloadProgress'
 
 /**
@@ -61,5 +61,27 @@ describe('whether a hidden page should hand its download over', () => {
     // 90% in 9 s: one second to go. Restarting from zero would only cost the
     // tags, the name and the share sheet.
     expect(worthHandingOff({ received: 90, total: 100, startedAt }, startedAt + 9000)).toBe(false)
+  })
+})
+
+describe('a transfer the tab ran out of memory holding', () => {
+  const proxied = `/api/video?url=${encodeURIComponent('https://vod.vimeocdn.com/v.mp4')}`
+
+  it("goes to the download manager on V8's allocation failure", () => {
+    const oom = new RangeError('Array buffer allocation failed')
+    expect(memoryHandoffUrl(oom, { proxied }, 'long.mp4')).toBe(
+      `${proxied}&dl=${encodeURIComponent('long.mp4')}`,
+    )
+  })
+
+  it("recognises Firefox's wording too", () => {
+    expect(isOutOfMemory(new Error('out of memory'))).toBe(true)
+    expect(isOutOfMemory(new RangeError('allocation size overflow'))).toBe(true)
+  })
+
+  it('leaves every other failure to the normal error path', () => {
+    expect(memoryHandoffUrl(new Error('HTTP 404'), { proxied }, 'a.mp4')).toBeNull()
+    expect(memoryHandoffUrl(new TypeError('Failed to fetch'), { proxied }, 'a.mp4')).toBeNull()
+    expect(isOutOfMemory('Array buffer allocation failed')).toBe(false)
   })
 })

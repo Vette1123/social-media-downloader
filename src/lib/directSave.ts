@@ -96,6 +96,29 @@ export function asAttachment(proxiedUrl: string, filename: string): string {
  * our Worker); anything else goes through our proxy in its saving form. Null
  * when there is nothing to hand over.
  */
+/**
+ * The tab ran out of memory holding the file: V8's "Array buffer allocation
+ * failed", Firefox's "out of memory" / "allocation size overflow", or a length
+ * past the engine's buffer cap. The download manager streams to disk, so the
+ * same file still saves from there (2026-12-11: a long Vimeo video on
+ * /vimeo-downloader failed this way through the in-page proxy path).
+ */
+export function isOutOfMemory(error: unknown): boolean {
+  if (!(error instanceof Error)) return false
+  return /array buffer allocation failed|out of memory|allocation size overflow|invalid array buffer length/i.test(
+    error.message,
+  )
+}
+
+/** Where an in-page transfer that ran out of memory goes instead, or null. */
+export function memoryHandoffUrl(
+  error: unknown,
+  source: { direct?: string; isAttachment?: boolean; proxied?: string },
+  filename: string,
+): string | null {
+  return isOutOfMemory(error) ? handoffUrl(source, filename) : null
+}
+
 export function handoffUrl(
   source: { direct?: string; isAttachment?: boolean; proxied?: string },
   filename: string,
