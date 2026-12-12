@@ -20,3 +20,9 @@
 
 - A page answering 404 for a post URL is a verdict; say it instead of running the generic chain.
 - A page that is a profile must never feed a media scorer: its other entries look like the post.
+
+- The first version put the "deleted" throw before the status check, so every
+  Spotlight, live ones included, failed as deleted. Its tests covered only the
+  404 and the Snap share, never a 200 that should still download. A guard that
+  ends a path needs a test of the case it must let through. `still downloads a
+  live Spotlight` now pins it.

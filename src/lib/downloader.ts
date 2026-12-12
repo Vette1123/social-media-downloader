@@ -2285,13 +2285,21 @@ export class Downloader {
     if (!response.ok || directMedia || !isHtml) {
       await response.body?.cancel().catch(() => {});
     }
+    // A /t/ share code lands here only after its redirect, so the landing
+    // page is checked as well as the pasted link.
+    if (isSnapchatSnapShare(response.url)) {
+      await response.body?.cancel().catch(() => {});
+      throw new EmptyPost(SNAPCHAT_SNAP_SHARE);
+    }
+    // Only a 404: a live Spotlight answers 200 and scrapes fine below.
+    if (response.status === 404 && isSnapchatSpotlight(url)) {
+      throw new EmptyPost(SNAPCHAT_SPOTLIGHT_GONE);
+    }
 
     // A link can name a player's own file instead of a page, and that file can
     // refuse an address the site does not serve media to. The recipe may still
     // be able to rebuild a link that does serve from the id in the path, so it
     // gets its turn before the URL is written off. No rule matches, no change.
-    if (isSnapchatSpotlight(url))
-      throw new EmptyPost(SNAPCHAT_SPOTLIGHT_GONE);
     if (!response.ok) {
       const media = await resolveByRule(url, fetchPageDirectThenRelay);
       if (!media || media.isStream) return null;

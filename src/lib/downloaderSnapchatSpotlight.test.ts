@@ -23,7 +23,7 @@ const PROFILE_HTML = `<html><head><meta property="og:title" content="View this S
 
 const noCobalt = { tryStreamingCobalt: async () => null }
 
-function setup(fetchImpl: () => Promise<Response>) {
+function setup(fetchImpl: () => Promise<Response> = async () => new Response('')) {
   const d = new Downloader()
   vi.spyOn(d as unknown as typeof noCobalt, 'tryStreamingCobalt').mockResolvedValue(null)
   vi.stubGlobal('fetch', vi.fn(fetchImpl))
@@ -49,6 +49,34 @@ describe('Snapchat Spotlight and Snap-share links', () => {
     const d = setup(async () => new Response('<html>Snapchat</html>', { status: 404, headers: { 'content-type': 'text/html' } }))
     await expect(d.downloadVideo(DEAD)).rejects.toThrow(SNAPCHAT_SPOTLIGHT_GONE)
     expect(failureCode(SNAPCHAT_SPOTLIGHT_GONE)).toBe('unavailable')
+  })
+
+  it('still downloads a live Spotlight', async () => {
+    const LIVE_HTML = `<html><head><meta property="og:title" content="Spotlight"/>
+<meta property="og:video" content="https://cf-st.sc-cdn.net/d/live.mp4?uc=46"/>
+<meta property="og:video:type" content="video/mp4"/></head></html>`
+    const d = setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | Request) => {
+        const u = typeof input === 'string' ? input : input.url
+        if (u.includes('live.mp4')) {
+          return new Response('x', { status: 200, headers: { 'content-type': 'video/mp4', 'content-length': '1' } })
+        }
+        return new Response(LIVE_HTML, { status: 200, headers: { 'content-type': 'text/html' } })
+      }),
+    )
+    const result = await d.downloadVideo(SPOTLIGHT)
+    expect(result?.downloadUrl).toContain('live.mp4')
+  })
+
+  it('refuses a /t/ code that lands on a Snap share', async () => {
+    const d = setup(async () => {
+      const r = new Response(PROFILE_HTML, { status: 200, headers: { 'content-type': 'text/html' } })
+      Object.defineProperty(r, 'url', { value: SNAP })
+      return r
+    })
+    await expect(d.downloadVideo('https://www.snapchat.com/t/AbCdEf12')).rejects.toThrow(SNAPCHAT_SNAP_SHARE)
   })
 
   it('refuses a Snap share instead of returning the profile\'s first Spotlight', async () => {
