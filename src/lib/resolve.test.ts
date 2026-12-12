@@ -241,6 +241,25 @@ describe('resolving an Instagram link', () => {
     expect(bodyOf(1).attempt).toBe(2)
   })
 
+  // The server's isolate memo misses because the second run lands elsewhere,
+  // so the browser carries the first run's "every Cobalt instance refused".
+  it('hands the second run the first run\'s Cobalt refusal', async () => {
+    const bodyOf = (spy: ReturnType<typeof vi.fn>, call: number) =>
+      JSON.parse(String((spy.mock.calls[call][1] as RequestInit).body))
+
+    const refused = stubSequence(
+      { success: false, error: GIVE_UP, cobaltRefused: true },
+      answer('second'),
+    )
+    await resolve(REEL)
+    expect(bodyOf(refused, 0).cobaltRefused).toBeUndefined()
+    expect(bodyOf(refused, 1).cobaltRefused).toBe(true)
+
+    const silent = stubSequence({ success: false, error: GIVE_UP }, answer('second'))
+    await resolve(REEL)
+    expect(bodyOf(silent, 1).cobaltRefused).toBeUndefined()
+  })
+
   it('stops after the second run, whatever it says', async () => {
     const spy = stubSequence(
       { success: false, error: GIVE_UP },

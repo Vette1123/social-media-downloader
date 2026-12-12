@@ -1601,6 +1601,15 @@ export class Downloader {
   // what opened that window, so skipping it made the retry a certain failure.
   private readonly secondTry: boolean;
 
+  /**
+   * Set when every Cobalt instance refused this link for the link's own
+   * reasons (see isLinkRefusal). /api/download hands it to the browser on a
+   * failure, and the browser hands it back on its silent second run, which
+   * then skips Cobalt. The isolate memo (cobaltMiss) alone missed in
+   * production: the second run lands on another isolate.
+   */
+  cobaltRefusedAll = false;
+
   constructor(opts?: {
     quality?: "hd" | "sd";
     mode?: "auto" | "audio";
@@ -4157,6 +4166,7 @@ export class Downloader {
     if (redirectFallback) return redirectFallback;
     if (refusals > 0 && refusals === instances.length) {
       cobaltMiss.set(missKey, Date.now() + COBALT_MISS_MS);
+      this.cobaltRefusedAll = true;
     }
     console.warn("All cobalt instances failed:", errors);
     return null;
