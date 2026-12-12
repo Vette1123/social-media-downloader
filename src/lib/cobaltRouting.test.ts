@@ -3,6 +3,7 @@ import {
   Downloader,
   publicCobaltServes,
   resetCobaltCooldown,
+  resetCobaltMiss,
 } from './downloader'
 
 /**
@@ -51,6 +52,7 @@ const resolve = (url: string) =>
 
 beforeEach(() => {
   resetCobaltCooldown()
+  resetCobaltMiss()
   delete process.env.COBALT_API_URL
 })
 
@@ -133,4 +135,67 @@ it('tries every instance again rather than failing on the memo alone', async () 
   // five-minute memo into a five-minute outage.
   await resolve(GENERIC)
   expect(calls.length).toBeGreaterThan(0)
+})
+
+/**
+ * Measured 2026-12-12: an Instagram resolve that failed spent p50 3.7 s on
+ * two public instances answering 400, and the app's silent second run asked
+ * both again half a second later. Cobalt's answer about a link does not
+ * change in two minutes; the instance's own trouble might.
+ */
+const IG = 'https://www.instagram.com/reel/AbCdEfGhIjK/'
+const refusal = (code: string) => () =>
+  new Response(JSON.stringify({ status: 'error', error: { code } }), {
+    status: 400,
+    headers: { 'content-type': 'application/json' },
+  })
+
+it('does not ask again about a link every instance refused', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  stubCobalt({
+    'co.otomir23.me': refusal('error.api.content.post.private'),
+    'cobaltapi.cjs.nz': refusal('error.api.fetch.empty'),
+  })
+
+  await expect(resolve(IG)).resolves.toBeNull()
+  expect(calls).toHaveLength(2)
+  // The reason is in the log, not just "status code 400".
+  expect(String(warn.mock.calls.flat())).toContain('error.api.content.post.private')
+
+  calls.length = 0
+  await expect(resolve(IG)).resolves.toBeNull()
+  expect(calls).toEqual([])
+  warn.mockRestore()
+})
+
+it('asks again when an instance failed for its own reasons', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  stubCobalt({
+    'co.otomir23.me': refusal('error.api.content.post.private'),
+    'cobaltapi.cjs.nz': refusal('error.api.fetch.fail'),
+  })
+
+  await resolve(IG)
+  calls.length = 0
+  await resolve(IG)
+  expect(calls).toHaveLength(2)
+})
+
+it('moves on from a stalled instance instead of retrying it', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  calls = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: string | Request) => {
+      const url = typeof input === 'string' ? input : input.url
+      calls.push(url)
+      if (url.includes('otomir23')) {
+        throw new DOMException('signal timed out', 'TimeoutError')
+      }
+      return tunnel()
+    }),
+  )
+
+  await expect(resolve(IG)).resolves.toMatchObject({ downloadUrl: 'https://cdn.test/f.mp4' })
+  expect(calls).toEqual(['https://co.otomir23.me/', 'https://cobaltapi.cjs.nz/'])
 })

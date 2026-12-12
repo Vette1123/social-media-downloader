@@ -130,7 +130,80 @@ export function publicCobaltServes(url: string): boolean {
  * recovered instance is back before anyone notices it left.
  */
 const COBALT_COOLDOWN_MS = 5 * 60_000;
+
+/** How long TikTok's oembed title may trail the stream probe. */
+const TIKTOK_META_GRACE_MS = 700;
+
+/** `promise`, or `fallback` once `ms` has passed without it. */
+export function settleWithin<T>(
+  promise: Promise<T>,
+  ms: number,
+  fallback: T,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<T>((resolve) => {
+    timer = setTimeout(() => resolve(fallback), ms);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
 const cobaltCooldown = new Map<string, number>();
+
+/**
+ * How long a link every Cobalt instance refused for a reason about the link
+ * itself is not sent to Cobalt again.
+ *
+ * Measured 2026-12-12 (Workers Logs, 48 h): every Instagram resolve that
+ * reached Cobalt and failed spent p50 3.7 s there, both public instances
+ * answering 400, and the app's silent second run (resolve.ts) asked both again
+ * 500 ms later for the same answer. The second run exists for the crawler's
+ * sake, which is past its cooldown by then; Cobalt's refusal of the same link
+ * does not change in two minutes. Only `content`, `link` and `fetch.empty`
+ * codes count: `fetch.fail`/`fetch.rate` are the instance's own trouble.
+ */
+const COBALT_MISS_MS = 2 * 60_000;
+const cobaltMiss = new Map<string, number>();
+
+/**
+ * A Cobalt POST answers in under a second when the instance is well; the old
+ * 12 s timeout, retried twice, let one stalled instance cost 36 s.
+ */
+const COBALT_TIMEOUT_MS = 8000;
+
+/** Cobalt's own error code from a refusal (`error.api.content.post.private`). */
+export function cobaltErrorCode(e: unknown): string | undefined {
+  const own = (e as { cobaltCode?: unknown })?.cobaltCode;
+  if (typeof own === "string") return own;
+  const data = (e as { response?: { data?: { error?: { code?: unknown } } } })
+    ?.response?.data;
+  const code = data?.error?.code;
+  return typeof code === "string" ? code : undefined;
+}
+
+/** A refusal about the link, which no other instance or retry will change. */
+export function isLinkRefusal(code: string | undefined): boolean {
+  if (!code) return false;
+  return (
+    code.startsWith("error.api.content.") ||
+    code.startsWith("error.api.link.") ||
+    code === "error.api.fetch.empty"
+  );
+}
+
+/**
+ * Retry a 429/5xx, never a timeout: an instance that sat on the request for
+ * COBALT_TIMEOUT_MS is not going to answer the next one sooner, and the next
+ * instance is waiting.
+ */
+function isRetryableCobaltFailure(e: unknown): boolean {
+  return (
+    isTransientError(e) && (e as { code?: string })?.code !== "ECONNABORTED"
+  );
+}
+
+/** Test seam, like resetCobaltCooldown. */
+export function resetCobaltMiss(): void {
+  cobaltMiss.clear();
+}
 
 /** One key per instance, so a trailing slash does not make two of them. */
 const cobaltKey = (instance: string): string => instance.replace(/\/$/, "");
@@ -3941,19 +4014,21 @@ export class Downloader {
     // rather than after it; neither needs the other.
     const stream = result.downloadUrl || result.musicUrl;
     const needsProbe = Boolean(stream) && !result.isPhotoCarousel;
-    const [probe, meta] = await Promise.all([
-      needsProbe
-        ? this.probeStream(
-            stream!,
-            result.downloadUrl ? { expect: "video" } : undefined,
-          )
-        : null,
-      this.fetchTikTokMeta(canonical),
-    ]);
+    // The title is nice to have; the file is the answer. oembed gets the
+    // probe's time plus TIKTOK_META_GRACE_MS and the filename stands in after
+    // that (measured: TikTok success p50 2.8 s with this lookup awaited).
+    const metaLookup = this.fetchTikTokMeta(canonical);
+    const probe = needsProbe
+      ? await this.probeStream(
+          stream!,
+          result.downloadUrl ? { expect: "video" } : undefined,
+        )
+      : null;
     if (probe) {
       if (probe.verdict !== "ok") return null;
       result.sizeBytes ??= probe.sizeBytes;
     }
+    const meta = await settleWithin(metaLookup, TIKTOK_META_GRACE_MS, {});
 
     if (meta.title) result.title = meta.title;
     else if (fnAuthor) result.title = `TikTok by @${fnAuthor}`;
@@ -3977,7 +4052,7 @@ export class Downloader {
         `https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`,
         {
           headers: { "User-Agent": this.userAgent, Accept: "application/json" },
-          timeout: 12000,
+          timeout: 3000,
         },
       );
       return {
@@ -3998,7 +4073,15 @@ export class Downloader {
     // The MP3 fallback's inner resolve arrives here already knowing Cobalt
     // missed this URL — see skipCobalt.
     if (this.skipCobalt) return null;
+    const missKey = `${this.mode}|${this.videoQuality}|${url}`;
+    if ((cobaltMiss.get(missKey) ?? 0) > Date.now()) {
+      console.warn(
+        "cobalt: skipped, every instance refused this link moments ago",
+      );
+      return null;
+    }
     const errors: string[] = [];
+    let refusals = 0;
     // A self-hosted resolver that self-registers its (possibly rotating) URL is
     // discovered at request time and appended after the static list — so it's
     // reached even when its public URL has changed and no env was updated. Deduped
@@ -4067,10 +4150,14 @@ export class Downloader {
             Date.now() + COBALT_COOLDOWN_MS,
           );
         }
+        if (isLinkRefusal(cobaltErrorCode(e))) refusals++;
         errors.push(`${instance}: ${e}`);
       }
     }
     if (redirectFallback) return redirectFallback;
+    if (refusals > 0 && refusals === instances.length) {
+      cobaltMiss.set(missKey, Date.now() + COBALT_MISS_MS);
+    }
     console.warn("All cobalt instances failed:", errors);
     return null;
   }
@@ -4108,15 +4195,27 @@ export class Downloader {
     // Retry transient failures (429 / 5xx / cold-start timeouts) before giving
     // up on this instance and moving to the next.
     const response = await withRetry(
-      () => http.post(baseUrl, body, { headers, timeout: 12000 }),
-      { retries: 2, isRetryable: isTransientError },
-    );
+      () => http.post(baseUrl, body, { headers, timeout: COBALT_TIMEOUT_MS }),
+      { retries: 2, isRetryable: isRetryableCobaltFailure },
+    ).catch((e: unknown) => {
+      // Cobalt explains a 400 in its body; without this the log only ever
+      // said "status code 400", which is how a month of Instagram refusals
+      // went unread.
+      const code = cobaltErrorCode(e);
+      if (code && e instanceof Error) e.message += ` (${code})`;
+      throw e;
+    });
 
     const data = response.data;
 
     if (data.status === "error") {
-      throw new Error(
-        `Cobalt error: ${data.error?.code ?? JSON.stringify(data.error)}`,
+      // Carries a response so isTransientError reads it as a refusal, not a
+      // network failure that earns the instance a cooldown.
+      throw Object.assign(
+        new Error(
+          `Cobalt error: ${data.error?.code ?? JSON.stringify(data.error)}`,
+        ),
+        { cobaltCode: data.error?.code, response: { status: 400, data } },
       );
     }
 
@@ -4464,7 +4563,8 @@ export class Downloader {
             Origin: "https://www.tikwm.com",
             Referer: "https://www.tikwm.com/",
           },
-          timeout: 30000,
+          // tikwm answers in ~1-3 s; 30 s only held a dead resolve open.
+          timeout: 8000,
         },
       );
 
