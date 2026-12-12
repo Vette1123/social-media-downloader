@@ -137,3 +137,19 @@ describe('two dead tunnels in a row', () => {
     expect(resolves).toHaveBeenCalledTimes(3)
   })
 })
+
+/**
+ * TikTok's oembed only names the video; the filename already does that. It
+ * was awaited for up to 12 s alongside the stream probe, so a slow oembed
+ * held a working download hostage.
+ */
+describe('a slow oembed does not hold the download', () => {
+  it('answers with the filename title once the probe is done', async () => {
+    const { d } = setup('ok', { downloadUrl: TUNNEL })
+    vi.mocked(d.fetchTikTokMeta).mockReturnValue(new Promise(() => {}))
+    const started = Date.now()
+    const result = await d.tryTikTokCobalt(LINK)
+    expect(result?.downloadUrl).toBe(TUNNEL)
+    expect(Date.now() - started).toBeLessThan(1500)
+  })
+})
