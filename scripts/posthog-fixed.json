@@ -1,4 +1,9 @@
 {
+  "01a19180-42ad-7b00-b7ff-04439bdbba16": {
+    "fixedOn": "2026-12-12",
+    "what": "out-of-memory on the proxy path hands the file to the browser download manager",
+    "commit": "24e1c48"
+  },
   "01a2346b-8081-7681-8e5c-789a98002aa1": {
     "fixedOn": "2026-12-02",
     "what": "gallery save failure rethrows the connection drop instead of a summary error",

@@ -10,6 +10,12 @@ describe('findProblems', () => {
     expect(p.key).toBe('misroute:google.com:www|/*?url')
   })
 
+  it('reads a Google product subdomain (Drive, Docs) as unsupported, not a misrouted wrapper (#135)', () => {
+    const drive = shape({ platform: 'generic', code: 'unsupported', host: 'google.com', shape: 'drive|/*/*/*/*?usp', people: 2 })
+    expect(findProblems({ shapes: [drive] })).toEqual([])
+    expect(findProblems({ shapes: [{ ...drive, shape: '|/url?q' }] })[0].kind).toBe('misroute')
+  })
+
   it('treats a subdomain of a supported host as supported, an unknown site as not', () => {
     expect(findProblems({ shapes: [shape({ platform: 'generic', host: 'vt.tiktok.com', people: 2 })] })[0].kind).toBe('misroute')
     expect(findProblems({ shapes: [shape({ platform: 'generic', host: 'evil-tiktok.com', people: 9 })] })).toEqual([])
