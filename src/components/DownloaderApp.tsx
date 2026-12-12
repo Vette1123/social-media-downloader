@@ -126,7 +126,7 @@ import {
   reportProgress,
   worthHandingOff,
 } from '@/lib/downloadProgress'
-import { handoffUrl } from '@/lib/directSave'
+import { handoffUrl, isOutOfMemory, memoryHandoffUrl } from '@/lib/directSave'
 import { arrivalQuestion, dropSent, noteDelivered, useSent } from '@/lib/batchDelivery'
 import { startBrowserDownload } from '@/lib/browserDownload'
 import { TransferButton, TransferStatus } from '@/components/TransferProgress'
@@ -678,11 +678,11 @@ async function downloadDirectWithProgress(
     })
     await deliver(blob, filename)
     return 'saved'
-  } catch {
-    // Cross-origin block, an expired URL, a dropped connection, or our own
-    // bailout on a slow transfer — only the last of those wants the download
-    // manager, and it flagged itself on the way out.
-    return oversize ? 'too-big' : 'failed'
+  } catch (error) {
+    // Cross-origin block, an expired URL, a dropped connection, our own
+    // bailout on a slow transfer, or a tab out of memory — only the last two
+    // want the download manager; the bailout flagged itself on the way out.
+    return oversize || isOutOfMemory(error) ? 'too-big' : 'failed'
   }
 }
 
@@ -2091,6 +2091,29 @@ export function DownloaderApp() {
   }
 
   /**
+   * Hand a transfer the page could not finish to the browser's own downloader,
+   * which streams to disk instead of holding the file in a tab. The navigation
+   * is opaque to us, so release after a short beat with a confirmation rather
+   * than a completion.
+   */
+  const browserTakesOver = (
+    url: string,
+    transfer: { completed(extra?: { delivery?: string }): void },
+    busyFlag: 'SET_DOWNLOADING' | 'SET_DOWNLOADING_AUDIO',
+  ) => {
+    giveToBrowser(url)
+    transfer.completed({ delivery: 'browser' })
+    window.setTimeout(() => {
+      dispatch({ type: busyFlag, payload: false })
+      dispatch({ type: 'SET_PROGRESS', payload: null })
+      dispatch({
+        type: 'SET_MESSAGE',
+        payload: { kind: 'info', text: t('msgDownloadStarted') },
+      })
+    }, 2800)
+  }
+
+  /**
    * Finish a transfer that was moved out of the page, if this abort was one.
    * False means it was an ordinary cancel and the caller reports that.
    */
@@ -2203,19 +2226,7 @@ export function DownloaderApp() {
         filename,
       )
       if (handoff) {
-        // The browser's own downloader streams to disk instead of holding the
-        // file in a tab. The navigation is opaque to us, so release after a
-        // short beat with a confirmation rather than a completion.
-        giveToBrowser(handoff)
-        transfer.completed({ delivery: 'browser' })
-        window.setTimeout(() => {
-          dispatch({ type: 'SET_DOWNLOADING', payload: false })
-          dispatch({ type: 'SET_PROGRESS', payload: null })
-          dispatch({
-            type: 'SET_MESSAGE',
-            payload: { kind: 'info', text: t('msgDownloadStarted') },
-          })
-        }, 2800)
+        browserTakesOver(handoff, transfer, 'SET_DOWNLOADING')
         return true
       }
       // Nothing to hand off to — retry through the proxy below, which still
@@ -2238,10 +2249,14 @@ export function DownloaderApp() {
       return true
     } catch (error) {
       console.error('Download failed:', error)
+      const fromDisk = memoryHandoffUrl(error, source, nameFile('mp4'))
       if (isAbortError(error)) {
         if (backgrounded()) return true
         transfer.canceled()
         canceledNote()
+      } else if (fromDisk) {
+        browserTakesOver(fromDisk, transfer, 'SET_DOWNLOADING')
+        return true
       } else {
         transfer.failed(error)
         dispatch({
@@ -2393,16 +2408,7 @@ export function DownloaderApp() {
         filename,
       )
       if (handoff) {
-        giveToBrowser(handoff)
-        transfer.completed({ delivery: 'browser' })
-        window.setTimeout(() => {
-          dispatch({ type: 'SET_DOWNLOADING_AUDIO', payload: false })
-          dispatch({ type: 'SET_PROGRESS', payload: null })
-          dispatch({
-            type: 'SET_MESSAGE',
-            payload: { kind: 'info', text: t('msgDownloadStarted') },
-          })
-        }, 2800)
+        browserTakesOver(handoff, transfer, 'SET_DOWNLOADING_AUDIO')
         return
       }
     }
@@ -2422,10 +2428,13 @@ export function DownloaderApp() {
       dispatch({ type: 'SET_URL', payload: '' })
     } catch (error) {
       console.error('Audio download failed:', error)
+      const fromDisk = memoryHandoffUrl(error, source, nameFile('mp3'))
       if (isAbortError(error)) {
         if (backgrounded()) return
         transfer.canceled()
         canceledNote()
+      } else if (fromDisk) {
+        browserTakesOver(fromDisk, transfer, 'SET_DOWNLOADING_AUDIO')
       } else {
         transfer.failed(error)
         dispatch({
