@@ -649,6 +649,32 @@ export function landedFailure(
   return failure;
 }
 
+/**
+ * A Spotlight link whose page Snapchat answers 404: the post was deleted.
+ * Snapchat's own 404 page is a 240 KB shell with no media, so the generic scrape
+ * ended it as a "may be private" guess (15 failures in 14 days).
+ */
+export const SNAPCHAT_SPOTLIGHT_GONE =
+  "Snapchat answers 404 for this Spotlight. The creator deleted it, or Snapchat removed it.";
+
+/**
+ * `snapchat.com/@user/<id>` where the id is not a Spotlight: a Snap shared from
+ * the app. The page is the creator's profile, whose 15 VideoObject entries are
+ * other Spotlights, so scraping it would hand back the wrong video.
+ */
+export const SNAPCHAT_SNAP_SHARE =
+  "A single Snap shared from the Snapchat app is not supported: its web page shows only the creator's profile. Spotlight links (snapchat.com/spotlight/...) can be downloaded.";
+
+/** A Snapchat `/@user/<id>` link that is not under `/spotlight/`. */
+export function isSnapchatSnapShare(url: string): boolean {
+  return /^(https?:\/\/)?(www\.)?snapchat\.com\/@[\w.-]+\/(?!spotlight\b|preview\b)[\w-]{20,}/i.test(url)
+}
+
+/** A Snapchat Spotlight link, with or without the `@user` segment. */
+export function isSnapchatSpotlight(url: string): boolean {
+  return /^(https?:\/\/)?(www\.)?snapchat\.com\/(?:@[\w.-]+\/)?spotlight\/[\w-]+/i.test(url)
+}
+
 /** A Snapchat `/t/<code>` share code. */
 export function isSnapchatShortCode(url: string): boolean {
   return /^(https?:\/\/)?(www\.)?snapchat\.com\/t\/[\w-]+/i.test(url)
@@ -2247,6 +2273,7 @@ export class Downloader {
    * a file needs ffmpeg, which no deployment target here has.
    */
   private async tryPageScrape(url: string): Promise<VideoData | null> {
+    if (isSnapchatSnapShare(url)) throw new EmptyPost(SNAPCHAT_SNAP_SHARE);
     const response = await fetchWithNodeFallback(url, {
       headers: BROWSER_PAGE_HEADERS,
       redirect: "follow",
@@ -2257,6 +2284,16 @@ export class Downloader {
     const isHtml = contentType.includes("html");
     if (!response.ok || directMedia || !isHtml) {
       await response.body?.cancel().catch(() => {});
+    }
+    // A /t/ share code lands here only after its redirect, so the landing
+    // page is checked as well as the pasted link.
+    if (isSnapchatSnapShare(response.url)) {
+      await response.body?.cancel().catch(() => {});
+      throw new EmptyPost(SNAPCHAT_SNAP_SHARE);
+    }
+    // Only a 404: a live Spotlight answers 200 and scrapes fine below.
+    if (response.status === 404 && isSnapchatSpotlight(url)) {
+      throw new EmptyPost(SNAPCHAT_SPOTLIGHT_GONE);
     }
 
     // A link can name a player's own file instead of a page, and that file can
