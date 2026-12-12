@@ -168,6 +168,38 @@ it('does not ask again about a link every instance refused', async () => {
   warn.mockRestore()
 })
 
+// The memo above is per isolate, and in production the second run lands on
+// another one (2026-12-12: zero skips logged after deploy). So the refusal is
+// also reported on the downloader, for /api/download to hand to the browser.
+it('reports that every instance refused, so the second run can skip them', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  stubCobalt({
+    'co.otomir23.me': refusal('error.api.content.post.private'),
+    'cobaltapi.cjs.nz': refusal('error.api.fetch.empty'),
+  })
+  const refused = new Downloader({})
+  await (refused as unknown as PrivateDownloader).tryCobaltInstances(IG)
+  expect(refused.cobaltRefusedAll).toBe(true)
+
+  resetCobaltMiss()
+  stubCobalt({
+    'co.otomir23.me': refusal('error.api.content.post.private'),
+    'cobaltapi.cjs.nz': refusal('error.api.fetch.fail'),
+  })
+  const unwell = new Downloader({})
+  await (unwell as unknown as PrivateDownloader).tryCobaltInstances(IG)
+  expect(unwell.cobaltRefusedAll).toBe(false)
+})
+
+it('asks no instance on a second run told they all refused', async () => {
+  stubCobalt({})
+  const second = new Downloader({ skipCobalt: true })
+  await expect(
+    (second as unknown as PrivateDownloader).tryCobaltInstances(IG),
+  ).resolves.toBeNull()
+  expect(calls).toEqual([])
+})
+
 it('asks again when an instance failed for its own reasons', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   stubCobalt({

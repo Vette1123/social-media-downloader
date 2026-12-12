@@ -49,6 +49,8 @@ export interface ResolveResult {
   error?: string
   /** Shape of the page a share link redirected to, on a failure. */
   landed?: string
+  /** On a failure: every Cobalt instance refused the link. See cobaltHint. */
+  cobaltRefused?: boolean
 }
 
 /**
@@ -263,12 +265,14 @@ async function resolveOnServer(
   // `attempt: 2` marks the silent second run, which the server lets past its
   // Instagram crawler cooldown (tryInstagramCrawlerView); unmarked, it landed in
   // the window the first run had just opened and could only fail again.
-  const ask = async (attempt?: 2): Promise<ResolveResult> => {
+  // `cobaltRefused` echoes the first run's word that every Cobalt instance
+  // refused the link, so the second run skips them (apiRoutes cobaltHint).
+  const ask = async (attempt?: 2, cobaltRefused?: true): Promise<ResolveResult> => {
     const response = await fetch('/api/download', {
       method: 'POST',
       headers,
       signal: opts.signal,
-      body: JSON.stringify({ url, type, quality, format, attempt }),
+      body: JSON.stringify({ url, type, quality, format, attempt, cobaltRefused }),
     })
     return readResolveAnswer<ResolveResult>(response)
   }
@@ -284,7 +288,7 @@ async function resolveOnServer(
       // keep the second answer whatever it is.
       await new Promise((r) => setTimeout(r, SECOND_TRY_DELAY_MS))
       if (opts.signal?.aborted) return first
-      return ask(2)
+      return ask(2, first.cobaltRefused === true ? true : undefined)
     },
     {
       retries: 1,

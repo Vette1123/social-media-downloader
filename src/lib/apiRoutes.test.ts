@@ -146,6 +146,14 @@ describe('handleDownload failure statuses', () => {
 })
 
 describe('resolveFailure', () => {
+  it('carries the Cobalt refusal hint to the browser', async () => {
+    const response = resolveFailure(new Error('private'), 'x', { cobaltRefused: true })
+    expect(await response.json()).toMatchObject({ success: false, cobaltRefused: true })
+    expect(await resolveFailure(new Error('private'), 'x').json()).not.toHaveProperty(
+      'cobaltRefused',
+    )
+  })
+
   it('calls a deliberate extraction failure unprocessable, not broken', () => {
     expect(resolveFailure(new Error('This post is private'), 'x').status).toBe(422)
   })

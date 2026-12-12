@@ -163,13 +163,18 @@ export function resolveCacheKey(
  * The response body is unchanged, and the client branches on `success` rather
  * than the status, so nothing about what a visitor sees changes.
  */
-export function resolveFailure(error: unknown, fallback: string): Response {
+export function resolveFailure(
+  error: unknown,
+  fallback: string,
+  extra?: Record<string, unknown>,
+): Response {
   const landed = (error as { landed?: unknown } | null)?.landed
   const body = {
     success: false,
     error: error instanceof Error ? error.message : fallback,
     // Where a share link's redirect ended, as a shape; see landedFailure.
     ...(typeof landed === 'string' ? { landed } : {}),
+    ...extra,
   }
 
   if (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')) {
@@ -209,6 +214,7 @@ export async function handleDownload(
   request: Request,
   ctx?: WaitUntilContext,
 ): Promise<Response> {
+  let downloader: Downloader | undefined
   try {
     const input = await readJsonObject(request)
     if (!input) return badBody()
@@ -298,12 +304,15 @@ export async function handleDownload(
       }
     }
 
-    const downloader = new Downloader({
+    downloader = new Downloader({
       quality: preferredQuality,
       mode,
       priority,
       credentialed,
       secondTry: input.attempt === 2,
+      // The first run watched every Cobalt instance refuse this link seconds
+      // ago (see cobaltHint). Only ever makes the server do less.
+      skipCobalt: input.attempt === 2 && input.cobaltRefused === true,
     })
     const videoData = await downloader.downloadVideo(url)
 
@@ -322,7 +331,7 @@ export async function handleDownload(
       // 422, not 500: the extractors ran and the link simply yielded nothing
       // downloadable. See resolveFailure.
       return Response.json(
-        { success: false, error: 'Failed to extract download URL' },
+        { success: false, error: 'Failed to extract download URL', ...cobaltHint(downloader) },
         { status: 422 },
       )
     }
@@ -417,8 +426,17 @@ export async function handleDownload(
       headers: { 'Content-Type': 'application/json', 'X-Cache': 'MISS' },
     })
   } catch (error) {
-    return resolveFailure(error, 'Failed to process video')
+    return resolveFailure(error, 'Failed to process video', cobaltHint(downloader))
   }
+}
+
+/**
+ * On a failed resolve, whether every Cobalt instance refused the link. The
+ * browser echoes it on its silent second run so that run skips Cobalt instead
+ * of paying the same refusal again (p50 3.7 s on an Instagram failure).
+ */
+function cobaltHint(downloader: Downloader | undefined): { cobaltRefused?: true } {
+  return downloader?.cobaltRefusedAll ? { cobaltRefused: true } : {}
 }
 
 /**
