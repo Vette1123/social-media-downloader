@@ -45,8 +45,19 @@ export const THRESHOLDS = {
   silenceFloor: 15,
 }
 
-const isSupportedHost = (host) =>
-  !!host && SUPPORTED_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))
+/**
+ * Hosts we only peel as a redirect wrapper: their product subdomains (Drive,
+ * Docs, Photos on google.com) have no extractor, so a failure there is not a
+ * misroute (#135). The shape starts with the subdomain: `drive|/file/...`.
+ */
+const WRAPPER_ONLY_HOSTS = ['google.com']
+
+const isSupportedHost = (host, shape = '') => {
+  if (!host || !SUPPORTED_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))) return false
+  if (!WRAPPER_ONLY_HOSTS.includes(host)) return true
+  const sub = String(shape).split('|')[0]
+  return sub === '' || sub === 'www'
+}
 
 const num = (v) => Number(v) || 0
 
@@ -65,7 +76,7 @@ export function findProblems({ shapes = [], platforms = [], throttles = [], erro
   for (const r of shapes) {
     const people = num(r.people)
     const routedAway = r.platform === 'generic' || r.platform === 'unknown'
-    if (routedAway && isSupportedHost(r.host) && people >= t.misroutePeople) {
+    if (routedAway && isSupportedHost(r.host, r.shape) && people >= t.misroutePeople) {
       out.push({
         key: `misroute:${r.host}:${r.shape}`,
         kind: 'misroute',
