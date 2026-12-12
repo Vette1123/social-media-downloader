@@ -576,6 +576,20 @@ export function landedFailure(
   return failure;
 }
 
+/** A Snapchat `/t/<code>` share code. */
+export function isSnapchatShortCode(url: string): boolean {
+  return /^(https?:\/\/)?(www\.)?snapchat\.com\/t\/[\w-]+/i.test(url)
+}
+
+/**
+ * A Snapchat share code that Snapchat itself answers 404, with no redirect: the
+ * link expired or the post is gone. 22 of 28 Snapchat failures in 7 days were
+ * `/t/*` links that ended as a guess ("may be private"); a dead code is a
+ * verdict, and "unavailable" is a code the weekly watch treats as expected.
+ */
+export const SNAPCHAT_SHARE_GONE =
+  "Snapchat says this share link was not found. It has expired, or the post was removed.";
+
 /** A Threads share code that no longer leads to a post. */
 export const THREADS_SHARE_GONE =
   "Threads no longer opens a post for this link. It was deleted, or it is not visible to the public.";
@@ -1414,7 +1428,7 @@ export function isShortLink(url: string): boolean {
   if (isThreadsShareLink(url)) return true;
   // Snapchat's app shares `snapchat.com/t/<code>`; the post is where it lands
   // (#124/#125: 9 codes in 2 days ended inconclusive with no landing logged).
-  if (/^(https?:\/\/)?(www\.)?snapchat\.com\/t\/[\w-]+/i.test(url)) return true;
+  if (isSnapchatShortCode(url)) return true;
   try {
     const host = new URL(
       /^https?:\/\//i.test(url) ? url : `https://${url}`,
@@ -1684,7 +1698,19 @@ export class Downloader {
     if (!expanded && isShortLink(url)) {
       const hop = await this.followRedirect(url);
       if (await this.threadsShareGone(hop)) throw new Error(THREADS_SHARE_GONE);
-      if (hop.url !== url) return this.downloadVideo(hop.url, true);
+      // A code Snapchat answers 404 with no redirect is dead: say so.
+      if (isSnapchatShortCode(url) && hop.url === url && hop.status === 404)
+        throw new Error(SNAPCHAT_SHARE_GONE);
+      if (hop.url !== url) {
+        if (!isSnapchatShortCode(url)) return this.downloadVideo(hop.url, true);
+        // Name where the code led: the event kept only the pasted `/t/*`.
+        try {
+          return await this.downloadVideo(hop.url, true);
+        } catch (e) {
+          if (e instanceof Error) throw landedFailure(e.message, url, hop.url);
+          throw e;
+        }
+      }
     }
 
     // A TikTok short link is read from its own redirect, before any extractor
@@ -4616,7 +4642,7 @@ export class Downloader {
    */
   private async followRedirect(
     url: string,
-  ): Promise<{ url: string; answered: boolean }> {
+  ): Promise<{ url: string; answered: boolean; status?: number }> {
     const share = isCrawlerOnlyShareLink(url);
     try {
       const send = share ? "head" : "get";
@@ -4635,6 +4661,7 @@ export class Downloader {
       return {
         url: unwrapLoginWall(response.request?.res?.responseUrl || url),
         answered: response.status >= 200 && response.status < 300,
+        status: response.status,
       };
     } catch {
       return { url, answered: false };
