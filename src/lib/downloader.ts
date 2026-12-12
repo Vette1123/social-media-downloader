@@ -589,6 +589,35 @@ export function isSnapchatShortCode(url: string): boolean {
  */
 export const SNAPCHAT_SHARE_GONE =
   "Snapchat says this share link was not found. It has expired, or the post was removed.";
+/** A pin.it code Pinterest no longer knows: it answers with its home page. Maps to `unavailable`. */
+export const PINTEREST_SHORT_GONE =
+  "Pinterest no longer opens a pin for this short link. It expired or was removed, so it is no longer available.";
+
+/** A pin.it link that was a board or profile share. Maps to `unsupported`. */
+export const PINTEREST_SHORT_NOT_A_PIN =
+  "This short link opens a Pinterest profile or board, not a single pin. Boards and profiles are not supported: open the pin itself and copy its share link.";
+
+/**
+ * Where a followed pin.it link ended, as a verdict. Measured 2026-12-12: a live
+ * pin lands on `/pin/<id>/sent/`, a profile share on `/<user>/`, and a dead
+ * code on the bare home page with `?show_error=true`. Null for a pin.
+ */
+export function pinterestShortVerdict(landedAt: string): string | null {
+  let landed: URL
+  try {
+    landed = new URL(landedAt)
+  } catch {
+    return null
+  }
+  const path = landed.pathname
+  // Any /pin/ path, id-first or slug--id: the id read is not this function's job.
+  if (/\/pin\//.test(path)) return null
+  // Only Pinterest's own `show_error` marks a dead code. A bare home page without
+  // it may be a bot wall or a regional bounce, so the chain keeps trying.
+  if (/^\/?$/.test(path))
+    return landed.searchParams.has('show_error') ? PINTEREST_SHORT_GONE : null
+  return PINTEREST_SHORT_NOT_A_PIN
+}
 
 /** A Threads share code that no longer leads to a post. */
 export const THREADS_SHARE_GONE =
@@ -2783,9 +2812,15 @@ export class Downloader {
     // A pin.it short link carries no id of its own: follow it to the pin, the
     // way Facebook's share links are followed. Without this every pin.it link
     // skipped the one extractor that reads pins and relied on Cobalt alone.
-    const pinUrl = /\/pin\/\d+/.test(url)
-      ? url
-      : await this.resolveRedirect(url);
+    let pinUrl = url;
+    if (!/\/pin\/\d+/.test(url)) {
+      const hop = await this.followRedirect(url);
+      pinUrl = hop.url;
+      // Pinterest answered and it is not a pin: say what it is, and stop the
+      // chain (Cobalt and the page scrape cost ~25-50s to find nothing).
+      const verdict = hop.answered ? pinterestShortVerdict(pinUrl) : null;
+      if (verdict) throw new EmptyPost(verdict);
+    }
     const id = /\/pin\/(\d+)/.exec(pinUrl)?.[1];
     if (!id) return null;
 

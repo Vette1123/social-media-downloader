@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, noMediaMessage, parseTwitchClipSlug, THREADS_POST_HAS_NO_MEDIA } from './downloader'
+import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, THREADS_POST_HAS_NO_MEDIA } from './downloader'
 import { failureCode } from './analyticsErrors'
 import { detectPlatform, unwrapLoginWall } from './validator'
 
@@ -48,6 +48,11 @@ interface VideoDataLike {
   downloadUrl: string
   embedUrl?: string
   images?: Array<{ url: string }>
+}
+
+/** Where a pin.it link ends, answered by Pinterest (a 2xx at the end of the walk). */
+function follow(downloader: Downloader, landed: string) {
+  vi.spyOn(downloader as unknown as { followRedirect(u: string): Promise<{ url: string; answered: boolean }> }, 'followRedirect').mockResolvedValue({ url: landed, answered: true })
 }
 
 function priv(downloader: Downloader): PrivateDownloader {
@@ -447,11 +452,38 @@ describe('Pinterest short links', () => {
       data: [{ grid_title: 'Short', images: { orig: { url: 'https://i.pinimg.example/o.jpg' } } }],
     })
     const downloader = new Downloader()
-    vi.spyOn(downloader as unknown as { resolveRedirect(u: string): Promise<string> }, 'resolveRedirect')
-      .mockResolvedValue('https://www.pinterest.com/pin/214343263495052387/')
+    follow(downloader, 'https://www.pinterest.com/pin/214343263495052387/sent/?invite_code=x')
     const result = await priv(downloader).tryPinterestPin('https://pin.it/4DhYmEB')
     expect(String(spy.mock.calls[0][0])).toContain('pin_ids=214343263495052387')
     expect(result?.images).toHaveLength(1)
+  })
+
+  // Issue #134: these three landings were all "could not download ... may be
+  // private" (inconclusive). Landings measured from real pin.it links 2026-12-12.
+  it.each([
+    ['a profile share', 'https://www.pinterest.com/someone/?invite_code=x&sender=1', PINTEREST_SHORT_NOT_A_PIN],
+    ['a board share', 'https://www.pinterest.com/someone/a-board/?invite_code=x', PINTEREST_SHORT_NOT_A_PIN],
+    ['a dead code', 'https://www.pinterest.com/?show_error=true', PINTEREST_SHORT_GONE],
+  ])('says what %s is instead of guessing', async (_name, landed, message) => {
+    const spy = stubFetch({ data: [] })
+    const downloader = new Downloader()
+    follow(downloader, landed)
+    await expect(priv(downloader).tryPinterestPin('https://pin.it/x')).rejects.toThrow(message)
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  it('files each honest verdict under its own failure code', () => {
+    expect(failureCode(PINTEREST_SHORT_NOT_A_PIN)).toBe('unsupported')
+    expect(failureCode(PINTEREST_SHORT_GONE)).toBe('unavailable')
+  })
+
+  it('does not call a live pin gone when Pinterest bounces to a bare home page', () => {
+    expect(pinterestShortVerdict('https://www.pinterest.com/')).toBeNull()
+    expect(pinterestShortVerdict('https://www.pinterest.com/?show_error=true')).toBe(PINTEREST_SHORT_GONE)
+  })
+
+  it('reads a slug pin path as a pin, not a board', () => {
+    expect(pinterestShortVerdict('https://www.pinterest.com/pin/a-title--123/')).toBeNull()
   })
 })
 
