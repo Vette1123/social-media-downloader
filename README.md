@@ -193,10 +193,6 @@ clicks.
 Sponsor lines in this README end on their own date: `pnpm sponsors:expire`
 removes an expired one, and CI runs it daily.
 
-<!-- sponsor:proxy-seller until=2026-12-13T12:00:00Z -->
-[Proxy-Seller](https://proxy-seller.com/?partner=YCKV39B16YFQUX) sponsors this month: residential, mobile, ISP and datacenter proxies with HTTP(S) and SOCKS5. Code `SMD15` takes 15% off.
-<!-- /sponsor:proxy-seller -->
-
 <!-- sponsor:byteful until=2027-01-14T12:00:00Z -->
 [Byteful](https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=social_media_downloader_github_sponsorship) sponsors this month: ethical residential, mobile, ISP and datacenter proxies, plus scraping and AI automation tools. Code `SOCIALDL10` takes 10% off residential proxies.
 <!-- /sponsor:byteful -->
