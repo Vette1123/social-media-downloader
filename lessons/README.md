@@ -249,3 +249,4 @@ the index for exactly that.
 | 2026-12-12 | [The Cobalt refusal memo never fired](2026-12-12-cobalt-refusal-hint.md) | A per-isolate memo misses a request that lands on another isolate; the refusal hint now rides on the request |
 | 2026-12-12 | [Snapchat Spotlight 404s and Snap shares](2026-12-12-snapchat-spotlight.md) | A deleted Spotlight answers 404 and now says so; a `/@user/<id>` Snap share is a profile page and used to return the wrong video, so it is refused. |
 | 2026-12-14 | [Both Snapchat issues closed by data](2026-12-14-snapchat-issues-closed-by-data.md) | #143 inconclusive went 7 → 0 after #142; #133 /t/ codes land on Snap-share profiles, refused by design. Judge a watch issue on the days after the deploy. |
+| 2026-12-15 | [Motion 15 checked against a baseline](2026-12-15-sweep-motion15.md) | A synthetic drag closed the lightbox on motion 14 too; a browser-gesture "regression" only counts once the old version passes the same gesture. |
