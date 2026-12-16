@@ -6,6 +6,7 @@ import {
   TELEGRAM_POST_TEXT_ONLY,
   TELEGRAM_PRIVATE_CHANNEL,
 } from './telegramPost'
+import { SNAPCHAT_SNAP_SHARE } from './downloader'
 
 describe('failureCode', () => {
   it.each([
@@ -47,6 +48,15 @@ describe('failureCode', () => {
     [undefined, 'upstream'],
   ] as const)('%s → %s', (message, code) => {
     expect(failureCode(message)).toBe(code)
+  })
+})
+
+describe('a link shape refused on purpose', () => {
+  // 11 of 13 Snapchat failures in #124 (2026-12-16) were this refusal, filed as
+  // unsupported and so counted as our fault: the watch reopened the issue every run.
+  it('files the Snap-share refusal as declined, an expected outcome', () => {
+    expect(failureCode(SNAPCHAT_SNAP_SHARE, 'https://snapchat.com/t/abc')).toBe('declined')
+    expect(isExpectedFailure('declined')).toBe(true)
   })
 })
 

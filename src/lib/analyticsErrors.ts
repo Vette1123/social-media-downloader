@@ -21,9 +21,12 @@ export type FailureCode =
   | 'device'
   // A supporter-only resolve asked for without a supporter token: a refusal by design.
   | 'supporter'
+  // A link shape we refuse on purpose and tell the visitor why (a Snap shared from the app).
+  | 'declined'
 
 const RULES: [RegExp, FailureCode][] = [
   [/supporter feature/i, 'supporter'],
+  [/shared from the snapchat app is not supported/i, 'declined'],
   [/requested file could not be read|notreadableerror|quotaexceedederror|no space left|disk is full/i, 'device'],
   [/failed to fetch|network ?error|network request failed|load failed|offline/i, 'network'],
   [/timed? ?out|aborterror|gateway/i, 'timeout'],

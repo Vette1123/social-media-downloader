@@ -10,7 +10,8 @@
  *
  * Idempotent: everything is matched by name and updated in place, so re-run it
  * after any edit to the spec. Also turns on the test-account filter for every
- * existing Trends/Funnel insight in the project.
+ * existing Trends/Funnel insight in the project, and keeps the ingestion
+ * transformation that drops events from other deployments (forks) enabled.
  *
  * Needs a personal key with dashboard, insight, alert and project write
  * scopes (the full list is in ~/.claude/rules/posthog.md).
@@ -24,6 +25,7 @@ import {
   upsertDashboard,
   upsertInsight,
 } from './lib/posthog-insights.mjs'
+import { upsertForeignHostFilter } from './lib/posthog-foreign-hosts.mjs'
 import { phApi, phList, posthogConfig, runQuery } from './lib/posthog.mjs'
 import { ALERTS, DASHBOARDS, PROJECT_SETTINGS } from './posthog-dashboards.mjs'
 
@@ -149,6 +151,10 @@ try {
     },
   })
   console.log('updated project name, description and home dashboard')
+
+  console.log('foreign-deployment filter, proved on sample events first:')
+  const filter = await upsertForeignHostFilter(cfg, { enable: true })
+  console.log(`  ${filter.enabled ? 'enabled' : 'DISABLED'} (${filter.id})`)
 
   console.log(
     `\ndone: ${tally.created} tiles created, ${tally.updated} updated, ${tally.alerts}/${ALERTS.length} alerts, test filter turned on for ${tally.filtered} older insights`
