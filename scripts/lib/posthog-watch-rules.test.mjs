@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { decideAction, findProblems, issueBody, issueKey } from './posthog-watch-rules.mjs'
+import { EXPECTED_CODES, decideAction, findProblems, issueBody, issueKey } from './posthog-watch-rules.mjs'
 
 const shape = (o) => ({ platform: 'facebook', code: 'inconclusive', host: 'facebook.com', shape: 'www|/share/r/*', n: 10, people: 5, ...o })
 
 describe('findProblems', () => {
+  it('never counts a link shape we refuse on purpose as our fault (#124)', () => {
+    expect(EXPECTED_CODES).toContain('declined')
+    expect(findProblems({ shapes: [shape({ platform: 'snapchat', code: 'declined', host: 'snapchat.com', shape: '|/t/*', people: 9 })] })).toEqual([])
+  })
+
   it('flags a supported host routed to generic at a low bar', () => {
     const [p] = findProblems({ shapes: [shape({ platform: 'generic', code: 'unsupported', host: 'google.com', shape: 'www|/*?url', people: 2 })] })
     expect(p.kind).toBe('misroute')

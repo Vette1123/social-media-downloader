@@ -106,9 +106,10 @@
     // Signals to the extractors that native-binary paths (yt-dlp/ffmpeg) are
     // unavailable in this runtime, so they short-circuit instead of failing
     // slowly. See src/lib/nativeMedia.ts.
-    "DEPLOY_TARGET": "cloudflare",
-    // PostHog's public project token, which ships in the browser bundle anyway.
-    // The Worker reports its own failures with it. See src/lib/serverAnalytics.ts.
-    "POSTHOG_PROJECT_KEY": "phc_xXRMkwEcag6BgdMj83dadkuPsyoYCGLKu7B3WF9hKU3L"
+    "DEPLOY_TARGET": "cloudflare"
+    // POSTHOG_PROJECT_KEY is NOT here: the deploy passes it with `--var` from
+    // the POSTHOG_PROJECT_KEY GitHub secret. It is public (write-only, in the
+    // browser bundle too), but committed here every fork that deployed this
+    // repo posted its errors into our project (a fork's /api/admin, 15 Dec).
   }
 }

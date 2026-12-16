@@ -69,6 +69,24 @@ describe('reportServerFailure', () => {
     fetchSpy.mockRestore()
   })
 
+  it('stamps $host from the request, so a fork deploying this code is told apart from us', async () => {
+    const waitUntil = vi.fn()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'))
+    reportServerFailure(
+      new Request('https://fork.someone.workers.dev/api/download'),
+      { POSTHOG_PROJECT_KEY: 'phc_x' },
+      { waitUntil },
+      { route: '/api/download', status: 500 },
+    )
+    await waitUntil.mock.calls[0][0]
+    const sent = JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))
+    expect(sent.batch.map((e: { properties: { $host: string } }) => e.properties.$host)).toEqual([
+      'fork.someone.workers.dev',
+      'fork.someone.workers.dev',
+    ])
+    fetchSpy.mockRestore()
+  })
+
   it('a body that is not JSON still reports, as HTTP <status>', async () => {
     const waitUntil = vi.fn()
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'))

@@ -82,6 +82,6 @@ describe('Snapchat Spotlight and Snap-share links', () => {
   it('refuses a Snap share instead of returning the profile\'s first Spotlight', async () => {
     const d = setup(async () => new Response(PROFILE_HTML, { status: 200, headers: { 'content-type': 'text/html' } }))
     await expect(d.downloadVideo(SNAP)).rejects.toThrow(SNAPCHAT_SNAP_SHARE)
-    expect(failureCode(SNAPCHAT_SNAP_SHARE)).toBe('unsupported')
+    expect(failureCode(SNAPCHAT_SNAP_SHARE)).toBe('declined')
   })
 })

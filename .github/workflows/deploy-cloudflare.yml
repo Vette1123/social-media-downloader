@@ -39,8 +39,10 @@ env:
   # NEXT_PUBLIC_* is inlined at build time, so it has to be set for `next build`
   # — a Worker var would be read too late to affect the bundle.
   NEXT_PUBLIC_SITE_URL: https://www.socialdownloader.space
-  # PostHog's public project token: write-only, safe in the browser bundle.
-  NEXT_PUBLIC_POSTHOG_KEY: phc_xXRMkwEcag6BgdMj83dadkuPsyoYCGLKu7B3WF9hKU3L
+  # PostHog's project token: write-only and in the browser bundle, but a secret
+  # rather than a literal so a fork that runs this workflow does not report into
+  # our project. Empty on a fork or bot PR, where posthogClient turns analytics off.
+  NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.POSTHOG_PROJECT_KEY }}
   # Stamped on every event, so an error can be traced to the deploy that made it.
   NEXT_PUBLIC_APP_VERSION: ${{ github.sha }}
 
@@ -139,7 +141,9 @@ jobs:
 
       - name: Deploy
         if: github.event_name != 'pull_request'
-        run: pnpm exec wrangler deploy
+        # The Worker's own failure reports (src/lib/serverAnalytics.ts) need the
+        # key at runtime; it is not in wrangler.jsonc, see the comment there.
+        run: pnpm exec wrangler deploy --var "POSTHOG_PROJECT_KEY:$NEXT_PUBLIC_POSTHOG_KEY"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

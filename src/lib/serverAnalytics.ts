@@ -26,6 +26,7 @@ export function serverFailureBatch(
   key: string,
   { route, status, error, reason }: ServerFailure,
   country: string | undefined,
+  host?: string,
 ) {
   const message = scrubText(
     error instanceof Error ? error.message : (reason ?? `HTTP ${status}`),
@@ -38,6 +39,10 @@ export function serverFailureBatch(
     status,
     message,
     country,
+    // The repo is public: a fork deploying it posts here too, and nothing else
+    // tells its errors from ours. PostHog drops a foreign host on ingestion
+    // (the transformation in scripts/posthog-setup.mjs).
+    $host: host,
   }
   return {
     api_key: key,
@@ -80,7 +85,9 @@ export function reportServerFailure(
         fetch(CAPTURE_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(serverFailureBatch(key, { ...failure, reason }, country)),
+          body: JSON.stringify(
+            serverFailureBatch(key, { ...failure, reason }, country, new URL(request.url).hostname),
+          ),
         }),
       )
       .catch(() => undefined),

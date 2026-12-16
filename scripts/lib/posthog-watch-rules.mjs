@@ -22,7 +22,8 @@ export const SUPPORTED_HOSTS = [
  * verdict the extractor reached with evidence (a private or removed post).
  */
 // `supporter`: a supporter-only resolve refused by design (YouTube MP3, src/lib/supporterOnly.ts).
-export const EXPECTED_CODES = ['rate_limited', 'network', 'canceled', 'private', 'unavailable', 'device', 'supporter']
+// `declined`: a link shape refused on purpose with the reason shown (Snap shares, #124).
+export const EXPECTED_CODES = ['rate_limited', 'network', 'canceled', 'private', 'unavailable', 'device', 'supporter', 'declined']
 
 /** Hosts the generic extractor serves on purpose (Telegram's embed page). */
 export const GENERIC_HOSTS = ['t.me']
