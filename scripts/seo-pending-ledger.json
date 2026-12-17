@@ -1,8 +1,8 @@
 {
   "requested": {
-    "https://www.socialdownloader.space/es/dailymotion-downloader": "2026-12-03",
+    "https://www.socialdownloader.space/es/dailymotion-downloader": "2026-12-17",
     "https://www.socialdownloader.space/id/telegram-downloader": "2026-11-29",
-    "https://www.socialdownloader.space/pt/dailymotion-downloader": "2026-12-03",
+    "https://www.socialdownloader.space/pt/dailymotion-downloader": "2026-12-17",
     "https://www.socialdownloader.space/telegram-downloader": "2026-12-09"
   },
   "inspected": {
@@ -117,7 +117,7 @@
       "state": "Submitted and indexed"
     },
     "https://www.socialdownloader.space/es/dailymotion-downloader": {
-      "date": "2026-12-02",
+      "date": "2026-12-17",
       "indexed": false,
       "state": "Crawled - currently not indexed"
     },
@@ -337,7 +337,7 @@
       "state": "Submitted and indexed"
     },
     "https://www.socialdownloader.space/pt/dailymotion-downloader": {
-      "date": "2026-12-02",
+      "date": "2026-12-17",
       "indexed": false,
       "state": "Crawled - currently not indexed"
     },
