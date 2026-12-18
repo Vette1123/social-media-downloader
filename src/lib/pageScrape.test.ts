@@ -118,6 +118,24 @@ describe('picking the real file over a preview', () => {
     expect(result?.mediaUrl).toBe('https://cdn.example.com/v/480p.h264.mp4')
     expect(result?.isStream).toBe(false)
   })
+
+  it('keeps scanning past a thumbnail clip in the fast window to find the real file deeper in the page', () => {
+    // Some tube pages put an HLS manifest near the top and a grid of preview
+    // .t.mp4 thumbnails inside the cheap window, with the real <video> src
+    // past byte 240,000. The preview is progressive, so preferring progressive
+    // over a manifest made it look like the answer and skipped the wide sweep.
+    const filler = '<p>x</p>'.repeat(Math.ceil(FAST_SCAN_BYTES / 8) + 200)
+    const html =
+      `<meta property="og:video" content="https://cdn.example.com/v/master.m3u8">` +
+      `<script>var preview = "https://thumb.example.com/a/526x298.94.3.3.t.mp4"</script>` +
+      filler +
+      `<video src="https://video.example.com/v/480p.h264.mp4"></video>`
+    expect(html.length).toBeGreaterThan(FAST_SCAN_BYTES)
+    expect(html.length).toBeLessThan(MAX_SCAN_BYTES)
+    const result = extractMediaFromHtml(html, BASE)
+    expect(result?.mediaUrl).toBe('https://video.example.com/v/480p.h264.mp4')
+    expect(result?.isStream).toBe(false)
+  })
 })
 
 describe('download links beat player URLs', () => {

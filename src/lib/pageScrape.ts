@@ -38,11 +38,13 @@ import { pageRelayUrl } from './pageRelay'
  * not count against the Worker's 10 ms CPU budget. The CPU bound is
  * FAST_SCAN_BYTES below.
  *
- * 256 KB because real video sites bury their metadata deep. Measured on one
- * live host: 1.4 MB of markup with `og:video` at byte 100,601. A 64 KB window
- * found nothing there, which was a large part of "it doesn't work everywhere".
+ * 384 KB because real video sites bury their metadata deep. Measured on live
+ * pages: 1.4 MB of markup with `og:video` at byte 100,601, and player pages
+ * whose plain `<video>` source starts around byte 242,000-262,000. A 64 KB
+ * window found nothing there, and a 256 KB cap cut off the player tag on the
+ * longer pages.
  */
-export const MAX_SCAN_BYTES = 262_144
+export const MAX_SCAN_BYTES = 393_216
 
 /**
  * The window scanned first. Most pages that publish media at all publish it in
@@ -624,13 +626,16 @@ export function extractMediaFromHtml(
   const fast = full.length > FAST_SCAN_BYTES ? full.slice(0, FAST_SCAN_BYTES) : full
   let usable = usableFrom(fast, baseUrl)
   let scanned = fast
-  // A manifest in the fast window is not an answer: a player can put an HLS
-  // master high in the markup and the progressive <video> src far below it
-  // (measured at byte 255,665). Keep sweeping when that is all the cheap
-  // window offered, or the stream candidate hides a downloadable file.
+  // A manifest or a preview clip in the fast window is not an answer: a player
+  // can put an HLS master and a grid of preview thumbnails high in the markup
+  // while the real progressive <video> src sits far below both (measured past
+  // byte 240,000). Keep sweeping when the cheap window offered only those, so
+  // the preview cannot hide the downloadable file.
   const fastBest = usable.length > 0 ? bestCandidate(usable) : null
-  const onlyManifest = !!fastBest && STREAM_EXT.test(fastBest.url)
-  if ((usable.length === 0 || onlyManifest) && full.length > fast.length) {
+  const onlyWeak =
+    !!fastBest &&
+    (STREAM_EXT.test(fastBest.url) || PREVIEW_TOKENS.test(fastBest.url))
+  if ((usable.length === 0 || onlyWeak) && full.length > fast.length) {
     const wide = usableFrom(full, baseUrl)
     if (wide.length > 0) {
       usable = wide
