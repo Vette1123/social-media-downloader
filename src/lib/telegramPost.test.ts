@@ -71,6 +71,29 @@ describe("parseTelegramEmbed", () => {
     ]);
   });
 
+  it("dedupes Telegram's blurred placeholder and real player sharing one clip URL", () => {
+    // Real embed shape (2026-12-18): the blurred placeholder <video> and the
+    // normal player <video> carry the same src, with one thumbnail for the clip.
+    const html = `<i class="tgme_widget_message_video_thumb" style="background-image:url('https://cdn1.telesco.pe/file/thumb.jpg')"></i>
+<video src="https://cdn5.telesco.pe/file/clip.mp4?token=abc" class="tgme_widget_message_video blured js-message_video_blured" width="100%" height="100%" muted></video>
+<video src="https://cdn5.telesco.pe/file/clip.mp4?token=abc" class="tgme_widget_message_video js-message_video" width="100%" height="100%"></video>`;
+    expect(parseTelegramEmbed(html).videos).toEqual([
+      {
+        url: "https://cdn5.telesco.pe/file/clip.mp4?token=abc",
+        thumbnail: "https://cdn1.telesco.pe/file/thumb.jpg",
+      },
+    ]);
+  });
+
+  it("keeps distinct clips in a real video album", () => {
+    const html = `<video src="https://cdn5.telesco.pe/file/one.mp4"></video>
+<video src="https://cdn5.telesco.pe/file/two.mp4"></video>`;
+    expect(parseTelegramEmbed(html).videos.map((v) => v.url)).toEqual([
+      "https://cdn5.telesco.pe/file/one.mp4",
+      "https://cdn5.telesco.pe/file/two.mp4",
+    ]);
+  });
+
   it("finds nothing on a text-only post", () => {
     expect(
       parseTelegramEmbed(

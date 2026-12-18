@@ -92,6 +92,32 @@ describe('picking the real file over a preview', () => {
     expect(result?.mediaUrl).toBe('https://cdn.example.com/v/file.mp4')
     expect(result?.isStream).toBe(false)
   })
+
+  it('prefers a progressive file even when the manifest claims a higher resolution', () => {
+    const html = `
+      <meta property="og:video" content="https://cdn.example.com/v/1080p/master.m3u8">
+      <video src="https://cdn.example.com/v/480p.h264.mp4"></video>
+    `
+    const result = extractMediaFromHtml(html, BASE)
+    expect(result?.mediaUrl).toBe('https://cdn.example.com/v/480p.h264.mp4')
+    expect(result?.isStream).toBe(false)
+  })
+
+  it('keeps scanning past a manifest in the fast window to find the progressive file deeper in the page', () => {
+    // Some players put the HLS master near the top and the direct <video> src
+    // past the 64 KB fast window (measured at byte 255,665). Finding only the
+    // manifest in the cheap sweep used to stop the extractor before the MP4.
+    const filler = '<p>x</p>'.repeat(Math.ceil(FAST_SCAN_BYTES / 8) + 200)
+    const html =
+      `<meta property="og:video" content="https://cdn.example.com/v/master.m3u8">` +
+      filler +
+      `<video src="https://cdn.example.com/v/480p.h264.mp4"></video>`
+    expect(html.length).toBeGreaterThan(FAST_SCAN_BYTES)
+    expect(html.length).toBeLessThan(MAX_SCAN_BYTES)
+    const result = extractMediaFromHtml(html, BASE)
+    expect(result?.mediaUrl).toBe('https://cdn.example.com/v/480p.h264.mp4')
+    expect(result?.isStream).toBe(false)
+  })
 })
 
 describe('download links beat player URLs', () => {

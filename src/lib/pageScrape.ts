@@ -594,6 +594,23 @@ function usableFrom(scanned: string, baseUrl: string): Candidate[] {
     .filter(isUsableMedia)
 }
 
+function bestCandidate(usable: Candidate[]): Candidate {
+  // A manifest is not a file this app can hand back, so a progressive file
+  // always outranks one — even an HLS label advertising a higher resolution.
+  const progressive = usable.filter((candidate) => !STREAM_EXT.test(candidate.url))
+  const pool = progressive.length > 0 ? progressive : usable
+  let best = pool[0]
+  let bestScore = scoreCandidate(best)
+  for (const candidate of pool) {
+    const score = scoreCandidate(candidate)
+    if (score > bestScore) {
+      best = candidate
+      bestScore = score
+    }
+  }
+  return best
+}
+
 export function extractMediaFromHtml(
   html: string,
   baseUrl: string,
@@ -607,22 +624,23 @@ export function extractMediaFromHtml(
   const fast = full.length > FAST_SCAN_BYTES ? full.slice(0, FAST_SCAN_BYTES) : full
   let usable = usableFrom(fast, baseUrl)
   let scanned = fast
-  if (usable.length === 0 && full.length > fast.length) {
-    usable = usableFrom(full, baseUrl)
-    scanned = full
+  // A manifest in the fast window is not an answer: a player can put an HLS
+  // master high in the markup and the progressive <video> src far below it
+  // (measured at byte 255,665). Keep sweeping when that is all the cheap
+  // window offered, or the stream candidate hides a downloadable file.
+  const fastBest = usable.length > 0 ? bestCandidate(usable) : null
+  const onlyManifest = !!fastBest && STREAM_EXT.test(fastBest.url)
+  if ((usable.length === 0 || onlyManifest) && full.length > fast.length) {
+    const wide = usableFrom(full, baseUrl)
+    if (wide.length > 0) {
+      usable = wide
+      scanned = full
+    }
   }
 
   if (usable.length === 0) return null
 
-  let best = usable[0]
-  let bestScore = scoreCandidate(best)
-  for (const candidate of usable) {
-    const score = scoreCandidate(candidate)
-    if (score > bestScore) {
-      best = candidate
-      bestScore = score
-    }
-  }
+  const best = bestCandidate(usable)
 
   // Verified live: for a post URL, LinkedIn's og:video:secure_url carries the
   // video's cover — a media.licdn.com /dms/image/…/videocover… JPEG

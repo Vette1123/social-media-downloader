@@ -161,12 +161,16 @@ export function parseTelegramEmbed(html: string): TelegramPostMedia {
   const thumbs = [
     ...html.matchAll(/<i class="tgme_widget_message_video_thumb"[^>]*>/g),
   ].map((m) => backgroundUrl(m[0]));
-  const videos = [...html.matchAll(/<video[^>]*\ssrc="([^"]+)"/g)].map(
-    (m, i) => ({
-      url: decode(m[1]),
-      thumbnail: thumbs[i],
-    }),
-  );
+  // Telegram renders a blurred placeholder and the real player as two <video>
+  // tags sharing one CDN URL. They are one clip, not a two-item gallery.
+  const videos: { url: string; thumbnail?: string }[] = []
+  const seen = new Set<string>()
+  for (const m of html.matchAll(/<video[^>]*\ssrc="([^"]+)"/g)) {
+    const url = decode(m[1])
+    if (seen.has(url)) continue
+    seen.add(url)
+    videos.push({ url, thumbnail: thumbs[videos.length] })
+  }
   const photos = [
     ...html.matchAll(/<a class="tgme_widget_message_photo_wrap[^>]*>/g),
   ]
