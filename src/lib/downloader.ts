@@ -855,6 +855,24 @@ export function facebookReelFromPage(
   return null;
 }
 
+/**
+ * The canonical permalink of a group post, or '' for any other link. Rebuilt
+ * from its two ids, so a share link's tracking query never reaches Facebook.
+ */
+export function facebookGroupPostUrl(url: string): string {
+  const post = url.match(
+    /^https?:\/\/(?:[\w-]+\.)?facebook\.com\/groups\/([\w.-]+)\/(?:posts|permalink)\/(\d+)/i,
+  );
+  return post ? `https://www.facebook.com/groups/${post[1]}/posts/${post[2]}/` : "";
+}
+
+/** The id of the video a group post carries, from the link crawler's view. */
+export function facebookGroupVideoId(html: string): string {
+  return (
+    html.match(/"browser_native_hd_url":(?:"[^"]*"|null),"id":"(\d+)"/)?.[1] ?? ""
+  );
+}
+
 function facebookPoster(html: string): string {
   const og = metaContent(html, "og:image");
   if (og) return og;
@@ -3142,9 +3160,11 @@ export class Downloader {
       resolvedUrl = hop.url;
     }
 
+    const groupPost = facebookGroupPostUrl(resolvedUrl);
     // tryFacebookScrape pulls the whole post page and scans it; it is skipped
     // where that cannot work. See htmlScrapingAvailable().
     const methods: Array<() => Promise<VideoData | null>> = [
+      ...(groupPost ? [() => this.tryFacebookGroupPost(groupPost, url)] : []),
       () => this.tryFacebookPlugin(resolvedUrl, url),
       ...(htmlScrapingAvailable()
         ? [() => this.tryFacebookScrape(resolvedUrl, url)]
@@ -3182,6 +3202,32 @@ export class Downloader {
       url,
       resolvedUrl,
     );
+  }
+
+  /**
+   * A video posted in a public group. The plugin refuses the group permalink but
+   * serves the video behind it, and only the crawler's view names that video.
+   * The file URLs on that page are for crawlers alone, so the id is all it gives.
+   */
+  private async tryFacebookGroupPost(
+    postUrl: string,
+    originalUrl: string,
+  ): Promise<VideoData | null> {
+    const { html } = await this.getCrawlerPage(postUrl);
+    const videoId = facebookGroupVideoId(html);
+    if (!videoId) return null;
+    const video = await this.tryFacebookPlugin(
+      `https://www.facebook.com/watch/?v=${videoId}`,
+      originalUrl,
+    );
+    if (!video) return null;
+    const caption = metaContent(html, "og:description") || "";
+    return {
+      ...video,
+      id: videoId,
+      title: caption.replace(/\s+/g, " ").trim().slice(0, 100) || video.title,
+      description: caption,
+    };
   }
 
   /**
