@@ -27,6 +27,7 @@ import {
   looksLikeBotWall,
   OriginBlockedError,
   readCappedText,
+  type ScrapedMedia,
 } from "./pageScrape";
 import { linkShape } from "./analyticsPrivacy";
 import { resolveByRule } from "./siteRules";
@@ -2317,9 +2318,15 @@ export class Downloader {
     // A link can name a player's own file instead of a page, and that file can
     // refuse an address the site does not serve media to. The recipe may still
     // be able to rebuild a link that does serve from the id in the path, so it
-    // gets its turn before the URL is written off. No rule matches, no change.
+    // gets its turn before the URL is written off. When no rule resolves it, the
+    // same relayed-page read used after a walled 200 gets its turn too: origins
+    // that answer a Worker with 403/451 still serve their markup to the relay.
     if (!response.ok) {
-      const media = await resolveByRule(url, fetchPageDirectThenRelay);
+      const recipe = await resolveByRule(url, fetchPageDirectThenRelay);
+      const resolved = recipe
+        ? { media: recipe, sizeBytes: recipe.sizeBytes }
+        : await this.mediaFromRelay(url);
+      const media = resolved?.media;
       if (!media || media.isStream) return null;
       return {
         id: parseVideoId(url) || media.mediaUrl.slice(-32),
@@ -2330,7 +2337,7 @@ export class Downloader {
         author: new URL(url).hostname.replace(/^www\./, ""),
         description: "",
         downloadUrl: media.mediaUrl,
-        sizeBytes: media.sizeBytes,
+        sizeBytes: resolved?.sizeBytes,
       };
     }
 
@@ -2400,8 +2407,11 @@ export class Downloader {
       // could not read — so the relay is worth one attempt whenever the direct
       // read came up empty.
       if (!media) {
-        const relayed = await fetchThroughRelay(url);
-        if (relayed) media = extractMediaFromHtml(relayed, url);
+        const relayed = await this.mediaFromRelay(url);
+        if (relayed) {
+          media = relayed.media;
+          probedBytes = relayed.sizeBytes;
+        }
       }
 
       if (!media && walled) {
@@ -2424,6 +2434,29 @@ export class Downloader {
       downloadUrl: media.mediaUrl,
       sizeBytes: media.sizeBytes ?? probedBytes,
     };
+  }
+
+  /**
+   * Read a page through a relay and verify the media it names, since the
+   * relayed markup is only as good as the URL it advertises.
+   */
+  private async mediaFromRelay(
+    url: string,
+  ): Promise<{ media: ScrapedMedia; sizeBytes?: number } | null> {
+    const relayed = await fetchThroughRelay(url);
+    if (!relayed) return null;
+    const media = extractMediaFromHtml(relayed, url);
+    if (!media) return null;
+    let sizeBytes: number | undefined;
+    if (!media.isStream) {
+      const probe = await this.probeStream(media.mediaUrl, {
+        rejectHtml: true,
+        pageReferer: url,
+      });
+      if (probe.verdict !== "ok") return null;
+      sizeBytes = probe.sizeBytes;
+    }
+    return { media, sizeBytes };
   }
 
   /**

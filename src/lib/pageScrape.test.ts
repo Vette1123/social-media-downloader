@@ -14,6 +14,8 @@ import {
   unlockerUrl,
 } from './pageScrape'
 
+const INLINE_SCAN_BYTES = 131_072
+
 const BASE = 'https://example.com/watch/123'
 
 describe('picking the real file over a preview', () => {
@@ -34,6 +36,34 @@ describe('picking the real file over a preview', () => {
     // a page nobody walled keeps behaving as a plain candidate.
     expect(extractMediaFromHtml(html, BASE)?.mediaUrl).toBe(
       'https://media.licdn.com/dms/image/v2/D4E12aQ/videocover-high/videocover/0/1699999999999.jpg',
+    )
+  })
+
+  it('signs a player source discovered past the fast window and beats its unsigned copy', () => {
+    // A page can advertise the bare file in JSON-LD and only later, in its
+    // inline player config, publish the `k` token the CDN demands. Returning
+    // the bare URL looks right and answers 403; scanning only the fast window
+    // never reached the token.
+    const filler = `<p>${'x'.repeat(990)}</p>`.repeat(70)
+    const html = `
+      <script type="application/ld+json">{"contentUrl":"https:\\/\\/cdn.example.com\\/video\\/1080p.mp4"}</script>
+      <div>${filler}</div>
+      <script>var videoSources = [
+        {"src":"https:\\/\\/cdn.example.com\\/video\\/480p.mp4","k":"token-abc"},
+        {"src":"https:\\/\\/cdn.example.com\\/video\\/1080p.mp4","k":"token-abc"}
+      ]</script>
+    `
+    expect(html.length).toBeGreaterThan(FAST_SCAN_BYTES)
+    expect(html.length).toBeLessThan(INLINE_SCAN_BYTES)
+    expect(extractMediaFromHtml(html, BASE)?.mediaUrl).toBe(
+      'https://cdn.example.com/video/1080p.mp4?h=token-abc',
+    )
+  })
+
+  it('appends the player token to a source that already carries a query', () => {
+    const html = `<script>var videoSources = [{"src":"https://cdn.example.com/v.mp4?q=hd","k":"tok"}]</script>`
+    expect(extractMediaFromHtml(html, BASE)?.mediaUrl).toBe(
+      'https://cdn.example.com/v.mp4?q=hd&h=tok',
     )
   })
 

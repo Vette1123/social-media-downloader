@@ -94,14 +94,16 @@ describe('discarded generic responses', () => {
       status,
       headers: { 'Content-Type': contentType },
     })
-    const fetchMock = vi.fn().mockResolvedValue(response)
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input) === 'https://site.example/watch/1') return response
+      return new Response('nope', { status: 404 })
+    })
     vi.stubGlobal('fetch', fetchMock)
 
     await expect(
       priv(new Downloader()).tryPageScrape('https://site.example/watch/1'),
     ).resolves.toBeNull()
     expect(cancel).toHaveBeenCalledTimes(1)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('still returns a direct media URL and its stated size, without consuming the body', async () => {
@@ -131,6 +133,50 @@ describe('discarded generic responses', () => {
     await expect(
       priv(new Downloader()).tryPageScrape('https://site.example/watch/1'),
     ).resolves.toBeNull()
+  })
+})
+
+describe('the relay after a blocked direct response', () => {
+  it('reads the relayed page, verifies its media, and returns it', async () => {
+    vi.stubEnv('DEPLOY_TARGET', 'cloudflare')
+    vi.stubEnv('PAGE_RELAY_KEY', '')
+    vi.stubEnv('SCRAPE_UNLOCKER_URL', '')
+    const relayed = `<!doctype html><html><head><title>A clip</title>
+      <meta property="og:video:secure_url" content="https://cdn.example/relay/clip.mp4" />
+      </head><body>${'<p>filler</p>'.repeat(400)}</body></html>`
+    const spy = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url === 'https://walled.example/watch/1') {
+        return new Response('blocked', {
+          status: 403,
+          headers: { 'Content-Type': 'text/html' },
+        })
+      }
+      if (url.startsWith('https://r.jina.ai/')) {
+        return new Response(relayed, {
+          status: 200,
+          headers: { 'Content-Type': 'text/html' },
+        })
+      }
+      if (url === 'https://cdn.example/relay/clip.mp4') {
+        return new Response(new Uint8Array(64), {
+          status: 206,
+          headers: {
+            'Content-Type': 'video/mp4',
+            'Content-Range': 'bytes 0-63/2048',
+          },
+        })
+      }
+      return new Response('nope', { status: 404 })
+    })
+    vi.stubGlobal('fetch', spy)
+
+    await expect(
+      priv(new Downloader()).tryPageScrape('https://walled.example/watch/1'),
+    ).resolves.toMatchObject({
+      downloadUrl: 'https://cdn.example/relay/clip.mp4',
+      sizeBytes: 2048,
+    })
   })
 })
 

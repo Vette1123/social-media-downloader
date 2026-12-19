@@ -532,6 +532,58 @@ function unescapeSlashes(html: string): string {
   return html.includes('\\/') ? html.replace(/\\\//g, '/') : html
 }
 
+const SRC_DOUBLE = /"src"\s*:\s*"([^"]+)"/
+const TOKEN_DOUBLE = /"k"\s*:\s*"([^"]+)"/
+const SRC_SINGLE = /'src'\s*:\s*'([^']+)'/
+const TOKEN_SINGLE = /'k'\s*:\s*'([^']+)'/
+
+/**
+ * Player configs that ship a signed source as `{ src, k }` and append the
+ * token as `?h=…` before playing. The bare `src` is advertised elsewhere on
+ * the page too and answers 403 without the token, so returning it produces a
+ * link that looks perfect and streams nothing.
+ *
+ * Kept separate from `inlineMediaUrls`: that scan only finds URLs and cannot
+ * pair a source with its token. Objects are bounded so the scan stays linear
+ * over the capped window. Only sources with a media extension qualify, so a
+ * JSON object that happens to carry `src` and `k` keys cannot become a video.
+ */
+function signedPlayerSources(html: string): string[] {
+  const bounded =
+    html.length > INLINE_SCAN_BYTES ? html.slice(0, INLINE_SCAN_BYTES) : html
+  if (!bounded.includes('"k"') && !bounded.includes("'k'")) return []
+  const scope = unescapeSlashes(bounded)
+  const out: string[] = []
+  const object = /\{[^{}]{1,600}\}/g
+  let match: RegExpExecArray | null
+  while ((match = object.exec(scope)) !== null) {
+    const body = match[0]
+    const src =
+      SRC_DOUBLE.exec(body)?.[1] ?? SRC_SINGLE.exec(body)?.[1]
+    if (!src || !looksLikeMedia(src)) continue
+    const token =
+      TOKEN_DOUBLE.exec(body)?.[1] ?? TOKEN_SINGLE.exec(body)?.[1]
+    if (!token) continue
+    const decodedSrc = decodeEntities(src)
+    const decodedToken = decodeEntities(token)
+    const separator = decodedSrc.includes('?') ? '&' : '?'
+    const signed = `${decodedSrc}${separator}h=${decodedToken}`
+    if (!out.includes(signed)) out.push(signed)
+    if (out.length >= 24) break
+  }
+  return out
+}
+
+/** The file identity of a URL, ignoring its signing query. */
+function urlPath(url: string): string {
+  try {
+    const parsed = new URL(url)
+    return `${parsed.origin}${parsed.pathname}`
+  } catch {
+    return ''
+  }
+}
+
 function inlineMediaUrls(html: string): string[] {
   const bounded =
     html.length > INLINE_SCAN_BYTES ? html.slice(0, INLINE_SCAN_BYTES) : html
@@ -641,6 +693,26 @@ export function extractMediaFromHtml(
       usable = wide
       scanned = full
     }
+  }
+
+  // Signed player sources can sit past the fast window while an unsigned
+  // contentUrl sits in the head, so the wide sweep never triggers. They are
+  // also the only version that streams: drop any unsigned duplicate of the same
+  // file and score the signed one above structured metadata but below a
+  // direct download link.
+  const signed = signedPlayerSources(full)
+    .map((url) => ({ url: absolutise(url, baseUrl), base: 36, trusted: true }))
+    .filter(isUsableMedia)
+  if (signed.length > 0) {
+    const signedPaths = new Set(signed.map((candidate) => urlPath(candidate.url)))
+    usable = [
+      ...usable.filter(
+        (candidate) =>
+          candidate.url.includes('?') ||
+          !signedPaths.has(urlPath(candidate.url)),
+      ),
+      ...signed,
+    ]
   }
 
   if (usable.length === 0) return null
