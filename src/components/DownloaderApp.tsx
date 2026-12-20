@@ -33,6 +33,7 @@ import {
   DownloadIcon,
   ExternalLinkIcon,
   FacebookIcon,
+  FilmIcon,
   getImagePlaceholderBase64,
   InstagramIcon,
   MusicIcon,
@@ -781,6 +782,16 @@ const ImageLightbox = dynamic(
   },
 )
 
+// Client-side video watermark removal carries mediabunny + the frame
+// inpaint engine, so it flies in only after someone opens it from a result.
+const WatermarkRemover = dynamic(
+  () => import('@/components/WatermarkRemover').then((m) => m.WatermarkRemover),
+  {
+    ssr: false,
+    loading: () => null,
+  },
+)
+
 // Supporters only, and the largest thing this file imports, so nobody else
 // downloads it. The tier check lives here rather than leaning on the panel's own
 // self-hiding, because that check only runs once the chunk has already arrived.
@@ -945,6 +956,7 @@ export function DownloaderApp() {
   const [state, dispatch] = useReducer(appReducer, initialState)
   const containerRef = useRef<HTMLDivElement>(null)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const [watermarkOpen, setWatermarkOpen] = useState(false)
   // The loaded result thumbnail's size, keyed by its src: the preview box is
   // drawn at this shape so it never resizes (lib/previewAspect).
   const [thumbSize, setThumbSize] = useState<{ src: string; w: number; h: number } | null>(null)
@@ -3881,6 +3893,24 @@ export function DownloaderApp() {
                 )
               })()}
 
+              {/* Overlay removal runs entirely in this browser tab: the bytes
+                  never leave the device, so it also works on the static
+                  Cloudflare deploy. Only offered for a direct video stream. */}
+              {!!state.downloadUrl && !state.videoMetadata?.isPhotoCarousel && (
+                <button
+                  type='button'
+                  data-watermark-open
+                  onClick={() => setWatermarkOpen(true)}
+                  disabled={isResolvingOrDownloading(state)}
+                  className='btn-ghost btn-press w-full rounded-xl px-4 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+                >
+                  <span className='relative inline-flex items-center gap-2'>
+                    <FilmIcon className='h-4 w-4 flex-shrink-0' />
+                    {d('Remove watermark')}
+                  </span>
+                </button>
+              )}
+
               {/* Both files, one tap. Only where there are genuinely two files
                   to get — a video AND a separate audio track — and only for
                   supporters, because what it removes is the second tap and the
@@ -4351,6 +4381,22 @@ export function DownloaderApp() {
             }
           />
         </div>
+      )}
+
+      {watermarkOpen && state.downloadUrl && (
+        <WatermarkRemover
+          loadBlob={async (signal) => {
+            try {
+              return await fetchFreshMediaBlob(state.downloadUrl as string, 'video', signal)
+            } finally {
+              // The save-progress readout belongs to the normal download flow;
+              // this fetch is only feeding the local editor.
+              dispatch({ type: 'SET_PROGRESS', payload: null })
+            }
+          }}
+          onSave={(blob) => deliver(blob, nameFile('mp4'))}
+          onClose={() => setWatermarkOpen(false)}
+        />
       )}
 
       {lightboxIndex !== null && state.videoMetadata?.images && (

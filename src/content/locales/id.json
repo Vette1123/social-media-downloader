@@ -528,7 +528,7 @@
       "faqs": [
         {
           "q": "Apakah video TikTok yang diunduh memiliki watermark?",
-          "a": "Aplikasi ini tidak menambahkan watermark atau logo apa pun. Ia menyimpan file yang disajikan TikTok untuk postingan publik tanpa encode ulang, dan tidak menjanjikan penghapusan apa pun yang digambar TikTok sendiri pada video."
+          "a": "Aplikasi ini tidak menambahkan watermark atau logo apa pun. Unduhan menyimpan file yang disajikan TikTok untuk postingan publik tanpa encode ulang. Jika klip memiliki overlay yang ingin dihapus, alat opsional di kartu hasil dapat membersihkannya di browser Anda."
         },
         {
           "q": "Apa kualitas video TikTok yang diunduh?",
@@ -933,7 +933,7 @@
         },
         {
           "q": "Apakah alat ini menghapus watermark Pinterest?",
-          "a": "Tidak ada yang perlu dihapus: alat ini menyimpan file yang disajikan Pinterest untuk pin itu dan tidak menambahkan watermark maupun logo."
+          "a": "Tidak saat mengunduh: alat ini menyimpan file yang disajikan Pinterest untuk pin itu dan tidak menambahkan watermark maupun logo. Alat opsional di kartu hasil dapat menghapus overlay dari video di browser Anda."
         },
         {
           "q": "Bisakah saya mengunduh satu papan penuh atau profil?",

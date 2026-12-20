@@ -528,7 +528,7 @@
       "faqs": [
         {
           "q": "¿El video de TikTok descargado lleva marca de agua?",
-          "a": "Esta app no añade ninguna marca de agua ni logotipo. Guarda el archivo que TikTok sirve para la publicación pública, sin recodificarlo, y no promete quitar lo que TikTok haya dibujado sobre el video."
+          "a": "Esta app no añade ninguna marca de agua ni logotipo. La descarga guarda el archivo que TikTok sirve para la publicación pública, sin recodificarlo. Si un clip tiene una superposición que quieres quitar, la herramienta opcional de la tarjeta de resultado puede limpiarla en tu navegador."
         },
         {
           "q": "¿Qué calidad tienen los videos de TikTok descargados?",
@@ -933,7 +933,7 @@
         },
         {
           "q": "¿Quita la marca de agua de Pinterest?",
-          "a": "No hay nada que quitar: la herramienta guarda el archivo que Pinterest sirve para el pin y no añade ninguna marca de agua ni logo."
+          "a": "No al descargar: la herramienta guarda el archivo que Pinterest sirve para el pin y no añade ninguna marca de agua ni logo. La herramienta opcional de la tarjeta de resultado puede quitar una superposición de un video en tu navegador."
         },
         {
           "q": "¿Puedo descargar un tablero completo o un perfil?",
