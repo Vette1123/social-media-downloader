@@ -651,6 +651,13 @@ export function landedFailure(
 }
 
 /**
+ * A page its site answers 410 for: taken down on purpose. Only a 410; a 403 or 404
+ * can be a wall against our address, so those still go to the relay.
+ */
+export const PAGE_GONE =
+  "The site removed this page (it answers 410 Gone), so there is no video left to download.";
+
+/**
  * A Spotlight link whose page Snapchat answers 404: the post was deleted.
  * Snapchat's own 404 page is a 240 KB shell with no media, so the generic scrape
  * ended it as a "may be private" guess (15 failures in 14 days).
@@ -2323,6 +2330,7 @@ export class Downloader {
     // that answer a Worker with 403/451 still serve their markup to the relay.
     if (!response.ok) {
       const recipe = await resolveByRule(url, fetchPageDirectThenRelay);
+      if (!recipe && response.status === 410) throw new EmptyPost(PAGE_GONE);
       const resolved = recipe
         ? { media: recipe, sizeBytes: recipe.sizeBytes }
         : await this.mediaFromRelay(url);
