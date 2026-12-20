@@ -122,6 +122,10 @@
       "allBenefits": "Ver las {count} funciones",
       "benefits": [
         {
+          "title": "Fuera marcas de agua",
+          "body": "Cada video guardado se revisa en tu navegador y se quita el logo de una esquina o el que salta de un lugar a otro. Los videos sin marca se guardan intactos."
+        },
+        {
           "title": "La cola por lotes",
           "body": "Pega hasta 20 enlaces y deja que se resuelvan uno tras otro: los videos se guardan solos a medida que terminan."
         },
@@ -152,10 +156,6 @@
         {
           "title": "MP3 con sus datos",
           "body": "El audio extraído llega etiquetado, con pista, artista, álbum y portada incluidos, para que tu biblioteca de música lo archive en lugar de mostrar un nombre de archivo."
-        },
-        {
-          "title": "Fuera marcas de agua",
-          "body": "Cada video guardado se revisa en tu navegador y se quita el logo de una esquina o el que salta de un lugar a otro. Los videos sin marca se guardan intactos."
         },
         {
           "title": "Ambos archivos, un toque",

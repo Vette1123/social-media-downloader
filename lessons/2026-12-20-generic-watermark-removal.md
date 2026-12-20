@@ -36,6 +36,14 @@ fixed mark about 8 s, jumping mark about 12 s. With removal off the same file ta
 - Audio was re-encoded, and dropped without a word when it could not be decoded. mediabunny's
   `Conversion` copies the packets and lists discarded tracks; a lost track is an error, and an error
   saves the original.
+- **Adding the perk in the middle of `PRO_BENEFITS` silently swapped one on the support panel**, which
+  picks four by position. A test now names the four titles.
+
+## Where it is offered
+
+Free users see "Remove watermarks from videos PRO" where supporters have the checkbox, and the card
+under a video result asks about the watermark (`data-pro-cta` `watermark_row` and
+`nudge_watermark-video`). It is the first perk on `/pro` and in the support panel.
 
 ## Limits
 
@@ -50,6 +58,7 @@ fixed mark about 8 s, jumping mark about 12 s. With removal off the same file ta
 - Check detection on real footage **without** a watermark first: the saved bytes must be identical.
 - Run `pnpm cf:build && pnpm watermark:flow` (also `--clean`, `--free`, `--off`,
   `--phone --lang ar`) after touching any of these files.
-- No "watermark remover" claims on landing or platform pages.
+- Offer it only as a supporter extra inside the tool. Keep it out of titles, meta text, JSON-LD and
+  share images: that wording is what the Creem review pointed at.
 - New sentences go through `d()` and all four deep locales in the same commit, with
   `pnpm i18n:lock`.

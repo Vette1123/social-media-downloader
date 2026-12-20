@@ -50,7 +50,7 @@ export const SUPPORT_PRICES = { monthly: 5, yearly: 50, lifetime: 99 } as const
  * "switches these four on", and it used to list all twelve under that sentence
  * (14 Nov), eight screens of bullets on a phone. The full list lives on /pro.
  */
-export const PANEL_BENEFIT_INDEXES = [0, 5, 6, 9] as const
+export const PANEL_BENEFIT_INDEXES = [0, 1, 7, 10] as const
 
 export function panelBenefits<T>(all: readonly T[]): T[] {
   return PANEL_BENEFIT_INDEXES.map((i) => all[i]).filter((b): b is T => b !== undefined)

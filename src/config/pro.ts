@@ -42,6 +42,10 @@ export interface ProBenefit {
  */
 export const PRO_BENEFITS: ProBenefit[] = [
   {
+    title: 'Watermarks come off',
+    body: 'A saved video is checked in your browser, and a logo in a corner or one that jumps around is removed. Videos without one are saved untouched.',
+  },
+  {
     title: 'The batch queue',
     body: 'Paste up to 20 links and let them resolve in turn — videos save themselves as each finishes.',
   },
@@ -85,10 +89,6 @@ export const PRO_BENEFITS: ProBenefit[] = [
     // is the only kind of line allowed on this list.
     title: 'MP3s that know what they are',
     body: 'Extracted audio arrives tagged — track, artist, album and cover art written in, so a music library files it instead of showing a filename.',
-  },
-  {
-    title: 'Watermarks come off',
-    body: 'A saved video is checked in your browser, and a logo in a corner or one that jumps around is removed. Videos without one are saved untouched.',
   },
   {
     title: 'Both files, one tap',

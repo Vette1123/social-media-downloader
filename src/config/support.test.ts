@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 
+import { PRO_BENEFITS } from './pro'
 import { panelBenefits, PRO_EMAIL, proMailto } from './support'
 
 // The old payment provider suspended the account on 2026-11-06. Every link to
@@ -52,6 +53,16 @@ describe('proMailto', () => {
 })
 
 describe('panelBenefits', () => {
+  // Positions, not titles: adding a perk in the middle once swapped one silently.
+  it('names the four perks it means to', () => {
+    expect(panelBenefits(PRO_BENEFITS).map((b) => b.title)).toEqual([
+      'Watermarks come off',
+      'The batch queue',
+      'Saves without asking',
+      'Watches your clipboard',
+    ])
+  })
+
   it('shows exactly the four the copy promises, in every locale', async () => {
     const { LOCALES } = await import('@/lib/i18n')
     const { contentFor } = await import('@/lib/localeContent')

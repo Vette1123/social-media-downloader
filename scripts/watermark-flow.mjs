@@ -232,10 +232,19 @@ try {
   await wait(500)
   await shot('1-result')
   const toggle = "document.querySelector('[data-watermark-toggle]')"
-  if (!FREE) await run(`${toggle}.scrollIntoView({ block: 'center' })`)
+  await run(`document.querySelector('[data-watermark-toggle], [data-pro-cta=watermark_row]')?.scrollIntoView({ block: 'center' })`)
   await wait(300)
   await shot('1-checkbox')
   check((await run(`!!${toggle}`)) === !FREE, `the checkbox is ${FREE ? 'hidden from free users' : 'shown to supporters'}`)
+  const offer = "document.querySelector('[data-pro-cta=watermark_row]')"
+  check((await run(`!!${offer}`)) === FREE, `the Pro row is ${FREE ? 'shown to free users' : 'hidden from supporters'}`)
+  if (FREE) {
+    const card = "document.querySelector('[data-pro-cta=nudge_watermark-video]')"
+    check(await run(`!!${card}`), 'the card under the result offers it')
+    await run(`${card}?.scrollIntoView({ block: 'center' })`)
+    await wait(600)
+    await shot('1-card')
+  }
   if (!FREE) check(await run(`${toggle}.checked`), 'it is ticked by default')
   if (OFF) await run(`${toggle}.click()`)
   const saved = "window.__blobs.filter((b) => b.type.startsWith('video/')).at(-1)"

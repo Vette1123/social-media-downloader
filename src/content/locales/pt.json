@@ -122,6 +122,10 @@
       "allBenefits": "Ver os {count} recursos",
       "benefits": [
         {
+          "title": "Sem marca d’água",
+          "body": "Cada vídeo salvo é verificado no seu navegador, e o logo de um canto ou que muda de lugar é removido. Vídeos sem marca são salvos intactos."
+        },
+        {
           "title": "A fila em lote",
           "body": "Cole até 20 links e deixe que sejam resolvidos em sequência — os vídeos são salvos sozinhos conforme cada um termina."
         },
@@ -152,10 +156,6 @@
         {
           "title": "MP3 que sabem o que são",
           "body": "O áudio extraído chega com tags — faixa, artista, álbum e capa gravados no arquivo, para sua biblioteca de música organizá-lo em vez de mostrar um nome de arquivo."
-        },
-        {
-          "title": "Sem marca d’água",
-          "body": "Cada vídeo salvo é verificado no seu navegador, e o logo de um canto ou que muda de lugar é removido. Vídeos sem marca são salvos intactos."
         },
         {
           "title": "Os dois arquivos, um toque",

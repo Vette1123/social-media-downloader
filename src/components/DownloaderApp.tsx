@@ -1147,6 +1147,7 @@ export function DownloaderApp() {
   // to keep the attached Pro ask rare (attachedNudgeDue), not as a second
   // counter for the same behaviour.
   const { today: resolvesToday } = useProSignals()
+  const to = useLocalePath()
   // The same choice as a tag, for the Intl formatters that do their own wording.
   const locale = useLocale()
   // Bumped when a per-platform quality override changes, so the hint under
@@ -2816,6 +2817,12 @@ export function DownloaderApp() {
     !state.videoMetadata?.isPhotoCarousel &&
     (state.videoMetadata?.images?.length ?? 0) === 0
 
+  /** Photos and audio-only posts have no watermark to take off. */
+  const offersWatermark =
+    !!state.downloadUrl &&
+    !state.videoMetadata?.isPhotoCarousel &&
+    (state.videoMetadata?.images?.length ?? 0) === 0
+
   /**
    * Save the video, then the MP3.
    *
@@ -3297,6 +3304,21 @@ export function DownloaderApp() {
           />
           {d('Remove watermarks from videos')}
         </label>
+      )}
+      {/* The same row for everyone else, where the checkbox would be. A link,
+          not a dead checkbox: it must never look like a switch that is stuck. */}
+      {tier !== 'pro' && format === 'video' && (
+        <Link
+          href={to('/pro')}
+          data-free-only
+          data-pro-cta='watermark_row'
+          className='mx-auto mt-2 flex min-h-9 w-fit items-center gap-2 text-xs text-white/65 underline-offset-4 transition-colors hover:text-white hover:underline'
+        >
+          {d('Remove watermarks from videos')}
+          <span className='btn-grad shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide'>
+            PRO
+          </span>
+        </Link>
       )}
 
       {/* Pro-only batch queue: a bar until opened; hidden for everyone else. */}
@@ -4397,12 +4419,14 @@ export function DownloaderApp() {
       {state.videoMetadata && !state.loading && attachedNudgeDue(resolvesToday) && (
         <div className='mt-4'>
           <ProNudge
-            id='post-download'
+            id={offersWatermark ? 'watermark-video' : 'post-download'}
             tone='attached'
             action={t('supportCta', { price: SUPPORT_PRICES.monthly })}
             lede={
               <>
-                {d('Saved you some time? This site is free to use and not free to run — supporters get links that save themselves as soon as they resolve, a clipboard that is watched while they work, the batch queue, downloads named the way they file things, priority on every link and no sponsor card.')}
+                {offersWatermark
+                  ? d('Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.')
+                  : d('Saved you some time? This site is free to use and not free to run — supporters get links that save themselves as soon as they resolve, a clipboard that is watched while they work, the batch queue, downloads named the way they file things, priority on every link and no sponsor card.')}
               </>
             }
           />

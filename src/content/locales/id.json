@@ -122,6 +122,10 @@
       "allBenefits": "Lihat semua {count} fitur",
       "benefits": [
         {
+          "title": "Watermark dihapus",
+          "body": "Setiap video yang disimpan diperiksa di browser Anda, dan logo di sudut atau yang berpindah-pindah dihapus. Video tanpa watermark disimpan apa adanya."
+        },
+        {
           "title": "Antrean batch",
           "body": "Tempel hingga 20 link dan biarkan diproses bergantian — video tersimpan sendiri begitu masing-masing selesai."
         },
@@ -152,10 +156,6 @@
         {
           "title": "MP3 yang tahu jati dirinya",
           "body": "Audio hasil ekstrak datang dengan tag — judul lagu, artis, album, dan sampul tertanam, sehingga perpustakaan musikmu menyusunnya, bukan menampilkan nama file."
-        },
-        {
-          "title": "Watermark dihapus",
-          "body": "Setiap video yang disimpan diperiksa di browser Anda, dan logo di sudut atau yang berpindah-pindah dihapus. Video tanpa watermark disimpan apa adanya."
         },
         {
           "title": "Dua file, satu ketukan",
