@@ -25,8 +25,10 @@ import {
   isDirectMediaType,
   isWalled,
   looksLikeBotWall,
+  isPassingStatus,
   OriginBlockedError,
   readCappedText,
+  SiteNotAnsweringError,
   type ScrapedMedia,
 } from "./pageScrape";
 import { linkShape } from "./analyticsPrivacy";
@@ -273,6 +275,37 @@ type StreamVerdict = "ok" | "unreachable" | "wrong-type";
 interface StreamProbe {
   verdict: StreamVerdict;
   sizeBytes?: number;
+  /** What the host answered; absent when the request itself failed. */
+  status?: number;
+}
+
+/** A file refused by a fault that passes, rather than gone or forbidden. */
+function isPassingProbe({ verdict, status }: StreamProbe): boolean {
+  return (
+    verdict === "unreachable" &&
+    (status === undefined || isPassingStatus(status))
+  );
+}
+
+/** How long a site gets before it is asked a second time. */
+const SECOND_ASK_MS = 700;
+/** A first answer slower than this already used the visitor's patience. */
+const SECOND_ASK_LIMIT_MS = 5_000;
+
+/**
+ * Ask again, once, when the first answer is a passing fault and came quickly.
+ */
+async function askTwice<T>(
+  ask: () => Promise<T>,
+  isPassing: (answer: T) => boolean,
+): Promise<T> {
+  const started = Date.now();
+  const first = await ask();
+  if (!isPassing(first) || Date.now() - started > SECOND_ASK_LIMIT_MS) {
+    return first;
+  }
+  await new Promise((resolve) => setTimeout(resolve, SECOND_ASK_MS));
+  return ask();
 }
 
 /**
@@ -2217,7 +2250,7 @@ export class Downloader {
     // the direct fetch did not. So the error is held rather than thrown, every
     // remaining method still runs, and it only surfaces if nothing resolves —
     // which keeps today's message exactly as it is wherever nothing new works.
-    let blocked: OriginBlockedError | null = null;
+    let blocked: OriginBlockedError | SiteNotAnsweringError | null = null;
 
     for (const method of methods) {
       try {
@@ -2235,7 +2268,10 @@ export class Downloader {
       } catch (e) {
         // The one failure worth surfacing verbatim: it is a definite answer
         // about a specific site, not another extractor declining to guess.
-        if (e instanceof OriginBlockedError) {
+        if (
+          e instanceof OriginBlockedError ||
+          e instanceof SiteNotAnsweringError
+        ) {
           blocked = e;
           continue;
         }
@@ -2300,11 +2336,26 @@ export class Downloader {
    */
   private async tryPageScrape(url: string): Promise<VideoData | null> {
     if (isSnapchatSnapShare(url)) throw new EmptyPost(SNAPCHAT_SNAP_SHARE);
-    const response = await fetchWithNodeFallback(url, {
-      headers: BROWSER_PAGE_HEADERS,
-      redirect: "follow",
-      signal: AbortSignal.timeout(10000),
-    });
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    const siteDown = (what: string, status?: number): SiteNotAnsweringError => {
+      console.warn(`page scrape: ${host} ${what} failed, status ${status ?? "none"}`);
+      return new SiteNotAnsweringError(host);
+    };
+    const response = await askTwice(
+      async () => {
+        const answer = await fetchWithNodeFallback(url, {
+          headers: BROWSER_PAGE_HEADERS,
+          redirect: "follow",
+          signal: AbortSignal.timeout(10000),
+        }).catch(() => null);
+        if (answer && isPassingStatus(answer.status)) {
+          await answer.body?.cancel().catch(() => {});
+        }
+        return answer;
+      },
+      (answer) => answer === null || isPassingStatus(answer.status),
+    );
+    if (!response) throw siteDown("page");
     const contentType = response.headers.get("content-type") ?? "";
     const directMedia = isDirectMediaType(contentType);
     const isHtml = contentType.includes("html");
@@ -2335,6 +2386,9 @@ export class Downloader {
         ? { media: recipe, sizeBytes: recipe.sizeBytes }
         : await this.mediaFromRelay(url);
       const media = resolved?.media;
+      if (!media && isPassingStatus(response.status)) {
+        throw siteDown("page", response.status);
+      }
       if (!media || media.isStream) return null;
       return {
         id: parseVideoId(url) || media.mediaUrl.slice(-32),
@@ -2379,14 +2433,23 @@ export class Downloader {
     // page. Verified here rather than trusted, so the fallbacks below get their
     // turn instead of the visitor getting a dead player.
     let probedBytes: number | undefined;
+    let failedProbe: StreamProbe | undefined;
     if (media && !media.isStream) {
-      const probe = await this.probeStream(media.mediaUrl, {
-        rejectHtml: true,
-        // Some CDNs gate by Referer; when the CDN host has no mapping,
-        // fall back to the page the URL came from.
-        pageReferer: finalUrl,
-      });
-      if (probe.verdict !== "ok") media = null;
+      const { mediaUrl } = media;
+      const probe = await askTwice(
+        () =>
+          this.probeStream(mediaUrl, {
+            rejectHtml: true,
+            // Some CDNs gate by Referer; when the CDN host has no mapping,
+            // fall back to the page the URL came from.
+            pageReferer: finalUrl,
+          }),
+        isPassingProbe,
+      );
+      if (probe.verdict !== "ok") {
+        media = null;
+        failedProbe = probe;
+      }
       else probedBytes = probe.sizeBytes;
     }
 
@@ -2426,6 +2489,10 @@ export class Downloader {
         throw new OriginBlockedError(
           new URL(url).hostname.replace(/^www\./, ""),
         );
+      }
+      if (!media && failedProbe) {
+        const down = siteDown("video file", failedProbe.status);
+        if (isPassingProbe(failedProbe)) throw down;
       }
     }
 
@@ -3859,7 +3926,7 @@ export class Downloader {
       // An explicit Content-Length: 0 is the empty-tunnel signature — reject early.
       if (!statusOk || response.headers.get("content-length") === "0") {
         await response.body?.cancel();
-        return { verdict: "unreachable" };
+        return { verdict: "unreachable", status: response.status };
       }
       if (
         (opts?.rejectHtml && isPage) ||
@@ -3870,7 +3937,9 @@ export class Downloader {
         return { verdict: "wrong-type" };
       }
       const sizeBytes = totalStreamBytes(response);
-      if (!response.body) return { verdict: "unreachable" };
+      if (!response.body) {
+        return { verdict: "unreachable", status: response.status };
+      }
 
       // Reachable on the first non-empty chunk; unreachable if the body ends
       // empty, errors, or stalls. One chunk is enough — the rest of the file is
@@ -3881,7 +3950,7 @@ export class Downloader {
       try {
         const { value, done } = await reader.read();
         if (done || (value?.byteLength ?? 0) === 0) {
-          return { verdict: "unreachable" };
+          return { verdict: "unreachable", status: response.status };
         }
         if (opts?.expect === "video" && looksLikeImageBytes(value)) {
           return { verdict: "wrong-type" };

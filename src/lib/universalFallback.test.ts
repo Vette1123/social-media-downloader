@@ -86,7 +86,7 @@ afterEach(() => {
 describe('discarded generic responses', () => {
   it.each([
     [404, 'text/html'],
-    [503, 'video/mp4'],
+    [403, 'video/mp4'],
     [200, 'application/json'],
   ])('cancels an unused %s %s body', async (status, contentType) => {
     const cancel = vi.fn()
@@ -132,7 +132,7 @@ describe('discarded generic responses', () => {
 
     await expect(
       priv(new Downloader()).tryPageScrape('https://site.example/watch/1'),
-    ).resolves.toBeNull()
+    ).rejects.toThrow('site.example is temporarily unavailable')
   })
 })
 

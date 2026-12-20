@@ -320,6 +320,25 @@ export class OriginBlockedError extends Error {
   }
 }
 
+/**
+ * Thrown when a site that names its video refused or dropped our requests twice.
+ * It is news about this minute, not about the site, so the visitor is told to
+ * try again instead of reading that the site is unsupported.
+ */
+export class SiteNotAnsweringError extends Error {
+  constructor(hostname: string) {
+    super(
+      `${hostname} is temporarily unavailable: its server did not answer when we asked for this video. Try the link again in a few minutes.`,
+    )
+    this.name = 'SiteNotAnsweringError'
+  }
+}
+
+/** A refusal that passes on its own: rate limiting or a server fault. */
+export function isPassingStatus(status: number): boolean {
+  return status === 429 || status >= 500
+}
+
 export interface ScrapedMedia {
   mediaUrl: string
   /** m3u8/mpd need a player, not a download — the caller must not offer "save". */
