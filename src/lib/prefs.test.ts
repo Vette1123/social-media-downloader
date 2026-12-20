@@ -49,3 +49,12 @@ describe('mergePrefs', () => {
     expect(mergePrefs(local, server)).toEqual(server)
   })
 })
+
+describe('keepWatermarks', () => {
+  it('stores only a real opt-out, so anything else leaves removal on', () => {
+    expect(normalisePrefs({ keepWatermarks: true })?.keepWatermarks).toBe(true)
+    expect(normalisePrefs({ keepWatermarks: false })).not.toHaveProperty('keepWatermarks')
+    expect(normalisePrefs({ keepWatermarks: 'yes' })).not.toHaveProperty('keepWatermarks')
+    expect(normalisePrefs({})).not.toHaveProperty('keepWatermarks')
+  })
+})

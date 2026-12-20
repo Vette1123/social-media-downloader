@@ -49,6 +49,11 @@ export interface Prefs {
    * that makes the page read something it was not handed.
    */
   clipboardWatch?: boolean
+  /**
+   * Whether a supporter switched off automatic watermark removal. Stored as
+   * the opt-out, so absent means on. Free visitors always get the file as is.
+   */
+  keepWatermarks?: boolean
 }
 
 /**
@@ -98,6 +103,7 @@ export function normalisePrefs(value: unknown): Prefs | null {
     filenameTemplate,
     autoSave,
     clipboardWatch,
+    keepWatermarks,
   } = candidate as {
     quality?: unknown
     format?: unknown
@@ -105,6 +111,7 @@ export function normalisePrefs(value: unknown): Prefs | null {
     filenameTemplate?: unknown
     autoSave?: unknown
     clipboardWatch?: unknown
+    keepWatermarks?: unknown
   }
   if (quality !== undefined && !isQuality(quality)) return null
   if (format !== undefined && !isFormat(format)) return null
@@ -127,6 +134,7 @@ export function normalisePrefs(value: unknown): Prefs | null {
   // stored object the shape it has always been for everyone who has not.
   if (autoSave === true) prefs.autoSave = true
   if (clipboardWatch === true) prefs.clipboardWatch = true
+  if (keepWatermarks === true) prefs.keepWatermarks = true
   return prefs
 }
 

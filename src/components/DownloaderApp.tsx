@@ -33,7 +33,6 @@ import {
   DownloadIcon,
   ExternalLinkIcon,
   FacebookIcon,
-  FilmIcon,
   getImagePlaceholderBase64,
   InstagramIcon,
   MusicIcon,
@@ -59,7 +58,7 @@ import {
   useHydrated,
   useIsIOSLike,
 } from '@/lib/clientEnv'
-import { setFormat, setQuality, usePrefs } from '@/lib/prefs'
+import { persistPrefs, setFormat, setKeepWatermarks, setQuality, usePrefs } from '@/lib/prefs'
 import { PASTE_INPUT_ID } from '@/lib/featureCard'
 import { createFailureStreak } from '@/lib/failureStreak'
 import {
@@ -135,6 +134,7 @@ import {
   useAudioTags,
   useAutoSave,
   useClipboardWatch,
+  useWatermarkRemoval,
   useFilenameTemplate,
   useProToken,
   useSaveBoth,
@@ -645,6 +645,9 @@ function embedCaption(hasVideo: boolean, hasAudio: boolean): string {
 // manager, which streams to disk; an outright failure should be retried through
 // the proxy, which can still show a progress bar. Giving up costs only the bytes
 // read so far — these URLs can all be opened again.
+/** Loaded on the first download only: it carries a video muxer. */
+const loadVideoCleaner = () => import('@/lib/watermarkVideo')
+
 type DirectDownloadOutcome = 'saved' | 'too-big' | 'failed'
 
 async function downloadDirectWithProgress(
@@ -776,16 +779,6 @@ function PlatformTile({ platform }: { platform?: HistoryEntry['platform'] }) {
 // the layout stable while the chunk streams in.
 const ImageLightbox = dynamic(
   () => import('@/components/ImageLightbox').then((m) => m.ImageLightbox),
-  {
-    ssr: false,
-    loading: () => null,
-  },
-)
-
-// Client-side video watermark removal carries mediabunny + the frame
-// inpaint engine, so it flies in only after someone opens it from a result.
-const WatermarkRemover = dynamic(
-  () => import('@/components/WatermarkRemover').then((m) => m.WatermarkRemover),
   {
     ssr: false,
     loading: () => null,
@@ -956,7 +949,7 @@ export function DownloaderApp() {
   const [state, dispatch] = useReducer(appReducer, initialState)
   const containerRef = useRef<HTMLDivElement>(null)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  const [watermarkOpen, setWatermarkOpen] = useState(false)
+  const [cleaning, setCleaning] = useState(false)
   // The loaded result thumbnail's size, keyed by its src: the preview box is
   // drawn at this shape so it never resizes (lib/previewAspect).
   const [thumbSize, setThumbSize] = useState<{ src: string; w: number; h: number } | null>(null)
@@ -1059,7 +1052,8 @@ export function DownloaderApp() {
   const [showAllHistory, setShowAllHistory] = useState(false)
   // Sticky across visits, so they live in an external store that reads
   // localStorage on the first client render — see lib/prefs.
-  const { quality, format } = usePrefs()
+  const prefs = usePrefs()
+  const { quality, format } = prefs
   // Batch progress while resolving a pasted list of links; null when idle.
   const [batch, setBatch] = useState<{
     done: number
@@ -1139,7 +1133,9 @@ export function DownloaderApp() {
   // A supporter's saved-filename shape, or undefined for the built-in one.
   const filenameTemplate = useFilenameTemplate()
   // Whether a resolved link starts saving without a second tap.
+  const tier = useTier()
   const autoSave = useAutoSave()
+  const removeWatermarks = useWatermarkRemoval()
   // Whether the card offers the video and the MP3 in one tap.
   const saveBothAllowed = useSaveBoth()
   // Whether a saved MP3 carries its title, artist and cover art.
@@ -1173,6 +1169,10 @@ export function DownloaderApp() {
 
   const changeQuality = setQuality
   const changeFormat = setFormat
+  const toggleWatermarks = (on: boolean) => {
+    setKeepWatermarks(!on)
+    void persistPrefs({ ...prefs, keepWatermarks: !on || undefined })
+  }
 
   /**
    * The name every file saved from this card gets.
@@ -2012,6 +2012,34 @@ export function DownloaderApp() {
   }
 
   /**
+   * Deliver a video, without its watermark for supporters who left that on. A
+   * video without one, or one this browser cannot process, is saved as the
+   * original bytes.
+   */
+  const deliverVideo = async (blob: Blob, filename: string, signal: AbortSignal) => {
+    if (!removeWatermarks) {
+      await deliver(blob, filename)
+      return
+    }
+    const onProgress = (fraction: number) => {
+      setCleaning(true)
+      dispatch({ type: 'SET_PROGRESS', payload: Math.round(fraction * 100) })
+    }
+    let cleaned: Blob | null = null
+    try {
+      const { canCleanVideos, cleanVideo } = await loadVideoCleaner()
+      if (canCleanVideos()) cleaned = await cleanVideo(blob, onProgress, signal)
+    } catch (error) {
+      if (isAbortError(error)) throw error
+      console.error('Watermark removal failed, saving the original:', error)
+    } finally {
+      setCleaning(false)
+    }
+    if (cleaned) trackFeatureUsed('watermark_removed', { action: 'auto' })
+    await deliver(cleaned ?? blob, filename)
+  }
+
+  /**
    * Cover art for an MP3's tags, re-encoded from the card's own thumbnail.
    *
    * Same canvas path the Recent list uses, at a size a music player will
@@ -2179,6 +2207,8 @@ export function DownloaderApp() {
       canHandOff && handoffUrl(source, nameFile('mp4')) !== null,
     ).signal
     const transfer = beginDownload('video', content())
+    // Fetched beside the video, so it is ready when the bytes are.
+    if (removeWatermarks) void loadVideoCleaner().catch(() => {})
     const backgrounded = () =>
       handedOff(handoffUrl(source, nameFile('mp4')), transfer, 'SET_DOWNLOADING')
     let delivery = 'direct'
@@ -2190,7 +2220,7 @@ export function DownloaderApp() {
       let savedBytes: number | undefined
       const deliverSized = (blob: Blob, name: string) => {
         savedBytes = blob.size
-        return deliver(blob, name)
+        return deliverVideo(blob, name, signal)
       }
       // The instance resolves server-side before the first byte, so nothing
       // moves for a moment after the click. Hold the button in a spinning
@@ -2250,7 +2280,7 @@ export function DownloaderApp() {
 
     try {
       const blob = await fetchFreshMediaBlob(source.proxied, 'video', signal)
-      await deliver(blob, nameFile('mp4'))
+      await deliverVideo(blob, nameFile('mp4'), signal)
       transfer.completed({ size_bytes: blob.size, delivery: 'proxy' })
 
       dispatch({
@@ -3256,6 +3286,19 @@ export function DownloaderApp() {
         )}
       </div>
 
+      {tier === 'pro' && format === 'video' && (
+        <label className='mx-auto mt-2 flex min-h-9 w-fit cursor-pointer items-center gap-2 text-xs text-white/65 transition-colors hover:text-white'>
+          <input
+            type='checkbox'
+            data-watermark-toggle
+            checked={removeWatermarks}
+            onChange={(event) => toggleWatermarks(event.target.checked)}
+            className='h-4 w-4 shrink-0 accent-cyan-400'
+          />
+          {d('Remove watermarks from videos')}
+        </label>
+      )}
+
       {/* Pro-only batch queue: a bar until opened; hidden for everyone else. */}
       <ProBatchPanel />
 
@@ -3846,11 +3889,11 @@ export function DownloaderApp() {
                         waitingLabel={
                           isRendering ? t('renderingBtn') : t('downloadingBtn')
                         }
-                        progressLabel={(pct) =>
-                          isRendering
-                            ? `${t('renderingBtn')} ${pct}%`
-                            : t('progressLine', { pct })
-                        }
+                        progressLabel={(pct) => {
+                          if (isRendering) return `${t('renderingBtn')} ${pct}%`
+                          if (cleaning) return `${d('Removing watermark…')} ${pct}%`
+                          return t('progressLine', { pct })
+                        }}
                         disabled={state.downloadingImages}
                         className='btn-grad btn-press group py-3 px-4 disabled:opacity-50 disabled:cursor-not-allowed font-semibold rounded-xl flex items-center justify-center text-sm md:text-base gap-2'
                       >
@@ -3893,24 +3936,6 @@ export function DownloaderApp() {
                 )
               })()}
 
-              {/* Overlay removal runs entirely in this browser tab: the bytes
-                  never leave the device, so it also works on the static
-                  Cloudflare deploy. Only offered for a direct video stream. */}
-              {!!state.downloadUrl && !state.videoMetadata?.isPhotoCarousel && (
-                <button
-                  type='button'
-                  data-watermark-open
-                  onClick={() => setWatermarkOpen(true)}
-                  disabled={isResolvingOrDownloading(state)}
-                  className='btn-ghost btn-press w-full rounded-xl px-4 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
-                >
-                  <span className='relative inline-flex items-center gap-2'>
-                    <FilmIcon className='h-4 w-4 flex-shrink-0' />
-                    {d('Remove watermark')}
-                  </span>
-                </button>
-              )}
-
               {/* Both files, one tap. Only where there are genuinely two files
                   to get — a video AND a separate audio track — and only for
                   supporters, because what it removes is the second tap and the
@@ -3938,9 +3963,10 @@ export function DownloaderApp() {
                     state.downloadingImages
                   }
                   pct={state.progress}
+                  work={cleaning ? d('Removing watermark…') : undefined}
                   onCancel={cancelTransfer}
                   onBackground={
-                    canBackground ? () => moveToBackground('button') : undefined
+                    canBackground && !cleaning ? () => moveToBackground('button') : undefined
                   }
                   note={
                     state.message
@@ -4383,21 +4409,6 @@ export function DownloaderApp() {
         </div>
       )}
 
-      {watermarkOpen && state.downloadUrl && (
-        <WatermarkRemover
-          loadBlob={async (signal) => {
-            try {
-              return await fetchFreshMediaBlob(state.downloadUrl as string, 'video', signal)
-            } finally {
-              // The save-progress readout belongs to the normal download flow;
-              // this fetch is only feeding the local editor.
-              dispatch({ type: 'SET_PROGRESS', payload: null })
-            }
-          }}
-          onSave={(blob) => deliver(blob, nameFile('mp4'))}
-          onClose={() => setWatermarkOpen(false)}
-        />
-      )}
 
       {lightboxIndex !== null && state.videoMetadata?.images && (
         <ImageLightbox

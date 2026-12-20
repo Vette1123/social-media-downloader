@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   analyzeOverlaySamples,
-  applyFramePlan,
   createMarkTracker,
   detectCandidateBoxes,
-  dilateMask,
+  holeAt,
   inpaintMask,
   lumaOf,
-  scaleStaticMask,
+  isCornerMark,
+  planPatches,
+  type Hole,
   type SampledFrame,
 } from './watermarkEngine'
 
@@ -140,10 +141,34 @@ function meanAbsError(
   return sum / n
 }
 
-function diffCount(a: Uint8ClampedArray, b: Uint8ClampedArray): number {
-  let n = 0
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++
-  return n
+/** Repair holes the way the encoder does: crop, inpaint, put back. */
+function repair(rgba: Uint8ClampedArray, holes: Hole[]): Uint8Array {
+  const changed = new Uint8Array(W * H)
+  for (const { area, mask } of planPatches(holes, W, H)) {
+    const crop = new Uint8ClampedArray(area.w * area.h * 4)
+    for (let y = 0; y < area.h; y++) {
+      const from = ((area.y + y) * W + area.x) * 4
+      crop.set(rgba.subarray(from, from + area.w * 4), y * area.w * 4)
+    }
+    inpaintMask(crop, area.w, area.h, mask)
+    for (let y = 0; y < area.h; y++) {
+      rgba.set(crop.subarray(y * area.w * 4, (y + 1) * area.w * 4), ((area.y + y) * W + area.x) * 4)
+      for (let x = 0; x < area.w; x++) changed[(area.y + y) * W + area.x + x] = mask[y * area.w + x]
+    }
+  }
+  return changed
+}
+
+/** Read areas of a frame the way the canvas does. */
+function reader(rgba: Uint8ClampedArray) {
+  return ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) => {
+    const out = new Uint8ClampedArray(w * h * 4)
+    for (let row = 0; row < h; row++) {
+      const from = ((y + row) * W + x) * 4
+      out.set(rgba.subarray(from, from + w * 4), row * w * 4)
+    }
+    return out
+  }
 }
 
 const SPOTS = [
@@ -165,7 +190,6 @@ describe('analyzeOverlaySamples', () => {
     const analysis = analyzeOverlaySamples(frames)
     expect(analysis.pinned).toEqual([])
     expect(analysis.moving).toEqual([])
-    expect(analysis.staticMask.includes(1)).toBe(false)
   })
 
   it('finds nothing in a still picture, where a mark looks like the scene', () => {
@@ -182,14 +206,25 @@ describe('analyzeOverlaySamples', () => {
     expect(analysis.moving).toEqual([])
   })
 
-  it('finds a half-transparent pinned logo and covers all of it', () => {
-    const { pinned, staticMask } = analyzeOverlaySamples(sampleScenes(paintFaintLogo))
+  it('finds a half-transparent pinned logo and keeps the picture between its letters', () => {
+    const { pinned } = analyzeOverlaySamples(sampleScenes(paintFaintLogo))
     expect(pinned).toHaveLength(1)
-    for (let y = 140; y < 160; y++) {
-      for (let x = 200; x < 260; x++) expect(staticMask[y * W + x]).toBe(1)
+    const frame = makeScene(40)
+    const clean = new Uint8ClampedArray(frame)
+    paintFaintLogo(frame)
+    const marked = new Uint8ClampedArray(frame)
+    const changed = repair(frame, [holeAt(pinned[0].box, pinned[0].shape, W, H)])
+    for (let g = 0; g < 5; g++) {
+      for (let y = 140; y < 160; y++) {
+        for (let x = 200 + g * 14; x < 204 + g * 14; x++) expect(changed[y * W + x]).toBe(1)
+      }
     }
-    const covered = staticMask.reduce((sum, v) => sum + v, 0)
-    expect(covered).toBeLessThan(80 * 36)
+    // Letters plus a soft edge; the padded box is 66 x 26.
+    expect(changed.reduce((sum, v) => sum + v, 0)).toBeLessThan(66 * 26 * 0.8)
+    const logo = { x: 200, y: 140, w: 60, h: 20 }
+    expect(meanAbsError(frame, clean, W, logo)).toBeLessThan(
+      meanAbsError(marked, clean, W, logo) / 2,
+    )
   })
 
   it('finds a mark that jumps between places and says where it was', () => {
@@ -200,6 +235,22 @@ describe('analyzeOverlaySamples', () => {
       expect(Math.abs((spot?.x ?? -99) - x)).toBeLessThanOrEqual(8)
       expect(Math.abs((spot?.y ?? -99) - y)).toBeLessThanOrEqual(8)
     })
+  })
+
+  // A bar's edge stays put beside a moving picture, exactly like a logo does. A
+  // mark jumping across it made the bar look alive: a real clip was altered.
+  it('does not take the edge of black bars for a mark', () => {
+    const frames = sampleScenes((rgba, i) => {
+      for (let y = 0; y < H; y++) {
+        rgba.fill(0, y * W * 4, (y * W + 40) * 4)
+        rgba.fill(0, (y * W + W - 40) * 4, (y + 1) * W * 4)
+        // Brighter than the bar at every sample, so the edge never flips.
+        const lit = y >= 20 && y < 36
+        rgba.fill(lit ? 60 + ((i * 37) % 120) : i % 3, (y * W + 40) * 4, (y * W + 52) * 4)
+      }
+      if (i % 3 === 0) paintOutlinedLine(rgba, W, 10, 24, 5)
+    })
+    expect(analyzeOverlaySamples(frames).pinned).toEqual([])
   })
 
   it('does not guess from fewer than three samples', () => {
@@ -214,55 +265,73 @@ describe('createMarkTracker', () => {
   it('follows the mark to a place no sample showed', () => {
     const rgba = makeBackground()
     paintOutlinedLine(rgba, W, 100, 70, 5)
-    const [box] = createMarkTracker(moving, W, H)(rgba)
-    expect(box.x * W).toBeLessThanOrEqual(100)
-    expect((box.x + box.w) * W).toBeGreaterThanOrEqual(166)
-    applyFramePlan(rgba, W, H, { boxes: [box] })
+    const [hole] = createMarkTracker(moving, W, H)(reader(rgba))
+    expect(hole.box.x * W).toBeLessThanOrEqual(100)
+    expect((hole.box.x + hole.box.w) * W).toBeGreaterThanOrEqual(166)
+    repair(rgba, [hole])
     expect(meanAbsError(rgba, makeBackground(), W, { x: 100, y: 70, w: 66, h: 16 })).toBeLessThan(6)
   })
 
+  it('reads only a small area while the mark stays, and finds it again after a jump', () => {
+    const track = createMarkTracker(moving, W, H)
+    const areas: number[] = []
+    const step = (x: number, y: number) => {
+      const rgba = makeBackground()
+      paintOutlinedLine(rgba, W, x, y, 5)
+      areas.length = 0
+      const [hole] = track((area) => {
+        areas.push(area.w * area.h)
+        return reader(rgba)(area)
+      })
+      expect(Math.abs((hole.box.x + hole.box.w / 2) * W - (x + 33))).toBeLessThan(5)
+      return Math.max(...areas)
+    }
+    step(30, 126)
+    // A full read of every frame made a jumping mark three times slower to remove.
+    expect(step(30, 126)).toBeLessThan((W * H) / 10)
+    expect(step(180, 20)).toBe(W * H)
+    expect(step(180, 20)).toBeLessThan((W * H) / 10)
+  })
+
   it('returns nothing on a frame without the mark', () => {
-    expect(createMarkTracker(moving, W, H)(makeScene(99))).toEqual([])
+    expect(createMarkTracker(moving, W, H)(reader(makeScene(99)))).toEqual([])
   })
 })
 
-describe('applyFramePlan', () => {
-  it('changes nothing when there is nothing to remove', () => {
-    const rgba = makeScene(3)
-    const before = new Uint8ClampedArray(rgba)
-    expect(applyFramePlan(rgba, W, H, {})).toBe(0)
-    expect(diffCount(rgba, before)).toBe(0)
+describe('planPatches', () => {
+  const at = (x: number, y: number) => ({ box: { x: x / W, y: y / H, w: 20 / W, h: 10 / H } })
+
+  it('plans nothing when there is nothing to remove', () => {
+    expect(planPatches([], W, H)).toEqual([])
   })
 
-  it('rejects a mask made for another frame size', () => {
-    expect(() => applyFramePlan(makeScene(3), W, H, { staticMask: new Uint8Array(4) })).toThrow()
+  it('reads back only a small crop around each mark and merges overlapping ones', () => {
+    const apart = planPatches([at(10, 10), at(250, 150)], W, H)
+    expect(apart).toHaveLength(2)
+    for (const { area } of apart) expect(area.w * area.h).toBeLessThan(40 * 30)
+    expect(planPatches([at(10, 10), at(34, 10)], W, H)).toHaveLength(1)
   })
 
-  it('always clears user boxes even over a low-contrast mark', () => {
-    const rgba = makeBackground()
-    const clean = makeBackground()
-    const block = { x: 190, y: 110, w: 48, h: 30 }
-    for (let y = block.y; y < block.y + block.h; y++) {
-      for (let x = block.x; x < block.x + block.w; x++) {
-        const o = (y * W + x) * 4
-        rgba[o] = rgba[o] * 0.72 + 190 * 0.28
-        rgba[o + 1] = rgba[o + 1] * 0.72 + 190 * 0.28
-        rgba[o + 2] = rgba[o + 2] * 0.72 + 190 * 0.28
-      }
-    }
-    const before = new Uint8ClampedArray(rgba)
-    const norm = {
-      x: block.x / W,
-      y: block.y / H,
-      w: block.w / W,
-      h: block.h / H,
-    }
-    const removed = applyFramePlan(rgba, W, H, { boxes: [norm] })
-    expect(removed).toBeGreaterThan(1000)
-    expect(meanAbsError(rgba, clean, W, block)).toBeLessThan(10)
-    // Outside the padded box nothing changed.
-    expect(rgba[(10 * W + 10) * 4]).toBe(before[(10 * W + 10) * 4])
-    expect(rgba[(60 * W + 60) * 4]).toBe(before[(60 * W + 60) * 4])
+  it('keeps clean pixels around a mark that touches the frame edge', () => {
+    const [{ area, mask }] = planPatches([at(0, 0)], W, H)
+    expect(area).toMatchObject({ x: 0, y: 0 })
+    expect(mask.includes(0)).toBe(true)
+  })
+})
+
+describe('isCornerMark', () => {
+  it('measures from the picture, not from the black bars beside it', () => {
+    const logo = { x: 719, y: 479, w: 68, h: 27 }
+    expect(isCornerMark(logo, { x: 120, y: 0, w: 720, h: 540 })).toBe(true)
+    expect(isCornerMark(logo, { x: 0, y: 0, w: 960, h: 540 })).toBe(false)
+  })
+
+  it('takes a corner logo but leaves captions and centred titles alone', () => {
+    expect(isCornerMark({ x: 400, y: 900, w: 120, h: 30 }, { x: 0, y: 0, w: 540, h: 960 })).toBe(true)
+    // The browser test's logo, 13% in from the side.
+    expect(isCornerMark({ x: 440, y: 300, w: 116, h: 28 }, { x: 0, y: 0, w: 640, h: 360 })).toBe(true)
+    expect(isCornerMark({ x: 60, y: 700, w: 420, h: 40 }, { x: 0, y: 0, w: 540, h: 960 })).toBe(false)
+    expect(isCornerMark({ x: 200, y: 450, w: 120, h: 40 }, { x: 0, y: 0, w: 540, h: 960 })).toBe(false)
   })
 })
 
@@ -336,44 +405,5 @@ describe('inpaintMask', () => {
     const mask = new Uint8Array(8 * 8).fill(1)
     expect(inpaintMask(rgba, 8, 8, mask)).toBe(0)
     expect(rgba[0]).toBe(120)
-  })
-})
-
-describe('scaleStaticMask', () => {
-  it('maps an analysis mask to a larger frame and pads it by one pixel', () => {
-    const small = new Uint8Array(4 * 2)
-    small[1] = 1
-    const scaled = scaleStaticMask(small, 4, 2, 8, 4)
-    let hits = 0
-    for (let y = 0; y < 4; y++) {
-      for (let x = 0; x < 8; x++) {
-        if (x >= 1 && x <= 4 && y <= 2) {
-          expect(scaled[y * 8 + x]).toBe(1)
-          hits++
-        } else {
-          expect(scaled[y * 8 + x]).toBe(0)
-        }
-      }
-    }
-    expect(hits).toBe(12)
-  })
-
-  it('returns an independent copy for identical dimensions', () => {
-    const mask = new Uint8Array([0, 1, 0, 0])
-    const copy = scaleStaticMask(mask, 2, 2, 2, 2)
-    expect(Array.from(copy)).toEqual([0, 1, 0, 0])
-    copy[0] = 1
-    expect(mask[0]).toBe(0)
-  })
-})
-
-describe('dilateMask', () => {
-  it('grows a pixel into a square of the requested radius', () => {
-    const mask = new Uint8Array(11 * 11)
-    mask[5 * 11 + 5] = 1
-    const one = dilateMask(mask, 11, 11, 1)
-    expect(one.reduce((s, v) => s + v, 0)).toBe(9)
-    const two = dilateMask(mask, 11, 11, 2)
-    expect(two.reduce((s, v) => s + v, 0)).toBe(25)
   })
 })

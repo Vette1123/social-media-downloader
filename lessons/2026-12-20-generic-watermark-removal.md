@@ -1,54 +1,55 @@
-# Generic watermark and overlay removal in the browser
+# Watermark removal on download, in the browser
 
 ## What
 
-The result card has a "Remove watermark" button. A lazy-loaded editor samples 16 frames, shows the
-marks it found, lets the user drag boxes (with a slider to find the frame that shows the mark) and
-re-encodes the repaired video in the tab with `mediabunny` + WebCodecs. The math is in
-`src/lib/watermarkEngine.ts` (pure, Vitest), the wiring in `src/lib/watermarkVideo.ts`, and
-`pnpm watermark:flow` drives the built page in real Chrome.
+Pressing Download on a video cleans it for supporters, on by default, with a checkbox under the
+quality options. Free users get the original file and never load the cleaner. A video without a
+mark is saved as its original bytes. The math is in `src/lib/watermarkEngine.ts` (pure, Vitest),
+the wiring in `src/lib/watermarkVideo.ts`, the hook-up in `deliverVideo` (`DownloaderApp.tsx`),
+and `pnpm watermark:flow` drives the built page in real Chrome.
+
+Measured on 60 s of 1080p25 (26 MB) on this PC with the GPU on, whole download: no mark 4.4 s,
+fixed mark about 8 s, jumping mark about 12 s. With removal off the same file takes 0.8 s.
 
 ## Mistakes
 
+- **The first version was an editor behind a second button.** The owner wanted the download itself
+  to be clean. Ask what the press of the main button should give before building a dialog.
 - **The first detector removed anything with contrast in a single frame, and every test passed.**
-  The tests used smooth gradients. On real clips it smeared window tracery, shelves and a
-  character's shoulder, up to 9% of a frame in videos with no watermark, and erased real text from
-  a screen recording. One frame cannot tell a mark from the scene; repetition over a changing
-  scene can.
+  The tests used smooth gradients. On real clips it smeared shelves and shoulders in videos with no
+  watermark. One frame cannot tell a mark from the scene; repetition over a changing scene can.
 - A mean-gradient test alone still found 9 to 32 false marks per clean clip. Counting the samples
-  that agree on the edge direction removed them. Letters over a same-coloured shirt vanish for a
-  while, so a loose share outlines the mark and a strict core confirms it. Measured strict part:
-  real marks 0.12 to 1.00, chance edges 0.00 to 0.07.
-- Audio was decoded and re-encoded, and dropped without a word when it could not be decoded.
-  mediabunny's `Conversion` copies the packets and lists discarded tracks; a lost track is now an
-  error.
-- Start was enabled with nothing to remove, which re-encoded the video for no reason.
-- A portrait preview filled the dialog with a `touch-none` canvas, which blocks scrolling on a
-  phone. It is capped at half the viewport height.
-- Sampling fewer patch rows to speed up analysis cost accuracy (14 to 11 of 16 frames) and saved
-  little. The slow part was text that never moves on still screens; skipping it took 6 s to 2.5 s.
-- The bundled 2018 ffmpeg ignores colour tags, so decoded output looked 4/255 off. Naming BT.709 on
-  both sides showed 1.3. Check the measuring tool before the code.
-
-## What worked
-
-- Running the engine over real downloads with a mark drawn on them, counting cleaned frames and
-  repainted pixels outside the mark. Pinned half-transparent marks: every frame cleaned on the
-  changing clips. Jumping marks: 14 to 16 of 16.
+  that agree on the edge direction removed them.
+- **The edge of a black bar passes as a logo**: it stays put beside a moving picture. A jumping mark
+  crossing the bar made the bar look alive too, and a real clip was altered. The first two tests for
+  this passed without the fix; only a scene search found one that fails. See the test red first.
+- Corners were measured from the frame, so black bars pushed a real logo out of its corner and it
+  was left in. They are measured from the picture now.
+- **Canvas readback was the slow part, not the encoder.** Drawing decoded frames into a
+  `willReadFrequently: true` canvas took 12 to 20 s instead of 5. The full frame stays on the GPU
+  and only crops are read. Following a jumping mark read every whole frame; reading the area around
+  its last place took the cleaning itself from 25 s to 8 s.
+- Sampling between keyframes decodes every frame since the last one. Keyframes are used when there
+  are 12 or more.
+- Speed was first measured in a test Chrome with the GPU disabled. Use `--gpu` for timing, and
+  repeat a run: one gave 27.9 s where three others gave 12 s.
+- Audio was re-encoded, and dropped without a word when it could not be decoded. mediabunny's
+  `Conversion` copies the packets and lists discarded tracks; a lost track is an error, and an error
+  saves the original.
 
 ## Limits
 
-- A still picture or screen recording gives no evidence, so nothing is detected and the user drags
-  a box. The same goes for a mark partly over black bars, and for a jumping mark that is faint.
-- The area behind a mark is interpolated from its edges, so a large box over detail looks blurred.
+- A still picture or screen recording gives no evidence, so nothing is removed. The same goes for a
+  mark over a black bar, a fixed mark away from the corners, and a faint jumping mark.
+- Over 10 minutes the video is saved as it came. Batch downloads are not cleaned.
+- The area behind a mark is interpolated, so a solid mark over detail leaves a soft patch. The
+  cleaned file is larger than the original (28.6 to 42.8 MB on the test clip).
 
 ## Rules
 
-- Detection changes are checked against real footage **without** a watermark first: it must find
-  nothing. Synthetic backgrounds must change between samples.
-- Run `pnpm cf:build && pnpm watermark:flow` (also `--manual`, `--phone --lang ar`) after touching
-  any of the three files.
-- Keep removal an optional action on the result card; no "watermark remover" claims on landing or
-  platform pages.
+- Check detection on real footage **without** a watermark first: the saved bytes must be identical.
+- Run `pnpm cf:build && pnpm watermark:flow` (also `--clean`, `--free`, `--off`,
+  `--phone --lang ar`) after touching any of these files.
+- No "watermark remover" claims on landing or platform pages.
 - New sentences go through `d()` and all four deep locales in the same commit, with
   `pnpm i18n:lock`.

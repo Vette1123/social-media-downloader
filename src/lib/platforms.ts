@@ -186,7 +186,7 @@ export const platforms: Platform[] = [
     faqs: [
       {
         q: 'Does the downloaded TikTok video have a watermark?',
-        a: 'This app adds no watermark or logo of its own. The download saves the file TikTok serves for the public post, without re-encoding it. If a clip has an overlay you want gone, the optional tool on the result card can clean it in your browser.',
+        a: 'This app adds no watermark or logo of its own. It saves the file TikTok serves for the public post, without re-encoding it, and it does not claim to remove anything TikTok itself drew on the video.',
       },
       {
         q: 'What quality are downloaded TikTok videos?',
@@ -677,7 +677,7 @@ export const platforms: Platform[] = [
       },
       {
         q: 'Does it remove the Pinterest watermark?',
-        a: 'Not on download: the tool saves the file Pinterest serves for the pin and adds no watermark or logo. The optional tool on the result card can clean an overlay from a video in your browser.',
+        a: 'There is nothing to remove: the tool saves the file Pinterest serves for the pin and adds no watermark or logo.',
       },
       {
         q: 'Can I download a whole board or a profile?',

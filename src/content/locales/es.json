@@ -154,6 +154,10 @@
           "body": "El audio extraído llega etiquetado, con pista, artista, álbum y portada incluidos, para que tu biblioteca de música lo archive en lugar de mostrar un nombre de archivo."
         },
         {
+          "title": "Fuera marcas de agua",
+          "body": "Cada video guardado se revisa en tu navegador y se quita el logo de una esquina o el que salta de un lugar a otro. Los videos sin marca se guardan intactos."
+        },
+        {
           "title": "Ambos archivos, un toque",
           "body": "Cuando una publicación tiene un video y una banda sonora aparte, guarda el MP4 y el MP3 juntos en lugar de resolverla dos veces."
         },
@@ -528,7 +532,7 @@
       "faqs": [
         {
           "q": "¿El video de TikTok descargado lleva marca de agua?",
-          "a": "Esta app no añade ninguna marca de agua ni logotipo. La descarga guarda el archivo que TikTok sirve para la publicación pública, sin recodificarlo. Si un clip tiene una superposición que quieres quitar, la herramienta opcional de la tarjeta de resultado puede limpiarla en tu navegador."
+          "a": "Esta app no añade ninguna marca de agua ni logotipo. Guarda el archivo que TikTok sirve para la publicación pública, sin recodificarlo, y no promete quitar lo que TikTok haya dibujado sobre el video."
         },
         {
           "q": "¿Qué calidad tienen los videos de TikTok descargados?",
@@ -933,7 +937,7 @@
         },
         {
           "q": "¿Quita la marca de agua de Pinterest?",
-          "a": "No al descargar: la herramienta guarda el archivo que Pinterest sirve para el pin y no añade ninguna marca de agua ni logo. La herramienta opcional de la tarjeta de resultado puede quitar una superposición de un video en tu navegador."
+          "a": "No hay nada que quitar: la herramienta guarda el archivo que Pinterest sirve para el pin y no añade ninguna marca de agua ni logo."
         },
         {
           "q": "¿Puedo descargar un tablero completo o un perfil?",

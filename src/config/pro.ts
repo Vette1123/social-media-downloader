@@ -87,6 +87,10 @@ export const PRO_BENEFITS: ProBenefit[] = [
     body: 'Extracted audio arrives tagged — track, artist, album and cover art written in, so a music library files it instead of showing a filename.',
   },
   {
+    title: 'Watermarks come off',
+    body: 'A saved video is checked in your browser, and a logo in a corner or one that jumps around is removed. Videos without one are saved untouched.',
+  },
+  {
     title: 'Both files, one tap',
     body: 'Where a post has a video and a separate soundtrack, save the MP4 and the MP3 together instead of resolving it twice.',
   },

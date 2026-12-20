@@ -132,6 +132,7 @@ export const FEATURE_AREA = {
   gallery: 'download',
   gallery_select_all: 'download',
   image_select: 'download',
+  watermark_removed: 'download',
   zip_toggle: 'download',
   media_play: 'download',
   source_link: 'download',

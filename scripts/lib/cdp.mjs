@@ -17,7 +17,7 @@ export const CHROME =
 
 // --- a minimal DevTools-protocol client --------------------------------------
 
-export function launchChrome() {
+export function launchChrome({ gpu = false } = {}) {
   if (!CHROME) throw new Error('no Chrome found; set CHROME_PATH')
   const profile = mkdtempSync(join(tmpdir(), 'cdp-'))
   const child = spawn(CHROME, [
@@ -26,7 +26,8 @@ export function launchChrome() {
     `--user-data-dir=${profile}`,
     '--no-first-run',
     '--no-default-browser-check',
-    '--disable-gpu',
+    // Without a graphics card, unless asked: the same everywhere, CI included.
+    ...(gpu ? [] : ['--disable-gpu']),
     '--hide-scrollbars',
     '--mute-audio',
   ])

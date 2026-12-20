@@ -12,6 +12,7 @@ import {
   BlobSource,
   BufferTarget,
   Conversion,
+  EncodedPacketSink,
   Input,
   Mp4OutputFormat,
   Output,
@@ -19,42 +20,39 @@ import {
   VideoSampleSink,
   WebMOutputFormat,
   getFirstEncodableVideoCodec,
+  type InputVideoTrack,
   type VideoCodec,
 } from 'mediabunny'
 import {
   analyzeOverlaySamples,
-  applyFramePlan,
   createMarkTracker,
-  scaleStaticMask,
-  type NormBox,
+  holeAt,
+  inpaintMask,
+  isCornerMark,
+  planPatches,
+  type Hole,
+  type Patch,
   type OverlayAnalysis,
   type SampledFrame,
 } from './watermarkEngine'
 
-export type WatermarkAnalysis = OverlayAnalysis & {
-  /** Sampled frames for the editor; index i matches `moving[].spots[i]`. */
-  previews: ImageData[]
-}
-
-export type WatermarkRemovalOptions = {
-  /** Remove the pinned and jumping marks found by the analysis. */
-  auto: boolean
-  /** User-marked rectangles in normalized 0..1 frame coordinates. */
-  boxes: NormBox[]
-}
-
 export type ProgressCallback = (fraction: number) => void
+
+/**
+ * ponytail: the cleaned file is held in memory and encoded while the visitor
+ * waits, so a longer video is saved as it came. Raise it once output streams.
+ */
+const MAX_SECONDS = 600
 
 /** Longest analysis frame edge; bounds memory and keeps detection fast on 4K. */
 const MAX_ANALYSIS_EDGE = 960
 /** Enough for scene edges to average out, at about 2 MB a frame. */
 const SAMPLE_COUNT = 16
 
-/** Quick capability probe; actual codec availability is checked when encoding starts. */
-export function watermarkRemovalSupported(): boolean {
+export function canCleanVideos(): boolean {
   return (
     typeof window !== 'undefined' &&
-    typeof document !== 'undefined' &&
+    typeof OffscreenCanvas !== 'undefined' &&
     typeof VideoDecoder !== 'undefined' &&
     typeof VideoEncoder !== 'undefined'
   )
@@ -64,77 +62,66 @@ function throwIfAborted(signal?: AbortSignal): void {
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 }
 
-function make2dContext(width: number, height: number): {
-  canvas: HTMLCanvasElement
-  ctx: CanvasRenderingContext2D
-} {
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+function make2dContext(width: number, height: number) {
+  const canvas = new OffscreenCanvas(width, height)
+  // `false` keeps frames on the GPU. Left unset, Chrome moves the canvas to the
+  // CPU after a few reads, which made 60 s of 1080p take 20 s instead of 5 s.
+  const ctx = canvas.getContext('2d', { willReadFrequently: false })
   if (!ctx) throw new Error('2D canvas is not available in this browser.')
   return { canvas, ctx }
 }
 
+/** Fewer keyframes than this say too little about the whole video. */
+const MIN_KEYFRAMES = 12
+
 /**
- * Decode a handful of frames spread across the video, find persistent overlay
- * marks, and keep those frames for the editor.
+ * When to sample. A keyframe decodes on its own, while a frame between two of
+ * them costs every frame since the last one: 2 s of waiting on a 60 s 1080p clip.
  */
-export async function analyzeVideoWatermarks(
-  blob: Blob,
-  onProgress?: ProgressCallback,
-  signal?: AbortSignal,
-): Promise<WatermarkAnalysis> {
-  const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS })
-  try {
-    const videoTrack = await input.getPrimaryVideoTrack()
-    if (!videoTrack) throw new Error('No video track in this file.')
-    if (!(await videoTrack.canDecode())) {
-      throw new Error('This browser cannot decode this video codec.')
-    }
-    const width = await videoTrack.getDisplayWidth()
-    const height = await videoTrack.getDisplayHeight()
-    if (!width || !height) throw new Error('The video track has no display size.')
-    const duration = await input.computeDuration()
-    if (!Number.isFinite(duration) || duration <= 0) {
-      throw new Error('The video duration could not be read.')
-    }
-
-    // Analyze at a bounded resolution: sixteen full 4K frames would be half a
-    // gigabyte, and the mask only needs to locate marks, not preserve grain.
-    const scale = Math.min(1, MAX_ANALYSIS_EDGE / Math.max(width, height))
-    const aw = Math.max(1, Math.round(width * scale))
-    const ah = Math.max(1, Math.round(height * scale))
-    const times = Array.from(
-      { length: SAMPLE_COUNT },
-      (_, i) => (duration * (i + 0.5)) / SAMPLE_COUNT,
-    )
-    const { ctx } = make2dContext(aw, ah)
-
-    const sink = new VideoSampleSink(videoTrack)
-    const previews: ImageData[] = []
-    const frames: SampledFrame[] = []
-    let seen = 0
-    for await (const sample of sink.samplesAtTimestamps(times)) {
-      if (sample) {
-        try {
-          throwIfAborted(signal)
-          sample.draw(ctx, 0, 0, aw, ah)
-          const image = ctx.getImageData(0, 0, aw, ah)
-          previews.push(image)
-          frames.push({ time: sample.timestamp, rgba: image.data, width: aw, height: ah })
-        } finally {
-          sample.close()
-        }
-      }
-      onProgress?.(++seen / SAMPLE_COUNT)
-    }
-    throwIfAborted(signal)
-    if (frames.length === 0) throw new Error('No decodable video frames were found.')
-    return { ...analyzeOverlaySamples(frames), previews }
-  } finally {
-    input.dispose()
+async function sampleTimes(track: InputVideoTrack, duration: number): Promise<number[]> {
+  const even = Array.from({ length: SAMPLE_COUNT }, (_, i) => (duration * (i + 0.5)) / SAMPLE_COUNT)
+  const sink = new EncodedPacketSink(track)
+  const keys = new Set<number>()
+  for (const time of even) {
+    const packet = await sink.getKeyPacket(time, { metadataOnly: true })
+    if (packet) keys.add(packet.timestamp)
   }
+  return keys.size >= MIN_KEYFRAMES ? [...keys] : even
+}
+
+/** Decode a few frames spread across the video and look for persistent marks. */
+async function analyze(
+  input: Input,
+  videoTrack: InputVideoTrack,
+  signal?: AbortSignal,
+): Promise<OverlayAnalysis | null> {
+  if (!(await videoTrack.canDecode())) return null
+  const width = await videoTrack.getDisplayWidth()
+  const height = await videoTrack.getDisplayHeight()
+  const duration = await input.computeDuration()
+  if (!width || !height || !(duration > 0) || duration > MAX_SECONDS) return null
+
+  // Bounded size: sixteen full 4K frames would be half a gigabyte, and the
+  // analysis only needs to locate marks, not preserve grain.
+  const scale = Math.min(1, MAX_ANALYSIS_EDGE / Math.max(width, height))
+  const aw = Math.max(1, Math.round(width * scale))
+  const ah = Math.max(1, Math.round(height * scale))
+  const times = await sampleTimes(videoTrack, duration)
+  const { ctx } = make2dContext(aw, ah)
+  const frames: SampledFrame[] = []
+  for await (const sample of new VideoSampleSink(videoTrack).samplesAtTimestamps(times)) {
+    if (!sample) continue
+    try {
+      throwIfAborted(signal)
+      sample.draw(ctx, 0, 0, aw, ah)
+      const { data } = ctx.getImageData(0, 0, aw, ah)
+      frames.push({ time: sample.timestamp, rgba: data, width: aw, height: ah })
+    } finally {
+      sample.close()
+    }
+  }
+  throwIfAborted(signal)
+  return analyzeOverlaySamples(frames)
 }
 
 async function pickOutputFormat(
@@ -168,36 +155,45 @@ async function pickOutputFormat(
 }
 
 /**
- * Decode every frame, repair the marked pixels and encode a new file. Audio
- * packets are copied untouched whenever the container allows it.
+ * Remove the marks of a downloaded video, or resolve to null when there is
+ * nothing to remove, so the caller saves the original bytes. Audio packets are
+ * copied untouched whenever the container allows it.
  */
-export async function removeVideoWatermarks(
+export async function cleanVideo(
   blob: Blob,
-  analysis: WatermarkAnalysis,
-  options: WatermarkRemovalOptions,
   onProgress?: ProgressCallback,
   signal?: AbortSignal,
-): Promise<Blob> {
+): Promise<Blob | null> {
   const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS })
   try {
     const videoTrack = await input.getPrimaryVideoTrack()
-    if (!videoTrack) throw new Error('No video track in this file.')
+    if (!videoTrack) return null
+    const found = await analyze(input, videoTrack, signal)
+    if (!found) return null
+    const pinned = found.pinned
+      .filter((mark) => isCornerMark(mark.box, found.picture))
+      .map((mark) => holeAt(mark.box, mark.shape, found.width, found.height))
+    if (pinned.length === 0 && found.moving.length === 0) return null
+
     // H.264 encoders only take even dimensions.
     const width = Math.max(2, (await videoTrack.getDisplayWidth()) & ~1)
     const height = Math.max(2, (await videoTrack.getDisplayHeight()) & ~1)
     const { format, videoCodec } = await pickOutputFormat(width, height)
 
     const { canvas, ctx } = make2dContext(width, height)
-    const staticMask = options.auto
-      ? scaleStaticMask(analysis.staticMask, analysis.width, analysis.height, width, height)
-      : undefined
-    const marks = options.auto ? analysis.moving : []
-    const track = createMarkTracker(marks, analysis.width, analysis.height)
-    const small = make2dContext(analysis.width, analysis.height)
-    const trackedBoxes = (): NormBox[] => {
-      if (marks.length === 0) return []
-      small.ctx.drawImage(canvas, 0, 0, analysis.width, analysis.height)
-      return track(small.ctx.getImageData(0, 0, analysis.width, analysis.height).data)
+    const pinnedPatches = planPatches(pinned, width, height)
+    const track = createMarkTracker(found.moving, found.width, found.height)
+    const small = make2dContext(found.width, found.height)
+    // Shrunk on the GPU from the drawn frame: drawing the decoded frame into a
+    // readable canvas instead took 60 s of 1080p from 5 s to 12 s.
+    const movingHoles = (): Hole[] => {
+      small.ctx.drawImage(canvas, 0, 0, found.width, found.height)
+      return track(({ x, y, w, h }) => small.ctx.getImageData(x, y, w, h).data)
+    }
+    const patchesFor = (): Patch[] => {
+      if (found.moving.length === 0) return pinnedPatches
+      const moving = movingHoles()
+      return moving.length === 0 ? pinnedPatches : planPatches([...pinned, ...moving], width, height)
     }
 
     const target = new BufferTarget()
@@ -217,10 +213,10 @@ export async function removeVideoWatermarks(
         allowTransformationMetadata: false,
         process: (sample) => {
           sample.draw(ctx, 0, 0, width, height)
-          const boxes = [...options.boxes, ...trackedBoxes()]
-          const image = ctx.getImageData(0, 0, width, height)
-          if (applyFramePlan(image.data, width, height, { staticMask, boxes }) > 0) {
-            ctx.putImageData(image, 0, 0)
+          for (const { area, mask } of patchesFor()) {
+            const image = ctx.getImageData(area.x, area.y, area.w, area.h)
+            inpaintMask(image.data, area.w, area.h, mask)
+            ctx.putImageData(image, area.x, area.y)
           }
           return canvas
         },

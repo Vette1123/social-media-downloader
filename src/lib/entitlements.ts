@@ -94,6 +94,18 @@ export function useClipboardWatch(): boolean {
 }
 
 /**
+ * Whether saved videos are checked for a watermark and cleaned.
+ *
+ * On for supporters until they untick it. The work runs in their own browser
+ * on a file anyone can download, so it adds no reach.
+ */
+export function useWatermarkRemoval(): boolean {
+  const tier = useTier()
+  const { keepWatermarks } = usePrefs()
+  return tier === 'pro' && keepWatermarks !== true
+}
+
+/**
  * Whether the card offers to save the video and the MP3 in one tap.
  *
  * Unlike the two above there is no preference behind it: there is nothing to

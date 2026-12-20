@@ -1,18 +1,22 @@
 #!/usr/bin/env node
 /**
- * `pnpm watermark:flow [--shots dir] [--lang ar] [--phone] [--manual]`
+ * `pnpm watermark:flow [--shots dir] [--lang ar] [--phone] [--clean | --free | --off] [--gpu] [--clip file]`
  *
- * Watermark removal through the built page in real Chrome: resolve a link, open
- * the editor, run it, save. The clip is generated (hard-edged scenes that keep
- * changing, a sine tone, a half-transparent pinned logo and an outlined mark
- * that jumps), so the cleaned file is compared with the same clip without marks.
+ * One press of Download, as a supporter, through the built page in real Chrome. The generated
+ * clip (hard-edged scenes that keep changing, a sine tone, a half-transparent
+ * pinned logo and an outlined mark that jumps) must save without its marks, so
+ * the saved file is compared with the same clip drawn without them.
  *
- * Exits 1 unless both marks are found, what is left of them is under half
- * of their original error (the pixels behind a mark can only be guessed), the rest of the picture is intact, every frame is
- * kept and the sound is the original packets. Needs `pnpm cf:build` and Chrome.
- * `--manual` unticks detection and drags a box over the pinned logo instead; the
- * jumping mark must then survive, which proves the checks can fail.
- * Limits: one generated clip; it says nothing about a live site's files.
+ * Exits 1 unless what is left of both marks is under half of their original
+ * error (the pixels behind a mark can only be guessed), the rest of the picture
+ * is intact, every frame is kept and the sound is the original packets.
+ * `--clean` serves the clip without marks: the saved file must be the same bytes.
+ * `--free` (no supporter account) and `--off` (box unticked) serve the marked
+ * clip, which must save as the same bytes; free must not even load the cleaner.
+ * `--clip file` serves a real video and only prints how long the save took.
+ * `--gpu` uses the graphics card, as a real browser does; time with it. Keep clips
+ * under 50 MB, they travel through DevTools as text.
+ * Needs `pnpm cf:build` and Chrome. The timings say nothing about a phone.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -30,7 +34,11 @@ const arg = (name) => {
 const SHOTS = arg('shots')
 const LANG = arg('lang')
 const PHONE = process.argv.includes('--phone')
-const MANUAL = process.argv.includes('--manual')
+const CLEAN = process.argv.includes('--clean')
+const FREE = process.argv.includes('--free')
+const OFF = process.argv.includes('--off')
+const GPU = process.argv.includes('--gpu')
+const CLIP = arg('clip')
 const ANSWER = readFileSync(new URL('./fixtures/resolve-proxied.json', import.meta.url))
 const W = 640
 const H = 360
@@ -128,11 +136,31 @@ const cleanPath = join(dir, 'clean.mp4')
 const resultPath = join(dir, 'result.mp4')
 encode(markedPath, true)
 encode(cleanPath, false)
-const clip = readFileSync(markedPath)
+const clip = readFileSync(CLIP ?? (CLEAN ? cleanPath : markedPath))
+
+function compare() {
+  const [marked, clean, result] = [markedPath, cleanPath, resultPath].map(decode)
+  check(result.length === clean.length, `kept all ${FRAMES} frames (got ${result.length / (W * H * 3)})`)
+  const marks = { pinned: () => PINNED, jumping: (i) => ({ ...spotAt(i), ...JUMP }) }
+  for (const [name, boxAt] of Object.entries(marks)) {
+    const before = meanError(marked, clean, boxAt)
+    const after = meanError(result, clean, boxAt)
+    const text = `${name} mark error ${before.toFixed(1)} -> ${after.toFixed(1)} of 255`
+    check(after < before / 2, text)
+  }
+  const rest = meanError(result, clean, () => ({ x: 230, y: 110, w: 160, h: 140 }))
+  check(rest < 4, `picture away from the marks differs by ${rest.toFixed(1)} of 255`)
+  check(audioHash(resultPath) === audioHash(markedPath), 'sound is the original packets')
+  if (SHOTS) {
+    for (const [name, path] of [['marked', markedPath], ['result', resultPath]]) {
+      spawnSync(ffmpeg, ['-v', 'error', '-y', '-ss', '3', '-i', path, '-frames:v', '1', join(SHOTS, `frame-${name}.png`)])
+    }
+  }
+}
 
 const server = await serve()
 const origin = `http://127.0.0.1:${server.address().port}`
-const chrome = await launchChrome()
+const chrome = await launchChrome({ gpu: GPU })
 const cdp = await connect(chrome.ws)
 try {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' })
@@ -169,6 +197,7 @@ try {
     const { requestId, request } = msg.params
     const path = new URL(request.url).pathname
     const replies = { '/api/download': [ANSWER, 'application/json'], '/api/video': [clip, 'video/mp4'] }
+    if (!FREE) replies['/api/auth/refresh'] = [JSON.stringify({ success: true, token: 't', expiresAt: Date.now() + 9e5, pro: true, email: 'a@b.test' }), 'application/json']
     const [body, type] = replies[path] ?? ['{"success":false}', 'application/json']
     await s('Fetch.fulfillRequest', {
       requestId,
@@ -185,7 +214,8 @@ try {
   })
   await s('Fetch.enable', { patterns: [{ urlPattern: '*/api/*' }] })
   await s('Page.addScriptToEvaluateOnNewDocument', {
-    source: `(() => { const make = URL.createObjectURL; window.__blobs = []
+    source: `(() => { ${FREE ? '' : "localStorage.setItem('smd_profile', JSON.stringify({ email: 'a@b.test', pro: true })); document.cookie = 'smd_account=1; path=/';"}
+      const make = URL.createObjectURL; window.__blobs = []
       URL.createObjectURL = (b) => { window.__blobs.push(b); return make.call(URL, b) } })()`,
   })
   await s('Page.navigate', { url: `${origin}/${LANG ?? ''}` })
@@ -196,63 +226,48 @@ try {
   for (const type of ['keyDown', 'keyUp']) {
     await s('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
   }
-  await until("document.querySelector('[data-watermark-open]')", 'the watermark button')
-  await run("document.querySelector('[data-watermark-open]').scrollIntoView({ block: 'center' })")
+  const button = "document.querySelector('button.btn-grad.group')"
+  await until(button, 'the download button')
+  await run(`${button}.scrollIntoView({ block: 'center' })`)
   await wait(500)
   await shot('1-result')
-  await run("document.querySelector('[data-watermark-open]').click()")
-  const dialog = "document.querySelector('[role=dialog][aria-labelledby=watermark-remover-title]')"
-  await until(`${dialog}?.querySelector('canvas')`, 'the editor')
-  await wait(400)
-  await shot('2-editor')
-  const detected = await run(`Number(${dialog}.querySelector('label span:last-child').textContent.match(/\\d+/)[0])`)
-  check(detected === 2, `found 2 marks (got ${detected})`)
-  if (MANUAL) {
-    await run(`${dialog}.querySelector('input[type=checkbox]').click()`)
-    check(await run(`${dialog}.querySelector('button.btn-grad').disabled`), 'nothing to remove disables Start')
-    const at = await run(`(() => { const r = ${dialog}.querySelector('canvas').getBoundingClientRect()
-      return { x: r.x, y: r.y, w: r.width, h: r.height } })()`)
-    const point = (x, y) => ({ x: at.x + (x / W) * at.w, y: at.y + (y / H) * at.h })
-    const from = point(PINNED.x - 4, PINNED.y - 4)
-    const to = point(PINNED.x + PINNED.w + 4, PINNED.y + PINNED.h + 4)
-    await s('Input.dispatchMouseEvent', { type: 'mousePressed', ...from, button: 'left', buttons: 1, clickCount: 1 })
-    await s('Input.dispatchMouseEvent', { type: 'mouseMoved', ...to, button: 'left', buttons: 1 })
-    await s('Input.dispatchMouseEvent', { type: 'mouseReleased', ...to, button: 'left', clickCount: 1 })
-    await wait(300)
-    await shot('2b-box')
-  }
-  await run(`${dialog}.querySelector('button.btn-grad').click()`)
+  const toggle = "document.querySelector('[data-watermark-toggle]')"
+  if (!FREE) await run(`${toggle}.scrollIntoView({ block: 'center' })`)
+  await wait(300)
+  await shot('1-checkbox')
+  check((await run(`!!${toggle}`)) === !FREE, `the checkbox is ${FREE ? 'hidden from free users' : 'shown to supporters'}`)
+  if (!FREE) check(await run(`${toggle}.checked`), 'it is ticked by default')
+  if (OFF) await run(`${toggle}.click()`)
+  const saved = "window.__blobs.filter((b) => b.type.startsWith('video/')).at(-1)"
   const started = Date.now()
-  await until(`${dialog}?.querySelector('video')`, 'the cleaned video', 180_000)
-  console.log(`     cleaned ${FRAMES} frames of ${W}x${H} in ${((Date.now() - started) / 1000).toFixed(1)} s`)
-  await wait(700)
+  await run(`window.__blobs.length = 0; window.__labels = new Set()
+    new MutationObserver(() => window.__labels.add(document.querySelector('[role=progressbar]')?.textContent.replace(/[\\d.]+/g, 'N')))
+      .observe(document.body, { subtree: true, childList: true, characterData: true })
+    ${button}.click()`)
+  if (SHOTS && CLIP) {
+    await wait(4000)
+    await shot('2-working')
+  }
+  while (!(await run(`!!${saved}`))) {
+    if (Date.now() - started > 300_000) throw new Error('nothing was saved in 5 minutes')
+    await wait(50)
+  }
+  console.log(`     saved ${((await run(`${saved}.size`)) / 1e6).toFixed(1)} MB in ${((Date.now() - started) / 1000).toFixed(1)} s`)
+  console.log(`     progress said: ${JSON.stringify(await run('[...window.__labels].filter(Boolean)'))}`)
+  await wait(500)
   await shot('3-done')
   const base64 = await run(`new Promise((resolve) => { const r = new FileReader()
     r.onload = () => resolve(r.result.split(',')[1])
-    r.readAsDataURL(window.__blobs.filter((b) => b.type.startsWith('video/')).at(-1)) })`)
-  writeFileSync(resultPath, Buffer.from(base64, 'base64'))
-  await run(`${dialog}.querySelector('button.btn-grad').click()`)
-  await until(`!${dialog}`, 'the editor to close after saving')
-  check(true, 'saving closes the editor')
+    r.readAsDataURL(${saved}) })`)
+  writeFileSync(CLIP && SHOTS ? join(SHOTS, 'saved.mp4') : resultPath, Buffer.from(base64, 'base64'))
 
-  const [marked, clean, result] = [markedPath, cleanPath, resultPath].map(decode)
-  check(result.length === clean.length, `kept all ${FRAMES} frames (got ${result.length / (W * H * 3)})`)
-  const marks = { pinned: () => PINNED, jumping: (i) => ({ ...spotAt(i), ...JUMP }) }
-  for (const [name, boxAt] of Object.entries(marks)) {
-    const before = meanError(marked, clean, boxAt)
-    const after = meanError(result, clean, boxAt)
-    const text = `${name} mark error ${before.toFixed(1)} -> ${after.toFixed(1)} of 255`
-    if (MANUAL && name === 'jumping') check(after > before * 0.8, `${text}, left alone`)
-    else check(after < before / 2, text)
+  const untouched = CLEAN || FREE || OFF
+  if (untouched) check(readFileSync(resultPath).equals(clip), 'saved as the same bytes')
+  if (FREE) {
+    const big = await run("performance.getEntriesByType('resource').filter((e) => e.name.endsWith('.js') && e.decodedBodySize > 4e5).length")
+    check(big === 0, 'the cleaner was never loaded')
   }
-  const rest = meanError(result, clean, () => ({ x: 230, y: 110, w: 160, h: 140 }))
-  check(rest < 4, `picture away from the marks differs by ${rest.toFixed(1)} of 255`)
-  check(audioHash(resultPath) === audioHash(markedPath), 'sound is the original packets')
-  if (SHOTS) {
-    for (const [name, path] of [['marked', markedPath], ['result', resultPath]]) {
-      spawnSync(ffmpeg, ['-v', 'error', '-y', '-ss', '3', '-i', path, '-frames:v', '1', join(SHOTS, `frame-${name}.png`)])
-    }
-  }
+  if (!untouched && !CLIP) compare()
 } finally {
   cdp.close()
   chrome.child.kill()

@@ -101,9 +101,12 @@ export function TransferStatus({
   onBackground,
   note,
   idleAction,
+  work,
 }: {
   busy: boolean
   pct: number | null
+  /** What the percentage measures when it is not the transfer itself. */
+  work?: string
   onCancel: () => void
   /** Hand the transfer to the browser's download manager, when it can be. */
   onBackground?: () => void
@@ -129,7 +132,9 @@ export function TransferStatus({
     }),
     [t],
   )
-  const readout = readoutText(busy, pct, describeProgress(detail, undefined, words), t)
+  const readout = work
+    ? `${work} ${pct ?? 0}%`
+    : readoutText(busy, pct, describeProgress(detail, undefined, words), t)
   return (
     // A phone gets two rows: the numbers on their own line, so nothing is cut,
     // and two full-size buttons under them. A wide screen fits it all on one.
@@ -141,7 +146,7 @@ export function TransferStatus({
       >
         <span
           role='progressbar'
-          aria-label={t('downloadingBtn')}
+          aria-label={work ?? t('downloadingBtn')}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct ?? undefined}

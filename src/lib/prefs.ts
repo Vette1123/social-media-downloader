@@ -43,6 +43,7 @@ const SUBTITLE_LANG_KEY = 'smd:subtitle-lang'
 const FILENAME_TEMPLATE_KEY = 'smd:filename-template'
 const AUTO_SAVE_KEY = 'smd:auto-save'
 const CLIPBOARD_WATCH_KEY = 'smd:clipboard-watch'
+const KEEP_WATERMARKS_KEY = 'smd:keep-watermarks'
 
 let cache: Prefs | null = null
 const listeners = new Set<() => void>()
@@ -55,6 +56,7 @@ function readStored(): Prefs {
     const filenameTemplate = window.localStorage.getItem(FILENAME_TEMPLATE_KEY)
     const autoSave = window.localStorage.getItem(AUTO_SAVE_KEY)
     const clipboardWatch = window.localStorage.getItem(CLIPBOARD_WATCH_KEY)
+    const keepWatermarks = window.localStorage.getItem(KEEP_WATERMARKS_KEY)
     return {
       quality: isQuality(quality) ? quality : DEFAULTS.quality,
       format: isFormat(format) ? format : DEFAULTS.format,
@@ -62,6 +64,7 @@ function readStored(): Prefs {
       ...(isFilenameTemplate(filenameTemplate) ? { filenameTemplate } : {}),
       ...(autoSave === '1' ? { autoSave: true as const } : {}),
       ...(clipboardWatch === '1' ? { clipboardWatch: true as const } : {}),
+      ...(keepWatermarks === '1' ? { keepWatermarks: true as const } : {}),
     }
   } catch {
     // Storage blocked (private mode, cookie policy) — defaults are fine.
@@ -163,6 +166,7 @@ export function setSubtitleLang(lang: string | undefined): void {
 const FLAG_KEYS = {
   autoSave: AUTO_SAVE_KEY,
   clipboardWatch: CLIPBOARD_WATCH_KEY,
+  keepWatermarks: KEEP_WATERMARKS_KEY,
 } as const
 
 type FlagPref = keyof typeof FLAG_KEYS
@@ -190,6 +194,11 @@ export function setAutoSave(on: boolean): void {
 /** Resolve whatever link is on the clipboard when the tab is focused. */
 export function setClipboardWatch(on: boolean): void {
   setFlag('clipboardWatch', on)
+}
+
+/** Leave watermarks in saved videos. */
+export function setKeepWatermarks(on: boolean): void {
+  setFlag('keepWatermarks', on)
 }
 
 /**
@@ -239,6 +248,9 @@ export function adoptServerPrefs(raw: unknown): void {
   }
   if (merged.clipboardWatch !== getSnapshot().clipboardWatch) {
     setClipboardWatch(merged.clipboardWatch === true)
+  }
+  if (merged.keepWatermarks !== getSnapshot().keepWatermarks) {
+    setKeepWatermarks(merged.keepWatermarks === true)
   }
   adopting = false
 }

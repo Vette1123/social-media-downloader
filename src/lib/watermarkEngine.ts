@@ -29,11 +29,17 @@ export type SampledFrame = {
   height: number
 }
 
+/** Which pixels of a padded mark box to replace; the rest is clean picture. */
+export type Shape = { data: Uint8Array; w: number; h: number }
+
+export type PinnedMark = { box: Box; shape: Shape }
+
 /** A mark that changes position, kept as the luma patch used to find it again. */
 export type MovingMark = {
   patch: Uint8Array
   w: number
   h: number
+  shape: Shape
   /** Where each sampled frame showed it, in analysis pixels; null when absent. */
   spots: Array<Box | null>
 }
@@ -41,18 +47,17 @@ export type MovingMark = {
 export type OverlayAnalysis = {
   width: number
   height: number
-  /** Analysis-resolution mask of the pinned marks. */
-  staticMask: Uint8Array
-  pinned: NormBox[]
+  /** The frame without its black bars. */
+  picture: Box
+  pinned: PinnedMark[]
   moving: MovingMark[]
 }
 
-export type FramePlan = {
-  /** Pinned-mark mask at this frame's resolution. */
-  staticMask?: Uint8Array
-  /** Rectangles to remove: user boxes and this frame's tracked marks. */
-  boxes?: NormBox[]
-}
+/** An area to repair: all of it, or only the pixels of a known shape. */
+export type Hole = { box: NormBox; shape?: Shape }
+
+/** A crop of the frame with its repair mask, margins included. */
+export type Patch = { area: Box; mask: Uint8Array }
 
 type Component = {
   label: number
@@ -284,38 +289,6 @@ function padBox(box: Box, pad: number, width: number, height: number): Box {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
 }
 
-/** Square dilation, separable so cost stays O(width * height * radius). */
-export function dilateMask(
-  mask: Uint8Array,
-  width: number,
-  height: number,
-  radius = 1,
-): Uint8Array {
-  const total = width * height
-  if (radius <= 0) return new Uint8Array(mask)
-  const tmp = new Uint8Array(total)
-  for (let y = 0; y < height; y++) {
-    const row = y * width
-    for (let x = 0; x < width; x++) {
-      if (!mask[row + x]) continue
-      const from = Math.max(0, x - radius)
-      const to = Math.min(width - 1, x + radius)
-      for (let nx = from; nx <= to; nx++) tmp[row + nx] = 1
-    }
-  }
-  const out = new Uint8Array(total)
-  for (let y = 0; y < height; y++) {
-    const row = y * width
-    for (let x = 0; x < width; x++) {
-      if (!tmp[row + x]) continue
-      const from = Math.max(0, y - radius)
-      const to = Math.min(height - 1, y + radius)
-      for (let ny = from; ny <= to; ny++) out[ny * width + x] = 1
-    }
-  }
-  return out
-}
-
 /**
  * Fill every masked pixel from clean neighboring pixels.
  *
@@ -541,20 +514,6 @@ export function inpaintMask(
   return masked
 }
 
-/** Convert a normalized rectangle to clamped integer pixels, optionally padded. */
-export function boxFromNormalized(
-  norm: NormBox,
-  width: number,
-  height: number,
-  pad = 0,
-): Box {
-  const x0 = Math.max(0, Math.floor(norm.x * width) - pad)
-  const y0 = Math.max(0, Math.floor(norm.y * height) - pad)
-  const x1 = Math.min(width, Math.ceil((norm.x + norm.w) * width) + pad)
-  const y1 = Math.min(height, Math.ceil((norm.y + norm.h) * height) + pad)
-  return { x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) }
-}
-
 function fillBoxMask(mask: Uint8Array, width: number, height: number, box: Box): void {
   const x0 = Math.max(0, box.x)
   const y0 = Math.max(0, box.y)
@@ -592,6 +551,8 @@ const PATCH_MATCH = 0.8
 /** Light/dark changes per row a patch needs; a plain edge matches any other edge. */
 const PATCH_DETAIL = 4
 const MAX_MOVING = 3
+/** Analysis pixels added on every side of a mark before it is repaired. */
+const MARK_PAD = 3
 /** Largest blocks searched per frame; a page full of text has hundreds. */
 const MAX_CANDIDATES = 24
 
@@ -692,6 +653,54 @@ function sceneChangesAround(
   )
 }
 
+/** Brightness range over the samples that marks a pixel as changing. */
+const BAR_RANGE = 16
+/** A bar may still show a mark that jumps across it, but little else. */
+const BAR_CHANGING_PART = 0.15
+
+/** The frame without its letterbox or pillarbox bars, which barely change. */
+function pictureArea(lumas: Uint8Array[], width: number, height: number): Box {
+  const columns = new Uint32Array(width)
+  const rows = new Uint32Array(height)
+  for (let i = 0; i < width * height; i++) {
+    let low = 255
+    let high = 0
+    for (const luma of lumas) {
+      if (luma[i] < low) low = luma[i]
+      if (luma[i] > high) high = luma[i]
+    }
+    if (high - low < BAR_RANGE) continue
+    columns[i % width]++
+    rows[Math.floor(i / width)]++
+  }
+  const [left, right] = liveSpan(columns, height * BAR_CHANGING_PART)
+  const [top, bottom] = liveSpan(rows, width * BAR_CHANGING_PART)
+  return { x: left, y: top, w: right - left, h: bottom - top }
+}
+
+/** First and one-past-last index whose count reaches `least`. */
+function liveSpan(counts: Uint32Array, least: number): [number, number] {
+  let from = 0
+  let to = counts.length
+  while (from < to && counts[from] < least) from++
+  while (to > from && counts[to - 1] < least) to--
+  return [from, to]
+}
+
+/**
+ * Whether a mark lies clear of the bars. The edge of a bar stays put beside a
+ * moving picture exactly like a logo does, so anything on it is left alone.
+ */
+function isInside(box: Box, area: Box): boolean {
+  const clear = 2
+  return (
+    (area.x === 0 || box.x >= area.x + clear) &&
+    (area.y === 0 || box.y >= area.y + clear) &&
+    box.x + box.w <= area.x + area.w &&
+    box.y + box.h <= area.y + area.h
+  )
+}
+
 function cropLuma(luma: Uint8Array, width: number, box: Box): Uint8Array {
   const out = new Uint8Array(box.w * box.h)
   for (let y = 0; y < box.h; y++) {
@@ -747,6 +756,12 @@ function patchScore(
   return spread > 0 ? (sab - (sa * sb) / n) / Math.sqrt(spread) : -1
 }
 
+/** How far, in pixels, a mark may sit from where it is expected. */
+const MATCH_REACH = 3
+
+/** RGBA pixels of one area of the current frame. */
+export type ReadArea = (area: Box) => Uint8ClampedArray
+
 /** Best match within a few pixels of any given box, or null below the threshold. */
 function matchNear(
   luma: Uint8Array,
@@ -758,8 +773,8 @@ function matchNear(
   let best = PATCH_MATCH
   let found: Box | null = null
   for (const box of near) {
-    for (let dy = -3; dy <= 3; dy++) {
-      for (let dx = -3; dx <= 3; dx++) {
+    for (let dy = -MATCH_REACH; dy <= MATCH_REACH; dy++) {
+      for (let dx = -MATCH_REACH; dx <= MATCH_REACH; dx++) {
         const score = patchScore(luma, width, height, mark, box.x + dx, box.y + dy)
         if (score < best) continue
         best = score
@@ -814,8 +829,73 @@ function surroundingsDiffer(
   return n > 0 && sum / n >= SCENE_CHANGE
 }
 
+/** Mean change, in luma, that tells a mark's pixel from picture noise. */
+const SHAPE_DIFF = 9
+/** Smallest believable share of its box that a mark covers. */
+const MIN_SHAPE = 0.2
+
+/**
+ * The pixels of a mark inside its padded box. Each sighting is compared with
+ * the same box filled in from its edges: scenery averages out over the samples,
+ * the mark does not. Keeping the clean pixels between letters is what stops a
+ * repair from looking like a blurred bar.
+ */
+function markShape(
+  frames: SampledFrame[],
+  width: number,
+  height: number,
+  spots: Array<Box | null>,
+): Shape {
+  const first = spots.find((spot) => spot !== null)
+  if (!first) throw new Error('markShape needs a sighting')
+  const w = first.w + 2 * MARK_PAD
+  const h = first.h + 2 * MARK_PAD
+  const sum = new Float32Array(w * h)
+  const seen = new Uint16Array(w * h)
+  spots.forEach((spot, i) => {
+    if (!spot) return
+    const hole = padBox(spot, MARK_PAD, width, height)
+    const [patch] = planPatches([{ box: normalizedBox(hole, width, height) }], width, height)
+    const before = cropRgba(frames[i].rgba, width, patch.area)
+    const after = new Uint8ClampedArray(before)
+    inpaintMask(after, patch.area.w, patch.area.h, patch.mask)
+    const a = lumaOf(before, patch.area.w, patch.area.h)
+    const b = lumaOf(after, patch.area.w, patch.area.h)
+    for (let y = hole.y; y < hole.y + hole.h; y++) {
+      for (let x = hole.x; x < hole.x + hole.w; x++) {
+        const from = (y - patch.area.y) * patch.area.w + x - patch.area.x
+        const to = (y - spot.y + MARK_PAD) * w + x - spot.x + MARK_PAD
+        sum[to] += a[from] - b[from]
+        seen[to]++
+      }
+    }
+  })
+  const data = new Uint8Array(w * h)
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x
+      if (seen[i] === 0 || Math.abs(sum[i] / seen[i]) < SHAPE_DIFF) continue
+      // Two pixels of growth cover the soft edge and the codec's ringing.
+      fillBoxMask(data, w, h, { x: x - 2, y: y - 2, w: 5, h: 5 })
+    }
+  }
+  // A mark close to the average scene tone barely shows: repair the whole box.
+  if (data.reduce((sum, v) => sum + v, 0) < first.w * first.h * MIN_SHAPE) data.fill(1)
+  return { data, w, h }
+}
+
+function cropRgba(rgba: Uint8ClampedArray, width: number, box: Box): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(box.w * box.h * 4)
+  for (let y = 0; y < box.h; y++) {
+    const from = ((box.y + y) * width + box.x) * 4
+    out.set(rgba.subarray(from, from + box.w * 4), y * box.w * 4)
+  }
+  return out
+}
+
 /** Find patches that recur, in more than one place, over different scenery. */
 function findMovingMarks(
+  frames: SampledFrame[],
   lumas: Uint8Array[],
   width: number,
   height: number,
@@ -880,7 +960,8 @@ function findMovingMarks(
         surroundingsDiffer(lumas[i], seed, luma, spot, width, height),
       )
       if (elsewhere.length > 0 && overNewScenery.length * 2 > elsewhere.length) {
-        marks.push({ ...patch, spots })
+        const shape = markShape(frames, width, height, spots)
+        marks.push({ ...patch, shape, spots })
       }
     }
   }
@@ -895,13 +976,13 @@ export function analyzeOverlaySamples(frames: SampledFrame[]): OverlayAnalysis {
     throw new Error('analyzeOverlaySamples needs frames of one size')
   }
   const lumas = frames.map((frame) => lumaOf(frame.rgba, width, height))
-  const staticMask = new Uint8Array(width * height)
   // Fewer than three samples cannot separate a mark from the scene.
-  if (lumas.length < 3) return { width, height, staticMask, pinned: [], moving: [] }
+  const picture = pictureArea(lumas, width, height)
+  if (lumas.length < 3) return { width, height, picture, pinned: [], moving: [] }
 
   const edges = persistentEdges(lumas, width, height)
   const { comps } = labelMask(edges, width, height)
-  const pinned = clusterComponents(
+  const boxes = clusterComponents(
     comps.filter((c) => isOverlayComponent(c, width, height)),
     width,
     height,
@@ -909,16 +990,46 @@ export function analyzeOverlaySamples(frames: SampledFrame[]): OverlayAnalysis {
     .map((cluster) => cluster.box)
     .filter((box) => hasStrictCore(edges, width, box))
     .filter((box) => sceneChangesAround(lumas, width, height, box))
-  for (const box of pinned) {
-    fillBoxMask(staticMask, width, height, padBox(box, 3, width, height))
-  }
+    .filter((box) => isInside(box, picture))
   return {
     width,
     height,
-    staticMask,
-    pinned: pinned.map((box) => normalizedBox(box, width, height)),
-    moving: findMovingMarks(lumas, width, height, pinned),
+    picture,
+    pinned: boxes.map((box) => ({
+      box,
+      shape: markShape(
+        frames,
+        width,
+        height,
+        frames.map(() => box),
+      ),
+    })),
+    moving: findMovingMarks(frames, lumas, width, height, boxes),
   }
+}
+
+/** The repair area of a mark seen at `spot`. */
+export function holeAt(spot: Box, shape: Shape, width: number, height: number): Hole {
+  const box = { x: spot.x - MARK_PAD, y: spot.y - MARK_PAD, w: shape.w, h: shape.h }
+  return {
+    box: { x: box.x / width, y: box.y / height, w: box.w / width, h: box.h / height },
+    shape,
+  }
+}
+
+/**
+ * Pinned marks safe to remove without asking: small and in a corner, where
+ * logos and handles sit. Captions stay put too, but they are content. Corners
+ * are those of the picture: black bars would push a logo towards the middle.
+ */
+export function isCornerMark(box: Box, picture: Box): boolean {
+  if (box.w > picture.w * 0.4 || box.h > picture.h * 0.15) return false
+  if (box.w * box.h > picture.w * picture.h * 0.04) return false
+  const x = box.x - picture.x
+  const y = box.y - picture.y
+  const sideGap = Math.min(x, picture.w - x - box.w)
+  const endGap = Math.min(y, picture.h - y - box.h)
+  return sideGap <= picture.w * 0.15 && endGap <= picture.h * 0.15
 }
 
 /**
@@ -929,75 +1040,97 @@ export function createMarkTracker(
   marks: MovingMark[],
   width: number,
   height: number,
-): (rgba: Uint8ClampedArray) => NormBox[] {
+): (read: ReadArea) => Hole[] {
   const last: Array<Box | null> = marks.map(() => null)
   const known = marks.map((mark) => distinctPlaces(mark.spots))
-  return (rgba) => {
-    const luma = lumaOf(rgba, width, height)
+  const frame = { x: 0, y: 0, w: width, h: height }
+  return (read) => {
+    let luma: Uint8Array | null = null
     let candidates: Box[] | null = null
-    const found: NormBox[] = []
+    const search = (mark: MovingMark, places: Box[]): Box | null => {
+      luma ??= lumaOf(read(frame), width, height)
+      const spot = matchNear(luma, width, height, mark, places)
+      if (spot) return spot
+      candidates ??= detectCandidateBoxes(luma, width, height)
+      const alike = candidates.filter((box) => similarSize(mark, box))
+      return matchNear(luma, width, height, mark, alike)
+    }
+    const found: Hole[] = []
     marks.forEach((mark, i) => {
       const previous = last[i]
-      let spot = previous ? matchNear(luma, width, height, mark, [previous]) : null
-      spot ??= matchNear(luma, width, height, mark, known[i])
-      if (!spot) {
-        candidates ??= detectCandidateBoxes(luma, width, height)
-        spot = matchNear(
-          luma,
-          width,
-          height,
-          mark,
-          candidates.filter((box) => similarSize(mark, box)),
-        )
-      }
+      const spot = (previous && stillThere(read, frame, mark, previous)) ?? search(mark, known[i])
       last[i] = spot
-      if (spot) found.push(normalizedBox(padBox(spot, 3, width, height), width, height))
+      if (spot) found.push(holeAt(spot, mark.shape, width, height))
     })
     return found
   }
 }
 
-/**
- * Map an analysis-resolution mask onto a full-size frame, nearest neighbor,
- * and grow it by a pixel so the marks' soft edge stays covered.
- */
-export function scaleStaticMask(
-  mask: Uint8Array,
-  fromWidth: number,
-  fromHeight: number,
-  toWidth: number,
-  toHeight: number,
-): Uint8Array {
-  if (fromWidth === toWidth && fromHeight === toHeight) return new Uint8Array(mask)
-  const out = new Uint8Array(toWidth * toHeight)
-  for (let y = 0; y < toHeight; y++) {
-    const sy = Math.min(fromHeight - 1, Math.floor((y * fromHeight) / toHeight))
-    const srcRow = sy * fromWidth
-    const dstRow = y * toWidth
-    for (let x = 0; x < toWidth; x++) {
-      const sx = Math.min(fromWidth - 1, Math.floor((x * fromWidth) / toWidth))
-      if (mask[srcRow + sx]) out[dstRow + x] = 1
-    }
-  }
-  return dilateMask(out, toWidth, toHeight, 1)
+/** Look for a mark where it was a frame ago, reading only that corner of the frame. */
+function stillThere(read: ReadArea, frame: Box, mark: MovingMark, previous: Box): Box | null {
+  const x = Math.max(0, previous.x - MATCH_REACH)
+  const y = Math.max(0, previous.y - MATCH_REACH)
+  const w = Math.min(frame.w, previous.x + mark.w + MATCH_REACH) - x
+  const h = Math.min(frame.h, previous.y + mark.h + MATCH_REACH) - y
+  const near = { ...previous, x: previous.x - x, y: previous.y - y }
+  const spot = matchNear(lumaOf(read({ x, y, w, h }), w, h), w, h, mark, [near])
+  return spot && { ...spot, x: spot.x + x, y: spot.y + y }
 }
 
-/** Remove every planned mark in one RGBA frame in place. Returns pixels repaired. */
-export function applyFramePlan(
-  rgba: Uint8ClampedArray,
-  width: number,
-  height: number,
-  plan: FramePlan,
-): number {
-  const total = width * height
-  if (plan.staticMask && plan.staticMask.length !== total) {
-    throw new Error('staticMask does not match the frame size')
+/** Clean picture kept around each repair for the interpolation to start from. */
+const PATCH_MARGIN = 8
+
+/**
+ * Turn holes into the few crops of a width x height frame that need work, so a
+ * small logo never costs a full-frame readback. Overlapping crops are merged.
+ */
+export function planPatches(holes: Hole[], width: number, height: number): Patch[] {
+  const areas: Box[] = []
+  const pixels = holes
+    .map((hole) => ({
+      hole,
+      box: {
+        x: Math.floor(hole.box.x * width),
+        y: Math.floor(hole.box.y * height),
+        w: Math.ceil(hole.box.w * width) + 1,
+        h: Math.ceil(hole.box.h * height) + 1,
+      },
+    }))
+    .filter(({ hole }) => hole.box.w > 0 && hole.box.h > 0)
+  for (const { box } of pixels) {
+    let area = padBox(box, PATCH_MARGIN, width, height)
+    for (let i = areas.length - 1; i >= 0; i--) {
+      if (!boxesOverlap(areas[i], area)) continue
+      const [other] = areas.splice(i, 1)
+      const x = Math.min(area.x, other.x)
+      const y = Math.min(area.y, other.y)
+      area = {
+        x,
+        y,
+        w: Math.max(area.x + area.w, other.x + other.w) - x,
+        h: Math.max(area.y + area.h, other.y + other.h) - y,
+      }
+      i = areas.length
+    }
+    areas.push(area)
   }
-  const mask = plan.staticMask ? new Uint8Array(plan.staticMask) : new Uint8Array(total)
-  const pad = Math.max(2, Math.round(Math.min(width, height) * 0.004))
-  for (const norm of plan.boxes ?? []) {
-    if (norm.w <= 0 || norm.h <= 0) continue
-    fillBoxMask(mask, width, height, boxFromNormalized(norm, width, height, pad))
+  return areas.map((area) => {
+    const mask = new Uint8Array(area.w * area.h)
+    for (const { hole, box } of pixels) {
+      const local = { x: box.x - area.x, y: box.y - area.y, w: box.w, h: box.h }
+      if (hole.shape) stampShape(mask, area, local, hole.shape)
+      else fillBoxMask(mask, area.w, area.h, local)
+    }
+    return { area, mask }
+  })
+}
+
+/** Draw a shape, stretched to `to`, into a patch mask. */
+function stampShape(mask: Uint8Array, area: Box, to: Box, shape: Shape): void {
+  for (let y = Math.max(0, to.y); y < Math.min(area.h, to.y + to.h); y++) {
+    const row = Math.floor(((y - to.y) * shape.h) / to.h) * shape.w
+    for (let x = Math.max(0, to.x); x < Math.min(area.w, to.x + to.w); x++) {
+      if (shape.data[row + Math.floor(((x - to.x) * shape.w) / to.w)]) mask[y * area.w + x] = 1
+    }
   }
-  return inpaintMask(rgba, width, height, mask)
 }
