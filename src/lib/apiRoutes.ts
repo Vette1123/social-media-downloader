@@ -153,9 +153,9 @@ export function resolveCacheKey(
  * The discriminator is the error's own constructor. Every "we could not get
  * this" throw in downloader.ts is a deliberate `new Error(message)`, and the
  * runtime's own faults are always subclasses: a TypeError from reading a
- * property of undefined, a ReferenceError from a typo. So a base Error, or the
- * one named extraction error, is content; anything else is a bug and keeps its
- * 500 so it still shows up as one.
+ * property of undefined, a ReferenceError from a typo. So a base Error, or one
+ * of the named upstream-content errors, is content; anything else is a bug and
+ * keeps its 500 so it still shows up as one.
  *
  * `AbortError` is neither: an upstream that never answered is a gateway
  * timeout, and reads as one in the logs.
@@ -183,7 +183,14 @@ export function resolveFailure(
   // Matched by name rather than `instanceof`: importing the class would pull
   // pageScrape's whole module into every isolate that ever serves an /api/*
   // request, which is exactly the module-scope cost this file avoids elsewhere.
-  if (error instanceof Error && (error.name === 'OriginBlockedError' || error.constructor === Error)) {
+  // A site that briefly stopped answering is news about the minute, not a
+  // Worker bug: it was already asked twice and the visitor is told to retry.
+  if (
+    error instanceof Error &&
+    (error.name === 'OriginBlockedError' ||
+      error.name === 'SiteNotAnsweringError' ||
+      error.constructor === Error)
+  ) {
     return Response.json(body, { status: 422 })
   }
   return Response.json(body, { status: 500 })

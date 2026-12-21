@@ -2873,21 +2873,45 @@ export class Downloader {
    */
   private async tryThreadsEmbed(url: string): Promise<VideoData | null> {
     const embedUrl = threadsEmbedUrl(url);
-    const response = await http.get(embedUrl, {
-      headers: {
-        "User-Agent": LINK_CRAWLER_AGENT,
-        Accept: "text/html,application/xhtml+xml",
-      },
-      timeout: 15000,
-      validateStatus: () => true,
-    });
-    if (response.status !== 200) return null;
+    const askOnce = async (): Promise<{ status?: number; html?: string }> => {
+      try {
+        const response = await http.get(embedUrl, {
+          headers: {
+            "User-Agent": LINK_CRAWLER_AGENT,
+            Accept: "text/html,application/xhtml+xml",
+          },
+          timeout: 15000,
+          validateStatus: () => true,
+        });
+        if (response.status !== 200) {
+          console.warn(`threads embed: answered ${response.status}`);
+        }
+        return {
+          status: response.status,
+          html: typeof response.data === "string" ? response.data : "",
+        };
+      } catch (error) {
+        console.warn("threads embed: request failed", error);
+        return {};
+      }
+    };
+    // Threads rate-limits its embed view the way it does the page: a 429, a 5xx
+    // or a dropped request gets one more ask before the chain moves on.
+    const answer = await askTwice(
+      askOnce,
+      (a) => a.status === undefined || isPassingStatus(a.status),
+    );
+    if (answer.status !== 200) return null;
 
-    const html = typeof response.data === "string" ? response.data : "";
+    const html = answer.html ?? "";
     const author =
       /threads\.(?:net|com)\/(?:@|%40)([\w.]+)/i.exec(url)?.[1] ?? "threads";
     const media = extractMediaFromHtml(html, embedUrl);
-    if (!media || media.isStream) return this.threadsPhotos(html, url, author);
+    if (!media || media.isStream) {
+      const photos = this.threadsPhotos(html, url, author);
+      if (!photos) console.warn("threads embed: 200 without media");
+      return photos;
+    }
 
     return {
       id: /post\/([\w-]+)/.exec(url)?.[1] || media.mediaUrl.slice(-32),

@@ -519,6 +519,60 @@ describe('the Threads embed extractor', () => {
     }
   })
 
+  it('asks the embed again after a passing fault', async () => {
+    vi.useFakeTimers()
+    const spy = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('no', { status: 503 }))
+      .mockResolvedValueOnce(
+        new Response(embed, { status: 200, headers: { 'Content-Type': 'text/html' } }),
+      )
+    vi.stubGlobal('fetch', spy)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const pending = priv(new Downloader()).tryThreadsEmbed(
+        'https://www.threads.com/@someone/post/Db-50iLEbpn',
+      )
+      await vi.advanceTimersByTimeAsync(700)
+      const result = await pending
+      expect(result?.downloadUrl).toBe('https://cdn.example/clip.mp4')
+      expect(spy).toHaveBeenCalledTimes(2)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('503'))
+    } finally {
+      warn.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it('does not ask again when the embed answers 404', async () => {
+    const spy = stubFetch('nope', { status: 404 })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const result = await priv(new Downloader()).tryThreadsEmbed(
+        'https://www.threads.com/@someone/post/Db-50iLEbpn',
+      )
+      expect(result).toBeNull()
+      expect(spy).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('404'))
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it('logs an embed that answered 200 with only the app shell', async () => {
+    stubFetch('<html><body>app shell</body></html>')
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const result = await priv(new Downloader()).tryThreadsEmbed(
+        'https://www.threads.com/@someone/post/Db-50iLEbpn',
+      )
+      expect(result).toBeNull()
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('200 without media'))
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
   // #100/#101: a text post (here with a link card) rendered in full and held no
   // media, and the chain fell through to "may be private", filed `inconclusive`.
   it('says a text-only post is text only, not that it may be private', async () => {

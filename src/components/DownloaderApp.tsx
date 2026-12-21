@@ -127,6 +127,7 @@ import {
   worthHandingOff,
 } from '@/lib/downloadProgress'
 import { handoffUrl, isOutOfMemory, memoryHandoffUrl } from '@/lib/directSave'
+import { guardClean } from '@/lib/cleanGuard'
 import { arrivalQuestion, dropSent, noteDelivered, useSent } from '@/lib/batchDelivery'
 import { startBrowserDownload } from '@/lib/browserDownload'
 import { TransferButton, TransferStatus } from '@/components/TransferProgress'
@@ -2028,10 +2029,23 @@ export function DownloaderApp() {
     }
     let cleaned: Blob | null = null
     try {
-      const { canCleanVideos, cleanVideo } = await loadVideoCleaner()
-      if (canCleanVideos()) cleaned = await cleanVideo(blob, onProgress, signal)
+      cleaned = await guardClean(async (cleanSignal, alive) => {
+        const { canCleanVideos, cleanVideo } = await loadVideoCleaner()
+        if (!canCleanVideos()) return null
+        return cleanVideo(
+          blob,
+          (fraction) => {
+            alive()
+            onProgress(fraction)
+          },
+          cleanSignal,
+          alive,
+        )
+      }, signal)
     } catch (error) {
-      if (isAbortError(error)) throw error
+      // Only the visitor's own cancel stops the save. A stuck decoder, a broken
+      // chunk or any other cleaner failure still saves the original bytes.
+      if (signal.aborted) throw error
       console.error('Watermark removal failed, saving the original:', error)
     } finally {
       setCleaning(false)

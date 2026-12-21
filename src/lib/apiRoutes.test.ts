@@ -171,9 +171,19 @@ describe('resolveFailure', () => {
   })
 
   it('treats a site that blocks us as content, not a fault', () => {
-    const blocked = new Error('example.com blocks automated requests')
-    blocked.name = 'OriginBlockedError'
+    class OriginBlockedError extends Error {
+      name = 'OriginBlockedError'
+    }
+    const blocked = new OriginBlockedError('example.com blocks automated requests')
     expect(resolveFailure(blocked, 'x').status).toBe(422)
+  })
+
+  it('treats a site that briefly stops answering as content, not a Worker fault', () => {
+    class SiteNotAnsweringError extends Error {
+      name = 'SiteNotAnsweringError'
+    }
+    const down = new SiteNotAnsweringError('threads.com is temporarily unavailable')
+    expect(resolveFailure(down, 'x').status).toBe(422)
   })
 
   it('keeps the extractor message, which the client turns into its banner', async () => {

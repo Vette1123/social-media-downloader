@@ -94,7 +94,9 @@ async function analyze(
   input: Input,
   videoTrack: InputVideoTrack,
   signal?: AbortSignal,
+  onActivity?: () => void,
 ): Promise<OverlayAnalysis | null> {
+  onActivity?.()
   if (!(await videoTrack.canDecode())) return null
   const width = await videoTrack.getDisplayWidth()
   const height = await videoTrack.getDisplayHeight()
@@ -110,6 +112,7 @@ async function analyze(
   const { ctx } = make2dContext(aw, ah)
   const frames: SampledFrame[] = []
   for await (const sample of new VideoSampleSink(videoTrack).samplesAtTimestamps(times)) {
+    onActivity?.()
     if (!sample) continue
     try {
       throwIfAborted(signal)
@@ -163,13 +166,15 @@ export async function cleanVideo(
   blob: Blob,
   onProgress?: ProgressCallback,
   signal?: AbortSignal,
+  onActivity?: () => void,
 ): Promise<Blob | null> {
   const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS })
   try {
     const videoTrack = await input.getPrimaryVideoTrack()
     if (!videoTrack) return null
-    const found = await analyze(input, videoTrack, signal)
+    const found = await analyze(input, videoTrack, signal, onActivity)
     if (!found) return null
+    onActivity?.()
     const pinned = found.pinned
       .filter((mark) => isCornerMark(mark.box, found.picture))
       .map((mark) => holeAt(mark.box, mark.shape, found.width, found.height))
@@ -179,6 +184,7 @@ export async function cleanVideo(
     const width = Math.max(2, (await videoTrack.getDisplayWidth()) & ~1)
     const height = Math.max(2, (await videoTrack.getDisplayHeight()) & ~1)
     const { format, videoCodec } = await pickOutputFormat(width, height)
+    onActivity?.()
 
     const { canvas, ctx } = make2dContext(width, height)
     const pinnedPatches = planPatches(pinned, width, height)
@@ -230,6 +236,7 @@ export async function cleanVideo(
       const reasons = conversion.discardedTracks.map((t) => `${t.track.type}: ${t.reason}`)
       throw new Error(`This file cannot be converted here (${reasons.join(', ')}).`)
     }
+    onActivity?.()
     conversion.onProgress = (fraction) => onProgress?.(fraction)
     const cancel = () => void conversion.cancel()
     signal?.addEventListener('abort', cancel, { once: true })
