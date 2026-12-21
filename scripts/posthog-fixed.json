@@ -95,8 +95,8 @@
     "commit": "fix/posthog-errors"
   },
   "01a1d386-4c71-7722-87c4-22ee7656c94d": {
-    "fixedOn": "2026-11-27",
-    "what": "empty/non-object POST body now 400 via readJsonObject, not 500",
-    "commit": "da72bb2"
+    "fixedOn": "2026-12-21",
+    "what": "a site that stopped answering is content (422), not a Worker 500; the 2026-11-27 empty-body 400 fix still holds",
+    "commit": "9ed0133"
   }
 }
