@@ -216,6 +216,8 @@
         "lifetime": "De por vida",
         "lifetimePrice": "${lifetime} una sola vez · no se renueva",
         "howItSwitches": "Cualquiera de los dos botones abre un correo para mí. Una respuesta automática enlaza el nivel de GitHub Sponsors con el que pagar, y los extras se activan para la dirección con la que inicias sesión en cuanto se completa el pago.",
+        "noMailApp": "¿No se abrió nada? {gmail} o escribe a {email} con «{subject}» en el asunto.",
+        "openGmail": "Escríbelo en Gmail",
         "extrasTitle": "Quienes apoyan reciben los extras",
         "levels": "La mensual cubre este descargador; la vitalicia cubre todos los proyectos que creo, incluidos los que aún no existen. Inicia sesión aquí con la dirección que indicaste en el correo y los extras ya estarán activos.",
         "oneOff": "¿Iniciaste sesión con una dirección distinta de la que indicaste? Escribe a {email} y lo paso, normalmente el mismo día.",
@@ -1153,6 +1155,14 @@
           "body": "Las historias de perfiles públicos en story.snapchat.com se resuelven igual: previsualiza el clip y luego descárgalo."
         },
         {
+          "title": "🔗 Enlaces de la app",
+          "body": "La app de Snapchat comparte los Spotlight como snapchat.com/@nombre/spotlight/…, y los antiguos como snapchat.com/spotlight/… o snapchat.com/t/…. Pega el que tengas."
+        },
+        {
+          "title": "🎵 El sonido en MP3",
+          "body": "¿Solo quieres el sonido? Cambia el formato a MP3 antes de pegar y se guarda el audio del clip en lugar del video."
+        },
+        {
           "title": "🔒 Solo contenido público",
           "body": "Solo se puede descargar el contenido que Snapchat publica de forma pública. Los snaps privados, los chats y los mensajes temporales nunca son accesibles."
         }
@@ -1172,11 +1182,11 @@
         },
         {
           "q": "¿Qué formatos de URL de Snapchat se admiten?",
-          "a": "snapchat.com/spotlight/…, story.snapchat.com/… y los enlaces cortos snapchat.com/t/… son los que mejor funcionan."
+          "a": "snapchat.com/@nombre/spotlight/… (lo que comparte la app ahora), snapchat.com/spotlight/…, story.snapchat.com/… y los enlaces cortos snapchat.com/t/…. Un enlace de perfil como snapchat.com/add/… lleva a una persona, no a un clip: abre primero el Spotlight y copia su enlace."
         },
         {
           "q": "¿Por qué mi enlace de Snapchat no se procesa?",
-          "a": "Comprueba que sea un enlace público de Spotlight o de una historia pública. Los snaps privados, las historias caducadas y los enlaces de perfil sin contenido público no se pueden descargar."
+          "a": "Lo habitual es que el Spotlight se haya borrado o que la historia haya caducado, y la herramienta te avisa cuando Snapchat lo indica. Un Snap suelto compartido desde la app tampoco funciona: su página web solo muestra el perfil del creador, no el Snap."
         }
       ],
       "featureList": [

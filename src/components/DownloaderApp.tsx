@@ -48,9 +48,8 @@ import { InstallPrompt } from '@/components/InstallPrompt'
 import { PastDueBanner } from '@/components/PastDueBanner'
 import { PromoSlot } from '@/components/PromoSlot'
 import { ProNudge } from '@/components/ProNudge'
-import { SUPPORT_PRICES } from '@/config/support'
 import { parseBatchInput } from '@/lib/batchQueue'
-import { attachedNudgeDue, recordResolve, useProSignals } from '@/lib/proSignals'
+import { attachedNudgeDue, attachedNudgeKind, recordResolve, useProSignals } from '@/lib/proSignals'
 import {
   formatDate,
   nowMs,
@@ -2848,6 +2847,7 @@ export function DownloaderApp() {
     !!state.downloadUrl &&
     !state.videoMetadata?.isPhotoCarousel &&
     (state.videoMetadata?.images?.length ?? 0) === 0
+  const attachedNudge = attachedNudgeKind(resolvesToday, offersWatermark)
 
   /**
    * Save the video, then the MP3.
@@ -4454,14 +4454,17 @@ export function DownloaderApp() {
       {state.videoMetadata && !state.loading && attachedNudgeDue(resolvesToday) && (
         <div className='mt-4'>
           <ProNudge
-            id={offersWatermark ? 'watermark-video' : 'post-download'}
+            id={attachedNudge}
             tone='attached'
-            action={t('supportCta', { price: SUPPORT_PRICES.monthly })}
+            action={t('seeHow')}
             lede={
               <>
-                {offersWatermark
-                  ? d('Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.')
-                  : d('Saved you some time? This site is free to use and not free to run — supporters get links that save themselves as soon as they resolve, a clipboard that is watched while they work, the batch queue, downloads named the way they file things, priority on every link and no sponsor card.')}
+                {attachedNudge === 'links-today' &&
+                  d('{count} links today, one at a time. Supporters paste up to 20 at once, and each video saves itself.', { count: resolvesToday })}
+                {attachedNudge === 'watermark-video' &&
+                  d('Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.')}
+                {attachedNudge === 'auto-save' &&
+                  d('Downloads here stay free. Supporters skip the second tap: a link saves itself as soon as it resolves.')}
               </>
             }
           />

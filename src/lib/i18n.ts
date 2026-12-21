@@ -132,7 +132,6 @@ export type TKey =
   | 'seeHow'
   | 'pastedLinks'
   | 'pastedLinksHint'
-  | 'supportCta'
   | 'alreadyDownloaded'
   | 'removeRecent'
   | 'thumbnailAlt'
@@ -261,7 +260,6 @@ const en: Record<TKey, string> = {
   seeHow: 'See how',
   pastedLinks: '{n} links.',
   pastedLinksHint: 'These save to Recent to download one at a time. Supporters get a queue that runs the whole list.',
-  supportCta: 'Support this — ${price}/month',
   alreadyDownloaded: 'Already downloaded',
   removeRecent: 'Remove {title} from recent',
   thumbnailAlt: 'Video thumbnail',

@@ -1551,6 +1551,26 @@ export function isTikTokHomePage(url: string): boolean {
   }
 }
 
+/**
+ * A TikTok page that is not a post: a profile, its LIVE, a sound or a tag. Short
+ * codes land there when someone shares the page instead of a video, and each one
+ * ended "TikTok might be blocking requests" after the whole chain (#70).
+ */
+export function isTikTokNonPost(url: string): boolean {
+  try {
+    const { hostname, pathname } = new URL(url);
+    return (
+      /(?:^|\.)tiktok\.com$/i.test(hostname) &&
+      /^\/(?:@[^/]+(?:\/live)?|music\/[^/]+|tag\/[^/]+)\/?$/i.test(pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+export const TIKTOK_NOT_A_POST =
+  "This TikTok link opens a profile, a sound or a LIVE, not a single post. Open the video in TikTok, tap Share, then Copy link.";
+
 export const TIKTOK_LINK_RETIRED =
   "This TikTok link no longer points to a post. It has expired or the video was removed. Copy the link again from TikTok.";
 
@@ -1920,6 +1940,8 @@ export class Downloader {
       // datacenter IP is not a verdict, so it falls through to the chain.
       if (landing && isTikTokHomePage(landing))
         throw new Error(TIKTOK_LINK_RETIRED);
+      if (landing && isTikTokNonPost(landing))
+        throw new EmptyPost(TIKTOK_NOT_A_POST);
     }
 
     // Audio-only mode (the "→ MP3" flow) has its own chain: Cobalt's audio
@@ -4058,6 +4080,7 @@ export class Downloader {
       if (target !== url) {
         if (/\/(?:video|photo)\/\d+/.test(target))
           return this.downloadVideo(target, true);
+        if (isTikTokNonPost(target)) throw new EmptyPost(TIKTOK_NOT_A_POST);
         throw new Error(TIKTOK_LINK_RETIRED);
       }
     }

@@ -216,6 +216,8 @@
         "lifetime": "Seumur hidup",
         "lifetimePrice": "${lifetime} sekali bayar · tidak diperpanjang",
         "howItSwitches": "Kedua tombol membuka email untuk saya. Balasan otomatis berisi tautan tingkat GitHub Sponsors untuk membayar, dan fitur tambahan diberikan ke alamat yang Anda gunakan untuk masuk setelah pembayaran selesai.",
+        "noMailApp": "Tidak ada yang terbuka? {gmail}, atau kirim email ke {email} dengan subjek “{subject}”.",
+        "openGmail": "Tulis di Gmail",
         "extrasTitle": "Pendukung mendapat fitur tambahan",
         "levels": "Paket bulanan mencakup pengunduh ini; paket seumur hidup mencakup setiap proyek yang saya buat, termasuk yang belum ada. Masuk di sini dengan alamat yang Anda sebutkan di email dan fitur tambahan sudah aktif.",
         "oneOff": "Masuk dengan alamat yang berbeda dari yang Anda sebutkan? Kirim email ke {email} dan saya pindahkan, biasanya di hari yang sama.",
@@ -1142,7 +1144,7 @@
       "metaDescription": "Unduh video Snapchat Spotlight publik dalam HD. Tempel link snapchat.com/spotlight atau story.snapchat.com dan simpan MP4-nya — gratis, tanpa login.",
       "h1": "Unduh Video Snapchat Spotlight — HD, Tanpa Login",
       "tagline": "Simpan klip Snapchat Spotlight publik dan story publik langsung ke perangkatmu.",
-      "intro": "Tempel link Snapchat yang publik — snapchat.com/spotlight/… atau story.snapchat.com/… — dan alat ini memproses kliknya agar kamu bisa melihat pratinjau dan mengunduh MP4-nya. Tanpa login Snapchat, tanpa aplikasi, tanpa ekstensi. Snap yang dikunci dan pesan yang menghilang tidak bisa diakses — hanya konten yang dipublikasikan Snapchat secara publik.",
+      "intro": "Tempel link Snapchat yang publik — snapchat.com/spotlight/… atau story.snapchat.com/… — dan alat ini memproses klipnya agar kamu bisa melihat pratinjau dan mengunduh MP4-nya. Tanpa login Snapchat, tanpa aplikasi, tanpa ekstensi. Snap yang dikunci dan pesan yang menghilang tidak bisa diakses — hanya konten yang dipublikasikan Snapchat secara publik.",
       "cards": [
         {
           "title": "🎬 Spotlight dalam HD",
@@ -1150,7 +1152,15 @@
         },
         {
           "title": "📖 Story publik",
-          "body": "Story profil publik di story.snapchat.com diproses dengan cara yang sama — lihat pratinjau kliknya, lalu unduh."
+          "body": "Story profil publik di story.snapchat.com diproses dengan cara yang sama — lihat pratinjau klipnya, lalu unduh."
+        },
+        {
+          "title": "🔗 Link dari aplikasi",
+          "body": "Aplikasi Snapchat membagikan Spotlight sebagai snapchat.com/@nama/spotlight/…, dan yang lama sebagai snapchat.com/spotlight/… atau snapchat.com/t/…. Tempel yang mana saja."
+        },
+        {
+          "title": "🎵 Suara Spotlight jadi MP3",
+          "body": "Hanya ingin suaranya? Ganti format ke MP3 sebelum menempel, dan audio klipnya yang disimpan, bukan videonya."
         },
         {
           "title": "🔒 Hanya konten publik",
@@ -1172,11 +1182,11 @@
         },
         {
           "q": "Format URL Snapchat apa yang didukung?",
-          "a": "snapchat.com/spotlight/…, story.snapchat.com/…, dan link pendek snapchat.com/t/… paling cocok."
+          "a": "snapchat.com/@nama/spotlight/… (yang dibagikan aplikasi sekarang), snapchat.com/spotlight/…, story.snapchat.com/…, dan link pendek snapchat.com/t/…. Link profil seperti snapchat.com/add/… menunjuk ke orang, bukan klip, jadi buka dulu Spotlight-nya lalu salin linknya."
         },
         {
           "q": "Kenapa link Snapchat saya gagal diproses?",
-          "a": "Pastikan itu link Spotlight publik atau story publik. Snap yang dikunci, story yang sudah kedaluwarsa, dan link profil tanpa media publik tidak bisa diambil."
+          "a": "Biasanya Spotlight-nya sudah dihapus atau story-nya kedaluwarsa, dan alat ini memberi tahu saat Snapchat menyatakannya. Satu Snap yang dibagikan dari aplikasi juga tidak bisa: halaman webnya hanya menampilkan profil kreator, bukan Snap-nya."
         }
       ],
       "featureList": [
@@ -1567,7 +1577,7 @@
         },
         {
           "name": "Periksa pratinjau",
-          "text": "Postingan dengan video menampilkan kliknya. Postingan dengan foto menampilkan setiap gambar, sehingga Anda bisa memilih yang disimpan."
+          "text": "Postingan dengan video menampilkan klipnya. Postingan dengan foto menampilkan setiap gambar, sehingga Anda bisa memilih yang disimpan."
         },
         {
           "name": "Simpan file",

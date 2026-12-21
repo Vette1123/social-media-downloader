@@ -3,11 +3,12 @@
 import Link from '@/components/IntentLink'
 import { Surface } from '@/components/Surface'
 import { CloseIcon } from '@/components/icons'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { trackFeatureUsed, trackProNudgeShown } from '@/lib/analytics'
 import { useTier } from '@/lib/entitlements'
 import { useLocalePath, useT } from '@/lib/i18nStore'
 import { dismissNudge, useProSignals } from '@/lib/proSignals'
+import { useSeen } from '@/lib/useSeen'
 
 /**
  * The one shape every in-product ask takes.
@@ -57,6 +58,8 @@ export function ProNudge({
   useEffect(() => {
     if (visible) trackProNudgeShown({ nudge: id })
   }, [id, visible])
+  const ref = useRef<HTMLDivElement>(null)
+  useSeen(ref, 'nudge_seen', id, undefined, visible)
 
   // Self-hiding, so no call site needs a conditional — the same contract
   // BatchPanel already has. Someone who already supports this must never be
@@ -69,6 +72,7 @@ export function ProNudge({
     // shrink-0 button the row does not wrap, it squeezes the sentence into a
     // four-word-wide column beside the button.
     <Surface
+      ref={ref}
       data-free-only
       tone='accent'
       radius={tone === 'attached' ? '2xl' : '3xl'}

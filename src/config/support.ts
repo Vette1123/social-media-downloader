@@ -27,14 +27,32 @@ export type ProPlan = 'Monthly or yearly' | 'Lifetime' | 'Any plan'
  * and a request that does not name it costs a round trip.
  */
 export function proMailto(plan: ProPlan, accountEmail: string | null = null): string {
-  const subject = `${SUPPORT_TAG} supporter — ${plan}`
+  const { subject, body } = proMail(plan, accountEmail)
+  return `mailto:${PRO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
+
+/**
+ * The same mail in Gmail's web composer. With no mail app installed a `mailto:`
+ * press does nothing at all, and people pressed the plan buttons three times over.
+ */
+export function proGmailUrl(plan: ProPlan): string {
+  const { subject, body } = proMail(plan)
+  const query = new URLSearchParams({ view: 'cm', fs: '1', to: PRO_EMAIL, su: subject, body })
+  return `https://mail.google.com/mail/?${query}`
+}
+
+/** What the auto-reply filter matches on: a mail without it waits for the owner. */
+export const PRO_SUBJECT = `${SUPPORT_TAG} supporter`
+
+function proMail(plan: ProPlan, accountEmail: string | null = null) {
+  const subject = `${PRO_SUBJECT} — ${plan}`
   const body = [
     `Hi, I would like to support Social Media Downloader (${plan}).`,
     '',
     `The email I sign in with: ${accountEmail ?? ''}`,
     '',
   ].join('\n')
-  return `mailto:${PRO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  return { subject, body }
 }
 
 /**

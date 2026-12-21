@@ -179,3 +179,26 @@ describe('extractLink — redirect wrappers', () => {
     )
   })
 })
+
+// 2026-12-21, production: the share sentence arrived with its spaces gone, TikTok
+// answered the longer path with its home page, and a live video read as expired.
+describe('share text glued to a TikTok short code', () => {
+  it.each([
+    ['https://vm.tiktok.com/ZSGabc12/تتممشاركةهذاالمنشورعبرTikTok', 'https://vm.tiktok.com/ZSGabc12/'],
+    ['https://vm.tiktok.com/ZSGabc12/PostinganinidibagikanviaTikTok', 'https://vm.tiktok.com/ZSGabc12/'],
+    ['https://vt.tiktok.com/ZSGabc12تتممشاركة', 'https://vt.tiktok.com/ZSGabc12'],
+    ['https://www.tiktok.com/t/ZSGabc12/shared', 'https://www.tiktok.com/t/ZSGabc12/'],
+  ])('%s', (pasted, link) => {
+    expect(extractLink(pasted)).toBe(link)
+    expect(linkTokens(pasted)).toEqual([link])
+  })
+
+  it.each([
+    'https://vm.tiktok.com/ZSGabc12/',
+    'https://vt.tiktok.com/ZS9a4c2XYHUye-Ug14r/?k=1',
+    'https://www.tiktok.com/@a/video/123?_r=1',
+    'https://example.com/t/abc/مقال',
+  ])('leaves %s alone', (link) => {
+    expect(extractLink(link)).toBe(link)
+  })
+})

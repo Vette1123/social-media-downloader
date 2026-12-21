@@ -447,7 +447,20 @@ export function wrapperMiss(link: string): string | undefined {
 
 export function extractLink(text: string | null | undefined): string | null {
   const link = findLink(text)
-  return link ? unwrapRedirect(link) : null
+  return link ? cutGluedText(unwrapRedirect(link)) : null
+}
+
+/**
+ * A TikTok short code followed by more path is a share sentence that lost its
+ * spaces ("…/ZSGtyX1dU/PostinganinidibagikanviaTikTok"). TikTok answers that
+ * with its home page, so a live video was reported as expired (2026-12-21,
+ * Arabic and Indonesian share text). A code never has a second segment.
+ */
+function cutGluedText(link: string): string {
+  return link.replace(
+    /^((?:https?:\/\/)?(?:(?:vt|vm)\.tiktok\.com|(?:www\.)?tiktok\.com\/t)\/[\w-]+)(?![\w-])(\/?)[^/?#\s].*$/i,
+    '$1$2',
+  )
 }
 
 function findLink(text: string | null | undefined): string | null {
@@ -491,7 +504,7 @@ export function linkTokens(text: string): string[] {
   starts.forEach((start, n) => {
     const piece = text.slice(start, starts[n + 1] ?? text.length)
     const link = piece.match(/^[^\s<>"']+/)?.[0]
-    if (link) out.push(link)
+    if (link) out.push(cutGluedText(link))
   })
   return out
 }

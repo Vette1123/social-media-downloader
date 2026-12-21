@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { attachedNudgeDue } from './proSignals'
+import { attachedNudgeDue, attachedNudgeKind } from './proSignals'
 
 /**
  * The gate the finished-download ask uses. It must not fire on every save
@@ -46,5 +46,17 @@ describe('storage that refuses access', () => {
     } finally {
       delete (globalThis as { localStorage?: unknown }).localStorage
     }
+  })
+})
+
+describe('attachedNudgeKind', () => {
+  it('names the habit once there is one, whatever the media', () => {
+    expect(attachedNudgeKind(3, true)).toBe('links-today')
+    expect(attachedNudgeKind(6, false)).toBe('links-today')
+  })
+
+  it('names the video or the saved tap before that', () => {
+    expect(attachedNudgeKind(1, true)).toBe('watermark-video')
+    expect(attachedNudgeKind(1, false)).toBe('auto-save')
   })
 })

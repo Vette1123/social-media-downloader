@@ -208,7 +208,9 @@ async function resolveLink(
     // knew in ~1 s: 22 of 46 TikTok failures ended at ~6000 ms (issue #70).
     const serverFirst: Promise<ResolveResult | null> = server.then(
       (answer) =>
-        answer?.success || failureCode(answer?.error) === 'unavailable' ? answer : local,
+        answer?.success || ['unavailable', 'declined'].includes(failureCode(answer?.error))
+          ? answer
+          : local,
       () => local,
     )
     const winner = await Promise.race([localFirst, serverFirst])

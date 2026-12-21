@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 
 import { PRO_BENEFITS } from './pro'
-import { panelBenefits, PRO_EMAIL, proMailto } from './support'
+import { panelBenefits, PRO_EMAIL, PRO_SUBJECT, proGmailUrl, proMailto } from './support'
 
 // The old payment provider suspended the account on 2026-11-06. Every link to
 // it now sends a supporter to a dead page, so nothing live may name it.
@@ -49,6 +49,15 @@ describe('proMailto', () => {
   it('leaves the sign-in address blank for the sender to fill when unknown', () => {
     const params = new URLSearchParams(proMailto('Monthly or yearly').split('?')[1])
     expect(params.get('body')).toContain('The email I sign in with: \n')
+  })
+})
+
+describe('proGmailUrl', () => {
+  it('writes the same mail, with the subject the auto-reply looks for', () => {
+    const params = new URL(proGmailUrl('Any plan')).searchParams
+    expect(params.get('to')).toBe(PRO_EMAIL)
+    expect(params.get('su')).toContain(PRO_SUBJECT)
+    expect(params.get('body')).toContain('The email I sign in with:')
   })
 })
 

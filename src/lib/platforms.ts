@@ -929,10 +929,10 @@ export const platforms: Platform[] = [
       glow: 'shadow-yellow-400/30',
     },
     urlExamples: [
+      'snapchat.com/@name/spotlight/…',
       'snapchat.com/spotlight/…',
       'story.snapchat.com/…',
       'snapchat.com/t/…',
-      'snapchat.com/add/…',
     ],
     cards: [
       {
@@ -942,6 +942,14 @@ export const platforms: Platform[] = [
       {
         title: '📖 Public stories',
         body: 'Public profile stories on story.snapchat.com resolve the same way — preview the clip, then download it.',
+      },
+      {
+        title: '🔗 Links from the app',
+        body: 'The Snapchat app shares Spotlights as snapchat.com/@name/spotlight/…, and older ones as snapchat.com/spotlight/… or snapchat.com/t/…. Paste whichever you have.',
+      },
+      {
+        title: '🎵 Spotlight sound as MP3',
+        body: 'Want only the sound? Switch the format to MP3 before you paste, and the audio of the clip is saved instead of the video.',
       },
       {
         title: '🔒 Public content only',
@@ -963,11 +971,11 @@ export const platforms: Platform[] = [
       },
       {
         q: 'What Snapchat URL formats are supported?',
-        a: 'snapchat.com/spotlight/…, story.snapchat.com/…, and short snapchat.com/t/… links work best.',
+        a: 'snapchat.com/@name/spotlight/… (what the app shares now), snapchat.com/spotlight/…, story.snapchat.com/…, and short snapchat.com/t/… links. A profile link such as snapchat.com/add/… names a person, not a clip, so open the Spotlight first and copy its link.',
       },
       {
         q: 'Why does my Snapchat link fail to process?',
-        a: 'Make sure it’s a public Spotlight or public story link. Private snaps, expired stories, and profile links with no public media can’t be fetched.',
+        a: 'Usually the Spotlight was deleted or the story expired, and the tool tells you when Snapchat says so. A single Snap shared from the app does not work either: its web page shows only the creator’s profile, not the Snap.',
       },
     ],
     featureList: [

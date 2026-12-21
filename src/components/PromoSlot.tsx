@@ -5,11 +5,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Surface } from '@/components/Surface'
 import { OFFERS, type Offer, type OfferPlacement } from '@/config/offers'
 import { useHydrated } from '@/lib/clientEnv'
-import { createDwell } from '@/lib/dwell'
 import { useTier } from '@/lib/entitlements'
 import type { TKey } from '@/lib/i18n'
 import { useLocale, useT } from '@/lib/i18nStore'
 import { offerHref, offerRel, selectOffers } from '@/lib/promo'
+import { useSeen } from '@/lib/useSeen'
 
 /** Our own apps are translated: a sponsor's words are the sponsor's. */
 const OWN_APP_COPY: Record<string, { headline: TKey; body: TKey; cta: TKey }> = {
@@ -80,22 +80,8 @@ function OfferCard({
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     trackFeatureUsed('promo_shown', { action: offer.id, outcome: placement })
-    const el = ref.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
-    const dwell = createDwell(
-      () => trackFeatureUsed('promo_seen', { action: offer.id, outcome: placement }),
-      1000,
-    )
-    const io = new IntersectionObserver(
-      ([entry]) => dwell.update(entry.intersectionRatio >= 0.5),
-      { threshold: [0, 0.5] },
-    )
-    io.observe(el)
-    return () => {
-      io.disconnect()
-      dwell.stop()
-    }
   }, [offer.id, placement])
+  useSeen(ref, 'promo_seen', offer.id, placement)
 
   return (
     <Surface ref={ref} className='animate-section-in group flex min-w-0 flex-col gap-4 overflow-hidden p-4 sm:p-5'>

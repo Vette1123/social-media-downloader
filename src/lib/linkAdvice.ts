@@ -110,6 +110,8 @@ function profileTitle(u: URL): string | null {
     return null
   }
   if (isHostOf(h, 'facebook.com')) {
+    // /watch/?v=<id> and /photo/?fbid=<id> are posts whose id sits in the query.
+    if (u.searchParams.has('v') || u.searchParams.has('fbid')) return null
     if (segs.length === 1 && !segs[0].includes('.php')) return dn('That is a Facebook profile, not a post')
     return null
   }

@@ -27,6 +27,9 @@ export const legalCopy = {
     lifetimePrice: '${lifetime} once · never renews',
     howItSwitches:
       'Either button opens an email to me. An instant reply links the GitHub Sponsors tier to pay with, and the extras are granted to the address you sign in with once the payment is done.',
+    noMailApp:
+      'Nothing opened? {gmail}, or write to {email} with “{subject}” in the subject.',
+    openGmail: 'Write it in Gmail',
     extrasTitle: 'Supporters get the extras',
     levels:
       'The monthly covers this downloader; the lifetime covers every project I build, including the ones that do not exist yet. Sign in here with the address you named in the email and the extras are already on.',

@@ -156,6 +156,7 @@ export const FEATURE_AREA = {
   sign_in_link: 'account',
   pin_account: 'account',
   nudge_dismiss: 'pro',
+  nudge_seen: 'pro',
   apps_menu: 'pro',
   app_store: 'pro',
   promo_click: 'pro',

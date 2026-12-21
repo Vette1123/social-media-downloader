@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Downloader, isTikTokHomePage, isTikTokShortLink } from './downloader'
+import { failureCode } from './analyticsErrors'
+import {
+  Downloader,
+  isTikTokHomePage,
+  isTikTokNonPost,
+  isTikTokShortLink,
+  TIKTOK_NOT_A_POST,
+} from './downloader'
 
 /**
  * A TikTok short link that tikwm and Cobalt could not read used to end at "All
@@ -155,5 +162,35 @@ describe('isTikTokHomePage', () => {
     ['not a url', false],
   ])('%s → %s', (url, home) => {
     expect(isTikTokHomePage(url)).toBe(home)
+  })
+})
+
+// #70: these landings ran the whole chain and ended "TikTok might be blocking requests".
+describe('a short code that opens a page, not a post', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it.each([
+    'https://www.tiktok.com/@someone?_d=x',
+    'https://www.tiktok.com/@someone/live?_d=x',
+    'https://www.tiktok.com/music/som-original-7720676109485968136?_d=x',
+  ])('says so for %s, without asking an extractor', async (landing) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (u: string) =>
+        u.includes('vt.tiktok.com')
+          ? new Response(null, { status: 302, headers: { location: landing } })
+          : new Response('', { status: 200 }),
+      ),
+    )
+    const d = setup(landing)
+    await expect(d.downloadVideo('https://vt.tiktok.com/ZSpage/')).rejects.toThrow(TIKTOK_NOT_A_POST)
+    expect((d as unknown as Private).tryTikwmMethod).not.toHaveBeenCalled()
+    expect(failureCode(TIKTOK_NOT_A_POST, 'https://vt.tiktok.com/ZSpage/')).toBe('declined')
+  })
+
+  it('never calls a post or a login wall a page', () => {
+    expect(isTikTokNonPost('https://www.tiktok.com/@a/video/123')).toBe(false)
+    expect(isTikTokNonPost('https://www.tiktok.com/@a/photo/123')).toBe(false)
+    expect(isTikTokNonPost('https://www.tiktok.com/login?x=1')).toBe(false)
   })
 })

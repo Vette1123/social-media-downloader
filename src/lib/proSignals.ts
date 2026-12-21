@@ -147,6 +147,20 @@ export function attachedNudgeDue(resolvesToday: number): boolean {
   return resolvesToday <= 1 || resolvesToday % SAVES_PER_ATTACHED_NUDGE === 0
 }
 
+/**
+ * Which ask the finished download carries. The generic one ("Saved you some
+ * time?", a list of six perks and a price) was shown to 1,979 people in 28 days
+ * for one click, while the ask that names what the visitor is doing ("you pasted
+ * N links") got 17 clicks from 146. So a habit names the habit, a video names its
+ * watermark, and everything else gets one short line.
+ */
+export type AttachedNudge = 'links-today' | 'watermark-video' | 'auto-save'
+
+export function attachedNudgeKind(resolvesToday: number, offersWatermark: boolean): AttachedNudge {
+  if (resolvesToday >= HABIT_THRESHOLD) return 'links-today'
+  return offersWatermark ? 'watermark-video' : 'auto-save'
+}
+
 export function useProSignals(): ProSignals {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }

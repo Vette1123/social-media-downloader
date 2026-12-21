@@ -6,7 +6,7 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { Surface } from '@/components/Surface'
 import { CheckIcon, MailIcon } from '@/components/icons'
 import { siteConfig } from '@/config/site'
-import { proMailto, SUPPORT_PRICES } from '@/config/support'
+import { PRO_EMAIL, PRO_SUBJECT, proGmailUrl, proMailto, SUPPORT_PRICES } from '@/config/support'
 import { fill, type Locale } from '@/lib/i18n'
 import { contentFor } from '@/lib/localeContent'
 import { localePath } from '@/lib/localeRoutes'
@@ -283,6 +283,27 @@ export function ProPage({ locale = 'en' }: { locale?: Locale }) {
         </div>
 
         <p className='mt-4 text-center text-sm text-white/60'>{pro.howItSwitches}</p>
+        <p className='mt-3 text-center text-sm text-pretty text-white/60'>
+          <Rich
+            text={pro.noMailApp}
+            parts={{
+              gmail: (
+                <a
+                  className={`${LINK} inline-block py-1`}
+                  href={proGmailUrl('Any plan')}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  data-pro-cta='pro_gmail'
+                >
+                  {pro.openGmail}
+                </a>
+              ),
+              // Plain text, not another mailto: this line is for people whose mailto is dead.
+              email: <bdi className='wrap-anywhere text-white/85 select-all'>{PRO_EMAIL}</bdi>,
+              subject: <bdi className='text-white/85 select-all'>{PRO_SUBJECT}</bdi>,
+            }}
+          />
+        </p>
 
         <div className='mt-8 border-t border-white/10 pt-6'>
           <h2 className='text-lg font-semibold text-white'>{pro.extrasTitle}</h2>
