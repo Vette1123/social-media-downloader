@@ -403,13 +403,16 @@ export function PlatformLanding({
 
         {/* HIGHLIGHT CARDS */}
         <section className='defer-render mt-16 sm:mt-24'>
-          <div className='grid gap-4 md:grid-cols-3'>
+          {/* Wrapped flex, not a 3-column grid: card counts run 3-7, and a
+              grid strands a short last row on the left. Each card is a third
+              of the row minus its share of the two gaps (gap-4 = 1rem). */}
+          <div className='flex flex-col gap-4 md:flex-row md:flex-wrap md:justify-center'>
             {platform.cards.map((card) => (
               <Surface
                 key={card.title}
                 as='article'
                 interaction='lift'
-                className='p-5'
+                className='p-5 md:w-[calc((100%-2rem)/3)]'
               >
                 <h3 className='mb-2 font-semibold text-white'>{card.title}</h3>
                 <p className='text-sm text-white/75'>{card.body}</p>
