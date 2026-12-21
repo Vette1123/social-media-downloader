@@ -11,6 +11,7 @@ import {
   chipRetryLink,
   transferNote,
   retryTarget,
+  unsavedBarState,
   type ImageData,
 } from './appReducer'
 
@@ -306,6 +307,34 @@ describe('mayRevealRecent', () => {
   })
   it('never appears with an empty history', () => {
     expect(mayRevealRecent({ historyCount: 0, hasResult: false, url: 'https://x' })).toBe(false)
+  })
+})
+
+describe('unsavedBarState', () => {
+  it('shows for two or more unsaved links when there is no result', () => {
+    expect(unsavedBarState({ count: 1, hasResult: false, kept: false }))
+      .toEqual({ show: false, kept: false })
+    expect(unsavedBarState({ count: 2, hasResult: false, kept: false }))
+      .toEqual({ show: true, kept: false })
+  })
+
+  it('keeps the bar up while the result stays when a save drops the count to one', () => {
+    const shown = unsavedBarState({ count: 2, hasResult: true, kept: false })
+    expect(shown).toEqual({ show: true, kept: true })
+    expect(unsavedBarState({ count: 1, hasResult: true, kept: shown.kept }))
+      .toEqual({ show: true, kept: true })
+  })
+
+  it('does not start showing for a lone unsaved link beside a result', () => {
+    expect(unsavedBarState({ count: 1, hasResult: true, kept: false }))
+      .toEqual({ show: false, kept: false })
+  })
+
+  it('resumes the >1 rule once the result clears or history empties', () => {
+    expect(unsavedBarState({ count: 1, hasResult: false, kept: true }))
+      .toEqual({ show: false, kept: false })
+    expect(unsavedBarState({ count: 0, hasResult: true, kept: true }))
+      .toEqual({ show: false, kept: false })
   })
 })
 

@@ -82,8 +82,8 @@ export function addHistory(entry: HistoryEntry): HistoryEntry[] {
   // "already saved" mark is wiped by the very act of looking the post up
   // again — which is exactly the moment somebody wants to be told.
   const previous = current.find((e) => e.url === entry.url)
-  // `savedBeforeRow` covers the row being written late: the thumbnail is fetched
-  // first, and a file can be handed to the browser before that finishes.
+  // `savedBeforeRow` covers a save landing before a row exists at all (a
+  // history cleared or remounted while a save is in flight).
   const savedAt = entry.savedAt ?? previous?.savedAt ?? savedBeforeRow.get(entry.url)
   savedBeforeRow.delete(entry.url)
   const merged = {

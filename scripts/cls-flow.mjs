@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pnpm cls:flow [--routes /,/vimeo-downloader] [--delay 1500] [--max 0.1] [--url https://live.site]`
+ * `pnpm cls:flow [--routes /,/vimeo-downloader] [--delay 1500] [--max 0.1] [--history 0] [--url https://live.site]`
  *
  * The layout shifts a DOWNLOAD causes: type a link, press Enter, the resolve
  * answers `--delay` ms later (scripts/fixtures/resolve-proxied.json, the
@@ -10,6 +10,12 @@
  * so a preview box that waits for its poster to learn its shape shows up here. cls-audit only measures a refresh;
  * field CLS is what people feel, and on 17 Nov sessions that resolved a link had
  * mobile CLS p75 0.263 against 0.046 for the ones that did not.
+ *
+ * `--history N` seeds N saved links, boots once to let the app measure the
+ * Recent list, then boots again with that stored height reserve: a returning
+ * visitor's list is already on screen. A row written after resolve used to
+ * push the result down (0.09 CLS with one saved link); run with `--history 1
+ * --max 0.03` in the deploy gate so that class of shift fails CI.
  *
  * A shift inside 500 ms of the key press is excused by the browser
  * (hadRecentInput); anything the answer moves later is scored, which is why a
@@ -35,6 +41,11 @@ function arg(name, fallback) {
 const ROUTES = arg('routes', '/,/vimeo-downloader').split(',')
 const DELAY_MS = Number(arg('delay', '1500'))
 const MAX = Number(arg('max', '0.1'))
+const HISTORY_COUNT = Number(arg('history', '0'))
+if (!Number.isInteger(HISTORY_COUNT) || HISTORY_COUNT < 0 || HISTORY_COUNT > 30) {
+  console.error(`cls-flow: --history must be an integer 0-30, got ${arg('history', '0')}`)
+  process.exit(2)
+}
 const LINK = 'https://x.com/creator/status/1850000000000000000'
 const ANSWER = readFileSync(new URL('./fixtures/resolve-proxied.json', import.meta.url))
 // INP's parts for every input that took longer than a frame: what the handlers
@@ -113,7 +124,14 @@ async function tap(s, find, route) {
   }
 }
 
-async function measure(cdp, origin, route, viewport) {
+async function measure(cdp, origin, route, viewport, historyCount) {
+  const history = Array.from({ length: historyCount }, (_, i) => ({
+    url: `https://www.tiktok.com/@creator.name_${i}/video/73${i}0000000000000000`,
+    title: `Saved clip ${i + 1}`,
+    author: 'creator.name',
+    platform: 'tiktok',
+    ts: Date.now() - (i + 1) * 3_600_000,
+  }))
   const { browserContextId } = await cdp.send('Target.createBrowserContext')
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId })
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true })
@@ -164,11 +182,32 @@ async function measure(cdp, origin, route, viewport) {
     })
     await s('Emulation.setCPUThrottlingRate', { rate: 4 })
     await s('Fetch.enable', { patterns: [{ urlPattern: '*/api/*' }] })
-    await s('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {${shiftRecorderSource()}${EVENT_RECORDER}})()` })
+    const seed = historyCount
+      ? `(() => { try { if (!localStorage.getItem('smd:history:v1')) localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(history))}) } catch {} })();`
+      : ''
+    await s('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {${seed}${shiftRecorderSource()}${EVENT_RECORDER}})()` })
     const done = new Promise((r) => (loaded = r))
     await s('Page.navigate', { url: origin + route })
     await Promise.race([done, wait(20_000)])
     await wait(4000)
+    if (historyCount) {
+      // First boot seeded history without a height reserve (so it would also
+      // score the refresh shift). Measure the list the way the app does, store
+      // the reserve, and boot again as the returning visitor this check is for.
+      const recentHeight = await s('Runtime.evaluate', {
+        expression: "(() => { const el = document.querySelector('[data-recent-list]'); return el ? el.offsetHeight : 0 })()",
+        returnByValue: true,
+      })
+      const h = recentHeight.result.value
+      if (!(h > 0)) throw new Error(`${route}: seeded Recent list never rendered`)
+      await s('Runtime.evaluate', {
+        expression: `localStorage.setItem('smd:recent:h', window.innerWidth + ':' + ${h})`,
+      })
+      const again = new Promise((r) => (loaded = r))
+      await s('Page.navigate', { url: origin + route })
+      await Promise.race([again, wait(20_000)])
+      await wait(4000)
+    }
     // Load shifts are cls-audit's job; this run scores the flow only.
     await s('Runtime.evaluate', { expression: "document.querySelector('input[type=url]').focus(); window.__shifts = []" })
     await s('Input.insertText', { text: LINK })
@@ -229,10 +268,10 @@ let failed = 0
 try {
   for (const route of ROUTES) {
     for (const [name, viewport] of Object.entries(VIEWPORTS)) {
-      const r = await measure(cdp, origin, route, viewport)
+      const r = await measure(cdp, origin, route, viewport, HISTORY_COUNT)
       const bad = r.cls > MAX
       if (bad) failed++
-      console.log(`${bad ? 'FAIL' : 'ok  '} ${r.cls.toFixed(4)}  ${route} ${name}  (${r.shifts.length} shifts, card at y=${r.card}, scrollY ${r.scrolled})`)
+      console.log(`${bad ? 'FAIL' : 'ok  '} ${r.cls.toFixed(4)}  ${route} ${name}${HISTORY_COUNT ? `  (returning, ${HISTORY_COUNT} recent)` : ''}  (${r.shifts.length} shifts, card at y=${r.card}, scrollY ${r.scrolled})`)
       for (const e of r.events) console.log(`    input ${e.type} on ${e.target}: ${e.total}ms = delay ${e.input} + handlers ${e.processing} + frame ${e.presentation}`)
       for (const shift of r.shifts) {
         console.log(`    ${shift.value.toFixed(4)} at ${shift.at}ms`)

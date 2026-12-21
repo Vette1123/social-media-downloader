@@ -267,6 +267,25 @@ export function mayRevealRecent(input: {
   return !input.hasResult || input.url.trim() !== ''
 }
 
+/**
+ * Whether the "not saved yet" bar above Recent is shown, and the latch it
+ * carries across renders. Saving the result on screen can drop the count from
+ * two to one; removing the bar then shrinks Recent by 42px and pulls the
+ * result up under the visitor (0.06 CLS on a returning phone). Once the bar is
+ * up alongside a result it stays until that result clears, then the >1 rule
+ * resumes. Without a result it is simply shown for two or more unsaved links.
+ */
+export function unsavedBarState(input: {
+  count: number
+  hasResult: boolean
+  kept: boolean
+}): { show: boolean; kept: boolean } {
+  if (!input.hasResult) return { show: input.count > 1, kept: false }
+  if (input.count === 0) return { show: false, kept: false }
+  if (input.count > 1) return { show: true, kept: true }
+  return { show: input.kept, kept: input.kept }
+}
+
 export const MAIN_BUTTON_LABELS = [
   'downloadBtn',
   'processing',

@@ -22,6 +22,7 @@ describe('touchesLayout', () => {
 
   it('runs when the audit or the deploy workflow itself changes', () => {
     expect(touchesLayout(['scripts/cls-audit.mjs'])).toEqual(['scripts/cls-audit.mjs'])
+    expect(touchesLayout(['scripts/cls-flow.mjs'])).toEqual(['scripts/cls-flow.mjs'])
     expect(touchesLayout(['scripts/cf-postbuild.mjs', 'scripts/headerRules.mjs'])).toHaveLength(2)
     expect(touchesLayout(['.github/workflows/deploy-cloudflare.yml'])).toHaveLength(1)
   })

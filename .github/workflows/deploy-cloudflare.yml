@@ -133,6 +133,14 @@ jobs:
         if: steps.layout.outputs.run == 'true'
         run: node scripts/cls-audit.mjs --routes /,/ar --settle 3000
 
+      # A returning visitor already has Recent on screen; resolving a link must
+      # not grow that list under the result. Measured 0.09 CLS with one saved
+      # link when the row was added after the thumbnail snapshot; the tighter
+      # --max catches that class while the flow stays at 0.001-0.01.
+      - name: Layout shift check (returning visitor flow)
+        if: steps.layout.outputs.run == 'true'
+        run: node scripts/cls-flow.mjs --routes / --history 1 --max 0.03
+
       # Compares each built page with the one live now, before the deploy replaces it,
       # so the ping below sends only the pages whose content changed.
       - name: Plan IndexNow (built pages vs live)
