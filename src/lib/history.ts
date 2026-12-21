@@ -102,6 +102,31 @@ export function addHistory(entry: HistoryEntry): HistoryEntry[] {
   return next
 }
 
+/**
+ * Swap in the persistent thumbnail snapshot once it has been captured.
+ *
+ * The row is written at resolve time, before the image has loaded, so a later
+ * save can tick it at once and the list settles in the same render as the
+ * result. This only replaces the image: the row keeps its place, `ts` and
+ * saved mark, and nothing happens if the list was cleared meanwhile.
+ */
+export function setHistoryThumbnail(url: string, thumbnail: string): HistoryEntry[] {
+  if (!canUseLocalStorage()) return []
+  const current = loadHistory()
+  const row = current.find((e) => e.url === url)
+  if (!row || row.thumbnail === thumbnail) return current
+  const next = current.map((entry) =>
+    entry.url === url ? { ...entry, thumbnail } : entry,
+  )
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(next))
+  } catch {
+    // quota / disabled - the row already shows its fallback thumbnail.
+  }
+  commit(next)
+  return next
+}
+
 /** Saves whose Recent row was not written yet; see addHistory. */
 const savedBeforeRow = new Map<string, number>()
 

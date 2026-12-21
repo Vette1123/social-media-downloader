@@ -151,6 +151,7 @@ import {
   isLeftToSave,
   unmarkSaved,
   removeHistory,
+  setHistoryThumbnail,
   subscribeHistory,
   type HistoryEntry,
 } from '@/lib/history'
@@ -1256,9 +1257,13 @@ export function DownloaderApp() {
     }
   }
 
-  // Snapshot the thumbnail off the main flow and prepend the link to Recent so
-  // the card always shows an image (even after the source URL expires) and the
-  // title never reads as a raw link.
+  // Prepend the link to Recent at resolve time, then capture the thumbnail off
+  // the main flow and fill it in. Waiting for the snapshot before writing the
+  // row grew an already-visible Recent list a second after the result had
+  // scrolled into place, pushing the result down a row (0.09 CLS on a phone).
+  // Written in the same render as the result, the list settles where the
+  // scroll lands and nothing moves later. The row always shows an image (even
+  // after the source URL expires) once the snapshot lands.
   const rememberInHistory = async (
     target: string,
     // Optional because a resolve response is typed with `metadata?` — every
@@ -1272,19 +1277,25 @@ export function DownloaderApp() {
         }
       | undefined,
   ) => {
-    const snap = await captureThumbnail(meta?.thumbnail || '')
+    const fallback = meta?.thumbnail || ''
     addHistory({
       url: target,
       title: friendlyTitle(meta?.title, meta?.platform),
       author: meta?.author || '',
       platform: meta?.platform,
-      thumbnail: snap || meta?.thumbnail || '',
+      thumbnail: fallback,
       ts: nowMs(),
     })
     // The one place a link is known to have resolved, which is why the day's
     // count is kept here rather than at each of the download buttons. Local
     // only — it decides whether the header pill has earned a sentence.
     recordResolve()
+    try {
+      const snap = await captureThumbnail(fallback)
+      if (snap && snap !== fallback) setHistoryThumbnail(target, snap)
+    } catch {
+      // The row is already saved; a failed snapshot keeps its fallback image.
+    }
   }
 
   // Re-resolve the current result at a different rendition (HD / Data saver /
@@ -1539,7 +1550,7 @@ export function DownloaderApp() {
         const data = await resolveOne(urls[i], { source: 'multi_paste' })
         if (data.success) {
           saved++
-          await rememberInHistory(urls[i], data.metadata)
+          void rememberInHistory(urls[i], data.metadata)
           last = { data, target: urls[i] }
         } else {
           missed.push(urls[i])

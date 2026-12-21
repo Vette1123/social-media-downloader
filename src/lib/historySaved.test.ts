@@ -55,6 +55,36 @@ describe('the saved mark', () => {
   })
 })
 
+describe('the thumbnail snapshot', () => {
+  it('fills the row in place after the save ticks, keeping order and marks', async () => {
+    const h = await import('./history')
+    h.addHistory({ ...row(URL_A), ts: 20 })
+    h.addHistory({ ...row('https://b.example/2'), ts: 10 })
+    h.markSaved(URL_A, 99)
+    const heard = vi.fn()
+    h.subscribeHistory(heard)
+    h.setHistoryThumbnail(URL_A, 'data:image/jpeg;base64,AAA')
+    const list = h.getHistorySnapshot()
+    expect(list.map((e) => e.url)).toEqual([URL_A, 'https://b.example/2'])
+    expect(list[0]).toMatchObject({
+      ts: 20,
+      savedAt: 99,
+      thumbnail: 'data:image/jpeg;base64,AAA',
+    })
+    expect(heard).toHaveBeenCalledTimes(1)
+    h.setHistoryThumbnail(URL_A, 'data:image/jpeg;base64,AAA')
+    expect(heard).toHaveBeenCalledTimes(1)
+  })
+
+  it('ignores a row cleared before the snapshot landed', async () => {
+    const h = await import('./history')
+    h.addHistory({ ...row(URL_A), ts: 20 })
+    h.clearHistory()
+    h.setHistoryThumbnail(URL_A, 'data:x')
+    expect(h.getHistorySnapshot()).toEqual([])
+  })
+})
+
 describe('a link with no file to save', () => {
   it('stops counting as left to save, even when looked up again', async () => {
     const h = await import('./history')
