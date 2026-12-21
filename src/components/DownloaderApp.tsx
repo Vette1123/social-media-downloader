@@ -22,6 +22,7 @@ import {
   transferNote,
   retryTarget,
   chipRetryLink,
+  unsavedBarState,
   type AppMessage,
   type VideoMetadata,
 } from '@/lib/appReducer'
@@ -2937,6 +2938,15 @@ export function DownloaderApp() {
     () => history.filter(isLeftToSave).map((entry) => entry.url),
     [history],
   )
+  // A save can drop the bar from two unsaved links to one. Removing it then
+  // shrank Recent and pulled the result up; hold it while that result stays.
+  const [unsavedBarKept, setUnsavedBarKept] = useState(false)
+  const unsavedBar = unsavedBarState({
+    count: unsavedLinks.length,
+    hasResult: state.videoMetadata !== null,
+    kept: unsavedBarKept,
+  })
+  if (unsavedBar.kept !== unsavedBarKept) setUnsavedBarKept(unsavedBar.kept)
 
   // When the result on screen was opened, so a save made from it doesn't
   // suddenly add "saved just now" to its header. Latched per link in render.
@@ -3426,7 +3436,7 @@ export function DownloaderApp() {
               piece of work sitting there: links pasted while browsing that
               nobody has saved yet. The queue is what does that work, so the
               count is the offer. */}
-          {unsavedLinks.length > 1 && <UnsavedRow urls={unsavedLinks} />}
+          {unsavedBar.show && <UnsavedRow urls={unsavedLinks} />}
           {historyNote && (
             <p className='mb-2 text-end text-xs text-white/55'>
               {historyNote}

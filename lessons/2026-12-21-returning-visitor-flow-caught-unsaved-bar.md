@@ -40,6 +40,10 @@ from two to one, the `unsavedLinks.length > 1` bar unmounted, Recent shrank by
 - Seeding history without letting the app boot once leaves out `smd:recent:h`;
   the probe then scores the refresh shift and blames the wrong thing. Two boots
   (seed -> measure reserve -> reload) reproduce the real returning visitor.
+- The first commit of this fix left `src/components/DownloaderApp.tsx` out
+  (the latch wiring), so `a8796c8f` shipped only the helper and tests. Check
+  `git show --stat` against the edited files before pushing a gate-driven fix;
+  the rebuilt export had the wiring locally, which hid the miss from the probe.
 
 ## What worked
 
