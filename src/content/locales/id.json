@@ -677,6 +677,10 @@
         {
           "title": "🗂️ Carousel foto",
           "body": "Postingan carousel datang sebagai galeri. Pilih gambar yang kamu mau lalu simpan satu per satu, atau unduh seluruhnya sebagai ZIP."
+        },
+        {
+          "title": "📸 Sampul reel",
+          "body": "Mau sampulnya, bukan klipnya? Setelah reel terbaca, ketuk Simpan thumbnail untuk menyimpan gambar sampulnya sebagai foto. Tanpa tangkapan layar, tanpa memotong."
         }
       ],
       "faqs": [
@@ -693,8 +697,8 @@
           "a": "Tidak. Alat ini hanya mengakses postingan yang terlihat publik. Akun yang dikunci, story, dan DM berada di luar cakupan."
         },
         {
-          "q": "Bisakah saya mengunduh story Instagram?",
-          "a": "Tidak. Story di luar cakupan — hanya postingan feed publik, reels, IGTV, dan carousel yang didukung."
+          "q": "Bisakah saya mengunduh foto sampul reel?",
+          "a": "Bisa. Tempel tautan reel dan, setelah pratinjau muncul, ketuk Simpan thumbnail di bawahnya. Sampul tersimpan sebagai foto; reel-nya diunduh terpisah."
         },
         {
           "q": "Apakah Instagram melihat siapa yang mengunduh sebuah postingan?",

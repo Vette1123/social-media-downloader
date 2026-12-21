@@ -677,6 +677,10 @@
         {
           "title": "🗂️ Carruseles de fotos",
           "body": "Los carruseles llegan como una galería. Elige las imágenes que quieras y guárdalas una a una, o descarga el conjunto completo en un ZIP."
+        },
+        {
+          "title": "📸 Portada del reel",
+          "body": "¿Quieres la portada y no el clip? Cuando el reel cargue, toca Guardar miniatura para quedarte con su imagen de portada como foto. Sin capturas ni recortes."
         }
       ],
       "faqs": [
@@ -693,8 +697,8 @@
           "a": "No. La herramienta solo accede a publicaciones visibles públicamente. Las cuentas privadas, las historias y los mensajes directos quedan fuera."
         },
         {
-          "q": "¿Puedo descargar historias de Instagram?",
-          "a": "No. Las historias quedan fuera: solo se admiten publicaciones públicas del feed, reels, IGTV y carruseles."
+          "q": "¿Puedo descargar la portada de un reel?",
+          "a": "Sí. Pega el enlace del reel y, cuando aparezca la vista previa, toca Guardar miniatura debajo. La portada se guarda como foto; el reel se descarga aparte."
         },
         {
           "q": "¿Instagram ve quién descargó una publicación?",

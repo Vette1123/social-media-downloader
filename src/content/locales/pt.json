@@ -677,6 +677,10 @@
         {
           "title": "🗂️ Carrosséis de fotos",
           "body": "Os posts em carrossel chegam como galeria. Escolha as imagens que quer e salve uma a uma, ou baixe o conjunto inteiro em um ZIP."
+        },
+        {
+          "title": "📸 Capa do reel",
+          "body": "Quer a capa e não o clipe? Quando o reel carregar, toque em Salvar miniatura para guardar a imagem de capa como foto. Sem print, sem recorte."
         }
       ],
       "faqs": [
@@ -693,8 +697,8 @@
           "a": "Não. A ferramenta acessa apenas posts visíveis publicamente. Contas privadas, stories e mensagens diretas ficam de fora."
         },
         {
-          "q": "Dá para baixar stories do Instagram?",
-          "a": "Não. Stories estão fora do escopo — só posts públicos do feed, reels, IGTV e carrosséis são compatíveis."
+          "q": "Posso baixar a capa de um reel?",
+          "a": "Sim. Cole o link do reel e, quando a prévia aparecer, toque em Salvar miniatura logo abaixo. A capa é salva como foto; o reel é baixado à parte."
         },
         {
           "q": "O Instagram mostra quem baixou um post?",

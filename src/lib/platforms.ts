@@ -367,6 +367,10 @@ export const platforms: Platform[] = [
         title: '🗂️ Photo carousels',
         body: 'Carousel posts come through as a gallery. Pick the images you want and save them one by one, or download the whole set as a ZIP.',
       },
+      {
+        title: '📸 Reel cover photo',
+        body: 'Want the cover, not the clip? Once a reel resolves, tap Save thumbnail to keep its cover image as a photo. No screenshot, no crop.',
+      },
     ],
     faqs: [
       {
@@ -382,8 +386,8 @@ export const platforms: Platform[] = [
         a: 'No. The tool only accesses publicly visible posts. Private accounts, stories, and DMs are out of scope.',
       },
       {
-        q: 'Can I download Instagram stories?',
-        a: 'No. Stories are not in scope — only public feed posts, reels, IGTV, and carousels are supported.',
+        q: 'Can I download a reel cover photo?',
+        a: 'Yes. Paste the reel link and, once the preview shows, tap Save thumbnail under it. The cover image saves as a photo; the reel itself downloads separately.',
       },
       {
         q: 'Does Instagram see who downloaded a post?',
