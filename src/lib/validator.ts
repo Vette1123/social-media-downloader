@@ -119,6 +119,10 @@ const platformPatterns: Record<
     /^(https?:\/\/)?story\.snapchat\.com\/[\w/@-]+/,
     // What the Snapchat app shares now: snapchat.com/@user/spotlight/<id>.
     /^(https?:\/\/)?(www\.)?snapchat\.com\/@[\w.-]+\/spotlight\/[\w-]+/,
+    // A single Snap shared from the app: snapchat.com/@user/<id>. Its page is
+    // the creator's profile, so the extractor declines it (SNAPCHAT_SNAP_SHARE);
+    // detecting it here keeps the refusal on Snapchat instead of `generic`.
+    /^(https?:\/\/)?(www\.)?snapchat\.com\/@[\w.-]+\/[\w-]+/,
   ],
   twitch: [
     /^(https?:\/\/)?(www\.|m\.)?twitch\.tv\/[\w]+\/clip\/[\w-]+/,

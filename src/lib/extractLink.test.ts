@@ -49,6 +49,9 @@ describe('detectPlatform: Snapchat share links', () => {
       ),
     ).toBe('snapchat')
     expect(detectPlatform('https://www.snapchat.com/spotlight/W7_abc')).toBe('snapchat')
+    expect(
+      detectPlatform('https://www.snapchat.com/@someone/W7_EDlXWTBiXAEEniNoMPwAAYcnV3cW1obG5lAaIS6HPkAaIS6HPJAAAAAA'),
+    ).toBe('snapchat')
   })
 })
 
