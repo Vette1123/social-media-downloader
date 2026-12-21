@@ -132,7 +132,7 @@ export function SiteFooter({
           is no seller and no processor now, and naming one that no longer
           handles our payments is exactly the kind of stale claim a reviewer
           reads as false information. */}
-      <p className='mx-auto mt-6 max-w-2xl text-center text-xs leading-relaxed text-white/45'>
+      <p className='mx-auto mt-6 max-w-2xl text-center text-xs leading-relaxed text-white/50'>
         {footer.questions}{' '}
         <a
           href={`mailto:${siteConfig.supportEmail}`}
@@ -142,7 +142,7 @@ export function SiteFooter({
         </a>
         .
       </p>
-      <p className='mx-auto mt-2 max-w-2xl text-center text-xs leading-relaxed text-white/45'>
+      <p className='mx-auto mt-2 max-w-2xl text-center text-xs leading-relaxed text-white/50'>
         {fill(footer.disclaimer, { site: siteConfig.name })}
       </p>
     </footer>

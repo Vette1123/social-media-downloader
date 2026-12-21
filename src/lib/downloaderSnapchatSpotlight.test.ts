@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { failureCode } from './analyticsErrors'
 import {
   Downloader,
+  SNAPCHAT_FILE_REFUSED,
   SNAPCHAT_SNAP_SHARE,
   SNAPCHAT_SPOTLIGHT_GONE,
   isSnapchatSnapShare,
@@ -68,6 +69,24 @@ describe('Snapchat Spotlight and Snap-share links', () => {
     )
     const result = await d.downloadVideo(SPOTLIGHT)
     expect(result?.downloadUrl).toContain('live.mp4')
+  })
+
+  it('says the file was refused, not that the post may be private, when only the file answers 403', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const page = `<html><head><meta property="og:video" content="https://cf-st.sc-cdn.net/d/refused.mp4?uc=46"/>
+<meta property="og:video:type" content="video/mp4"/></head></html>`
+    const d = setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | Request) => {
+        const u = typeof input === 'string' ? input : input.url
+        if (u.includes('sc-cdn.net')) return new Response('', { status: 403 })
+        return new Response(page, { status: 200, headers: { 'content-type': 'text/html' } })
+      }),
+    )
+    await expect(d.downloadVideo(SPOTLIGHT)).rejects.toThrow(SNAPCHAT_FILE_REFUSED)
+    expect(failureCode(SNAPCHAT_FILE_REFUSED)).toBe('unavailable')
+    expect(warn.mock.calls.flat().join('\n')).toContain('video file on cf-st.sc-cdn.net failed, status 403')
   })
 
   it('refuses a /t/ code that lands on a Snap share', async () => {

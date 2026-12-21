@@ -3094,7 +3094,7 @@ export function DownloaderApp() {
                URL-holding dir='auto' input computes LTR, so `pe-`/`end-` would
                split the padding (right) from the chip (left, the container's
                end) and the chip would cover the placeholder. */
-            className={`min-w-0 flex-1 rounded-xl bg-transparent py-3 pl-4 text-base text-white placeholder-white/40 outline-none [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] [-webkit-mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] ${
+            className={`min-w-0 flex-1 rounded-xl bg-transparent py-3 pl-4 text-base text-white placeholder-white/50 outline-none [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] [-webkit-mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] ${
               state.url || pasteBlocked ? 'pr-3' : 'pr-[4.75rem]'
             }`}
           />
@@ -3505,7 +3505,7 @@ export function DownloaderApp() {
                     removeHistory(h.url)
                   }}
                   aria-label={t('removeRecent', { title: h.title })}
-                  className='absolute top-1/2 end-1.5 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-white/30 transition-colors hover:bg-white/10 hover:text-white/70'
+                  className='absolute top-1/2 end-1.5 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-white/50 transition-colors hover:bg-white/10 hover:text-white/70'
                 >
                   <span aria-hidden className='text-base leading-none'>
                     ×
@@ -3645,7 +3645,7 @@ export function DownloaderApp() {
             <p className='text-sm font-medium text-white/75'>
               {missesHeading(batchMisses.length)}
             </p>
-            <ul className='space-y-1 text-xs text-white/45'>
+            <ul className='space-y-1 text-xs text-white/50'>
               {batchMisses.slice(0, MISSES_SHOWN).map((url) => (
                 <li key={url} className='truncate'>
                   {shortLink(url)}

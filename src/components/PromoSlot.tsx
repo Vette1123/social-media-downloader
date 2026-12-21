@@ -73,6 +73,9 @@ function OfferCard({
   const t = useT()
   const locale = useLocale()
   const copy = locale !== 'en' ? OWN_APP_COPY[offer.id] : undefined
+  // Untranslated copy is English on every page, or its full stop lands on the wrong
+  // side in Arabic. Not <bdi>: it reads the first word, and ours opens on "Masareef".
+  const copyDir = copy ? undefined : 'ltr'
 
   // promo_shown: mounted for a visitor who may see it. promo_seen: at least
   // half the card on screen for a full second, once. The gap between the two
@@ -97,10 +100,10 @@ function OfferCard({
         )}
         <div className='min-w-0'>
           <p className='text-base font-semibold leading-snug text-white'>
-            {copy ? t(copy.headline) : offer.headline}
+            <span dir={copyDir}>{copy ? t(copy.headline) : offer.headline}</span>
           </p>
           <p className='mt-1.5 text-sm leading-relaxed text-white/65'>
-            {copy ? t(copy.body) : offer.body}
+            <span dir={copyDir}>{copy ? t(copy.body) : offer.body}</span>
           </p>
         </div>
       </div>

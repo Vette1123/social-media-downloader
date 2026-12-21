@@ -256,7 +256,7 @@ export function ProPage({ locale = 'en' }: { locale?: Locale }) {
           <a
             href={proMailto('Monthly or yearly')}
             data-pro-cta='pro_membership'
-            className='btn-grad btn-press flex flex-col items-center gap-0.5 rounded-xl px-6 py-3.5'
+            className='btn-grad btn-press flex flex-col items-center gap-0.5 rounded-xl px-6 text-center py-3.5'
           >
             <span className='text-sm font-semibold sm:text-base'>
               {pro.membership}
@@ -271,7 +271,7 @@ export function ProPage({ locale = 'en' }: { locale?: Locale }) {
           <a
             href={proMailto('Lifetime')}
             data-pro-cta='pro_lifetime'
-            className='btn-press flex flex-col items-center gap-0.5 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 transition-colors hover:bg-white/10'
+            className='btn-press flex flex-col items-center gap-0.5 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-center transition-colors hover:bg-white/10'
           >
             <span className='text-sm font-semibold text-white sm:text-base'>
               {pro.lifetime}
@@ -287,9 +287,10 @@ export function ProPage({ locale = 'en' }: { locale?: Locale }) {
           <Rich
             text={pro.noMailApp}
             parts={{
+              // Inline, so a comma after it stays on its line; the ::after is the tap area.
               gmail: (
                 <a
-                  className={`${LINK} inline-block py-1`}
+                  className={`${LINK} relative whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-3`}
                   href={proGmailUrl('Any plan')}
                   target='_blank'
                   rel='noopener noreferrer'
@@ -299,8 +300,8 @@ export function ProPage({ locale = 'en' }: { locale?: Locale }) {
                 </a>
               ),
               // Plain text, not another mailto: this line is for people whose mailto is dead.
-              email: <bdi className='wrap-anywhere text-white/85 select-all'>{PRO_EMAIL}</bdi>,
-              subject: <bdi className='text-white/85 select-all'>{PRO_SUBJECT}</bdi>,
+              email: <bdi className='relative wrap-anywhere text-white/85 select-all'>{PRO_EMAIL}</bdi>,
+              subject: <bdi className='relative text-white/85 select-all'>{PRO_SUBJECT}</bdi>,
             }}
           />
         </p>

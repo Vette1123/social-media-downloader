@@ -130,7 +130,7 @@ export function InstallPrompt() {
           type='button'
           onClick={dismiss}
           aria-label={t('installDismiss')}
-          className='absolute top-2 end-2 flex h-6 w-6 items-center justify-center rounded-md text-white/30 transition-colors hover:bg-white/10 hover:text-white/70'
+          className='absolute top-2 end-2 flex h-6 w-6 items-center justify-center rounded-md text-white/50 transition-colors hover:bg-white/10 hover:text-white/70'
         >
           <CloseIcon className='h-3.5 w-3.5' />
         </button>

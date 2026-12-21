@@ -93,7 +93,7 @@ export function ProNudge({
       <Link
         href={href ?? to('/pro')}
         data-pro-cta={`nudge_${id}`}
-        className='btn-grad btn-press shrink-0 self-start rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap sm:self-auto'
+        className='btn-grad btn-press inline-flex min-h-11 shrink-0 items-center self-start rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap sm:self-auto'
       >
         {action}
       </Link>
@@ -111,7 +111,7 @@ export function ProNudge({
             dismissNudge(id)
           }}
           aria-label={t('dismiss')}
-          className='absolute top-1 end-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-white/10 hover:text-white/80 sm:static'
+          className='absolute top-0 end-0 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-white/10 hover:text-white/80 sm:static'
         >
           <CloseIcon className='h-4 w-4' />
         </button>

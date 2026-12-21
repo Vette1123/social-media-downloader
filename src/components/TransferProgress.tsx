@@ -222,7 +222,7 @@ function IdleFace({
   if (!note) {
     return (
       <div data-on={on} className='xfer-layer flex h-full min-w-0 items-center justify-center'>
-        {button ?? <p className='truncate text-white/45'>{hint}</p>}
+        {button ?? <p className='truncate text-white/50'>{hint}</p>}
       </div>
     )
   }

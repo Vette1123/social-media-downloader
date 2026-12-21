@@ -1011,7 +1011,7 @@ export function BatchPanel() {
           placeholder={d('Paste up to {max} links, one per line or separated by spaces/commas', { max: MAX_BATCH_URLS })}
           aria-label={d('Batch links')}
           disabled={isRunning}
-          className='field-sizing-content block max-h-64 min-h-24 w-full resize-none overflow-y-auto rounded-xl bg-transparent p-3 text-sm leading-relaxed text-white caret-cyan-300 outline-none selection:bg-cyan-400/25 placeholder:text-white/40 disabled:opacity-60'
+          className='field-sizing-content block max-h-64 min-h-24 w-full resize-none overflow-y-auto rounded-xl bg-transparent p-3 text-sm leading-relaxed text-white caret-cyan-300 outline-none selection:bg-cyan-400/25 placeholder:text-white/50 disabled:opacity-60'
         />
       </Surface>
 

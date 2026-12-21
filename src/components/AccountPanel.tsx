@@ -527,7 +527,7 @@ function PlanSection({ plan, entitled }: { plan: PlanState | null; entitled: boo
     <Surface glow radius='3xl' className='animate-card-enter p-5 shadow-2xl sm:p-6'>
       <div className='flex items-start justify-between gap-3'>
         <div className='min-w-0'>
-          <h2 className='text-xs font-medium tracking-wide text-white/45 uppercase'>{d('Plan')}</h2>
+          <h2 className='text-xs font-medium tracking-wide text-white/50 uppercase'>{d('Plan')}</h2>
           <p className='mt-1 text-xl font-bold text-white sm:text-2xl'>{copy.title}</p>
           {copy.price && <p className='mt-0.5 text-sm text-white/55'>{copy.price}</p>}
         </div>
@@ -885,7 +885,7 @@ function FilenamesSection() {
             />
           </label>
 
-          <p role='status' className='text-xs text-white/45'>
+          <p role='status' className='text-xs text-white/50'>
             {templateHint(shown)}
           </p>
         </div>

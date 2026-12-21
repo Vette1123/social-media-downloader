@@ -26,7 +26,7 @@
  * Limits: one canned single-video answer; carousels, audio, playback and
  * errors are not driven.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deflateSync } from 'node:zlib'
 import { connect, launchChrome, wait } from './lib/cdp.mjs'
@@ -42,6 +42,12 @@ const ROUTES = arg('routes', '/,/vimeo-downloader').split(',')
 const DELAY_MS = Number(arg('delay', '1500'))
 const MAX = Number(arg('max', '0.1'))
 const HISTORY_COUNT = Number(arg('history', '0'))
+// `--shots <dir>` saves the supporter ask under the finished download at each size
+// and scores no shift (it does fail on a tap target under 44px or flipped text): the one card `pnpm shots` cannot reach. `--resolves <n>`
+// seeds today's count, which picks the ask; `--phone-width 320` is the narrow case.
+const SHOTS = arg('shots', null)
+const RESOLVES = Number(arg('resolves', '0'))
+const PHONE_WIDTH = Number(arg('phone-width', '390'))
 if (!Number.isInteger(HISTORY_COUNT) || HISTORY_COUNT < 0 || HISTORY_COUNT > 30) {
   console.error(`cls-flow: --history must be an integer 0-30, got ${arg('history', '0')}`)
   process.exit(2)
@@ -98,7 +104,7 @@ function png(w, h) {
 const THUMBNAIL = png(90, 160)
 
 const VIEWPORTS = {
-  phone: { width: 390, height: 844, mobile: true },
+  phone: { width: PHONE_WIDTH, height: 844, mobile: true },
   desktop: { width: 1366, height: 768, mobile: false },
 }
 
@@ -122,6 +128,44 @@ async function tap(s, find, route) {
   for (const type of ['mousePressed', 'mouseReleased']) {
     await s('Input.dispatchMouseEvent', { type, ...result.value, button: 'left', clickCount: 1 })
   }
+}
+
+async function shootNudge(s, route, viewport) {
+  const { result } = await s('Runtime.evaluate', {
+    expression: `(() => {
+      const cta = document.querySelector('[data-pro-cta="nudge_links-today"], [data-pro-cta="nudge_watermark-video"], [data-pro-cta="nudge_auto-save"]')
+      cta?.scrollIntoView({ block: 'center' })
+      if (!cta) return null
+      const small = [cta, ...cta.parentElement.querySelectorAll('button')]
+        .map((el) => [el, el.getBoundingClientRect()])
+        .filter(([, box]) => box.height < 44 || box.width < 44)
+        .map(([el, box]) => (el.getAttribute('aria-label') ?? el.textContent.trim()) + ' ' + Math.round(box.width) + 'x' + Math.round(box.height))
+      // A sentence laid out against its own script puts its full stop on the wrong side.
+      const flipped = [...document.querySelectorAll('main p, main p > span, main p > bdi')]
+        .filter((el) => !el.children.length && el.textContent.trim().endsWith('.'))
+        .filter((el) => {
+          const arabic = /[\\u0600-\\u06ff]/.test(el.textContent)
+          return getComputedStyle(el).direction !== (arabic ? 'rtl' : 'ltr')
+        })
+        .map((el) => el.textContent.trim().slice(0, 40))
+      return { id: cta.getAttribute('data-pro-cta'), small, flipped }
+    })()`,
+    returnByValue: true,
+  })
+  if (!result.value) throw new Error(`${route}: no supporter ask under the finished download`)
+  const { id, small, flipped } = result.value
+  const problems = [
+    small.length && `under the 44px tap size: ${small.join(', ')}`,
+    flipped.length && `wrong text direction: ${flipped.join(' | ')}`,
+  ].filter(Boolean)
+  if (problems.length) throw new Error(`${route} ${viewport.width}px: ${problems.join('; ')}`)
+  await wait(1000)
+  const { data } = await s('Page.captureScreenshot', { format: 'png' })
+  mkdirSync(SHOTS, { recursive: true })
+  const file = `${SHOTS}/${id}${route.replaceAll('/', '_')}-${viewport.width}.png`
+  writeFileSync(file, Buffer.from(data, 'base64'))
+  console.log(`shot ${file}`)
+  return null
 }
 
 async function measure(cdp, origin, route, viewport, historyCount) {
@@ -185,7 +229,12 @@ async function measure(cdp, origin, route, viewport, historyCount) {
     const seed = historyCount
       ? `(() => { try { if (!localStorage.getItem('smd:history:v1')) localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(history))}) } catch {} })();`
       : ''
-    await s('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {${seed}${shiftRecorderSource()}${EVENT_RECORDER}})()` })
+    const d = new Date()
+    const today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => `${n}`.padStart(2, '0')).join('-')
+    const resolves = RESOLVES
+      ? `try { localStorage.setItem('smd:resolves', '${JSON.stringify({ day: today, n: RESOLVES - 1 })}') } catch {};`
+      : ''
+    await s('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {${resolves}${seed}${shiftRecorderSource()}${EVENT_RECORDER}})()` })
     const done = new Promise((r) => (loaded = r))
     await s('Page.navigate', { url: origin + route })
     await Promise.race([done, wait(20_000)])
@@ -217,6 +266,7 @@ async function measure(cdp, origin, route, viewport, historyCount) {
     await wait(DELAY_MS + 3000)
     await tap(s, "document.querySelector('button.btn-grad')", route)
     await wait(DELAY_MS + 8000)
+    if (SHOTS) return await shootNudge(s, route, viewport)
     await tap(s, `[...document.querySelectorAll('button.btn-ghost')].find((b) => /preview/i.test(b.textContent))`, route)
     await wait(DELAY_MS + 3000)
     const { result } = await s('Runtime.evaluate', {
@@ -269,6 +319,7 @@ try {
   for (const route of ROUTES) {
     for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       const r = await measure(cdp, origin, route, viewport, HISTORY_COUNT)
+      if (SHOTS) continue
       const bad = r.cls > MAX
       if (bad) failed++
       console.log(`${bad ? 'FAIL' : 'ok  '} ${r.cls.toFixed(4)}  ${route} ${name}${HISTORY_COUNT ? `  (returning, ${HISTORY_COUNT} recent)` : ''}  (${r.shifts.length} shifts, card at y=${r.card}, scrollY ${r.scrolled})`)
@@ -284,6 +335,10 @@ try {
   cdp.close()
   chrome.child.kill()
   server?.close()
+}
+if (SHOTS) {
+  console.log(`cls-flow: shots saved to ${SHOTS}, nothing scored`)
+  process.exit(0)
 }
 console.log(failed ? `cls-flow: ${failed} run(s) over ${MAX}` : `cls-flow: every run at or under ${MAX}`)
 process.exit(failed ? 1 : 0)

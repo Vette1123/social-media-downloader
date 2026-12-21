@@ -706,6 +706,14 @@ export const SNAPCHAT_SPOTLIGHT_GONE =
 export const SNAPCHAT_SNAP_SHARE =
   "A single Snap shared from the Snapchat app is not supported: its web page shows only the creator's profile. Spotlight links (snapchat.com/spotlight/...) can be downloaded.";
 
+/**
+ * The Spotlight's page opened and named a video file, and Snapchat's file host
+ * refused it. 66 requests in two days (2026-12-20/21) ended on a guess,
+ * while live Spotlights resolved 6 of 6 from the same Worker.
+ */
+export const SNAPCHAT_FILE_REFUSED =
+  "Snapchat opened this Spotlight's page but refused its video file. If it no longer plays in Snapchat, it was removed. If it still plays, try the link again later.";
+
 /** A Snapchat `/@user/<id>` link that is not under `/spotlight/`. */
 export function isSnapchatSnapShare(url: string): boolean {
   return /^(https?:\/\/)?(www\.)?snapchat\.com\/@[\w.-]+\/(?!spotlight\b|preview\b)[\w-]{20,}/i.test(url)
@@ -2456,6 +2464,7 @@ export class Downloader {
     // turn instead of the visitor getting a dead player.
     let probedBytes: number | undefined;
     let failedProbe: StreamProbe | undefined;
+    let failedHost = "";
     if (media && !media.isStream) {
       const { mediaUrl } = media;
       const probe = await askTwice(
@@ -2471,6 +2480,7 @@ export class Downloader {
       if (probe.verdict !== "ok") {
         media = null;
         failedProbe = probe;
+        failedHost = new URL(mediaUrl).hostname;
       }
       else probedBytes = probe.sizeBytes;
     }
@@ -2507,15 +2517,20 @@ export class Downloader {
         }
       }
 
+      const down =
+        !media && failedProbe
+          ? siteDown(`video file on ${failedHost}`, failedProbe.status)
+          : null;
+      // The page named the file, so it was no wall, whatever its size.
+      if (down && failedProbe?.status === 403 && isSnapchatSpotlight(url)) {
+        throw new EmptyPost(SNAPCHAT_FILE_REFUSED);
+      }
       if (!media && walled) {
         throw new OriginBlockedError(
           new URL(url).hostname.replace(/^www\./, ""),
         );
       }
-      if (!media && failedProbe) {
-        const down = siteDown("video file", failedProbe.status);
-        if (isPassingProbe(failedProbe)) throw down;
-      }
+      if (down && failedProbe && isPassingProbe(failedProbe)) throw down;
     }
 
     if (!media || media.isStream) return null;
