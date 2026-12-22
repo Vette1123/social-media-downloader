@@ -35,6 +35,7 @@
     "deploy": "pnpm cf:build && node scripts/indexnow.mjs --plan .indexnow-plan.json && wrangler deploy --keep-vars && node scripts/indexnow.mjs --submit .indexnow-plan.json",
     "cf:startup": "node --experimental-vm-modules scripts/worker-startup.mjs",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "cf:logs": "node scripts/cf-logs.mjs",
     "cf:smoke": "node scripts/cf-smoke.mjs",
     "seo:verify": "node scripts/seo-verify.mjs",
     "seo:submit": "node scripts/indexnow.mjs --sitemaps",

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pnpm watermark:flow [--shots dir] [--lang ar] [--phone] [--clean | --free | --off] [--gpu] [--clip file]`
+ * `pnpm watermark:flow [--shots dir] [--lang ar] [--phone] [--clean | --free | --off | --cancel] [--gpu] [--cpu 4] [--clip file] [--width 320]`
  *
  * One press of Download, as a supporter, through the built page in real Chrome. The generated
  * clip (hard-edged scenes that keep changing, a sine tone, a half-transparent
@@ -13,10 +13,13 @@
  * `--clean` serves the clip without marks: the saved file must be the same bytes.
  * `--free` (no supporter account) and `--off` (box unticked) serve the marked
  * clip, which must save as the same bytes; free must not even load the cleaner.
+ * `--cancel` presses Cancel while it looks for a mark: the press must land and nothing may save.
  * `--clip file` serves a real video and only prints how long the save took.
  * `--gpu` uses the graphics card, as a real browser does; time with it. Keep clips
  * under 50 MB, they travel through DevTools as text.
- * Needs `pnpm cf:build` and Chrome. The timings say nothing about a phone.
+ * `--cpu 4` slows the processor that many times from the press on, to feel what a phone
+ * feels; the video decoder is not slowed. Each label is printed with when it appeared.
+ * Needs `pnpm cf:build` and Chrome.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -37,9 +40,17 @@ const PHONE = process.argv.includes('--phone')
 const CLEAN = process.argv.includes('--clean')
 const FREE = process.argv.includes('--free')
 const OFF = process.argv.includes('--off')
+const CANCEL = process.argv.includes('--cancel')
 const GPU = process.argv.includes('--gpu')
 const CLIP = arg('clip')
+const CPU = Number(arg('cpu') ?? 1)
+const WIDTH = Number(arg('width') ?? (PHONE ? 390 : 1366))
 const ANSWER = readFileSync(new URL('./fixtures/resolve-proxied.json', import.meta.url))
+const CHECKING = (() => {
+  const words = 'Checking for a watermark…'
+  if (!LANG) return words
+  return JSON.parse(readFileSync(new URL(`../src/content/locales/deep/${LANG}.json`, import.meta.url), 'utf8'))[words]
+})()
 const W = 640
 const H = 360
 const FPS = 24
@@ -125,6 +136,8 @@ function meanError(a, b, boxAt) {
 }
 
 const dir = mkdtempSync(join(tmpdir(), 'watermark-flow-'))
+/** Ends the walk early: the checks that follow need a saved file. */
+class Done extends Error {}
 const failures = []
 const check = (ok, text) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`)
@@ -210,7 +223,7 @@ try {
   await s('Runtime.enable')
   await s('Browser.setDownloadBehavior', { behavior: 'deny' }).catch(() => {})
   await s('Emulation.setDeviceMetricsOverride', {
-    width: PHONE ? 390 : 1366, height: PHONE ? 844 : 768, mobile: PHONE, deviceScaleFactor: 1,
+    width: WIDTH, height: PHONE ? 844 : 768, mobile: PHONE, deviceScaleFactor: 1,
   })
   await s('Fetch.enable', { patterns: [{ urlPattern: '*/api/*' }] })
   await s('Page.addScriptToEvaluateOnNewDocument', {
@@ -248,11 +261,27 @@ try {
   if (!FREE) check(await run(`${toggle}.checked`), 'it is ticked by default')
   if (OFF) await run(`${toggle}.click()`)
   const saved = "window.__blobs.filter((b) => b.type.startsWith('video/')).at(-1)"
+  await s('Emulation.setCPUThrottlingRate', { rate: CPU })
   const started = Date.now()
-  await run(`window.__blobs.length = 0; window.__labels = new Set()
-    new MutationObserver(() => window.__labels.add(document.querySelector('[role=progressbar]')?.textContent.replace(/[\\d.]+/g, 'N')))
-      .observe(document.body, { subtree: true, childList: true, characterData: true })
+  await run(`window.__blobs.length = 0; window.__labels = []; window.__pressed = performance.now()
+    new MutationObserver(() => {
+      const label = document.querySelector('[role=progressbar]')?.textContent.replace(/\\b(?!100%)\\d[\\d.]*/g, 'N')
+      if (label && label !== window.__labels.at(-1)?.[1]) window.__labels.push([Math.round(performance.now() - window.__pressed), label])
+    }).observe(document.body, { subtree: true, childList: true, characterData: true })
     ${button}.click()`)
+  if (CANCEL) {
+    await until(`window.__labels.at(-1)?.[1] === ${JSON.stringify(CHECKING)}`, 'the check to start')
+    const pressed = Date.now()
+    // A real press, so a page too busy to answer one fails here.
+    const at = await run(`(() => { const r = document.querySelector('.xfer-layer[data-on=true] button:last-of-type').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+    for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 })
+    await until("!document.querySelector('.xfer[data-busy=true]')", 'the button to come back')
+    const took = Date.now() - pressed
+    check(took < 1000, `Cancel answered in ${took} ms`)
+    await wait(2500)
+    check(!(await run(`!!${saved}`)), 'nothing was saved')
+    throw new Done()
+  }
   if (SHOTS && CLIP) {
     await wait(4000)
     await shot('2-working')
@@ -262,7 +291,10 @@ try {
     await wait(50)
   }
   console.log(`     saved ${((await run(`${saved}.size`)) / 1e6).toFixed(1)} MB in ${((Date.now() - started) / 1000).toFixed(1)} s`)
-  console.log(`     progress said: ${JSON.stringify(await run('[...window.__labels].filter(Boolean)'))}`)
+  console.log(`     progress said: ${JSON.stringify(await run('window.__labels.slice(0, 12)'))}`)
+  if (!FREE && !OFF) {
+    check((await run('window.__labels.map(([, label]) => label)')).includes(CHECKING), `it says "${CHECKING}" while it looks`)
+  }
   await wait(500)
   await shot('3-done')
   const base64 = await run(`new Promise((resolve) => { const r = new FileReader()
@@ -277,6 +309,8 @@ try {
     check(big === 0, 'the cleaner was never loaded')
   }
   if (!untouched && !CLIP) compare()
+} catch (error) {
+  if (!(error instanceof Done)) throw error
 } finally {
   cdp.close()
   server.close()

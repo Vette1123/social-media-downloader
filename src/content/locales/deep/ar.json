@@ -266,6 +266,7 @@
   "Try again, or press “Save to a folder” to choose where it goes.": "حاول مرة أخرى، أو اضغط «حفظ في مجلد» لتختار مكان حفظه.",
   "Allow downloads for this site in your browser’s settings, reload the page, then try again.": "اسمح بالتنزيلات لهذا الموقع من إعدادات متصفحك، ثم أعد تحميل الصفحة وحاول مرة أخرى.",
   "Remove watermarks from videos": "إزالة العلامات المائية من مقاطع الفيديو",
+  "Checking for a watermark…": "جارٍ البحث عن علامة مائية…",
   "Removing watermark…": "جارٍ إزالة العلامة المائية…",
   "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "هل على هذا الفيديو علامة مائية؟ للداعمين، يُزال الشعار الموجود في الزاوية أو المتنقّل أثناء حفظ الفيديو، داخل المتصفح نفسه."
 }

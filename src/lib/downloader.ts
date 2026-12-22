@@ -905,18 +905,49 @@ export function facebookReelFromPage(
 }
 
 /**
- * The canonical permalink of a group post, or '' for any other link. Rebuilt
- * from its two ids, so a share link's tracking query never reaches Facebook.
+ * The canonical permalink of a post, or '' for any other link: a group's, a
+ * page's (`/<page>/posts/<id>`) and the app's `story.php` / `permalink.php`,
+ * which is what most `/share/` links to a post open. Rebuilt from its ids, so a
+ * share link's tracking query never reaches Facebook.
  */
-export function facebookGroupPostUrl(url: string): string {
-  const post = url.match(
-    /^https?:\/\/(?:[\w-]+\.)?facebook\.com\/groups\/([\w.-]+)\/(?:posts|permalink)\/(\d+)/i,
+export function facebookPostUrl(url: string): string {
+  const path = url.match(
+    /^https?:\/\/(?:[\w-]+\.)?facebook\.com\/(groups\/[\w.-]+|[\w.-]+)\/(?:posts|permalink)\/(?:[^/?#]+\/)?(\d+|pfbid\w+)(?=[/?#]|$)/i,
   );
-  return post ? `https://www.facebook.com/groups/${post[1]}/posts/${post[2]}/` : "";
+  if (path) return `https://www.facebook.com/${path[1]}/posts/${path[2]}/`;
+  if (!/^https?:\/\/(?:[\w-]+\.)?facebook\.com\/(?:story|permalink)\.php\?/i.test(url)) return "";
+  const query = new URL(url).searchParams;
+  const post = query.get("story_fbid") ?? "";
+  const owner = query.get("id") ?? "";
+  if (!/^(\d+|pfbid\w+)$/i.test(post) || !/^\d+$/.test(owner)) return "";
+  return `https://www.facebook.com/permalink.php?story_fbid=${post}&id=${owner}`;
 }
 
-/** The id of the video a group post carries, from the link crawler's view. */
-export function facebookGroupVideoId(html: string): string {
+/**
+ * A Facebook profile or page rather than a post. `/share/<code>` opens one when
+ * someone shares the page itself, and each ran the whole chain for 4 to 6 s and
+ * ended "may be private".
+ */
+export function isFacebookProfile(url: string): boolean {
+  try {
+    const { hostname, pathname, searchParams } = new URL(url);
+    if (!/(?:^|\.)facebook\.com$/i.test(hostname)) return false;
+    if (/^\/(?:people\/[^/]+\/\d+|profile\.php)\/?$/i.test(pathname)) return true;
+    if (["v", "fbid", "story_fbid"].some((key) => searchParams.has(key))) return false;
+    return (
+      /^\/[\w.-]+\/?$/.test(pathname) &&
+      !/^\/(?:[\w-]+\.php|watch|reel|reels|photo|video|share|login|groups|events|marketplace|stories|help|privacy|home|checkpoint|unsupportedbrowser)\/?$/i.test(pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+export const FACEBOOK_NOT_A_POST =
+  "This Facebook link opens a profile or a page, not a single post. Open the video on Facebook, tap Share, then Copy link.";
+
+/** The id of the video a post carries, from the link crawler's view. */
+export function facebookPostVideoId(html: string): string {
   return (
     html.match(/"browser_native_hd_url":(?:"[^"]*"|null),"id":"(\d+)"/)?.[1] ?? ""
   );
@@ -1636,6 +1667,16 @@ export function tweetPath(
     /(?:twitter|x)\.com\/(i(?=\/web\/)|[^/]+)(?:\/web)?\/status\/(\d+)/,
   );
   return match ? { username: match[1], tweetId: match[2] } : null;
+}
+
+/** A post's words without the link to its own media, which X puts last, or its author. */
+function tweetTitle(text: unknown, username: string): string {
+  const words = typeof text === "string" ? text : "";
+  const title = words
+    .replace(/(?:\s*https?:\/\/t\.co\/\w+)+\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return title.slice(0, 80) || `Tweet by @${username}`;
 }
 
 export function isShortLink(url: string): boolean {
@@ -3326,15 +3367,20 @@ export class Downloader {
       ) {
         throw new Error(FACEBOOK_SHARE_WALLED);
       }
+      if (hop.answered && isFacebookProfile(hop.url)) {
+        throw new Error(FACEBOOK_NOT_A_POST);
+      }
       resolvedUrl = hop.url;
     }
 
-    const groupPost = facebookGroupPostUrl(resolvedUrl);
+    const post = facebookPostUrl(resolvedUrl);
+    const viaPost = post ? [() => this.tryFacebookPost(post, url)] : [];
+    const viaPlugin = () => this.tryFacebookPlugin(resolvedUrl, url);
     // tryFacebookScrape pulls the whole post page and scans it; it is skipped
     // where that cannot work. See htmlScrapingAvailable().
     const methods: Array<() => Promise<VideoData | null>> = [
-      ...(groupPost ? [() => this.tryFacebookGroupPost(groupPost, url)] : []),
-      () => this.tryFacebookPlugin(resolvedUrl, url),
+      // The plugin always refuses a group permalink, so the post goes first there.
+      ...(post.includes("/groups/") ? [...viaPost, viaPlugin] : [viaPlugin, ...viaPost]),
       ...(htmlScrapingAvailable()
         ? [() => this.tryFacebookScrape(resolvedUrl, url)]
         : []),
@@ -3374,17 +3420,24 @@ export class Downloader {
   }
 
   /**
-   * A video posted in a public group. The plugin refuses the group permalink but
-   * serves the video behind it, and only the crawler's view names that video.
-   * The file URLs on that page are for crawlers alone, so the id is all it gives.
+   * A video inside a post, in a public group or on a page. The plugin refuses the
+   * permalink but serves the video behind it, and only the crawler's view names
+   * that video. The file URLs on that page are for crawlers alone, so the id is
+   * all it gives.
    */
-  private async tryFacebookGroupPost(
+  private async tryFacebookPost(
     postUrl: string,
     originalUrl: string,
   ): Promise<VideoData | null> {
-    const { html } = await this.getCrawlerPage(postUrl);
-    const videoId = facebookGroupVideoId(html);
-    if (!videoId) return null;
+    const { html, status } = await this.getCrawlerPage(postUrl);
+    const videoId = facebookPostVideoId(html);
+    if (!videoId) {
+      // What the page said, never which page: enough to tell a wall from a photo.
+      console.warn(
+        `facebook post: no video named, status ${status}, ${html.length} chars, og:type ${metaContent(html, "og:type") || "none"}, og:image ${metaContent(html, "og:image") ? "yes" : "no"}`,
+      );
+      return null;
+    }
     const video = await this.tryFacebookPlugin(
       `https://www.facebook.com/watch/?v=${videoId}`,
       originalUrl,
@@ -4633,9 +4686,7 @@ export class Downloader {
 
     return {
       id: tweetId,
-      title: data.text
-        ? data.text.slice(0, 80).replace(/\s+/g, " ")
-        : `Tweet by @${username}`,
+      title: tweetTitle(data.text, data.user_screen_name || username),
       url,
       thumbnail: videoItem?.thumbnail_url || photoItems[0]?.url || "",
       duration: 0,
@@ -4701,7 +4752,7 @@ export class Downloader {
 
     return {
       id: tweetId,
-      title: text ? text.slice(0, 80).replace(/\s+/g, " ") : `Tweet by @${username}`,
+      title: tweetTitle(text, tweet.author?.screen_name || username),
       url,
       thumbnail: videoItem?.thumbnail_url || photoItems[0]?.url || "",
       duration: 0,

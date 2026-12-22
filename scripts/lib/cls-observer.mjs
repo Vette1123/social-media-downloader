@@ -48,8 +48,8 @@ export function shiftRecorderSource() {
           grew: growers(),
           sources: (e.sources || []).map((s) => ({
             node: label(s.node),
-            from: [s.previousRect.y, s.previousRect.height].map(Math.round),
-            to: [s.currentRect.y, s.currentRect.height].map(Math.round),
+            from: [s.previousRect.x, s.previousRect.y, s.previousRect.width, s.previousRect.height].map(Math.round),
+            to: [s.currentRect.x, s.currentRect.y, s.currentRect.width, s.currentRect.height].map(Math.round),
           })),
         })
       }

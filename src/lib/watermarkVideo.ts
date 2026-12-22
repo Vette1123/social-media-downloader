@@ -23,13 +23,14 @@ import {
   type InputVideoTrack,
   type VideoCodec,
 } from 'mediabunny'
+import { runInTurns } from './cleanGuard'
 import {
-  analyzeOverlaySamples,
   createMarkTracker,
   holeAt,
   inpaintMask,
   isCornerMark,
   planPatches,
+  scanOverlaySamples,
   type Hole,
   type Patch,
   type OverlayAnalysis,
@@ -124,7 +125,7 @@ async function analyze(
     }
   }
   throwIfAborted(signal)
-  return analyzeOverlaySamples(frames)
+  return runInTurns(scanOverlaySamples(frames), signal, onActivity)
 }
 
 async function pickOutputFormat(

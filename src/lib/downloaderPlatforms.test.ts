@@ -114,6 +114,31 @@ describe('the Twitter API client', () => {
   )
 })
 
+// X ends a post's text with a link to its own media, so a post without words
+// was titled, and its file named, "https://t.co/…".
+describe('the title of an X post', () => {
+  it.each([
+    ['https://t.co/CSIeyVQIPu', 'Tweet by @Ajoy212124'],
+    ['', 'Tweet by @Ajoy212124'],
+    ['Two dogs\n\nin the sun https://t.co/CSIeyVQIPu', 'Two dogs in the sun'],
+    ['Read https://t.co/abc123 first', 'Read https://t.co/abc123 first'],
+  ])('turns %j into %j', async (text, title) => {
+    const media = [{ type: 'video', url: 'https://video.twimg.com/a.mp4', thumbnail_url: 'https://pbs.twimg.com/a.jpg' }]
+    const author = { name: 'Ajoy', screen_name: 'Ajoy212124' }
+    // The link carries no name, so the title has to take it from the answer.
+    const link = 'https://x.com/i/status/2135230119614779494'
+    stubFetch({ text, user_name: 'Ajoy', user_screen_name: 'Ajoy212124', media_extended: media })
+    expect((await new Downloader().downloadVideo(link)).title).toBe(title)
+
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>
+      String(input).includes('api.fxtwitter.com')
+        ? Response.json({ code: 200, tweet: { text, author, media: { all: media } } })
+        : new Response('<html>Failed to scan your link!</html>', { headers: { 'Content-Type': 'text/html' } }),
+    )
+    expect((await new Downloader().downloadVideo(link)).title).toBe(title)
+  })
+})
+
 describe('the X chain when vxtwitter cannot read the post', () => {
   it('falls through to FxTwitter instead of ending on "may be private"', async () => {
     const fxBody = {

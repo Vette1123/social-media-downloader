@@ -95,12 +95,14 @@ const mouse = (x, y) => send('Input.dispatchMouseEvent', { type: 'mouseMoved', x
 
 const INFINITE_RUNNING = `document.getAnimations()
   .filter(a => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity)
-  .map(a => (a.animationName ?? a.constructor.name) + ' on ' + (a.effect.target?.className?.toString?.().slice(0, 40) ?? '?') + (a.effect.pseudoElement ?? ''))`
+  .map(a => (a.animationName ?? a.constructor.name) + ' on ' + ([a.effect.target, a.effect.target?.parentElement].map(el => el?.getAttribute('class')?.slice(0, 40) || el?.tagName).join(' in ')) + (a.effect.pseudoElement ?? ''))`
 
 try {
   await send('Page.enable')
   const loaded = new Promise((r) => listeners.set('Page.loadEventFired', r))
-  await send('Page.navigate', { url: URL_ })
+  // Chrome's own error page has an <h1> and paints nothing: it used to pass.
+  const { errorText } = await send('Page.navigate', { url: URL_ })
+  if (errorText) throw new Error(`${URL_} did not load (${errorText}): start the server first, or pass --url`)
   await loaded
   await sleep(3000)
   if (CSS)

@@ -7,7 +7,10 @@ import {
   inpaintMask,
   lumaOf,
   isCornerMark,
+  matchNear,
   planPatches,
+  scanOverlaySamples,
+  templateOf,
   type Hole,
   type SampledFrame,
 } from './watermarkEngine'
@@ -237,6 +240,27 @@ describe('analyzeOverlaySamples', () => {
     })
   })
 
+  it('can be paused many times on the way to the same answer', () => {
+    const frames = sampleScenes(paintJumpingMark)
+    const steps = scanOverlaySamples(frames)
+    let pauses = 0
+    let step = steps.next()
+    for (; !step.done; step = steps.next()) pauses++
+    expect(pauses).toBeGreaterThan(frames.length)
+    expect(step.value).toEqual(analyzeOverlaySamples(frames))
+  })
+
+  // A lattice fence behind two dogs, filmed by hand, was taken for a jumping mark:
+  // a video without a watermark was about to be re-encoded.
+  it('does not take scenery that wobbles with the camera for a mark that jumps', () => {
+    const wobble = [0, 14, 3, 18, 6, 24, 9, 27, 12]
+    const frames = sampleScenes((rgba, i) => {
+      const shift = wobble[i % wobble.length]
+      paintOutlinedLine(rgba, W, 120 + Math.round(shift / 3), 60 + shift, 5)
+    })
+    expect(analyzeOverlaySamples(frames).moving).toEqual([])
+  })
+
   // A bar's edge stays put beside a moving picture, exactly like a logo does. A
   // mark jumping across it made the bar look alive: a real clip was altered.
   it('does not take the edge of black bars for a mark', () => {
@@ -256,6 +280,95 @@ describe('analyzeOverlaySamples', () => {
   it('does not guess from fewer than three samples', () => {
     const analysis = analyzeOverlaySamples(sampleScenes(paintFaintLogo).slice(0, 2))
     expect(analysis.pinned).toEqual([])
+  })
+})
+
+// Compared to the last pixel, the search kept a 15 s clip at "Downloading… 100%"
+// for 16 s on a phone. It may stop early, but never answer differently.
+describe('matchNear', () => {
+  type Place = { x: number; y: number; w: number; h: number }
+
+  /** The definition, compared to the last pixel at every offset. */
+  function fullSearch(luma: Uint8Array, patch: Uint8Array, box: Place): { score: number; x: number; y: number } {
+    let best = { score: -1, x: 0, y: 0 }
+    const n = patch.length
+    for (let y = Math.max(0, box.y - 3); y <= Math.min(H - box.h, box.y + 3); y++) {
+      for (let x = Math.max(0, box.x - 3); x <= Math.min(W - box.w, box.x + 3); x++) {
+        let sa = 0
+        let sb = 0
+        let saa = 0
+        let sbb = 0
+        let sab = 0
+        for (let i = 0; i < n; i++) {
+          const a = patch[i]
+          const b = luma[(y + Math.floor(i / box.w)) * W + x + (i % box.w)]
+          sa += a
+          sb += b
+          saa += a * a
+          sbb += b * b
+          sab += a * b
+        }
+        const spread = (saa - (sa * sa) / n) * (sbb - (sb * sb) / n)
+        const score = spread > 0 ? (sab - (sa * sb) / n) / Math.sqrt(spread) : -1
+        if (score >= best.score) best = { score, x, y }
+      }
+    }
+    return best
+  }
+
+  let seed = 7
+  const random = (max: number) => {
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    return Math.floor((seed / 2147483648) * max)
+  }
+  /** Blocky noise, so neighbouring offsets score alike and some pairs land near the threshold. */
+  const noise = () => {
+    const cells = Array.from({ length: 60 * 90 }, () => random(256))
+    return Uint8Array.from({ length: W * H }, (_, i) => cells[Math.floor(Math.floor(i / W) / 3) * 90 + Math.floor((i % W) / 4)])
+  }
+  const cases = Array.from({ length: 60 }, (_, i) => {
+    const luma = noise()
+    const box = { x: random(W - 90), y: random(H - 40), w: 30 + random(60), h: 12 + random(28) }
+    const at = { x: Math.max(0, box.x - 3 + random(7)), y: Math.max(0, box.y - 3 + random(7)) }
+    // From a true copy to an unrelated patch, by how much noise is mixed in.
+    const mix = (i % 12) / 11
+    const patch = Uint8Array.from({ length: box.w * box.h }, (_, p) => {
+      const x = Math.min(W - 1, at.x + (p % box.w))
+      const y = Math.min(H - 1, at.y + Math.floor(p / box.w))
+      return Math.round(luma[y * W + x] * (1 - mix) + random(256) * mix)
+    })
+    return { luma, box, patch }
+  })
+
+  it('answers exactly what the full comparison answers', () => {
+    let matched = 0
+    for (const { luma, box, patch } of cases) {
+      const full = fullSearch(luma, patch, box)
+      const spot = matchNear(luma, W, H, templateOf({ patch, w: box.w, h: box.h }), [box])
+      expect(spot).toEqual(full.score >= 0.8 ? { x: full.x, y: full.y, w: box.w, h: box.h } : null)
+      if (spot) matched++
+    }
+    // Both answers have to occur, or the comparison above proves nothing.
+    expect(matched).toBeGreaterThan(10)
+    expect(matched).toBeLessThan(50)
+  })
+
+  it('gives up on an unrelated patch long before its last pixel', () => {
+    let compared = 0
+    let all = 0
+    for (const { luma, box, patch } of cases.filter((_, i) => i % 12 === 11)) {
+      const template = templateOf({ patch, w: box.w, h: box.h })
+      const zero = new Proxy(template.zero, {
+        get: (pixels, at) => {
+          compared++
+          return Reflect.get(pixels, at)
+        },
+      })
+      matchNear(luma, W, H, { ...template, zero }, [box])
+      all += 7 * 7 * patch.length
+    }
+    expect(compared).toBeGreaterThan(0)
+    expect(compared).toBeLessThan(all / 3)
   })
 })
 

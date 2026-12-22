@@ -220,7 +220,7 @@ try {
             console.log(`       +${shift.value.toFixed(4)} at ${shift.at} ms`)
             for (const g of shift.grew) console.log(`         grew ${g}`)
             for (const src of shift.sources) {
-              console.log(`         ${src.node}  y/h ${src.from.join('/')} -> ${src.to.join('/')}`)
+              console.log(`         ${src.node}  x/y/w/h ${src.from.join('/')} -> ${src.to.join('/')}`)
             }
           }
         }

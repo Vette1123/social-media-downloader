@@ -330,9 +330,14 @@ summary {
   transition: opacity 0.4s ease-out;
 }
 .glow-ring-spin {
+  /* Pinned to the corner and centred by `translate`. Centred by top/left 50%, the
+     turned square's corner moved whenever a result grew the hovered card, and the
+     browser scored that as a layout shift (0.08 a time, most of desktop's CLS)
+     with nothing on screen moving. `pnpm cls:flow` hovers the card to catch it. */
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: 0;
+  left: 0;
+  translate: calc(50cqw - 50%) calc(50cqh - 50%);
   /* W + H is always at least the diagonal, so the square covers the whole ring
      at every angle, on wide and tall cards alike. */
   width: calc(100cqw + 100cqh + 4px);
@@ -347,7 +352,6 @@ summary {
     rgba(125, 235, 250, 0.5) 358deg,
     rgba(103, 232, 249, 0.42) 360deg
   );
-  transform: translate(-50%, -50%);
   animation: ring-spin 22s linear infinite paused;
 }
 .glow-card:hover > .glow-ring {
@@ -358,7 +362,7 @@ summary {
 }
 @keyframes ring-spin {
   to {
-    transform: translate(-50%, -50%) rotate(360deg);
+    rotate: 360deg;
   }
 }
 .glow-card::after {

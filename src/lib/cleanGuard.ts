@@ -21,6 +21,41 @@ export class CleanStalledError extends Error {
   }
 }
 
+/** Longest a scan may hold the page before a paint or a tap on Cancel gets its turn. */
+const TURN_MS = 40
+
+/** Lets the page work. Unlike a timer, a message is not slowed to one a second in a hidden tab. */
+function nextTurn(): Promise<void> {
+  return new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel()
+    port1.onmessage = () => {
+      port1.close()
+      resolve()
+    }
+    port2.postMessage(null)
+  })
+}
+
+/** Run a long calculation in turns, calling `onTurn` before each pause and stopping on abort. */
+export async function runInTurns<T>(
+  steps: Generator<void, T>,
+  signal?: AbortSignal,
+  onTurn?: () => void,
+): Promise<T> {
+  let started = performance.now()
+  let step = steps.next()
+  while (!step.done) {
+    if (performance.now() - started >= TURN_MS) {
+      onTurn?.()
+      await nextTurn()
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+      started = performance.now()
+    }
+    step = steps.next()
+  }
+  return step.value
+}
+
 export function guardClean<T>(
   job: (signal: AbortSignal, alive: () => void) => Promise<T>,
   signal?: AbortSignal,

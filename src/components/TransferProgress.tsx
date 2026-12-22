@@ -55,12 +55,15 @@ export function TransferButton({
   const face = (
     <span className='relative flex min-w-0 items-center gap-2 tabular-nums'>
       {pct === null && <SpinnerIcon className='h-4 w-4 flex-shrink-0' />}
-      {/* The label never re-centres mid-transfer: the cell is as wide as
-          its longest form, and the live text sits in the same cell. */}
-      <span className='grid min-w-0'>
-        <span aria-hidden className='invisible col-start-1 row-start-1 truncate'>
-          {progressLabel(100)}
-        </span>
+      {/* The label never re-centres while it counts: the cell is as wide as
+          its longest form, and the live text sits in the same cell. Without a
+          count, that room would only push the spinner away from its words. */}
+      <span className='grid min-w-0 max-[359px]:text-xs max-[359px]:leading-5'>
+        {pct !== null && (
+          <span aria-hidden className='invisible col-start-1 row-start-1 truncate'>
+            {progressLabel(100)}
+          </span>
+        )}
         <span className='col-start-1 row-start-1 truncate'>{label}</span>
       </span>
     </span>
@@ -105,7 +108,7 @@ export function TransferStatus({
 }: {
   busy: boolean
   pct: number | null
-  /** What the percentage measures when it is not the transfer itself. */
+  /** What is running, and what the percentage measures, when it is not the transfer itself. */
   work?: string
   onCancel: () => void
   /** Hand the transfer to the browser's download manager, when it can be. */
@@ -133,7 +136,7 @@ export function TransferStatus({
     [t],
   )
   const readout = work
-    ? `${work} ${pct ?? 0}%`
+    ? workText(work, pct)
     : readoutText(busy, pct, describeProgress(detail, undefined, words), t)
   return (
     // A phone gets two rows: the numbers on their own line, so nothing is cut,
@@ -243,6 +246,10 @@ function IdleFace({
       {button}
     </div>
   )
+}
+
+function workText(work: string, pct: number | null): string {
+  return pct === null ? work : `${work} ${pct}%`
 }
 
 function readoutText(

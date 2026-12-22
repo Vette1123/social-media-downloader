@@ -551,6 +551,11 @@ const PATCH_MATCH = 0.8
 /** Light/dark changes per row a patch needs; a plain edge matches any other edge. */
 const PATCH_DETAIL = 4
 const MAX_MOVING = 3
+/**
+ * Share of the frame's width or height a jumping mark must cross. Jumping is what keeps it
+ * from being cropped out, so it goes far; scenery in a hand-held shot wobbled by 0.04.
+ */
+const MIN_JUMP = 0.15
 /** Analysis pixels added on every side of a mark before it is repaired. */
 const MARK_PAD = 3
 /** Largest blocks searched per frame; a page full of text has hundreds. */
@@ -724,61 +729,127 @@ function patchDetail(patch: Uint8Array, w: number, h: number): number {
   return changes / h
 }
 
-/** Normalized cross-correlation of a patch against the frame at (x, y), -1..1. */
-function patchScore(
-  luma: Uint8Array,
-  width: number,
-  height: number,
-  mark: Pick<MovingMark, 'patch' | 'w' | 'h'>,
-  x: number,
-  y: number,
-): number {
-  if (x < 0 || y < 0 || x + mark.w > width || y + mark.h > height) return -1
-  let sa = 0
-  let sb = 0
-  let saa = 0
-  let sbb = 0
-  let sab = 0
-  const n = mark.w * mark.h
-  for (let py = 0; py < mark.h; py++) {
-    const row = (y + py) * width + x
-    for (let px = 0; px < mark.w; px++) {
-      const a = mark.patch[py * mark.w + px]
-      const b = luma[row + px]
-      sa += a
-      sb += b
-      saa += a * a
-      sbb += b * b
-      sab += a * b
-    }
-  }
-  const spread = (saa - (sa * sa) / n) * (sbb - (sb * sb) / n)
-  return spread > 0 ? (sab - (sa * sb) / n) / Math.sqrt(spread) : -1
-}
-
 /** How far, in pixels, a mark may sit from where it is expected. */
 const MATCH_REACH = 3
 
 /** RGBA pixels of one area of the current frame. */
 export type ReadArea = (area: Box) => Uint8ClampedArray
 
-/** Best match within a few pixels of any given box, or null below the threshold. */
-function matchNear(
+/** A mark's patch prepared for matching: zero-mean, with what the rows from each one down still hold. */
+export type Template = {
+  w: number
+  h: number
+  zero: Float64Array
+  restSum: Float64Array
+  restEnergy: Float64Array
+}
+
+export function templateOf({ patch, w, h }: Pick<MovingMark, 'patch' | 'w' | 'h'>): Template {
+  const zero = Float64Array.from(patch)
+  const mean = zero.reduce((sum, v) => sum + v, 0) / zero.length
+  const restSum = new Float64Array(h + 1)
+  const restEnergy = new Float64Array(h + 1)
+  for (let y = h - 1; y >= 0; y--) {
+    restSum[y] = restSum[y + 1]
+    restEnergy[y] = restEnergy[y + 1]
+    for (let i = y * w; i < (y + 1) * w; i++) {
+      zero[i] -= mean
+      restSum[y] += zero[i]
+      restEnergy[y] += zero[i] * zero[i]
+    }
+  }
+  return { w, h, zero, restSum, restEnergy }
+}
+
+// Reused between calls: there are thousands, and allocating took longer than adding up.
+let sums = new Float64Array(0)
+let squares = new Float64Array(0)
+
+/** Fill `sums` and `squares` with an area's running totals, so any box in it adds up in four reads. */
+function addUp(luma: Uint8Array, width: number, area: Box): number {
+  const stride = area.w + 1
+  const size = stride * (area.h + 1)
+  if (sums.length < size) {
+    sums = new Float64Array(size)
+    squares = new Float64Array(size)
+  }
+  sums.fill(0, 0, stride)
+  squares.fill(0, 0, stride)
+  for (let y = 0; y < area.h; y++) {
+    sums[(y + 1) * stride] = 0
+    squares[(y + 1) * stride] = 0
+    let rowSum = 0
+    let rowSquares = 0
+    for (let x = 0; x < area.w; x++) {
+      const v = luma[(area.y + y) * width + area.x + x]
+      rowSum += v
+      rowSquares += v * v
+      const i = (y + 1) * stride + x + 1
+      sums[i] = sums[i - stride] + rowSum
+      squares[i] = squares[i - stride] + rowSquares
+    }
+  }
+  return stride
+}
+
+/**
+ * Best match (normalized cross-correlation) within `reach` pixels of any given
+ * box, or null below the threshold.
+ *
+ * A comparison stops at the first row where even a perfect remainder could not
+ * reach the best score so far. That changes no result, and it is most of the
+ * speed: compared to the last pixel, one 15 s clip kept a phone at 100% for 16 s.
+ */
+export function matchNear(
   luma: Uint8Array,
   width: number,
   height: number,
-  mark: Pick<MovingMark, 'patch' | 'w' | 'h'>,
+  mark: Template,
   near: Box[],
+  reach = MATCH_REACH,
 ): Box | null {
+  const { w, h, zero, restSum, restEnergy } = mark
+  const n = w * h
   let best = PATCH_MATCH
   let found: Box | null = null
   for (const box of near) {
-    for (let dy = -MATCH_REACH; dy <= MATCH_REACH; dy++) {
-      for (let dx = -MATCH_REACH; dx <= MATCH_REACH; dx++) {
-        const score = patchScore(luma, width, height, mark, box.x + dx, box.y + dy)
-        if (score < best) continue
-        best = score
-        found = { x: box.x + dx, y: box.y + dy, w: mark.w, h: mark.h }
+    const x0 = Math.max(0, box.x - reach)
+    const y0 = Math.max(0, box.y - reach)
+    const area = {
+      x: x0,
+      y: y0,
+      w: Math.min(width, box.x + w + reach) - x0,
+      h: Math.min(height, box.y + h + reach) - y0,
+    }
+    if (area.w < w || area.h < h) continue
+    const stride = addUp(luma, width, area)
+    for (let dy = 0; dy <= area.h - h; dy++) {
+      for (let dx = 0; dx <= area.w - w; dx++) {
+        const end = (dy + h) * stride + dx
+        const sumEnd = sums[end + w] - sums[end]
+        const squaresEnd = squares[end + w] - squares[end]
+        const top = dy * stride + dx
+        const mean = (sumEnd - sums[top + w] + sums[top]) / n
+        const energy = squaresEnd - squares[top + w] + squares[top] - mean * mean * n
+        const norm = Math.sqrt(restEnergy[0] * energy)
+        if (!(norm > 0)) continue
+        // A hair under, so rounding never drops a match that ties.
+        const need = best * norm * (1 - 1e-9)
+        let product = 0
+        let y = 0
+        for (; y < h; y++) {
+          const at = (dy + y) * stride + dx
+          const restLuma = sumEnd - sums[at + w] + sums[at]
+          const restSquares = squaresEnd - squares[at + w] + squares[at]
+          const spread = restSquares - 2 * mean * restLuma + mean * mean * (h - y) * w
+          const most = Math.sqrt(restEnergy[y] * Math.max(0, spread))
+          if (product + mean * restSum[y] + most < need) break
+          const row = (area.y + dy + y) * width + area.x + dx
+          for (let x = 0; x < w; x++) product += zero[y * w + x] * luma[row + x]
+        }
+        if (y < h || product / norm < best) continue
+        best = product / norm
+        found = { x: area.x + dx, y: area.y + dy, w, h }
       }
     }
   }
@@ -792,6 +863,16 @@ function distinctPlaces(spots: Array<Box | null>): Box[] {
     if (spot && !places.some((p) => p.x === spot.x && p.y === spot.y)) places.push(spot)
   }
   return places
+}
+
+/** Whether places lie far enough apart for a mark that jumps rather than scenery that wobbles. */
+function jumps(places: Box[], width: number, height: number): boolean {
+  const spread = (at: number[]) => Math.max(...at) - Math.min(...at)
+  return (
+    places.length > 1 &&
+    (spread(places.map((p) => p.x)) >= width * MIN_JUMP ||
+      spread(places.map((p) => p.y)) >= height * MIN_JUMP)
+  )
 }
 
 function similarSize(a: { w: number; h: number }, b: { w: number; h: number }): boolean {
@@ -894,23 +975,28 @@ function cropRgba(rgba: Uint8ClampedArray, width: number, box: Box): Uint8Clampe
 }
 
 /** Find patches that recur, in more than one place, over different scenery. */
-function findMovingMarks(
+function* findMovingMarks(
   frames: SampledFrame[],
   lumas: Uint8Array[],
   width: number,
   height: number,
   pinned: Box[],
-): MovingMark[] {
-  const candidates = lumas.map((luma) =>
-    detectCandidateBoxes(luma, width, height).filter(
-      (box) => !pinned.some((p) => boxesOverlap(p, box)),
-    ),
-  )
+): Generator<void, MovingMark[]> {
+  const candidates: Box[][] = []
+  for (const luma of lumas) {
+    candidates.push(
+      detectCandidateBoxes(luma, width, height).filter(
+        (box) => !pinned.some((p) => boxesOverlap(p, box)),
+      ),
+    )
+    yield
+  }
   const needed = Math.max(3, Math.ceil(lumas.length * 0.5))
   const marks: MovingMark[] = []
   // A mark seen in enough frames is seen in one of these, so later seeds add nothing.
   for (let i = 0; i <= lumas.length - needed; i++) {
     for (const seed of candidates[i]) {
+      yield
       if (marks.length >= MAX_MOVING) return marks
       const taken = marks.some((m) => {
         const spot = m.spots[i]
@@ -920,8 +1006,9 @@ function findMovingMarks(
       const patch = { patch: cropLuma(lumas[i], width, seed), w: seed.w, h: seed.h }
       if (patchDetail(patch.patch, seed.w, seed.h) < PATCH_DETAIL) continue
       // Text that stays put in most frames is the scene or a pinned mark.
+      const template = templateOf(patch)
       const still = lumas.filter(
-        (luma) => patchScore(luma, width, height, patch, seed.x, seed.y) >= PATCH_MATCH,
+        (luma) => matchNear(luma, width, height, template, [seed], 0) !== null,
       ).length
       if (still > lumas.length * 0.6) continue
       // Table rows and tiled patterns repeat inside one frame; a mark does not.
@@ -930,7 +1017,7 @@ function findMovingMarks(
           lumas[j],
           width,
           height,
-          patch,
+          template,
           candidates[j].filter((box) => similarSize(seed, box) && !boxesOverlap(box, spot)),
         ) !== null
       if (repeatsIn(i, seed)) continue
@@ -941,15 +1028,15 @@ function findMovingMarks(
               luma,
               width,
               height,
-              patch,
+              template,
               candidates[j].filter((box) => similarSize(seed, box)),
             ),
       )
       const places = distinctPlaces(spots)
-      // Two sightings justify a closer look in the frames the detector missed.
-      if (places.length < 2) continue
+      // Two sightings far apart justify a closer look in the frames the detector missed.
+      if (!jumps(places, width, height)) continue
       for (let j = 0; j < lumas.length; j++) {
-        spots[j] ??= matchNear(lumas[j], width, height, patch, places)
+        spots[j] ??= matchNear(lumas[j], width, height, template, places)
       }
       if (spots.filter((spot) => spot !== null).length < needed) continue
       if (spots.some((spot, j) => spot !== null && repeatsIn(j, spot))) continue
@@ -970,17 +1057,31 @@ function findMovingMarks(
 
 /** Find pinned and jumping marks in sampled frames of the same dimensions. */
 export function analyzeOverlaySamples(frames: SampledFrame[]): OverlayAnalysis {
+  const steps = scanOverlaySamples(frames)
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  return step.value
+}
+
+/**
+ * The same search in short steps, so a page can paint and take a tap between
+ * them: in one piece it holds a phone for seconds.
+ */
+export function* scanOverlaySamples(frames: SampledFrame[]): Generator<void, OverlayAnalysis> {
   if (frames.length === 0) throw new Error('analyzeOverlaySamples needs at least one frame')
   const { width, height } = frames[0]
   if (frames.some((f) => f.width !== width || f.height !== height)) {
     throw new Error('analyzeOverlaySamples needs frames of one size')
   }
   const lumas = frames.map((frame) => lumaOf(frame.rgba, width, height))
+  yield
   // Fewer than three samples cannot separate a mark from the scene.
   const picture = pictureArea(lumas, width, height)
   if (lumas.length < 3) return { width, height, picture, pinned: [], moving: [] }
 
+  yield
   const edges = persistentEdges(lumas, width, height)
+  yield
   const { comps } = labelMask(edges, width, height)
   const boxes = clusterComponents(
     comps.filter((c) => isOverlayComponent(c, width, height)),
@@ -991,21 +1092,14 @@ export function analyzeOverlaySamples(frames: SampledFrame[]): OverlayAnalysis {
     .filter((box) => hasStrictCore(edges, width, box))
     .filter((box) => sceneChangesAround(lumas, width, height, box))
     .filter((box) => isInside(box, picture))
-  return {
-    width,
-    height,
-    picture,
-    pinned: boxes.map((box) => ({
-      box,
-      shape: markShape(
-        frames,
-        width,
-        height,
-        frames.map(() => box),
-      ),
-    })),
-    moving: findMovingMarks(frames, lumas, width, height, boxes),
+  const pinned: PinnedMark[] = []
+  for (const box of boxes) {
+    yield
+    const spots = frames.map(() => box)
+    pinned.push({ box, shape: markShape(frames, width, height, spots) })
   }
+  const moving = yield* findMovingMarks(frames, lumas, width, height, boxes)
+  return { width, height, picture, pinned, moving }
 }
 
 /** The repair area of a mark seen at `spot`. */
@@ -1043,11 +1137,12 @@ export function createMarkTracker(
 ): (read: ReadArea) => Hole[] {
   const last: Array<Box | null> = marks.map(() => null)
   const known = marks.map((mark) => distinctPlaces(mark.spots))
+  const templates = marks.map(templateOf)
   const frame = { x: 0, y: 0, w: width, h: height }
   return (read) => {
     let luma: Uint8Array | null = null
     let candidates: Box[] | null = null
-    const search = (mark: MovingMark, places: Box[]): Box | null => {
+    const search = (mark: Template, places: Box[]): Box | null => {
       luma ??= lumaOf(read(frame), width, height)
       const spot = matchNear(luma, width, height, mark, places)
       if (spot) return spot
@@ -1058,7 +1153,9 @@ export function createMarkTracker(
     const found: Hole[] = []
     marks.forEach((mark, i) => {
       const previous = last[i]
-      const spot = (previous && stillThere(read, frame, mark, previous)) ?? search(mark, known[i])
+      const spot =
+        (previous && stillThere(read, frame, templates[i], previous)) ??
+        search(templates[i], known[i])
       last[i] = spot
       if (spot) found.push(holeAt(spot, mark.shape, width, height))
     })
@@ -1067,7 +1164,7 @@ export function createMarkTracker(
 }
 
 /** Look for a mark where it was a frame ago, reading only that corner of the frame. */
-function stillThere(read: ReadArea, frame: Box, mark: MovingMark, previous: Box): Box | null {
+function stillThere(read: ReadArea, frame: Box, mark: Template, previous: Box): Box | null {
   const x = Math.max(0, previous.x - MATCH_REACH)
   const y = Math.max(0, previous.y - MATCH_REACH)
   const w = Math.min(frame.w, previous.x + mark.w + MATCH_REACH) - x

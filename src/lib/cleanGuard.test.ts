@@ -1,8 +1,43 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CleanStalledError, guardClean } from './cleanGuard'
+import { CleanStalledError, guardClean, runInTurns } from './cleanGuard'
 
 afterEach(() => {
   vi.useRealTimers()
+})
+
+/** `count` steps that each keep the thread busy, like the watermark scan does. */
+function* busySteps(count: number, ms: number, ran: number[]): Generator<void, string> {
+  for (let i = 0; i < count; i++) {
+    const until = performance.now() + ms
+    while (performance.now() < until);
+    ran.push(i)
+    yield
+  }
+  return 'found'
+}
+
+// The scan ran in one piece: a phone sat at "Downloading… 100%" with a Cancel
+// button that could not be pressed.
+describe('runInTurns', () => {
+  it('lets the page work while it runs, and says it is alive', async () => {
+    let paints = 0
+    let turns = 0
+    const page = setInterval(() => paints++, 1)
+    const found = await runInTurns(busySteps(20, 15, []), undefined, () => turns++)
+    clearInterval(page)
+    expect(found).toBe('found')
+    expect(turns).toBeGreaterThanOrEqual(4)
+    expect(paints).toBeGreaterThanOrEqual(3)
+  })
+
+  it('stops as soon as the visitor cancels', async () => {
+    const cancel = new AbortController()
+    const ran: number[] = []
+    const scan = runInTurns(busySteps(40, 15, ran), cancel.signal)
+    setTimeout(() => cancel.abort(), 1)
+    await expect(scan).rejects.toMatchObject({ name: 'AbortError' })
+    expect(ran.length).toBeLessThan(20)
+  })
 })
 
 describe('guardClean', () => {

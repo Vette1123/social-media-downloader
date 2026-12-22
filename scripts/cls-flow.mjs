@@ -21,6 +21,10 @@
  * (hadRecentInput); anything the answer moves later is scored, which is why a
  * resolve that takes seconds can shift the page while the skeleton does not.
  *
+ * On desktop the pointer rests on the hero card with its hover ring half a turn
+ * in: field CLS on 22 Dec blamed that ring for 83 of ~103 poor desktop reports,
+ * and a run that never hovers scores the same page 0.
+ *
  * Throttled like Lighthouse mobile. Exits 1 when a run's total exceeds --max,
  * printing each shift with what grew. Needs `pnpm cf:build` unless --url.
  * Limits: one canned single-video answer; carousels, audio, playback and
@@ -106,6 +110,26 @@ const THUMBNAIL = png(90, 160)
 const VIEWPORTS = {
   phone: { width: PHONE_WIDTH, height: 844, mobile: true },
   desktop: { width: 1366, height: 768, mobile: false },
+}
+
+/** Rest the pointer on the hero card and turn its ring half way, where a visitor who has just clicked Download is. */
+async function hoverHeroCard(s, route) {
+  const { result } = await s('Runtime.evaluate', {
+    expression: "(() => { const r = document.querySelector('.glow-card').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 40 } })()",
+    returnByValue: true,
+  })
+  await s('Input.dispatchMouseEvent', { type: 'mouseMoved', ...result.value })
+  await wait(600)
+  const ring = await s('Runtime.evaluate', {
+    expression: `(() => {
+      const a = document.getAnimations().find((x) => x.animationName === 'ring-spin')
+      if (!a || a.playState !== 'running') return false
+      a.currentTime = 11_000
+      return getComputedStyle(document.querySelector('.glow-ring')).display !== 'none'
+    })()`,
+    returnByValue: true,
+  })
+  if (!ring.result.value) throw new Error(`${route}: the hero ring is not turning under the pointer, so its shifts would go unseen`)
 }
 
 /** A real mouse press on the element `find` returns, centred in the viewport first. */
@@ -217,6 +241,8 @@ async function measure(cdp, origin, route, viewport, historyCount) {
     await s('Page.enable')
     await cdp.send('Browser.setDownloadBehavior', { behavior: 'deny', browserContextId })
     await s('Emulation.setDeviceMetricsOverride', { ...viewport, deviceScaleFactor: 1 })
+    // A 4-core CI runner is flagged low-power, which drops the ring this run watches.
+    if (!viewport.mobile) await s('Emulation.setHardwareConcurrencyOverride', { hardwareConcurrency: 8 })
     await s('Network.enable')
     await s('Network.emulateNetworkConditions', {
       offline: false,
@@ -257,6 +283,7 @@ async function measure(cdp, origin, route, viewport, historyCount) {
       await Promise.race([again, wait(20_000)])
       await wait(4000)
     }
+    if (!viewport.mobile) await hoverHeroCard(s, route)
     // Load shifts are cls-audit's job; this run scores the flow only.
     await s('Runtime.evaluate', { expression: "document.querySelector('input[type=url]').focus(); window.__shifts = []" })
     await s('Input.insertText', { text: LINK })
@@ -327,7 +354,7 @@ try {
       for (const shift of r.shifts) {
         console.log(`    ${shift.value.toFixed(4)} at ${shift.at}ms`)
         for (const g of shift.grew) console.log(`      grew  ${g}`)
-        for (const src of shift.sources.slice(0, 3)) console.log(`      moved ${src.node}  y ${src.from[0]}->${src.to[0]}`)
+        for (const src of shift.sources.slice(0, 3)) console.log(`      moved ${src.node}  x/y/w/h ${src.from.join('/')} -> ${src.to.join('/')}`)
       }
     }
   }

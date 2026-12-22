@@ -266,6 +266,7 @@
   "Try again, or press “Save to a folder” to choose where it goes.": "Inténtalo de nuevo o pulsa «Guardar en una carpeta» para elegir dónde guardarlo.",
   "Allow downloads for this site in your browser’s settings, reload the page, then try again.": "Permite las descargas de este sitio en los ajustes del navegador, recarga la página e inténtalo de nuevo.",
   "Remove watermarks from videos": "Quitar marcas de agua de los videos",
-  "Removing watermark…": "Quitando la marca de agua…",
+  "Checking for a watermark…": "Buscando marca de agua…",
+  "Removing watermark…": "Quitando marca de agua…",
   "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "¿Este video tiene marca de agua? A quienes apoyan se les quita al guardar el video, en el propio navegador, si es un logo en una esquina o uno que va saltando."
 }

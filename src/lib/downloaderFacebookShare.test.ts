@@ -4,8 +4,10 @@ import { resolveFailure } from './apiRoutes'
 import { unwrapLoginWall } from './validator'
 import {
   Downloader,
+  FACEBOOK_NOT_A_POST,
   FACEBOOK_SHARE_WALLED,
   FACEBOOK_STORY,
+  isFacebookProfile,
   isWalledFacebookShare,
   landedFailure,
 } from './downloader'
@@ -145,4 +147,42 @@ describe('a share link that leads to a story', () => {
       FACEBOOK_SHARE_WALLED
     )
   })
+})
+
+/**
+ * 2026-12-22: /share/<code> links that share a page itself, not a post, took
+ * 4 to 6 s on the live site and ended "may be private".
+ */
+describe('a share link that leads to a profile or a page', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('says so after one request, and files it as a refusal by design', async () => {
+    const spy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => answer('https://www.facebook.com/some.page?rdid=a&share_url=b'))
+    await expect(
+      facebook(new Downloader()).downloadFacebook('https://www.facebook.com/share/1CMFwjxjL3/')
+    ).rejects.toThrow(FACEBOOK_NOT_A_POST)
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(failureCode(FACEBOOK_NOT_A_POST)).toBe('declined')
+  })
+
+  it.each([
+    'https://www.facebook.com/some.page/',
+    'https://www.facebook.com/profile.php?id=123',
+    'https://www.facebook.com/people/Some-One/123/',
+  ])('knows %s is one', (url) => expect(isFacebookProfile(url)).toBe(true))
+
+  it.each([
+    'https://www.facebook.com/reel/123',
+    'https://www.facebook.com/watch/?v=123',
+    'https://www.facebook.com/watch/',
+    'https://www.facebook.com/photo?fbid=1&set=a.2',
+    'https://www.facebook.com/story.php?story_fbid=1&id=2',
+    'https://www.facebook.com/some.page/videos/123/',
+    'https://www.facebook.com/some.page/posts/123/',
+    'https://www.facebook.com/',
+    'https://example.com/some.page',
+    'not a link',
+  ])('leaves %s alone', (url) => expect(isFacebookProfile(url)).toBe(false))
 })

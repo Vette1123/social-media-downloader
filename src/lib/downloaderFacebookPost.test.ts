@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Downloader, facebookGroupPostUrl, facebookGroupVideoId } from './downloader'
+import { Downloader, facebookPostUrl, facebookPostVideoId } from './downloader'
 import { http } from './httpClient'
 
 /**
@@ -49,22 +49,46 @@ describe('a Facebook group post', () => {
     await expect(run).rejects.toThrow(/Could not download/)
   })
 
-  it('asks nothing extra for a link that is not a group post', async () => {
+  it('resolves the same way for a page post and for the app\'s story.php link', async () => {
+    for (const link of [
+      'https://www.facebook.com/some.page/posts/pfbid02Agg?rdid=y',
+      'https://m.facebook.com/story.php?story_fbid=457992036868931&id=100079744151043&mibextid=z',
+    ]) {
+      const { run, asked } = resolve(link, PAGE)
+      expect(await run).toMatchObject({ downloadUrl: 'https://video.example.fbcdn.net/clip.mp4?a=1' })
+      // The plugin first, so a permalink it already serves costs nothing new.
+      expect(asked[0]).toContain('/plugins/video.php')
+      vi.restoreAllMocks()
+    }
+  })
+
+  it('asks nothing extra for a link that is not a post', async () => {
     const { run, asked } = resolve(`https://www.facebook.com/watch/?v=${VIDEO}`, PAGE)
     await run
     expect(asked).toHaveLength(1)
   })
 
   it('reads the id when the video has no HD file', () => {
-    expect(facebookGroupVideoId(`"browser_native_hd_url":null,"id":"${VIDEO}"`)).toBe(VIDEO)
-    expect(facebookGroupVideoId('<html></html>')).toBe('')
+    expect(facebookPostVideoId(`"browser_native_hd_url":null,"id":"${VIDEO}"`)).toBe(VIDEO)
+    expect(facebookPostVideoId('<html></html>')).toBe('')
   })
 
-  it('knows both permalink shapes and nothing else', () => {
-    expect(facebookGroupPostUrl('https://m.facebook.com/groups/a.b/permalink/12?x=1')).toBe(
+  it('knows every permalink shape and nothing else', () => {
+    expect(facebookPostUrl('https://m.facebook.com/groups/a.b/permalink/12?x=1')).toBe(
       'https://www.facebook.com/groups/a.b/posts/12/',
     )
-    expect(facebookGroupPostUrl('https://www.facebook.com/groups/a.b/')).toBe('')
-    expect(facebookGroupPostUrl('https://evil.test/?u=facebook.com/groups/a/posts/1')).toBe('')
+    expect(facebookPostUrl('https://www.facebook.com/a.b/posts/a-title-slug/123/?x=1')).toBe(
+      'https://www.facebook.com/a.b/posts/123/',
+    )
+    expect(facebookPostUrl('https://m.facebook.com/story.php?story_fbid=12&id=34&rdid=5')).toBe(
+      'https://www.facebook.com/permalink.php?story_fbid=12&id=34',
+    )
+    expect(facebookPostUrl('https://www.facebook.com/permalink.php?story_fbid=pfbid0a1&id=34')).toBe(
+      'https://www.facebook.com/permalink.php?story_fbid=pfbid0a1&id=34',
+    )
+    expect(facebookPostUrl('https://www.facebook.com/story.php?story_fbid=12')).toBe('')
+    expect(facebookPostUrl('https://www.facebook.com/story.php?story_fbid=12/../x&id=3')).toBe('')
+    expect(facebookPostUrl('https://www.facebook.com/groups/a.b/')).toBe('')
+    expect(facebookPostUrl('https://evil.test/?u=facebook.com/groups/a/posts/1')).toBe('')
   })
 })

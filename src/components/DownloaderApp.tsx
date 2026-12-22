@@ -951,7 +951,8 @@ export function DownloaderApp() {
   const [state, dispatch] = useReducer(appReducer, initialState)
   const containerRef = useRef<HTMLDivElement>(null)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  const [cleaning, setCleaning] = useState(false)
+  /** What the watermark cleaner is doing with a video that has already arrived. */
+  const [cleaning, setCleaning] = useState<'checking' | 'removing' | null>(null)
   // The loaded result thumbnail's size, keyed by its src: the preview box is
   // drawn at this shape so it never resizes (lib/previewAspect).
   const [thumbSize, setThumbSize] = useState<{ src: string; w: number; h: number } | null>(null)
@@ -1138,6 +1139,9 @@ export function DownloaderApp() {
   const tier = useTier()
   const autoSave = useAutoSave()
   const removeWatermarks = useWatermarkRemoval()
+  const cleaningLabel = cleaning
+    ? d(cleaning === 'checking' ? 'Checking for a watermark…' : 'Removing watermark…')
+    : undefined
   // Whether the card offers the video and the MP3 in one tap.
   const saveBothAllowed = useSaveBoth()
   // Whether a saved MP3 carries its title, artist and cover art.
@@ -2034,35 +2038,41 @@ export function DownloaderApp() {
       await deliver(blob, filename)
       return
     }
+    // Said before the search starts: the file is here, and a button that still
+    // reads "Downloading… 100%" looks stuck.
+    setCleaning('checking')
+    dispatch({ type: 'SET_PROGRESS', payload: null })
     const onProgress = (fraction: number) => {
-      setCleaning(true)
+      setCleaning('removing')
       dispatch({ type: 'SET_PROGRESS', payload: Math.round(fraction * 100) })
     }
     let cleaned: Blob | null = null
     try {
-      cleaned = await guardClean(async (cleanSignal, alive) => {
-        const { canCleanVideos, cleanVideo } = await loadVideoCleaner()
-        if (!canCleanVideos()) return null
-        return cleanVideo(
-          blob,
-          (fraction) => {
-            alive()
-            onProgress(fraction)
-          },
-          cleanSignal,
-          alive,
-        )
-      }, signal)
-    } catch (error) {
-      // Only the visitor's own cancel stops the save. A stuck decoder, a broken
-      // chunk or any other cleaner failure still saves the original bytes.
-      if (signal.aborted) throw error
-      console.error('Watermark removal failed, saving the original:', error)
+      try {
+        cleaned = await guardClean(async (cleanSignal, alive) => {
+          const { canCleanVideos, cleanVideo } = await loadVideoCleaner()
+          if (!canCleanVideos()) return null
+          return cleanVideo(
+            blob,
+            (fraction) => {
+              alive()
+              onProgress(fraction)
+            },
+            cleanSignal,
+            alive,
+          )
+        }, signal)
+      } catch (error) {
+        // Only the visitor's own cancel stops the save. A stuck decoder, a broken
+        // chunk or any other cleaner failure still saves the original bytes.
+        if (signal.aborted) throw error
+        console.error('Watermark removal failed, saving the original:', error)
+      }
+      if (cleaned) trackFeatureUsed('watermark_removed', { action: 'auto' })
+      await deliver(cleaned ?? blob, filename)
     } finally {
-      setCleaning(false)
+      setCleaning(null)
     }
-    if (cleaned) trackFeatureUsed('watermark_removed', { action: 'auto' })
-    await deliver(cleaned ?? blob, filename)
   }
 
   /**
@@ -3137,7 +3147,7 @@ export function DownloaderApp() {
                 key={key}
                 aria-hidden={key !== mainButtonLabel(state)}
                 className={`col-start-1 row-start-1 flex items-center justify-center ${
-                  key === mainButtonLabel(state) ? '' : 'invisible'
+                  key === mainButtonLabel(state) ? '' : 'invisible [&_svg]:animate-none'
                 }`}
               >
                 {key !== 'downloadBtn' && (
@@ -3944,11 +3954,11 @@ export function DownloaderApp() {
                         busy={state.downloading}
                         pct={state.progress}
                         waitingLabel={
-                          isRendering ? t('renderingBtn') : t('downloadingBtn')
+                          cleaningLabel ?? (isRendering ? t('renderingBtn') : t('downloadingBtn'))
                         }
                         progressLabel={(pct) => {
+                          if (cleaningLabel) return `${cleaningLabel} ${pct}%`
                           if (isRendering) return `${t('renderingBtn')} ${pct}%`
-                          if (cleaning) return `${d('Removing watermark…')} ${pct}%`
                           return t('progressLine', { pct })
                         }}
                         disabled={state.downloadingImages}
@@ -4020,7 +4030,7 @@ export function DownloaderApp() {
                     state.downloadingImages
                   }
                   pct={state.progress}
-                  work={cleaning ? d('Removing watermark…') : undefined}
+                  work={cleaningLabel}
                   onCancel={cancelTransfer}
                   onBackground={
                     canBackground && !cleaning ? () => moveToBackground('button') : undefined

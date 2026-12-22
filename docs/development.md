@@ -259,7 +259,8 @@ lessons/                          # What each unit of work taught, mistakes firs
 | `pnpm test` / `pnpm typecheck` / `pnpm lint` | The three parts of `verify` on their own |
 | `pnpm preview` | Static export + Worker under `wrangler dev` (the real runtime) |
 | `pnpm cf:smoke [origin]` | One real post per platform against production or any origin |
-| `pnpm link:probe <url…>` | Resolve real links from this machine and print what the chain returned |
+| `pnpm link:probe [--live] <url…>` | Resolve real links and print what the chain returned: from this machine, or with `--live` through the deployed site |
+| `pnpm cf:logs <text> [--days 3]` | Search the deployed Worker's logs |
 | `pnpm cf:health` / `pnpm cf:waf` | Read who the edge stopped / apply the WAF, rate limit and bot settings |
 | `pnpm seo:verify [--live]` | Check every sitemap page's title, description, canonical and hreflang, in the build or live |
 | `pnpm pro <email> [--until 1y] [--revoke]` | Grant or revoke the supporter extras |
