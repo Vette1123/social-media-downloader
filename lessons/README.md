@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-22 | [The search report reads every query](2026-12-22-search-report-reads-every-query.md) | Google sorts by clicks and cuts at the page size, so one page hides the unclicked queries: read them all, and list rank trackers apart |
 | 2026-12-22 | [The glow without a blur](2026-12-22-glow-without-a-blur.md) | Judge a web vital per person, and test paint with the graphics card off: a background blur doubled the focus delay |
 | 2026-11-30 | [One file asks too](2026-11-30-one-file-asks-too.md) | A check that nothing arrived compares names, never counts |
 | 2026-11-30 | [Sent is not saved](2026-11-30-sent-is-not-saved.md) | Tick a row on a closed file, a completed share sheet or an answer; never on inference |

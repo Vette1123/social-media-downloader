@@ -16,11 +16,12 @@
 //
 // LIMITS. Search Console data lags 2-3 days, and Google hides rare queries for privacy, so the
 // query rows add up to less than the totals. Operator queries (-site:, intitle:) are scrapers
-// and are dropped from the lists; the totals still count them.
+// and are dropped from the lists, and so are rank trackers (rankTrackerQueries: named in the
+// output, never silently); the totals still count both.
 import process from 'node:process'
 
 import { GSC_SITE, baseUrl } from './indexnow.mjs'
-import { flatten, seenNotClicked, strikingDistance, sumWindow } from './lib/gsc-rank.mjs'
+import { PAGE_SIZE, allRows, flatten, rankTrackerQueries, seenNotClicked, strikingDistance, sumWindow } from './lib/gsc-rank.mjs'
 import { googleAccessToken } from './lib/search-engines.mjs'
 
 try {
@@ -57,16 +58,16 @@ const token = await googleAccessToken(sa)
 const day = (offset) => new Date(Date.now() - offset * 864e5).toISOString().slice(0, 10)
 const [startDate, endDate] = [day(days), day(1)]
 
-// Google's per-request maximum. Totals are exact; a list that fills it is the top rows only.
-const ROW_LIMIT = 1000
+const query = (dimensions, dimensionFilterGroups = pageFilter) =>
+  allRows((startRow) => queryPage(dimensions, startRow, dimensionFilterGroups))
 
-async function query(dimensions, rowLimit = ROW_LIMIT, dimensionFilterGroups = pageFilter) {
+async function queryPage(dimensions, startRow, dimensionFilterGroups) {
   const res = await fetch(
     `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(GSC_SITE)}/searchAnalytics/query`,
     {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit, dimensionFilterGroups }),
+      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit: PAGE_SIZE, startRow, dimensionFilterGroups }),
     },
   )
   if (res.status === 403)
@@ -94,20 +95,26 @@ async function printSplit() {
     `${String(impressions).padStart(6)} imp ${String(clicks).padStart(4)} clk  pos ${String(position ?? '-').padStart(5)}`
   console.log(`${GSC_SITE}  ${before.from}..${before.to}  ->  ${after.from}..${after.to} (data lags 2-3 days; the windows differ in length)`)
   const tables = await Promise.all(paths.map(async (path) => {
-    const rows = await query(['date', 'device'], 5000, [{ filters: [{ dimension: 'page', operator: 'equals', expression: baseUrl + path }] }])
+    const rows = await query(['date', 'device'], [{ filters: [{ dimension: 'page', operator: 'equals', expression: baseUrl + path }] }])
     return [path, ...['DESKTOP', 'MOBILE'].map((device) =>
       `  ${device.toLowerCase().padEnd(8)}${cell(sumWindow(rows, { ...before, device }))}   ->${cell(sumWindow(rows, { ...after, device }))}`)].join('\n')
   }))
   console.log(tables.join('\n'))
 }
 
-const [totalsRows, queryRows, pageRows] = await Promise.all([query([]), query(['query']), query(['page'])])
+const [totalsRows, queryRows, pageRows, originRows] = await Promise.all([
+  query([]),
+  query(['query']),
+  query(['page']),
+  query(['query', 'country', 'device']),
+])
+const trackers = rankTrackerQueries(originRows)
 const total = totalsRows[0] ?? { clicks: 0, impressions: 0, position: 0 }
-const queries = flatten(queryRows)
+const queries = flatten(queryRows).filter((r) => !trackers.has(r.key))
 const pages = flatten(pageRows).map((r) => ({ ...r, key: r.key.replace(baseUrl, '') || '/' }))
 const report = {
   window: { startDate, endDate },
-  capped: [queryRows.length, pageRows.length].some((n) => n >= ROW_LIMIT),
+  trackers: flatten(queryRows).filter((r) => trackers.has(r.key)),
   total: { clicks: total.clicks, impressions: total.impressions, position: Math.round(total.position * 10) / 10 },
   striking: strikingDistance(queries),
   unclickedPages: seenNotClicked(pages),
@@ -124,8 +131,11 @@ if (json) {
     `  ${String(r.impressions).padStart(6)} imp  ${String(r.clicks).padStart(4)} clk  pos ${String(r.position).padStart(5)}  ${r.key}`
   console.log(`${GSC_SITE}${page ? ` page ${page}` : ""}  ${startDate} -> ${endDate} (data lags 2-3 days)`)
   console.log(`total: ${report.total.clicks} clicks, ${report.total.impressions} impressions, avg position ${report.total.position}`)
+  if (report.trackers.length) {
+    console.log(`\nrank trackers, left out below (desktop only, many countries, no click): ${report.trackers.length}`)
+    report.trackers.slice(0, 10).forEach((r) => console.log(row(r)))
+  }
   console.log(`\ntop queries by impressions: ${queries.length}`)
-  if (report.capped) console.log(`lists capped at ${ROW_LIMIT} rows (Google's limit): top rows only; totals are exact`)
   report.topQueries.slice(0, 20).forEach((r) => console.log(row(r)))
   console.log(`\nstriking distance (position 4-20, 5+ impressions): ${report.striking.length}`)
   report.striking.slice(0, 25).forEach((r) => console.log(row(r)))
