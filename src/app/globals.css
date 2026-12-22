@@ -130,36 +130,67 @@ summary {
 .bg-blob {
   position: absolute;
   border-radius: 50%;
-  /* 60px (was 80px): still a soft glow, cheaper to rasterise. Blobs only move
-     when the pointer moves, so there is no idle cost — desktop-only, hidden on
-     phones where .app-bg reproduces the glow statically. */
-  filter: blur(60px);
+  /* The glow is a gradient that follows a 60px blur's falloff, not a
+     real blur filter. Without a graphics card a tap repainted the blur, and
+     focusing the paste box took 84 ms against 48 (2026-12-22, 4x CPU). Boxes
+     are 7.5rem larger per side than the disc, for the soft edge. Desktop only,
+     hidden on phones where .app-bg reproduces the glow statically. */
   will-change: transform;
 }
 .bg-blob-1 {
-  width: 46rem;
-  height: 46rem;
-  background: rgba(34, 211, 238, 0.16);
-  top: -16rem;
-  left: -12rem;
+  width: 61rem;
+  height: 61rem;
+  background: radial-gradient(
+    closest-side,
+    rgba(34, 211, 238, 0.16) 50.8%,
+    rgba(34, 211, 238, 0.134) 63.1%,
+    rgba(34, 211, 238, 0.11) 69.3%,
+    rgba(34, 211, 238, 0.08) 75.4%,
+    rgba(34, 211, 238, 0.05) 81.6%,
+    rgba(34, 211, 238, 0.026) 87.7%,
+    rgba(34, 211, 238, 0.01) 93.9%,
+    transparent
+  );
+  top: -23.5rem;
+  left: -19.5rem;
   transform: translate(calc(var(--mx, 0) * 40px), calc(var(--my, 0) * 40px));
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .bg-blob-2 {
-  width: 42rem;
-  height: 42rem;
-  background: rgba(45, 212, 191, 0.13);
-  bottom: -18rem;
-  right: -10rem;
+  width: 57rem;
+  height: 57rem;
+  background: radial-gradient(
+    closest-side,
+    rgba(45, 212, 191, 0.13) 47.4%,
+    rgba(45, 212, 191, 0.109) 60.5%,
+    rgba(45, 212, 191, 0.09) 67.1%,
+    rgba(45, 212, 191, 0.065) 73.7%,
+    rgba(45, 212, 191, 0.04) 80.3%,
+    rgba(45, 212, 191, 0.021) 86.8%,
+    rgba(45, 212, 191, 0.008) 93.4%,
+    transparent
+  );
+  bottom: -25.5rem;
+  right: -17.5rem;
   transform: translate(calc(var(--mx, 0) * -55px), calc(var(--my, 0) * -40px));
   transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .bg-blob-3 {
-  width: 30rem;
-  height: 30rem;
-  background: rgba(56, 189, 248, 0.12);
-  top: 30%;
-  left: 44%;
+  width: 45rem;
+  height: 45rem;
+  background: radial-gradient(
+    closest-side,
+    rgba(56, 189, 248, 0.12) 33.3%,
+    rgba(56, 189, 248, 0.101) 50%,
+    rgba(56, 189, 248, 0.083) 58.3%,
+    rgba(56, 189, 248, 0.06) 66.7%,
+    rgba(56, 189, 248, 0.037) 75%,
+    rgba(56, 189, 248, 0.019) 83.3%,
+    rgba(56, 189, 248, 0.007) 91.7%,
+    transparent
+  );
+  top: calc(30% - 7.5rem);
+  left: calc(44% - 7.5rem);
   transform: translate(calc(var(--mx, 0) * 30px), calc(var(--my, 0) * 24px));
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -460,6 +460,18 @@
         {
           "title": "🎵 MP3 dari link apa saja yang berhasil diproses",
           "body": "Di mana pun videonya berhasil diproses, soundtrack-nya ikut — ekstrak audio sebagai MP3 bahkan di platform yang tidak punya pengunduh khusus."
+        },
+        {
+          "title": "🔗 Satu kotak untuk semua link",
+          "body": "Tempel link video publik dari situs mana pun. Kamu tidak perlu memilih situsnya: alat ini membaca alamatnya dan menentukan cara mengambilnya."
+        },
+        {
+          "title": "📋 Hingga 20 link sekaligus",
+          "body": "Tempel daftar link dan setiap link diperiksa bergiliran. Yang berhasil disimpan di Terbaru, siap diunduh dengan satu ketukan."
+        },
+        {
+          "title": "📱 Tidak perlu instal",
+          "body": "Berjalan di browser iPhone, Android, Windows, dan Mac. Salin link di aplikasi apa saja, kembali ke sini, lalu tekan Tempel."
         }
       ],
       "faqs": [
@@ -529,6 +541,14 @@
         {
           "title": "🖼️ Carousel foto",
           "body": "Slideshow TikTok kembali sebagai galeri lengkap. Lihat tiap gambar, pilih favoritmu, lalu simpan satu per satu atau sebagai ZIP — musik aslinya ikut."
+        },
+        {
+          "title": "🔗 Link pendek dan teks berbagi",
+          "body": "Link vm.tiktok.com dan vt.tiktok.com dari tombol Bagikan langsung bisa dipakai. Kalau aplikasi menambahkan kalimat di sekitar link, tempel semuanya: link-nya akan ditemukan sendiri."
+        },
+        {
+          "title": "📋 Beberapa TikTok sekaligus",
+          "body": "Tempel hingga 20 link dalam sekali jalan. Setiap link diperiksa bergiliran dan disimpan di Terbaru, jadi kamu bisa mengunduhnya satu per satu."
         }
       ],
       "faqs": [
@@ -1383,7 +1403,7 @@
       "cards": [
         {
           "title": "🎬 Video disimpan sebagai MP4",
-          "body": "Video publik Dailymotion diproses menjadi satu file video yang bisa Anda lihat dulu pratinjaunya lalu simpan."
+          "body": "Video publik Dailymotion diproses menjadi satu file video yang bisa Anda lihat dulu pratinjaunya lalu simpan. File-nya sudah MP4, jadi tidak perlu konverter."
         },
         {
           "title": "🔗 Link pendek juga bisa",
@@ -1396,6 +1416,10 @@
         {
           "title": "🎵 Audio sebagai MP3",
           "body": "Ubah format ke MP3 dan link Dailymotion memberimu suaranya saja, untuk ceramah, musik, dan acara yang hanya ingin kamu dengarkan."
+        },
+        {
+          "title": "📋 Beberapa video sekaligus",
+          "body": "Tempel hingga 20 link Dailymotion dalam sekali jalan. Setiap link diperiksa bergiliran dan disimpan di Terbaru, siap diunduh dengan satu ketukan."
         }
       ],
       "faqs": [
