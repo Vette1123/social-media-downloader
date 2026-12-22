@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { flatten, isScraper, seenNotClicked, strikingDistance } from './gsc-rank.mjs'
+import { flatten, isScraper, seenNotClicked, strikingDistance, sumWindow } from './gsc-rank.mjs'
 
 const rows = flatten([
   { keys: ['tiktok downloader'], clicks: 0, impressions: 15, position: 5.04 },
@@ -24,5 +24,17 @@ describe('gsc-rank', () => {
   it('needs zero clicks and enough impressions for seen-not-clicked', () => {
     expect(seenNotClicked(rows).map((r) => r.key)).toEqual(['download instagram reels'])
     expect(rows[0].position).toBe(5)
+  })
+
+  it('sums one device in one window, position weighted by impressions', () => {
+    const daily = [
+      { keys: ['2026-12-01', 'DESKTOP'], clicks: 1, impressions: 90, position: 10 },
+      { keys: ['2026-12-02', 'DESKTOP'], clicks: 2, impressions: 10, position: 50 },
+      { keys: ['2026-12-02', 'MOBILE'], clicks: 9, impressions: 99, position: 1 },
+      { keys: ['2026-12-03', 'DESKTOP'], clicks: 9, impressions: 99, position: 1 },
+    ]
+    const window = { from: '2026-12-01', to: '2026-12-02' }
+    expect(sumWindow(daily, { ...window, device: 'DESKTOP' })).toEqual({ impressions: 100, clicks: 3, position: 14 })
+    expect(sumWindow(daily, { ...window, device: 'TABLET' })).toEqual({ impressions: 0, clicks: 0, position: null })
   })
 })

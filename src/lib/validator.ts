@@ -154,12 +154,13 @@ const platformPatterns: Record<
   // (tryLinkedInPost) the way Threads does.
   linkedin: [
     // Posts: /posts/<author-slug>/<post-slug> — the slug runs multisegment, so
-    // the range spills across slashes until the next key path.
-    /^(https?:\/\/)?(www\.)?linkedin\.com\/posts\/[\w\-%./]+/,
+    // the range spills across slashes until the next key path. Any subdomain:
+    // public pages live on a country host (fr.linkedin.com).
+    /^(https?:\/\/)?([\w-]+\.)?linkedin\.com\/posts\/[\w\-%./]+/,
     // Feed updates, incl. urn:… shapes
-    /^(https?:\/\/)?(www\.)?linkedin\.com\/feed\/update\/[\w:%./-]+/,
+    /^(https?:\/\/)?([\w-]+\.)?linkedin\.com\/feed\/update\/[\w:%./-]+/,
     // Pulse articles that carry a video lead
-    /^(https?:\/\/)?(www\.)?linkedin\.com\/pulse\/[\w\-%./]+/,
+    /^(https?:\/\/)?([\w-]+\.)?linkedin\.com\/pulse\/[\w\-%./]+/,
     // lnkd.in share links (the app's "copy link")
     /^(https?:\/\/)?lnkd\.in\/[\w-]+/,
   ],

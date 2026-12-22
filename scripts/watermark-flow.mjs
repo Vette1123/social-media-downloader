@@ -23,7 +23,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { connect, launchChrome, wait } from './lib/cdp.mjs'
+import { closeChrome, connect, launchChrome, wait } from './lib/cdp.mjs'
 import { OUT_DIR, serve } from './lib/static-serve.mjs'
 
 const ffmpeg = createRequire(import.meta.url)('@ffmpeg-installer/ffmpeg').path
@@ -279,8 +279,8 @@ try {
   if (!untouched && !CLIP) compare()
 } finally {
   cdp.close()
-  chrome.child.kill()
   server.close()
+  await closeChrome(chrome)
   rmSync(dir, { recursive: true, force: true })
 }
 if (failures.length > 0) {

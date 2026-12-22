@@ -15,7 +15,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { connect, launchChrome, wait } from './lib/cdp.mjs'
+import { closeChrome, connect, launchChrome, wait } from './lib/cdp.mjs'
 import { OUT_DIR, serve } from './lib/static-serve.mjs'
 
 const arg = (name, fallback) => {
@@ -175,7 +175,7 @@ try {
   }
 } finally {
   cdp.close()
-  chrome.child.kill()
   server?.close()
+  await closeChrome(chrome)
 }
 process.exit(failed ? 1 : 0)

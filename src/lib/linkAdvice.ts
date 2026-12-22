@@ -130,6 +130,11 @@ function profileTitle(u: URL): string | null {
     if (segs.length === 1 && first.startsWith('@')) return dn('That is a Snapchat profile, not a post')
     return null
   }
+  if (isHostOf(h, 'dailymotion.com')) {
+    // One visitor pasted a /user/ link 17 times on 2026-12-22.
+    if (segs.length === 2 && segs[0] === 'user') return dn('That is a Dailymotion channel, not a post')
+    return null
+  }
   if (isHostOf(h, 'threads.net') || isHostOf(h, 'threads.com')) {
     if (segs.length === 1 && segs[0].startsWith('@')) return dn('That is a Threads profile, not a post')
     return null

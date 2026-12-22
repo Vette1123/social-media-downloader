@@ -53,11 +53,11 @@ export const homepageFaqs: HomepageFaq[] = [
   },
   {
     q: 'Can I save subtitles along with a video?',
-    a: 'YouTube subtitle tracks — including auto-generated ones — can be saved as standard SRT or WebVTT files that play in VLC or load into editors. That is part of the supporter extras; the video and audio downloads themselves stay free either way.',
+    a: 'YouTube subtitle tracks — including auto-generated ones — can be saved as standard SRT or WebVTT files that play in VLC or load into editors. That is part of the supporter extras; saving the video itself stays free either way.',
   },
   {
-    q: 'What formats and quality are downloads available in?',
-    a: 'Videos are downloaded as MP4 in HD (typically 1080p when the source supports it). Audio is delivered as MP3. Carousel images are saved as JPG or PNG, individually or in a ZIP archive.',
+    q: 'Can I download the audio as well as the video, and in what formats?',
+    a: 'Yes. From a social media post you can save the video as MP4 in HD (typically 1080p when the source supports it), or only its audio as MP3: switch the format next to the paste box to MP3, then paste the link. MP3 from YouTube is a supporter feature, because YouTube keeps its audio behind a login. Carousel images are saved as JPG or PNG, individually or in a ZIP archive.',
   },
   {
     q: 'Do you store the videos I download?',

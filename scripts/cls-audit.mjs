@@ -25,9 +25,9 @@
  * first, unless --url points at a deployed site. Limit: Chrome only; a shift
  * that needs a slower phone than the throttle above can still hide.
  */
-import { existsSync, rmSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { connect, launchChrome, wait } from './lib/cdp.mjs'
+import { closeChrome, connect, launchChrome, wait } from './lib/cdp.mjs'
 import { shiftRecorderSource } from './lib/cls-observer.mjs'
 import { OUT_DIR, serve } from './lib/static-serve.mjs'
 
@@ -149,11 +149,12 @@ async function measure(cdp, origin, route, scenario, viewport) {
     const { result } = await s('Runtime.evaluate', {
       expression:
         "JSON.stringify({ shifts: window.__shifts || [], pro: document.documentElement.hasAttribute('data-pro'), " +
+        "pasteBox: !!document.querySelector('input[type=url]'), " +
         "reserved: document.documentElement.hasAttribute('data-recent') ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--recent-h')) : 0, " +
         "list: Math.round(document.querySelector('[data-recent-list]')?.getBoundingClientRect().height ?? 0) })",
       returnByValue: true,
     })
-    const { shifts, pro, reserved, list } = JSON.parse(result.value)
+    const { shifts, pro, pasteBox, reserved, list } = JSON.parse(result.value)
     // The detector proves itself on every run: a block pushed in at the top must
     // register, or a 0 above means "could not see", not "did not move".
     const probe = await s('Runtime.evaluate', {
@@ -170,7 +171,7 @@ async function measure(cdp, origin, route, scenario, viewport) {
       returnByValue: true,
     })
     if (!(probe.result.value > 0)) throw new Error(`detector saw no shift from a 300px insert on ${route}`)
-    return { cls: shifts.reduce((a, x) => a + x.value, 0), shifts, pro, reserved, list, apiCalls: [...apiCalls] }
+    return { cls: shifts.reduce((a, x) => a + x.value, 0), shifts, pro, pasteBox, reserved, list, apiCalls: [...apiCalls] }
   } finally {
     cdp.off(handler)
     await cdp.send('Target.closeTarget', { targetId }).catch(() => {})
@@ -206,12 +207,13 @@ try {
         // Recent is not in the static HTML. Before paint, the head script must
         // reserve exactly the height the list renders at (src/lib/recentReserve.ts);
         // a fast machine hydrates before painting and would hide a missing reserve.
-        if (scenario.storage['smd:history:v1'] && (r.list === 0 || Math.abs(r.reserved - r.list) > 1)) {
+        // Only a page with a paste box has a Recent list: /pro has neither.
+        if (r.pasteBox && scenario.storage['smd:history:v1'] && (r.list === 0 || Math.abs(r.reserved - r.list) > 1)) {
           failures.push(`${tag}: Recent reserved ${r.reserved}px before paint, rendered ${r.list}px`)
           console.log(`FAIL Recent reserve ${r.reserved}px vs list ${r.list}px  ${tag}`)
         }
         const verdict = r.cls > MAX ? 'FAIL' : 'ok  '
-        console.log(`${verdict} ${r.cls.toFixed(4)}  ${tag}`)
+        console.log(`${verdict} ${r.cls.toFixed(4)}  ${tag}${r.pasteBox ? '' : '  (no paste box: Recent not checked)'}`)
         if (r.cls > MAX) {
           failures.push(tag)
           for (const shift of r.shifts) {
@@ -227,10 +229,8 @@ try {
   }
 } finally {
   cdp.close()
-  chrome.child.kill()
   server?.close()
-  await wait(300)
-  rmSync(chrome.profile, { recursive: true, force: true, maxRetries: 3 })
+  await closeChrome(chrome)
 }
 
 if (unanswered.size) console.log(`cls-audit: /api calls answered 404 (not part of this audit): ${[...unanswered].join(', ')}`)

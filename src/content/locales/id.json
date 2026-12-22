@@ -421,11 +421,11 @@
     },
     {
       "q": "Bisakah saya menyimpan subtitle bersama video?",
-      "a": "Track subtitle YouTube — termasuk yang dibuat otomatis — bisa disimpan sebagai file SRT atau WebVTT standar yang bisa diputar di VLC atau dimuat ke editor. Itu bagian dari fitur tambahan untuk pendukung; unduhan video dan audionya sendiri tetap gratis dalam kondisi apa pun."
+      "a": "Track subtitle YouTube — termasuk yang dibuat otomatis — bisa disimpan sebagai file SRT atau WebVTT standar yang bisa diputar di VLC atau dimuat ke editor. Itu bagian dari fitur tambahan untuk pendukung; menyimpan videonya sendiri tetap gratis dalam kondisi apa pun."
     },
     {
-      "q": "Unduhan tersedia dalam format dan kualitas apa?",
-      "a": "Video diunduh sebagai MP4 dalam HD (biasanya 1080p jika sumbernya mendukung). Audio dikirim sebagai MP3. Gambar carousel disimpan sebagai JPG atau PNG, satu per satu atau dalam arsip ZIP."
+      "q": "Bisakah saya mengunduh audionya selain videonya, dan dalam format apa?",
+      "a": "Bisa. Dari postingan media sosial, kamu bisa menyimpan videonya sebagai MP4 dalam HD (biasanya 1080p jika sumbernya mendukung), atau audionya saja sebagai MP3: ubah format di samping kotak tempel ke MP3, lalu tempel link-nya. MP3 dari YouTube adalah fitur pendukung, karena YouTube menyimpan audionya di balik login. Gambar carousel disimpan sebagai JPG atau PNG, satu per satu atau dalam arsip ZIP."
     },
     {
       "q": "Apakah video yang saya unduh disimpan di server kalian?",

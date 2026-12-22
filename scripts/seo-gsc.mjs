@@ -7,6 +7,12 @@
 //   pnpm seo:gsc --days 90
 //   pnpm seo:gsc --json
 //   pnpm seo:gsc --page es/pinterest-downloader    the queries one page is shown for
+//   pnpm seo:gsc --split 2026-12-09                did a change that landed that day move its pages?
+//   pnpm seo:gsc --split 2026-12-09 --page twitter-video-downloader
+//
+// --split compares the days before that date with the days after it (the date itself is left
+// out), per page, desktop and mobile apart: the two rank differently, and a shift in the mix
+// moves the average with no page having moved. It covers --days days in all, up to 480.
 //
 // LIMITS. Search Console data lags 2-3 days, and Google hides rare queries for privacy, so the
 // query rows add up to less than the totals. Operator queries (-site:, intitle:) are scrapers
@@ -14,7 +20,7 @@
 import process from 'node:process'
 
 import { GSC_SITE, baseUrl } from './indexnow.mjs'
-import { flatten, seenNotClicked, strikingDistance } from './lib/gsc-rank.mjs'
+import { flatten, seenNotClicked, strikingDistance, sumWindow } from './lib/gsc-rank.mjs'
 import { googleAccessToken } from './lib/search-engines.mjs'
 
 try {
@@ -22,14 +28,17 @@ try {
 } catch {}
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
-const bad = args.filter((a, i) => a.startsWith('--') && !['--days', '--json', '--page'].includes(a) && !['--days', '--page'].includes(args[i - 1]))
+const bad = args.filter((a, i) => a.startsWith('--') && !['--days', '--json', '--page', '--split'].includes(a) && !['--days', '--page', '--split'].includes(args[i - 1]))
 if (bad.length) {
-  console.error(`unknown flag ${bad.join(', ')}; accepts --days <n>, --json, --page <path>`)
+  console.error(`unknown flag ${bad.join(', ')}; accepts --days <n>, --json, --page <path>, --split <YYYY-MM-DD>`)
   process.exit(2)
 }
 const days = Number(args.includes('--days') ? args[args.indexOf('--days') + 1] : 28)
 if (!Number.isInteger(days) || days < 1 || days > 480) throw new Error(`--days must be 1-480, got ${days}`)
 const json = args.includes('--json')
+const split = args.includes('--split') ? (args[args.indexOf('--split') + 1] ?? '') : null
+if (split !== null && !/^\d{4}-\d{2}-\d{2}$/.test(split)) throw new Error(`--split needs a date, YYYY-MM-DD, got "${split}"`)
+if (split && json) throw new Error('--split prints a table; it has no --json')
 // A slug, a path or a full URL. Git Bash rewrites a leading-slash argument into a Windows path
 // (/x -> C:/Program Files/Git/x), so the slug form is the one that survives every shell.
 const pageArg = args.includes('--page') ? (args[args.indexOf('--page') + 1] ?? '') : null
@@ -51,19 +60,45 @@ const [startDate, endDate] = [day(days), day(1)]
 // Google's per-request maximum. Totals are exact; a list that fills it is the top rows only.
 const ROW_LIMIT = 1000
 
-async function query(dimensions) {
+async function query(dimensions, rowLimit = ROW_LIMIT, dimensionFilterGroups = pageFilter) {
   const res = await fetch(
     `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(GSC_SITE)}/searchAnalytics/query`,
     {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit: ROW_LIMIT, dimensionFilterGroups: pageFilter }),
+      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit, dimensionFilterGroups }),
     },
   )
   if (res.status === 403)
     throw new Error(`403 from Search Console: add ${sa.client_email} as a user on ${GSC_SITE} (Settings > Users and permissions).`)
   if (!res.ok) throw new Error(`Search Console ${res.status}: ${(await res.text()).slice(0, 300)}`)
   return (await res.json()).rows ?? []
+}
+
+if (split) {
+  await printSplit()
+  process.exit(0)
+}
+
+/** One line per page: impressions, clicks and position on each device, before and after `split`. */
+async function printSplit() {
+  const shift = (date, by) => new Date(Date.parse(date) + by * 864e5).toISOString().slice(0, 10)
+  const before = { from: startDate, to: shift(split, -1) }
+  const after = { from: shift(split, 1), to: endDate }
+  if (before.from > before.to || after.from > after.to)
+    throw new Error(`--split ${split} leaves an empty side of ${startDate}..${endDate}; raise --days or pick a date inside it`)
+  const paths = page
+    ? [page]
+    : flatten(await query(['page'])).sort((a, b) => b.impressions - a.impressions).slice(0, 15).map((r) => r.key.replace(baseUrl, '') || '/')
+  const cell = ({ impressions, clicks, position }) =>
+    `${String(impressions).padStart(6)} imp ${String(clicks).padStart(4)} clk  pos ${String(position ?? '-').padStart(5)}`
+  console.log(`${GSC_SITE}  ${before.from}..${before.to}  ->  ${after.from}..${after.to} (data lags 2-3 days; the windows differ in length)`)
+  const tables = await Promise.all(paths.map(async (path) => {
+    const rows = await query(['date', 'device'], 5000, [{ filters: [{ dimension: 'page', operator: 'equals', expression: baseUrl + path }] }])
+    return [path, ...['DESKTOP', 'MOBILE'].map((device) =>
+      `  ${device.toLowerCase().padEnd(8)}${cell(sumWindow(rows, { ...before, device }))}   ->${cell(sumWindow(rows, { ...after, device }))}`)].join('\n')
+  }))
+  console.log(tables.join('\n'))
 }
 
 const [totalsRows, queryRows, pageRows] = await Promise.all([query([]), query(['query']), query(['page'])])

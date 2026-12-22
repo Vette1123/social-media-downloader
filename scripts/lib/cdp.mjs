@@ -3,7 +3,7 @@
  * Shared by `pnpm cls` and `pnpm shots`.
  */
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -40,6 +40,21 @@ export function launchChrome({ gpu = false } = {}) {
     })
     child.on('exit', (code) => reject(new Error(`Chrome exited ${code}: ${err.slice(-300)}`)))
   })
+}
+
+/**
+ * Kill Chrome and remove its temporary profile. Windows can still hold the
+ * folder a moment after the kill; a stale temp folder must never throw, or it
+ * replaces the verdict of the run that is ending.
+ */
+export async function closeChrome({ child, profile }, remove = rmSync) {
+  child.kill()
+  await wait(300)
+  try {
+    remove(profile, { recursive: true, force: true, maxRetries: 3 })
+  } catch {
+    console.warn(`cdp: left ${profile} behind (still locked)`)
+  }
 }
 
 export function connect(url) {

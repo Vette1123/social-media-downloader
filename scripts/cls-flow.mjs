@@ -29,7 +29,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deflateSync } from 'node:zlib'
-import { connect, launchChrome, wait } from './lib/cdp.mjs'
+import { closeChrome, connect, launchChrome, wait } from './lib/cdp.mjs'
 import { shiftRecorderSource } from './lib/cls-observer.mjs'
 import { OUT_DIR, serve } from './lib/static-serve.mjs'
 
@@ -333,8 +333,8 @@ try {
   }
 } finally {
   cdp.close()
-  chrome.child.kill()
   server?.close()
+  await closeChrome(chrome)
 }
 if (SHOTS) {
   console.log(`cls-flow: shots saved to ${SHOTS}, nothing scored`)

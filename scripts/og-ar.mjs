@@ -19,11 +19,12 @@
  * Windows has both with Arabic. On another OS, point CHROME at a Chrome and
  * expect a different face; the test only guards the words, not the look.
  */
-import { execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
 import sharp from 'sharp'
 import { createViteServer } from 'vitest/node'
 
@@ -63,7 +64,7 @@ try {
   mkdirSync(outDir, { recursive: true })
   const scratch = mkdtempSync(join(tmpdir(), 'og-ar-'))
   const manifest = {}
-  for (const { name, element } of cards) {
+  const draw = async ({ name, element }) => {
     const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
 *{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#050506}
 ${[400, 600, 800].map((w) => `@font-face{font-family:Geist;font-weight:${w};src:url('${pathToFileURL(join(root, 'src', 'og', 'fonts', `Geist-${w}.ttf`)).href}')}`).join('')}
@@ -74,7 +75,9 @@ div[style*="font-weight:800"]{line-height:1.32!important;padding-bottom:6px}
     const page = join(scratch, `${name}.html`)
     const png = join(outDir, `${name}.png`)
     writeFileSync(page, html)
-    execFileSync(CHROME, [
+    await promisify(execFile)(CHROME, [
+      // Its own profile: Chromes that share one hand the page to the first and exit.
+      `--user-data-dir=${join(scratch, `chrome-${name}`)}`,
       '--headless=new',
       '--disable-gpu',
       '--hide-scrollbars',
@@ -82,7 +85,7 @@ div[style*="font-weight:800"]{line-height:1.32!important;padding-bottom:6px}
       '--window-size=1200,630',
       `--screenshot=${png}`,
       pathToFileURL(page).href,
-    ], { stdio: 'ignore' })
+    ], { timeout: 60_000 })
     // Chrome writes a lossless 600 KB PNG; link unfurlers (WhatsApp above all)
     // drop big previews. A 256-colour palette keeps the gradients and halves
     // it twice over, about what satori ships for the other languages.
@@ -99,8 +102,13 @@ div[style*="font-weight:800"]{line-height:1.32!important;padding-bottom:6px}
     manifest[name] = arOgCopyHash(name)
     console.log(`✓ ${name}.png  ${(bytes.length / 1024).toFixed(0)} KB`)
   }
-  rmSync(scratch, { recursive: true, force: true })
-  writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
+  // Four at a time: one after another took over 90 s on a busy machine.
+  const queue = [...cards]
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (queue.length > 0) await draw(queue.shift())
+  }))
+  rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(Object.fromEntries(cards.map(({ name }) => [name, manifest[name]])), null, 2)}\n`)
   console.log(`${cards.length} Arabic cards drawn by ${CHROME}`)
 } finally {
   await vite.close()

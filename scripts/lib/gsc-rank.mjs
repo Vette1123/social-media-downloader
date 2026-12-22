@@ -32,6 +32,20 @@ export function seenNotClicked(rows, { minImpressions = 20 } = {}) {
 export const isScraper = (q) => /(^|\s)-?(site|intitle|inurl):/i.test(q);
 
 /**
+ * Rows keyed [date, device], summed into one window. Position is weighted by impressions,
+ * the way Search Console averages it; null when nothing was shown.
+ * @param {{ keys: string[], clicks: number, impressions: number, position: number }[]} rows
+ * @param {{ from: string, to: string, device: string }} window
+ */
+export function sumWindow(rows, { from, to, device }) {
+  const inside = rows.filter(({ keys: [date, d] }) => date >= from && date <= to && d === device);
+  const impressions = inside.reduce((n, r) => n + r.impressions, 0);
+  const clicks = inside.reduce((n, r) => n + r.clicks, 0);
+  const weighted = inside.reduce((n, r) => n + r.position * r.impressions, 0);
+  return { impressions, clicks, position: impressions ? Math.round((weighted / impressions) * 10) / 10 : null };
+}
+
+/**
  * API rows ({keys:[x], clicks, impressions, ctr, position}) to flat rows, scrapers dropped.
  * @param {{ keys: string[], clicks: number, impressions: number, position: number }[]} [apiRows]
  * @returns {GscRow[]}

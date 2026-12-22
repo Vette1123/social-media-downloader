@@ -421,11 +421,11 @@
     },
     {
       "q": "¿Puedo guardar los subtítulos junto con un video?",
-      "a": "Las pistas de subtítulos de YouTube, incluidas las generadas automáticamente, se pueden guardar como archivos SRT o WebVTT estándar que se reproducen en VLC o se cargan en editores. Eso forma parte de los extras para quienes apoyan; las descargas de video y audio siguen siendo gratis en cualquier caso."
+      "a": "Las pistas de subtítulos de YouTube, incluidas las generadas automáticamente, se pueden guardar como archivos SRT o WebVTT estándar que se reproducen en VLC o se cargan en editores. Eso forma parte de los extras para quienes apoyan; guardar el video en sí sigue siendo gratis en cualquier caso."
     },
     {
-      "q": "¿En qué formatos y calidades están disponibles las descargas?",
-      "a": "Los videos se descargan como MP4 en HD (normalmente 1080p cuando la fuente lo permite). El audio se entrega como MP3. Las imágenes de carruseles se guardan como JPG o PNG, una a una o en un archivo ZIP."
+      "q": "¿Puedo descargar el audio además del video, y en qué formatos?",
+      "a": "Sí. De una publicación en redes sociales puedes guardar el video como MP4 en HD (normalmente 1080p cuando la fuente lo permite), o solo su audio como MP3: cambia el formato junto a la caja de pegado a MP3 y luego pega el enlace. El MP3 de YouTube es una función para quienes apoyan el proyecto, porque YouTube mantiene su audio tras un inicio de sesión. Las imágenes de carruseles se guardan como JPG o PNG, una a una o en un archivo ZIP."
     },
     {
       "q": "¿Guardan los videos que descargo?",

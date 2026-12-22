@@ -421,11 +421,11 @@
     },
     {
       "q": "Posso salvar legendas junto com um vídeo?",
-      "a": "As faixas de legenda do YouTube — inclusive as geradas automaticamente — podem ser salvas como arquivos SRT ou WebVTT padrão, que abrem no VLC ou em editores. Isso faz parte dos extras para apoiadores; os downloads de vídeo e áudio continuam grátis de qualquer forma."
+      "a": "As faixas de legenda do YouTube — inclusive as geradas automaticamente — podem ser salvas como arquivos SRT ou WebVTT padrão, que abrem no VLC ou em editores. Isso faz parte dos extras para apoiadores; salvar o vídeo em si continua grátis de qualquer forma."
     },
     {
-      "q": "Em quais formatos e qualidades os downloads estão disponíveis?",
-      "a": "Os vídeos são baixados em MP4 em HD (normalmente 1080p, quando a fonte permite). O áudio vem em MP3. As imagens de carrossel são salvas em JPG ou PNG, uma a uma ou em um arquivo ZIP."
+      "q": "Posso baixar o áudio além do vídeo, e em quais formatos?",
+      "a": "Sim. De uma publicação nas redes sociais você pode salvar o vídeo em MP4 em HD (normalmente 1080p, quando a fonte permite), ou só o áudio em MP3: mude o formato ao lado da caixa de colar para MP3 e depois cole o link. O MP3 do YouTube é um recurso para apoiadores, porque o YouTube mantém o áudio atrás de um login. As imagens de carrossel são salvas em JPG ou PNG, uma a uma ou em um arquivo ZIP."
     },
     {
       "q": "Vocês armazenam os vídeos que eu baixo?",

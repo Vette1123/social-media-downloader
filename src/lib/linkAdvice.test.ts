@@ -19,6 +19,7 @@ describe('links that are not a post', () => {
     ['Snapchat add-friend link', 'https://www.snapchat.com/add/djkhaled305', 'profile'],
     ['Snapchat profile', 'https://www.snapchat.com/u/djkhaled305', 'profile'],
     ['Snapchat @ profile', 'https://www.snapchat.com/@djkhaled305', 'profile'],
+    ['Dailymotion channel', 'https://www.dailymotion.com/user/nasa', 'profile'],
     ['Instagram home', 'https://www.instagram.com/', 'home'],
     ['TikTok home', 'https://www.tiktok.com', 'home'],
   ])('%s', (_label, url, kind) => {
@@ -50,6 +51,7 @@ describe('links that are not a post', () => {
 describe('links it must leave alone', () => {
   it.each([
     ['Instagram post', 'https://www.instagram.com/p/CmUv48DLvxd/'],
+    ['Dailymotion video', 'https://www.dailymotion.com/video/x8abcde'],
     ['Instagram reel', 'https://www.instagram.com/reel/DKcalTzoftf/'],
     ['Instagram reel under a handle', 'https://www.instagram.com/nasa/reel/DKcalTzoftf/'],
     ['Instagram story', 'https://www.instagram.com/stories/nasa/3212345/'],

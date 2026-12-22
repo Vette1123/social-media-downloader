@@ -1,9 +1,5 @@
 import type { MetadataRoute } from 'next'
-import {
-  HOME_PAGE_SOURCES,
-  lastChanged,
-  PLATFORM_PAGE_SOURCES,
-} from '@/config/build'
+import { homeChanged, lastChanged, platformChanged } from '@/config/build'
 import { siteConfig } from '@/config/site'
 import { LOCALES, type Locale } from '@/lib/i18n'
 import { localePath } from '@/lib/localeRoutes'
@@ -33,17 +29,16 @@ function localeEntry(
 export default function sitemap(): MetadataRoute.Sitemap {
   const home = LOCALES.map<MetadataRoute.Sitemap[number]>((locale) => ({
     ...localeEntry(locale, '/'),
-    lastModified: lastChanged(HOME_PAGE_SOURCES),
+    lastModified: homeChanged(locale),
     changeFrequency: 'weekly',
     priority: 1,
     images: [`${siteConfig.url}/opengraph-image`],
   }))
 
-  const platformsChanged = lastChanged(PLATFORM_PAGE_SOURCES)
   const platformEntries = platforms.flatMap((p) =>
     LOCALES.map<MetadataRoute.Sitemap[number]>((locale) => ({
       ...localeEntry(locale, `/${p.slug}`),
-      lastModified: platformsChanged,
+      lastModified: platformChanged(locale, p.slug),
       changeFrequency: 'monthly',
       priority: 0.8,
       images: [`${siteConfig.url}/${p.slug}/opengraph-image`],

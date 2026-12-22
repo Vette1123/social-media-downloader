@@ -104,6 +104,66 @@ describe.each(ROUTE_LOCALES)('%s page content', (locale) => {
   })
 })
 
+// Arabic searchers type «تويتر», not "Twitter". The one page that spelled its
+// platform in Arabic (Telegram) drew 41 of the 54 clicks all Arabic pages got in
+// the 28 days to 2026-12-21; most of the others were hardly shown at all.
+describe('the Arabic pages name the platform the way it is searched', () => {
+  const ARABIC_NAME: Partial<Record<(typeof PLATFORM_SLUGS)[number], RegExp>> = {
+    'tiktok-downloader': /تيك توك/g,
+    'twitter-video-downloader': /تويتر/g,
+    'instagram-downloader': /[إا]نست(غرام|قرام)/g,
+    'youtube-downloader': /يوتيوب/g,
+    'facebook-downloader': /فيسبوك/g,
+    'pinterest-downloader': /بنترست/g,
+    'reddit-video-downloader': /ريديت/g,
+    'threads-video-downloader': /ثريدز/g,
+    'snapchat-downloader': /سناب شات/g,
+    'twitch-clip-downloader': /تويتش/g,
+    'vimeo-downloader': /فيميو/g,
+    'dailymotion-downloader': /ديلي موشن/g,
+    'linkedin-video-downloader': /لينكد إن/g,
+    'telegram-downloader': /تيليجرام/g,
+  }
+
+  it.each(PLATFORM_SLUGS.filter((slug) => slug !== 'video-downloader'))('%s', (slug) => {
+    const page = LOCALE_CONTENT.ar.platforms[slug]
+    const name = ARABIC_NAME[slug]
+    if (!name) throw new Error(`Add the Arabic name of ${slug}`)
+    expect(page.h1).toMatch(name)
+    const words = leaves(page).map(([, text]) => text).join(' ')
+    expect(words.match(name)?.length ?? 0).toBeGreaterThanOrEqual(8)
+  })
+})
+
+// The subtitles answer once ended "the video and audio downloads stay free either
+// way", but MP3 from YouTube, the site it is about, is a supporter feature.
+describe('the home FAQ does not promise free YouTube audio', () => {
+  const subtitles = homepageFaqs.findIndex(({ q }) => q.includes('subtitles'))
+  const answers = [homepageFaqs, ...Object.values(LOCALE_CONTENT).map((c) => c.homeFaqs)]
+  it.each(answers.map((faqs) => faqs[subtitles].a))('%s', (answer) => {
+    expect(answer).toMatch(/SRT/)
+    expect(answer).not.toMatch(/audio|áudio|الصوت/i)
+  })
+})
+
+// Two ways a right-to-left line comes out in the wrong order. Latin on both sides
+// of a dash joins into one left-to-right run ("Twitter / X — MP4 HD"), and the
+// "/…" that ends a link example jumps to the other side of the link unless a
+// left-to-right mark (U+200E) follows it.
+describe('Arabic text with Latin words in it reads in order', () => {
+  const texts = [...leaves(LOCALE_CONTENT.ar.copy), ...leaves(LOCALE_CONTENT.ar.homeFaqs), ...leaves(LOCALE_CONTENT.ar.platforms)]
+    .map(([, text]) => text)
+    .filter((text) => /[\u0600-\u06ff]/.test(text))
+
+  it('starts what follows a dash in Arabic when Latin comes before it', () => {
+    expect(texts.filter((text) => /[A-Za-z0-9)] — [A-Za-z0-9(]/.test(text))).toEqual([])
+  })
+
+  it('keeps the end of a link example on the link', () => {
+    expect(texts.filter((text) => /[/=](?:…|\.\.\.)(?![\w/\u200e])/.test(text))).toEqual([])
+  })
+})
+
 describe('translation lock', () => {
   const LOCK = 'src/content/locales/en.lock.json'
   const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 12)

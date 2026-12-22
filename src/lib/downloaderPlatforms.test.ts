@@ -770,6 +770,8 @@ describe('recognising the long-tail platforms', () => {
     'https://www.linkedin.com/posts/satyanadella_share-week-crew-activity-7260000000000000000-aBcD/',
     'https://www.linkedin.com/feed/update/urn:li:ugcPost:7260000000000000000/',
     'https://lnkd.in/e-aB12cD',
+    // A reader outside the US copies their country's host.
+    'https://fr.linkedin.com/posts/satyanadella_share-week-crew-activity-7260000000000000000-aBcD',
   ])('names %s LinkedIn', (url) => {
     expect(detectPlatform(url)).toBe('linkedin')
   })

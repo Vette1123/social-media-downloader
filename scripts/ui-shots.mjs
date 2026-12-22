@@ -15,7 +15,7 @@
  */
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { connect, launchChrome, wait } from './lib/cdp.mjs'
+import { closeChrome, connect, launchChrome, wait } from './lib/cdp.mjs'
 import { OUT_DIR, serve } from './lib/static-serve.mjs'
 
 function arg(name, fallback) {
@@ -119,16 +119,8 @@ try {
   }
 } finally {
   cdp.close()
-  chrome.child.kill()
   server?.close()
-  await wait(300)
-  // Windows can still hold the profile a moment after the kill; a stale temp
-  // folder is not worth failing the run over.
-  try {
-    rmSync(chrome.profile, { recursive: true, force: true, maxRetries: 3 })
-  } catch {
-    console.warn(`shots: left ${chrome.profile} behind (still locked)`)
-  }
+  await closeChrome(chrome)
 }
 console.log(`shots: ${OUT}`)
 if (failures.length) {
