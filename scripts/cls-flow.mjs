@@ -123,13 +123,14 @@ async function hoverHeroCard(s, route) {
   const ring = await s('Runtime.evaluate', {
     expression: `(() => {
       const a = document.getAnimations().find((x) => x.animationName === 'ring-spin')
-      if (!a || a.playState !== 'running') return false
-      a.currentTime = 11_000
-      return getComputedStyle(document.querySelector('.glow-ring')).display !== 'none'
+      if (a) a.currentTime = 11_000
+      const display = getComputedStyle(document.querySelector('.glow-ring')).display
+      if (a?.playState === 'running' && display !== 'none') return ''
+      return JSON.stringify({ ring: display, animation: a?.playState ?? 'none', mouse: matchMedia('(hover: hover)').matches, lowPower: document.documentElement.classList.contains('low-power'), reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches })
     })()`,
     returnByValue: true,
   })
-  if (!ring.result.value) throw new Error(`${route}: the hero ring is not turning under the pointer, so its shifts would go unseen`)
+  if (ring.result.value !== '') throw new Error(`${route}: the hero ring is not turning under the pointer, so its shifts would go unseen: ${ring.result.value}`)
 }
 
 /** A real mouse press on the element `find` returns, centred in the viewport first. */
@@ -241,6 +242,7 @@ async function measure(cdp, origin, route, viewport, historyCount) {
     await s('Page.enable')
     await cdp.send('Browser.setDownloadBehavior', { behavior: 'deny', browserContextId })
     await s('Emulation.setDeviceMetricsOverride', { ...viewport, deviceScaleFactor: 1 })
+    await s('Emulation.setTouchEmulationEnabled', { enabled: viewport.mobile })
     // A 4-core CI runner is flagged low-power, which drops the ring this run watches.
     if (!viewport.mobile) await s('Emulation.setHardwareConcurrencyOverride', { hardwareConcurrency: 8 })
     await s('Network.enable')

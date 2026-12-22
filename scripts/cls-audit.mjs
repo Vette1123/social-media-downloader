@@ -126,6 +126,7 @@ async function measure(cdp, origin, route, scenario, viewport) {
       deviceScaleFactor: 1,
       mobile: viewport.mobile,
     })
+    await s('Emulation.setTouchEmulationEnabled', { enabled: viewport.mobile })
     // A phone, not this machine: without it the JS lands before first paint and
     // every shift happens off screen. Lighthouse's mobile numbers.
     await s('Network.enable')

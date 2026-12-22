@@ -28,6 +28,9 @@ export function launchChrome({ gpu = false } = {}) {
     '--no-default-browser-check',
     // Without a graphics card, unless asked: the same everywhere, CI included.
     ...(gpu ? [] : ['--disable-gpu']),
+    // A mouse, on a CI runner too: without one every `(hover: hover)` rule is off.
+    // A phone run turns touch on, which wins over this.
+    '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
     '--hide-scrollbars',
     '--mute-audio',
   ])

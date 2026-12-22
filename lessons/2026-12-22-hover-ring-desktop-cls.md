@@ -20,6 +20,11 @@
   Chrome ignores a shift at `opacity: 0`.
 - A 4-core CI runner counts as a weak device and hides the ring, so the first version of
   the check would have passed there whatever the ring did.
+- The next version stopped the deploy: a runner has no mouse, so `(hover: none)` removed
+  the ring. It had only ever run on a PC with a mouse. `launchChrome` now always reports
+  one, phone runs turn touch on, and the error names what hid the ring.
+- I called that deploy a success. The wait ended with a second command, and I read that
+  one's exit code.
 
 ## What worked
 
@@ -30,4 +35,6 @@
 - A decoration that rotates is placed with `translate`, never with `top/left` in percent.
 - A layout check hovers what a desktop visitor hovers, and fails if the effect it is
   there to test is not running.
+- A check for CI is first run the way CI runs: no mouse, few cores.
+- After a deploy, read the deploy job's own conclusion before testing the live site.
 - Re-check the field value from 2026-12-30 with `pnpm posthog:query --cls`.
