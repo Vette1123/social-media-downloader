@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { flatten, isScraper, seenNotClicked, strikingDistance, sumWindow } from './gsc-rank.mjs'
+import { allRows, flatten, isScraper, rankTrackerQueries, seenNotClicked, strikingDistance, sumWindow } from './gsc-rank.mjs'
 
 const rows = flatten([
   { keys: ['tiktok downloader'], clicks: 0, impressions: 15, position: 5.04 },
@@ -24,6 +24,27 @@ describe('gsc-rank', () => {
   it('needs zero clicks and enough impressions for seen-not-clicked', () => {
     expect(seenNotClicked(rows).map((r) => r.key)).toEqual(['download instagram reels'])
     expect(rows[0].position).toBe(5)
+  })
+
+  it('reads every page, not only the first, which is sorted by clicks', async () => {
+    const data = [1, 2, 3, 4, 5]
+    const asked = []
+    const page = async (from) => (asked.push(from), data.slice(from, from + 2))
+    expect(await allRows(page, 2)).toEqual(data)
+    expect(asked).toEqual([0, 2, 4])
+  })
+
+  it('names a rank tracker, and never a query people make', () => {
+    const from = (query, device, clicks = 0) =>
+      Array.from({ length: 20 }, (_, i) => ({ keys: [query, `c${i}`, device], clicks, impressions: 10 }))
+    const trackers = rankTrackerQueries([
+      ...from('tracked', 'DESKTOP'),
+      ...from('clicked', 'DESKTOP', 1),
+      ...from('on phones too', 'DESKTOP'),
+      { keys: ['on phones too', 'c1', 'MOBILE'], clicks: 0, impressions: 1 },
+      { keys: ['one country', 'usa', 'DESKTOP'], clicks: 0, impressions: 900 },
+    ])
+    expect([...trackers]).toEqual(['tracked'])
   })
 
   it('sums one device in one window, position weighted by impressions', () => {

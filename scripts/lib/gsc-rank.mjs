@@ -25,6 +25,52 @@ export function seenNotClicked(rows, { minImpressions = 20 } = {}) {
   return rows.filter((r) => r.clicks === 0 && r.impressions >= minImpressions).sort((a, b) => b.impressions - a.impressions);
 }
 
+/** Google's per-request maximum for a Search Analytics query. */
+export const PAGE_SIZE = 25_000
+
+/**
+ * Every row, page by page. The API sorts by CLICKS, so one short page holds the clicked rows
+ * and hides the most-seen unclicked ones, which are the rows this report exists to find
+ * (found on Reely, 2026-12-22: its most shown query was missing from the list).
+ * @template T
+ * @param {(startRow: number) => Promise<T[]>} fetchPage
+ * @param {number} [pageSize]
+ * @returns {Promise<T[]>}
+ */
+export async function allRows(fetchPage, pageSize = PAGE_SIZE) {
+  const rows = []
+  for (;;) {
+    const page = await fetchPage(rows.length)
+    rows.push(...page)
+    if (page.length < pageSize) return rows
+  }
+}
+
+/** Fewer impressions than this from many countries is just a rare query. */
+const BOT_MIN_IMPRESSIONS = 50
+const BOT_MIN_COUNTRIES = 15
+
+/**
+ * Queries a rank tracker makes, not people: seen often, from many countries, only ever on
+ * desktop, never clicked. Rewriting a title for one is wasted work.
+ * @param {{ keys: string[], clicks: number, impressions: number }[]} rows by [query, country, device]
+ * @returns {Set<string>}
+ */
+export function rankTrackerQueries(rows) {
+  const byQuery = new Map()
+  for (const { keys: [query, country, device], clicks, impressions } of rows) {
+    const seen = byQuery.get(query) ?? { clicks: 0, impressions: 0, countries: new Set(), desktopOnly: true }
+    seen.clicks += clicks
+    seen.impressions += impressions
+    seen.countries.add(country)
+    seen.desktopOnly &&= device === 'DESKTOP'
+    byQuery.set(query, seen)
+  }
+  const isTracker = (q) =>
+    q.clicks === 0 && q.desktopOnly && q.impressions >= BOT_MIN_IMPRESSIONS && q.countries.size >= BOT_MIN_COUNTRIES
+  return new Set([...byQuery].filter(([, q]) => isTracker(q)).map(([query]) => query))
+}
+
 /**
  * Google's operator-stuffed queries (`-site:facebook.com …`) are scrapers, not people.
  * @param {string} q
