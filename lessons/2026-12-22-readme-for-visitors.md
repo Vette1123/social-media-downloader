@@ -37,3 +37,12 @@ checks the platform links, the prices, the batch size and the privacy wording.
   an empty black box, the three-column table was cut off on a phone, and the main link looked like
   any other. Look at a README at full size, at desktop and phone width.
 - The "star the repo" link went to `/stargazers`, which is a 404 for anyone signed out.
+
+## TikTok alert, checked last
+
+- The watch kept listing #70 and it was reported twice as leftovers from before the fix. Five failures
+  (two people) came after it. Query from the deploy time before calling an alert old.
+- Four of the five logged `preview verdict: control not live` with both titles a bare "TikTok": TikTok
+  served its empty shell to the Worker for the control and the target alike. Two bursts in seven days
+  (12-19 12:05, 12-22 04:22), so "inconclusive" is the honest answer. A bare "TikTok" title is a wall, not
+  a retitle; do not loosen `tiktokPreviewIsLive` for it.
