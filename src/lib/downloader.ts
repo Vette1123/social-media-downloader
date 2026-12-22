@@ -3452,12 +3452,14 @@ export class Downloader {
       );
       return null;
     }
-    const video = await this.tryFacebookPlugin(
-      `https://www.facebook.com/watch/?v=${videoId}`,
-      originalUrl,
-    );
+    // The two routes a direct link to that video has. Cobalt reads no permalink,
+    // so it has to be given the video here.
+    const videoUrl = `https://www.facebook.com/watch/?v=${videoId}`;
+    const video =
+      (await this.tryFacebookPlugin(videoUrl, originalUrl)) ??
+      (await this.tryCobaltInstances(videoUrl).catch(() => null));
     if (!video) {
-      console.warn("facebook post: the player refused the video it names");
+      console.warn("facebook post: the player and Cobalt both refused the video it names");
       return null;
     }
     const caption = metaContent(html, "og:description") || "";

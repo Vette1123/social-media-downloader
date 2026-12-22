@@ -62,6 +62,22 @@ describe('a Facebook group post', () => {
     }
   })
 
+  it('asks Cobalt for the video a post names when the player refuses it', async () => {
+    const d = new Downloader() as unknown as Record<string, unknown>
+    const cobalt = vi.fn(async (link: string) =>
+      link.includes(`/watch/?v=${VIDEO}`) ? { downloadUrl: 'https://cobalt.example/clip.mp4', title: 'Facebook Video' } : null,
+    )
+    d.tryCobaltInstances = cobalt
+    d.tryFacebookScrape = vi.fn().mockResolvedValue(null)
+    vi.spyOn(http, 'get').mockImplementation(async (target: string) =>
+      ({ status: 200, data: target.includes('/plugins/video.php') ? '<title>Facebook</title>' : PAGE, headers: new Headers() }) as never)
+    const run = d as unknown as { downloadFacebook(u: string): Promise<Record<string, unknown>> }
+    expect(await run.downloadFacebook('https://www.facebook.com/some.page/posts/pfbid02Agg')).toMatchObject({
+      downloadUrl: 'https://cobalt.example/clip.mp4',
+      title: 'a clip 🙏',
+    })
+  })
+
   it('asks nothing extra for a link that is not a post', async () => {
     const { run, asked } = resolve(`https://www.facebook.com/watch/?v=${VIDEO}`, PAGE)
     await run
