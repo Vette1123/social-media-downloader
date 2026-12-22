@@ -17,8 +17,9 @@ checks the platform links, the prices, the batch size and the privacy wording.
 - It showed batch paste under "How to use" without saying it is for supporters.
 - Each of those changed in the code or on the site, and nobody opened the README afterwards.
 - On Snapchat, an earlier message to visitors blamed a refused file. The scraper had taken a web page
-  for the video (`d4fec575`). No such refusal was logged in the first hours after that deploy, which
-  is too little traffic to call it proven.
+  for the video (`d4fec575`). The logs were re-read seven minutes after that deploy with no
+  Snapchat request in them, and reported as "none since". Check the UTC deploy time before reading
+  silence as proof; the fix is still unconfirmed on a real failing link.
 
 ## What worked
 
