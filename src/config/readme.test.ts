@@ -15,7 +15,7 @@ describe('README', () => {
   it('quotes the current prices and batch size', () => {
     const { monthly, yearly, lifetime } = SUPPORT_PRICES
     expect(readme).toContain(`$${monthly} a month, $${yearly} a year, or $${lifetime} once`)
-    expect(readme).toContain(`up to ${MAX_BATCH_URLS} links`)
+    expect(readme).toContain(`Up to ${MAX_BATCH_URLS} links`)
   })
 
   // The privacy page says analytics record the platform, link, title and author.

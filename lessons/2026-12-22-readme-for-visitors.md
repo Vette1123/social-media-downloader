@@ -30,3 +30,10 @@ checks the platform links, the prices, the batch size and the privacy wording.
 
 - A change to what is free, what is recorded or what the live site can do includes the README.
 - README is for visitors; anything a contributor needs goes in `docs/development.md`.
+
+## Second pass, same day
+
+- The first version was checked as one shrunken screenshot and called good. At real size the film was
+  an empty black box, the three-column table was cut off on a phone, and the main link looked like
+  any other. Look at a README at full size, at desktop and phone width.
+- The "star the repo" link went to `/stargazers`, which is a 404 for anyone signed out.

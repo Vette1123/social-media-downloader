@@ -1,17 +1,32 @@
-# Social Media Downloader
+<h1 align="center">Social Media Downloader</h1>
 
-> Save public videos, photos and MP3 audio from TikTok, Instagram, X, Facebook, YouTube and nine more sites. Paste a link and download the file. Free, with no login, no app to install and no daily limit.
+<p align="center">
+  Save public videos, photos and MP3 audio from TikTok, Instagram, X, Facebook, YouTube and nine more sites.<br>
+  Paste a link, download the file. Free, no login, no daily limit.
+</p>
 
-[![Social Media Downloader: any video, any app, in original quality. TikTok, Instagram, YouTube, X and 10 more; no login, HD, no download limits](docs/social-preview.png)](https://www.socialdownloader.space)
+<p align="center">
+  <a href="https://www.socialdownloader.space"><img src="https://img.shields.io/badge/Open_the_downloader-0891B2?style=for-the-badge" alt="Open the downloader" height="40"></a>
+  &nbsp;
+  <a href="https://t.me/SocialDownloaderSpaceBot"><img src="https://img.shields.io/badge/Telegram_bot-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Use the Telegram bot" height="40"></a>
+  &nbsp;
+  <a href="#supporting-the-project"><img src="https://img.shields.io/badge/Support_it-6D28D9?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Support the project" height="40"></a>
+</p>
 
-### [Open the downloader → socialdownloader.space](https://www.socialdownloader.space)
+<p align="center">
+  <a href="https://www.socialdownloader.space">English</a> · <a href="https://www.socialdownloader.space/ar">العربية</a> · <a href="https://www.socialdownloader.space/es">Español</a> · <a href="https://www.socialdownloader.space/pt">Português</a> · <a href="https://www.socialdownloader.space/id">Bahasa Indonesia</a>
+</p>
 
-Also on Telegram: send a link to [@SocialDownloaderSpaceBot](https://t.me/SocialDownloaderSpaceBot) and it replies with the file.
+<p align="center">
+  <a href="https://www.socialdownloader.space"><img src="docs/social-preview.png" alt="Social Media Downloader: any video, any app, in original quality" width="820"></a>
+</p>
 
-[![Release](https://img.shields.io/github/v/release/Vette1123/social-media-downloader?label=release&color=F38020&logo=cloudflare&logoColor=white)](../../releases)
-[![Deploy](https://github.com/Vette1123/social-media-downloader/actions/workflows/deploy-cloudflare.yml/badge.svg)](https://github.com/Vette1123/social-media-downloader/actions/workflows/deploy-cloudflare.yml)
-[![Platform monitor](https://github.com/Vette1123/social-media-downloader/actions/workflows/platform-monitor.yml/badge.svg)](https://github.com/Vette1123/social-media-downloader/actions/workflows/platform-monitor.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<p align="center">
+  <a href="../../releases"><img src="https://img.shields.io/github/v/release/Vette1123/social-media-downloader?label=release&color=F38020&logo=cloudflare&logoColor=white" alt="Latest release"></a>
+  <a href="https://github.com/Vette1123/social-media-downloader/actions/workflows/deploy-cloudflare.yml"><img src="https://github.com/Vette1123/social-media-downloader/actions/workflows/deploy-cloudflare.yml/badge.svg" alt="Deploy status"></a>
+  <a href="https://github.com/Vette1123/social-media-downloader/actions/workflows/platform-monitor.yml"><img src="https://github.com/Vette1123/social-media-downloader/actions/workflows/platform-monitor.yml/badge.svg" alt="Platform monitor status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT license"></a>
+</p>
 
 **Contents:** [How to use it](#how-to-use-it) · [Supported sites](#supported-sites) · [What you get](#what-you-get) · [What it can't download](#what-it-cant-download) · [Support the project](#supporting-the-project) · [Run it yourself](#run-it-yourself) · [Report a broken link](#issues-and-contributions)
 
@@ -26,9 +41,19 @@ Also on Telegram: send a link to [@SocialDownloaderSpaceBot](https://t.me/Social
 - **Android (Chrome):** tap **Install** when the site offers it. After that, use **Share → Social Downloader** inside TikTok, Instagram or YouTube.
 - **iPhone (Safari):** tap **Share → Add to Home Screen**, then open it from the icon and tap **Paste**.
 
+<p align="center">
+  <img src="docs/result.webp" alt="A pasted X post on the site: title and author, a choice of HD, Data saver or MP3, and buttons to save the video or extract the audio" width="640">
+</p>
+
+<details>
+<summary><b>Watch the 26-second film</b></summary>
+<br>
+
 https://github.com/user-attachments/assets/ebd6e5d9-a3b6-45e2-b8e2-c8ab2dbd2196
 
-The same film [in vertical 9:16](docs/films/smd-reel-9x16-60.mp4?raw=true) and [in 1080p](docs/films/smd-film-1080p60.mp4?raw=true). Both are made from the live site's own screens ([source](video/README.md)).
+Also [in vertical 9:16](docs/films/smd-reel-9x16-60.mp4?raw=true) and [in 1080p](docs/films/smd-film-1080p60.mp4?raw=true). [How it was made](video/README.md).
+
+</details>
 
 ## 📣 Sponsor this project
 
@@ -38,28 +63,49 @@ Sponsor cards show after the result, two on every download, with no popups or re
 
 ## Supported sites
 
-| Site | What you can save | Links that work |
-| --- | --- | --- |
-| [TikTok](https://www.socialdownloader.space/tiktok-downloader) | HD video, MP3, photo slideshows | `tiktok.com/@user/video/…`, `vm.tiktok.com/…`, `vt.tiktok.com/…`, `tiktok.com/t/…` |
-| [Instagram](https://www.socialdownloader.space/instagram-downloader) | Reels, videos, photos, carousels, MP3 | `instagram.com/p/…`, `/reel/…`, `/tv/…`, `/share/…` |
-| [X (Twitter)](https://www.socialdownloader.space/twitter-video-downloader) | Videos, GIFs, MP3 | `x.com/user/status/…`, `twitter.com/user/status/…`, `t.co/…` |
-| [Facebook](https://www.socialdownloader.space/facebook-downloader) | Videos, reels, MP3 | `facebook.com/…/videos/…`, `/watch/?v=…`, `/reel/…`, `/share/…`, `fb.watch/…` |
-| [YouTube](https://www.socialdownloader.space/youtube-downloader) | Videos and Shorts (MP3 is for supporters) | `youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`, `/embed/…` |
-| [Pinterest](https://www.socialdownloader.space/pinterest-downloader) | Pin videos and images | `pinterest.com/pin/…`, `pin.it/…` |
-| [Reddit](https://www.socialdownloader.space/reddit-video-downloader) | Post videos | `reddit.com/r/…/comments/…`, `/s/…` |
-| [Threads](https://www.socialdownloader.space/threads-video-downloader) | Videos, photos, carousels | `threads.com/@user/post/…`, `threads.net/@user/post/…` |
-| [Snapchat](https://www.socialdownloader.space/snapchat-downloader) | Spotlight clips, public stories | `snapchat.com/spotlight/…`, `snapchat.com/@name/spotlight/…`, `snapchat.com/t/…`, `story.snapchat.com/…` |
-| [Twitch](https://www.socialdownloader.space/twitch-clip-downloader) | Clips, not past broadcasts | `twitch.tv/…/clip/…`, `clips.twitch.tv/…` |
-| [Vimeo](https://www.socialdownloader.space/vimeo-downloader) | Videos | `vimeo.com/…`, `player.vimeo.com/video/…` |
-| [Dailymotion](https://www.socialdownloader.space/dailymotion-downloader) | Videos | `dailymotion.com/video/…`, `dai.ly/…` |
-| [LinkedIn](https://www.socialdownloader.space/linkedin-video-downloader) | Videos in public posts | `linkedin.com/posts/…`, `linkedin.com/feed/update/…`, `lnkd.in/…` |
-| [Telegram](https://www.socialdownloader.space/telegram-downloader) | Videos and photos from public channels | `t.me/<channel>/<id>`, `t.me/s/<channel>/<id>` |
+| Site | What you can save |
+| --- | --- |
+| [TikTok](https://www.socialdownloader.space/tiktok-downloader) | HD video, MP3, photo slideshows |
+| [Instagram](https://www.socialdownloader.space/instagram-downloader) | Reels, videos, photos, carousels, MP3 |
+| [X (Twitter)](https://www.socialdownloader.space/twitter-video-downloader) | Videos, GIFs, MP3 |
+| [Facebook](https://www.socialdownloader.space/facebook-downloader) | Videos, reels, MP3 |
+| [YouTube](https://www.socialdownloader.space/youtube-downloader) | Videos and Shorts (MP3 is for supporters) |
+| [Pinterest](https://www.socialdownloader.space/pinterest-downloader) | Pin videos and images |
+| [Reddit](https://www.socialdownloader.space/reddit-video-downloader) | Post videos |
+| [Threads](https://www.socialdownloader.space/threads-video-downloader) | Videos, photos, carousels |
+| [Snapchat](https://www.socialdownloader.space/snapchat-downloader) | Spotlight clips, public stories |
+| [Twitch](https://www.socialdownloader.space/twitch-clip-downloader) | Clips, not past broadcasts |
+| [Vimeo](https://www.socialdownloader.space/vimeo-downloader) | Videos |
+| [Dailymotion](https://www.socialdownloader.space/dailymotion-downloader) | Videos |
+| [LinkedIn](https://www.socialdownloader.space/linkedin-video-downloader) | Videos in public posts |
+| [Telegram](https://www.socialdownloader.space/telegram-downloader) | Videos and photos from public channels |
+
+<details>
+<summary><b>Which links work</b></summary>
+<br>
+
+- **TikTok:** `tiktok.com/@user/video/…`, `vm.tiktok.com/…`, `vt.tiktok.com/…`, `tiktok.com/t/…`
+- **Instagram:** `instagram.com/p/…`, `/reel/…`, `/tv/…`, `/share/…`
+- **X (Twitter):** `x.com/user/status/…`, `twitter.com/user/status/…`, `t.co/…`
+- **Facebook:** `facebook.com/…/videos/…`, `/watch/?v=…`, `/reel/…`, `/share/…`, `fb.watch/…`
+- **YouTube:** `youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`, `/embed/…`
+- **Pinterest:** `pinterest.com/pin/…`, `pin.it/…`
+- **Reddit:** `reddit.com/r/…/comments/…`, `/s/…`
+- **Threads:** `threads.com/@user/post/…`, `threads.net/@user/post/…`
+- **Snapchat:** `snapchat.com/spotlight/…`, `snapchat.com/@name/spotlight/…`, `snapchat.com/t/…`, `story.snapchat.com/…`
+- **Twitch:** `twitch.tv/…/clip/…`, `clips.twitch.tv/…`
+- **Vimeo:** `vimeo.com/…`, `player.vimeo.com/video/…`
+- **Dailymotion:** `dailymotion.com/video/…`, `dai.ly/…`
+- **LinkedIn:** `linkedin.com/posts/…`, `linkedin.com/feed/update/…`, `lnkd.in/…`
+- **Telegram:** `t.me/<channel>/<id>`, `t.me/s/<channel>/<id>`
+
+</details>
 
 [Links from other sites](https://www.socialdownloader.space/video-downloader) are worth trying too. The downloader reads whatever media the page publishes, which works on some sites and not on others. Public SoundCloud tracks are tried the same way.
 
 ## What you get
 
-- The file as the site serves it, in HD where there is one, with no re-encoding. You can switch between HD, SD and MP3 without pasting again.
+- The file as the site serves it, in HD where there is one, with no re-encoding. You can switch between HD, Data saver and MP3 without pasting again.
 - Photo posts as a gallery: save one image, or tick several and get a ZIP.
 - A preview before you download, and the cover image as its own file.
 - A Recent list so you can fetch something again. It is kept in your browser, and you can export it to another device.
@@ -82,18 +128,20 @@ The downloader is free and stays free. Sponsors and supporters pay for the serve
 
 ### Become a supporter
 
-Supporting is a donation: **$5 a month, $50 a year, or $99 once for life**. As thanks, these switch on when you sign in:
+Supporting is a donation: **$5 a month, $50 a year, or $99 once for life**. Downloading stays free either way. Supporters save time:
 
-- Paste up to 20 links at once and get them as one ZIP
-- Turn a playlist, subreddit, Pinterest board or Vimeo channel into a download list
-- Save YouTube subtitles as SRT or VTT
-- Have a visible watermark removed from saved videos
-- Start downloads as soon as a link resolves, and name files your way
-- Hide the sponsor cards
+| | Free | Supporter |
+| --- | --- | --- |
+| Links at a time | One | Up to 20 links, saved as one ZIP |
+| Playlists, subreddits, Pinterest boards, Vimeo channels | One post at a time | The whole list from one link |
+| YouTube subtitles | No | SRT or VTT |
+| Visible watermark on a saved video | Stays | Removed |
+| Saving | Tap to save | Can start on its own, with your file names |
+| Sponsor cards | Shown | Hidden |
 
 **[See everything supporters get](https://www.socialdownloader.space/pro)**, or [email booogado@gmail.com](mailto:booogado@gmail.com?subject=Downloader%20supporter%20%E2%80%94%20Any%20plan) and the reply explains how to pay.
 
-No budget? [Star the repo](https://github.com/Vette1123/social-media-downloader/stargazers) or send the site to someone who needs it. Both help people find it.
+No budget? [Star the repo](https://github.com/Vette1123/social-media-downloader) or send the site to someone who needs it. Both help people find it.
 
 ### Sponsor the site
 
