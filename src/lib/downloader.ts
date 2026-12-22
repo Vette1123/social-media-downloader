@@ -946,11 +946,24 @@ export function isFacebookProfile(url: string): boolean {
 export const FACEBOOK_NOT_A_POST =
   "This Facebook link opens a profile or a page, not a single post. Open the video on Facebook, tap Share, then Copy link.";
 
-/** The id of the video a post carries, from the link crawler's view. */
+const FACEBOOK_VIDEO_TAGS = ["og:url", "og:video", "og:video:url", "og:image"];
+
+/**
+ * The id of the video a post carries, from the link crawler's view. A page's
+ * post lacks the field a group's has, so there the post's own tags name it, read
+ * only when Facebook types the post as a video: a photo has the same tags.
+ */
 export function facebookPostVideoId(html: string): string {
-  return (
-    html.match(/"browser_native_hd_url":(?:"[^"]*"|null),"id":"(\d+)"/)?.[1] ?? ""
-  );
+  const native = html.match(/"browser_native_hd_url":(?:"[^"]*"|null),"id":"(\d+)"/)?.[1];
+  if (native) return native;
+  if (!metaContent(html, "og:type")?.startsWith("video")) return "";
+  for (const tag of FACEBOOK_VIDEO_TAGS) {
+    const id = metaContent(html, tag)?.match(
+      /(?:\/(?:videos|reel)\/(?:[^/?#]+\/)?|[?&](?:v|video_id|media_id)=)(\d{6,})/,
+    )?.[1];
+    if (id) return id;
+  }
+  return "";
 }
 
 function facebookPoster(html: string): string {
@@ -3433,8 +3446,9 @@ export class Downloader {
     const videoId = facebookPostVideoId(html);
     if (!videoId) {
       // What the page said, never which page: enough to tell a wall from a photo.
+      const tags = FACEBOOK_VIDEO_TAGS.map((tag) => `${tag} ${linkShape(metaContent(html, tag)) ?? "none"}`);
       console.warn(
-        `facebook post: no video named, status ${status}, ${html.length} chars, og:type ${metaContent(html, "og:type") || "none"}, og:image ${metaContent(html, "og:image") ? "yes" : "no"}`,
+        `facebook post: no video named, status ${status}, ${html.length} chars, og:type ${metaContent(html, "og:type") || "none"}, ${tags.join(", ")}`,
       );
       return null;
     }
@@ -3442,7 +3456,10 @@ export class Downloader {
       `https://www.facebook.com/watch/?v=${videoId}`,
       originalUrl,
     );
-    if (!video) return null;
+    if (!video) {
+      console.warn("facebook post: the player refused the video it names");
+      return null;
+    }
     const caption = metaContent(html, "og:description") || "";
     return {
       ...video,

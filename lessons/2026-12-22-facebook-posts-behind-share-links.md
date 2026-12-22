@@ -17,8 +17,10 @@
 ## Mistakes
 
 - The refusals were not logged, so the cause had to be worked out from landing shapes.
-- The page Facebook serves for a page's post was never seen before writing this. If the
-  new log line shows another shape, `facebookPostVideoId` is the place to change.
+- The first version assumed a page's post carries the same field as a group's. Live, 0 of 6
+  resolved. The new log line showed why within a minute: five are walled (377 KB, no
+  `og:type`), and one is typed `video.other` without that field. The id now also comes
+  from the post's own `og:` tags, only when Facebook types the post as a video.
 
 ## What worked
 

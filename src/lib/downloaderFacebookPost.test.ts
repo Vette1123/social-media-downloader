@@ -68,6 +68,24 @@ describe('a Facebook group post', () => {
     expect(asked).toHaveLength(1)
   })
 
+  // Seen live 2026-12-22: a page's post answered og:type video.other without the
+  // native field a group post carries.
+  it('reads the id from the tags of a post Facebook marks as a video', () => {
+    const tags = (key: string, value: string, type = 'video.other') =>
+      `<head><meta property="og:type" content="${type}" /><meta property="${key}" content="${value}" /></head>`
+    for (const [key, value] of [
+      ['og:url', `https://www.facebook.com/some.page/videos/a-clip/${VIDEO}/`],
+      ['og:url', `https://www.facebook.com/reel/${VIDEO}/`],
+      ['og:video', `https://www.facebook.com/watch/?v=${VIDEO}`],
+      ['og:image', `https://lookaside.fbsbx.com/lookaside/crawler/media/?media_id=${VIDEO}`],
+    ]) {
+      expect(facebookPostVideoId(tags(key, value)), key).toBe(VIDEO)
+      // The same tags on a photo or a text post name no video.
+      expect(facebookPostVideoId(tags(key, value, 'article')), key).toBe('')
+    }
+    expect(facebookPostVideoId(tags('og:url', 'https://www.facebook.com/some.page/posts/pfbid02Agg'))).toBe('')
+  })
+
   it('reads the id when the video has no HD file', () => {
     expect(facebookPostVideoId(`"browser_native_hd_url":null,"id":"${VIDEO}"`)).toBe(VIDEO)
     expect(facebookPostVideoId('<html></html>')).toBe('')
