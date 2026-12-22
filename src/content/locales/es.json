@@ -460,6 +460,18 @@
         {
           "title": "🎵 MP3 de cualquier enlace resuelto",
           "body": "Donde se resuelva el video, la banda sonora viene incluida: extrae el audio en MP3 incluso en plataformas sin descargador dedicado."
+        },
+        {
+          "title": "🔗 Una sola caja para cualquier enlace",
+          "body": "Pega el enlace de un video público de cualquier sitio. No tienes que indicar cuál: la herramienta lee la dirección y decide cómo obtenerlo."
+        },
+        {
+          "title": "📋 Hasta 20 enlaces a la vez",
+          "body": "Pega una lista y los enlaces se comprueban uno por uno. Los que funcionan se guardan en Recientes, listos para descargar con un toque."
+        },
+        {
+          "title": "📱 Nada que instalar",
+          "body": "Funciona en el navegador de iPhone, Android, Windows y Mac. Copia el enlace en cualquier app, vuelve aquí y pulsa Pegar."
         }
       ],
       "faqs": [
@@ -529,6 +541,14 @@
         {
           "title": "🖼️ Carruseles de fotos",
           "body": "Las presentaciones de TikTok llegan como una galería completa. Previsualiza cada imagen, elige tus favoritas y guárdalas una a una o en un ZIP, con la música original incluida."
+        },
+        {
+          "title": "🔗 Enlaces cortos y texto compartido",
+          "body": "Los enlaces vm.tiktok.com y vt.tiktok.com del botón Compartir funcionan tal como se copian. Si la app añade una frase alrededor, pégalo todo: el enlace se detecta solo."
+        },
+        {
+          "title": "📋 Varios TikToks a la vez",
+          "body": "Pega hasta 20 enlaces de una vez. Los enlaces se comprueban uno por uno y se guardan en Recientes, para que los descargues uno tras otro."
         }
       ],
       "faqs": [
@@ -1383,7 +1403,7 @@
       "cards": [
         {
           "title": "🎬 Video guardado como MP4",
-          "body": "Los videos públicos de Dailymotion se resuelven en un único archivo de video que puedes previsualizar y guardar después."
+          "body": "Los videos públicos de Dailymotion se resuelven en un único archivo de video que puedes previsualizar y guardar después. Ya es un MP4, así que no hace falta un conversor."
         },
         {
           "title": "🔗 Los enlaces cortos también valen",
@@ -1396,6 +1416,10 @@
         {
           "title": "🎵 Audio en MP3",
           "body": "Cambia el formato a MP3 y un enlace de Dailymotion te da solo la banda sonora, para charlas, música y programas que solo quieres escuchar."
+        },
+        {
+          "title": "📋 Varios videos a la vez",
+          "body": "Pega hasta 20 enlaces de Dailymotion de una vez. Se comprueban uno por uno y se guardan en Recientes, listos para descargar con un toque."
         }
       ],
       "faqs": [

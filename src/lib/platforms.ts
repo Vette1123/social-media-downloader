@@ -96,6 +96,18 @@ export const platforms: Platform[] = [
         title: '🎵 MP3 from any resolved link',
         body: 'Wherever the video resolves, the soundtrack comes with it — extract audio as MP3 even on platforms without a dedicated downloader.',
       },
+      {
+        title: '🔗 One box for any link',
+        body: 'Paste the link of a public video from any site. You don’t pick a site first: the tool reads the address and chooses how to fetch it.',
+      },
+      {
+        title: '📋 Up to 20 links at once',
+        body: 'Paste a list of links and each one is checked in turn. The ones that work are saved to Recent, ready to download with one tap.',
+      },
+      {
+        title: '📱 Nothing to install',
+        body: 'It runs in the browser on iPhone, Android, Windows and Mac. Copy the link in any app, come back here and press Paste.',
+      },
     ],
     faqs: [
       {
@@ -181,6 +193,14 @@ export const platforms: Platform[] = [
       {
         title: '🖼️ Photo carousels',
         body: 'TikTok slideshows return as a full gallery. Preview each image, pick favorites, then save individually or as a ZIP — original music included.',
+      },
+      {
+        title: '🔗 Short links and share text',
+        body: 'vm.tiktok.com and vt.tiktok.com links from the Share button work as copied. If the app adds a sentence around the link, paste it all: the link is picked out for you.',
+      },
+      {
+        title: '📋 Several TikToks at once',
+        body: 'Paste up to 20 links in one go. Each is checked in turn and saved to Recent, so you can download them one after another.',
       },
     ],
     faqs: [
@@ -1222,7 +1242,7 @@ export const platforms: Platform[] = [
     cards: [
       {
         title: '🎬 Video saved as MP4',
-        body: 'Public Dailymotion videos are resolved to a single video file you can preview first and then save.',
+        body: 'Public Dailymotion videos are resolved to a single video file you can preview first and then save. It is already an MP4, so no converter is needed.',
       },
       {
         title: '🔗 Short links work too',
@@ -1235,6 +1255,10 @@ export const platforms: Platform[] = [
       {
         title: '🎵 Audio as MP3',
         body: 'Switch the format to MP3 and a Dailymotion link gives you just the soundtrack, for talks, music and shows you only want to listen to.',
+      },
+      {
+        title: '📋 Several videos at once',
+        body: 'Paste up to 20 Dailymotion links in one go. Each is checked in turn and saved to Recent, ready to download with one tap.',
       },
     ],
     faqs: [
