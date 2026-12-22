@@ -21,6 +21,9 @@
   resolved. The new log line showed why within a minute: five are walled (377 KB, no
   `og:type`), and one is typed `video.other` without that field. The id now also comes
   from the post's own `og:` tags, only when Facebook types the post as a video.
+- That one video is found now and still not served: the embed player and Cobalt both refuse
+  it. So 0 of these 6 resolve, and none of the six has a route left that needs no login.
+  Don't try them again; wait for a post that logs something new.
 
 ## What worked
 
