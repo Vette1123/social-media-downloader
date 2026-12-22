@@ -23,13 +23,20 @@
 - The first direction check compared letter counts and flagged correct Arabic lines
   that list platform names. Any Arabic letter means right-to-left.
 - `--shots` first ended with "every run at or under 0.1" after scoring nothing.
+- The 66 were reported as visitors and as Snapchat refusing files. PostHog has about one
+  unexplained Snapchat failure in that week, so most were scripts, and the refusal was
+  our own wrong pick. A log count is requests, not people.
+- The first test for that pick passed without the fix: its fake file ended in `.mp4`, which
+  outscores the page. Real Snapchat files have no extension.
 - The UI shipped in 96261439 before the review gate was run on it.
 
 ## What worked
 
 - Six live Spotlights through production resolved, and every file link in a saved
   page still answered, which ruled out a block on the Worker and expired links.
-- Why those particular files answer 403 is not known. The new log line is the lead.
+- The log line that names the host answered it in seven hours: the refused "file" was
+  on www.snapchat.com, a page our scraper took for the video. Those are now skipped,
+  so a file on sc-cdn.net gets its turn. Which field named the page was not seen.
 
 ## Rules
 

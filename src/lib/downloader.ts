@@ -708,8 +708,8 @@ export const SNAPCHAT_SNAP_SHARE =
 
 /**
  * The Spotlight's page opened and named a video file, and Snapchat's file host
- * refused it. 66 requests in two days (2026-12-20/21) ended on a guess,
- * while live Spotlights resolved 6 of 6 from the same Worker.
+ * refused it. The 403s logged on 2026-12-20/21 may not be this: the first ones
+ * logged with a host were a snapchat.com page taken for the file (SNAPCHAT_PAGE).
  */
 export const SNAPCHAT_FILE_REFUSED =
   "Snapchat opened this Spotlight's page but refused its video file. If it no longer plays in Snapchat, it was removed. If it still plays, try the link again later.";

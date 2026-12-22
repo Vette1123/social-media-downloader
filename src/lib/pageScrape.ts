@@ -435,6 +435,13 @@ const RESOLUTION_HINTS: Array<[RegExp, number]> = [
  */
 const EMBED_PATH = /\/(embed|iframe|player|watch)(\/|$|\?|#)/i
 
+/**
+ * Snapchat serves its files from sc-cdn.net only. The Worker log of 2026-12-22 has
+ * page scrapes choosing an address on www.snapchat.com as the video, which answers
+ * 403; a file named lower on the same page never got its turn.
+ */
+const SNAPCHAT_PAGE = /^https?:\/\/(?:[\w-]+\.)?snapchat\.com\//i
+
 interface Candidate {
   url: string
   /** How hard the page asserts this is its media. A tiebreak, not the verdict. */
@@ -458,6 +465,7 @@ function looksLikeMedia(url: string): boolean {
 function isUsableMedia(candidate: Candidate): boolean {
   // Rejects javascript:, data: and blob: — `new URL` absolutises those happily.
   if (!/^https?:\/\//i.test(candidate.url)) return false
+  if (SNAPCHAT_PAGE.test(candidate.url)) return false
   if (looksLikeMedia(candidate.url)) return true
   if (!candidate.trusted) return false
   return !EMBED_PATH.test(candidate.url)

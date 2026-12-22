@@ -89,6 +89,25 @@ describe('Snapchat Spotlight and Snap-share links', () => {
     expect(warn.mock.calls.flat().join('\n')).toContain('video file on cf-st.sc-cdn.net failed, status 403')
   })
 
+  it('takes the file on the CDN, not a snapchat.com page named as the video', async () => {
+    const file = 'https://cf-st.sc-cdn.net/o/realfile.27.IRZXSOY?uc=46'
+    const page = `<html><head><script type="application/ld+json">{"@type":"VideoObject","contentUrl":"https://www.snapchat.com/@someone/spotlight/${ID}"}</script></head>
+<body><video src="${file}"></video></body></html>`
+    const d = setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | Request) => {
+        const u = typeof input === 'string' ? input : input.url
+        if (u === file) {
+          return new Response('x', { status: 200, headers: { 'content-type': 'video/mp4', 'content-length': '1' } })
+        }
+        if (u.includes('/@someone/')) return new Response('', { status: 403 })
+        return new Response(page, { status: 200, headers: { 'content-type': 'text/html' } })
+      }),
+    )
+    expect((await d.downloadVideo(SPOTLIGHT))?.downloadUrl).toContain('realfile')
+  })
+
   it('refuses a /t/ code that lands on a Snap share', async () => {
     const d = setup(async () => {
       const r = new Response(PROFILE_HTML, { status: 200, headers: { 'content-type': 'text/html' } })
