@@ -9,7 +9,7 @@ import type { PlatformGlyph } from './ogGlyphs'
  * The parts every share card is built from, so the home, platform and Pro
  * cards read as one family.
  *
- * Fonts are the site's own Geist, bundled as TTF (satori reads TTF/OTF/WOFF,
+ * Fonts are Geist (the pages themselves use the system font), bundled as TTF (satori reads TTF/OTF/WOFF,
  * not WOFF2). Without them satori falls back to one built-in weight, and every
  * `fontWeight: 800` headline rendered thin: the 2026-11-20 "so bad" card.
  */

@@ -69,6 +69,12 @@ export type TKey =
   | 'msgSlideshowDone'
   | 'msgAudioDone'
   | 'msgImagesDone'
+  | 'batchTitle'
+  | 'batchHint'
+  | 'removeWatermarks'
+  | 'unsavedCount'
+  | 'unsavedGetAll'
+  | 'unsavedOffer'
   | 'recent'
   | 'clear'
   | 'export'
@@ -197,6 +203,12 @@ const en: Record<TKey, string> = {
   msgSlideshowDone: 'Slideshow video rendered and downloaded! 🎬',
   msgAudioDone: 'Audio downloaded successfully! 🎵',
   msgImagesDone: '{n} image(s) downloaded individually! 🖼️',
+  batchTitle: 'Batch download',
+  batchHint: 'Paste up to {max} links, one per line or separated by spaces/commas',
+  removeWatermarks: 'Remove watermarks from videos',
+  unsavedCount: '{count} not saved yet',
+  unsavedGetAll: 'Download them all',
+  unsavedOffer: 'Supporters queue these →',
   recent: 'Recent',
   clear: 'Clear',
   export: 'Export',

@@ -7,14 +7,17 @@ import type { PageCopy } from '@/lib/pageCopy'
  * read 2 + 3. A third of a phone row is about 100 px, too narrow for the icon
  * plus "Masareef", and the apps icon is the same on all three, so it hides
  * below `sm`. From `sm` up every card sizes to its content.
+ *
+ * The padding is only the least room beside a centred label. It counts towards
+ * the width at which a card wraps, so it stays small enough for 2 + 3 at 320 px.
  */
 export type PhoneWidth = 'half' | 'third'
 
 export function linkCardWidth(width: PhoneWidth): { card: string; icon: string } {
   if (width === 'third') {
-    return { card: 'basis-[calc(33.333%-0.334rem)] px-2', icon: 'hidden sm:block' }
+    return { card: 'basis-[calc(33.333%-0.334rem)] px-1', icon: 'hidden sm:block' }
   }
-  return { card: 'basis-[calc(50%-0.25rem)] px-3', icon: '' }
+  return { card: 'basis-[calc(50%-0.25rem)] px-2', icon: '' }
 }
 
 /**

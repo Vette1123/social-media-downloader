@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist } from 'next/font/google'
 import './globals.css'
 import { siteConfig } from '@/config/site'
 import { proFlagScript } from '@/lib/proFlag'
@@ -12,13 +11,6 @@ import { AccountControl } from '@/components/AccountControl'
 import { AnalyticsContext } from '@/components/AnalyticsProvider'
 import { DocumentLocale, EnglishRouteOnly } from '@/components/RouteLocale'
 import { HomeControl } from '@/components/HomeControl'
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-  display: 'swap',
-  preload: true,
-})
 
 // The English home page's title and description: the same `pageCopy.home`
 // the four translated homes read. This used to be its own literal here, so
@@ -228,7 +220,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} antialiased`}
+        className='antialiased'
         style={{ backgroundColor: '#08080a' }}
       >
         <AnalyticsContext />

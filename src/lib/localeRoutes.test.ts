@@ -119,7 +119,7 @@ describe('Latin text on a right-to-left page', () => {
       expect(source).toMatch(/<ul dir='ltr' className='[^']*font-mono/)
     }
     const app = readFileSync(join('src', 'components', 'DownloaderApp.tsx'), 'utf8')
-    expect(app).toMatch(/<input\s+dir='auto'\s+ref=\{inputRef\}/)
+    expect(app).toMatch(/dir=\{state\.url \? 'auto' : undefined\}/)
   })
 })
 

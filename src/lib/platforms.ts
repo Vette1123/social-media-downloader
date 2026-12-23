@@ -972,14 +972,18 @@ export const platforms: Platform[] = [
         body: 'Want only the sound? Switch the format to MP3 before you paste, and the audio of the clip is saved instead of the video.',
       },
       {
+        title: '📱 Save a Spotlight to your phone',
+        body: 'In Snapchat, tap Share on the Spotlight, then Copy link. Open this page in your phone’s browser, paste the link and save the video to your iPhone or Android. Nothing to install.',
+      },
+      {
         title: '🔒 Public content only',
         body: 'Only content Snapchat publishes publicly can be fetched. Private snaps, chats, and disappearing messages are never accessible.',
       },
     ],
     faqs: [
       {
-        q: 'Can I download Snapchat Spotlight videos?',
-        a: 'Yes — paste a snapchat.com/spotlight/… link and the tool resolves the MP4 so you can preview it and save it.',
+        q: 'How do I download a Snapchat Spotlight video?',
+        a: 'Open the Spotlight, tap Share, then Copy link. Paste the link into the box on this page and save the MP4. It is free, and you don’t need a Snapchat login or an app.',
       },
       {
         q: 'Can I download someone’s private snaps or chats?',

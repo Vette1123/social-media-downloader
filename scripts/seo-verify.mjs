@@ -5,21 +5,22 @@
  *   node scripts/seo-verify.mjs          the build in out/: each sitemap URL has
  *                                        a title, a description, a self-canonical,
  *                                        no noindex, and hreflang that stays inside
- *                                        the sitemap. Runs BEFORE the deploy, so a
- *                                        broken head never ships.
+ *                                        the sitemap, and a translated page has no
+ *                                        English left from the late dictionary. Runs
+ *                                        BEFORE the deploy, so neither ever ships.
  *   node scripts/seo-verify.mjs --live   the same URLs on the live origin: 200 with
  *                                        no redirect, and the head equal to the
  *                                        build's. Runs AFTER the deploy; retries for
  *                                        edge propagation before it fails.
  *
  * Exits 1 with the count and the first failures. Needs `pnpm cf:build` first.
- * Limit: it reads the head only. Body content and JSON-LD are covered by the
- * unit tests and the IndexNow fingerprint, not here.
+ * Limit: past the head it looks only for that English. Other body content and
+ * JSON-LD are covered by the unit tests and the IndexNow fingerprint, not here.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { htmlRouteFor, sitemapUrls } from './lib/indexnow-diff.mjs'
-import { builtProblems, liveDrift, seoHead } from './lib/seo-head.mjs'
+import { builtProblems, englishLeft, liveDrift, seoHead } from './lib/seo-head.mjs'
 
 const OUT_DIR = 'out'
 const baseUrl = (
@@ -42,6 +43,11 @@ if (!existsSync(sitemapPath)) fail(`${sitemapPath} missing; run \`pnpm cf:build\
 const sitemap = sitemapUrls(readFileSync(sitemapPath, 'utf8'))
 if (sitemap.size === 0) fail('the built sitemap lists 0 URLs')
 
+const DEEP = 'src/content/locales/deep'
+const lateWords = new Map(
+  readdirSync(DEEP).map((f) => [f.replace('.json', ''), JSON.parse(readFileSync(join(DEEP, f), 'utf8'))]),
+)
+
 const built = new Map()
 const failures = []
 for (const url of sitemap) {
@@ -51,9 +57,12 @@ for (const url of sitemap) {
     failures.push(`${url}: no built page (${file ?? 'outside ' + baseUrl})`)
     continue
   }
-  const head = seoHead(readFileSync(path, 'utf8'))
+  const html = readFileSync(path, 'utf8')
+  const head = seoHead(html)
   built.set(url, head)
   for (const p of builtProblems(url, head, sitemap)) failures.push(`${url}: ${p}`)
+  const words = lateWords.get(new URL(url).pathname.split('/')[1])
+  for (const english of words ? englishLeft(html, words) : []) failures.push(`${url}: English on a translated page: "${english}"`)
 }
 
 async function liveProblem(url) {

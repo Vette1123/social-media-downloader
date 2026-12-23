@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { builtProblems, liveDrift, seoHead } from './seo-head.mjs'
+import { builtProblems, englishLeft, liveDrift, seoHead } from './seo-head.mjs'
 
 const B = 'https://x.test'
 const head = ({
@@ -21,6 +21,24 @@ const head = ({
 
 const sitemap = new Set([`${B}/a`, `${B}/es/a`])
 const problems = (opts, url = `${B}/es/a`) => builtProblems(url, seoHead(head(opts)), sitemap)
+
+describe('englishLeft', () => {
+  const words = {
+    'Batch download': 'Descarga por lotes',
+    'Paste up to {max} links': 'Pega hasta {max} enlaces',
+    'Couldn’t save & retry': 'No se pudo guardar',
+    '{n} {noun}': '{n} de {noun}',
+    MP3: 'MP3',
+  }
+  it('finds English a translated page still shows, placeholders filled in', () => {
+    const html = '<body><h2>Batch download</h2><p>Paste up to 20 links</p><b>Couldn’t save &amp; retry</b></body>'
+    expect(englishLeft(html, words)).toEqual(['Batch download', 'Paste up to {max} links', 'Couldn’t save & retry'])
+  })
+  it('passes a translated page, words equal in both languages, and script data', () => {
+    const html = '<body><h2>Descarga por lotes</h2><b>MP3</b><p>3 videos</p><script>x=">Batch download<"</script></body>'
+    expect(englishLeft(html, words)).toEqual([])
+  })
+})
 
 describe('seoHead', () => {
   it('reads the tags Next writes, from the head only', () => {

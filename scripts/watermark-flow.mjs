@@ -248,7 +248,8 @@ try {
   await run(`document.querySelector('[data-watermark-toggle], [data-pro-cta=watermark_row]')?.scrollIntoView({ block: 'center' })`)
   await wait(300)
   await shot('1-checkbox')
-  check((await run(`!!${toggle}`)) === !FREE, `the checkbox is ${FREE ? 'hidden from free users' : 'shown to supporters'}`)
+  // Always in the page, hidden by the supporter mark: ask what shows, not what exists.
+  check((await run(`!!${toggle}?.checkVisibility()`)) === !FREE, `the checkbox is ${FREE ? 'hidden from free users' : 'shown to supporters'}`)
   const offer = "document.querySelector('[data-pro-cta=watermark_row]')"
   check((await run(`!!${offer}`)) === FREE, `the Pro row is ${FREE ? 'shown to free users' : 'hidden from supporters'}`)
   if (FREE) {

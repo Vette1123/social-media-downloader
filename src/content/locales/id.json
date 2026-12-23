@@ -1183,14 +1183,18 @@
           "body": "Hanya ingin suaranya? Ganti format ke MP3 sebelum menempel, dan audio klipnya yang disimpan, bukan videonya."
         },
         {
+          "title": "📱 Simpan Spotlight di ponsel",
+          "body": "Di Snapchat, ketuk Bagikan pada Spotlight, lalu Salin link. Buka halaman ini di browser ponsel, tempel link, lalu simpan videonya ke iPhone atau Android kamu. Tidak perlu menginstal apa pun."
+        },
+        {
           "title": "🔒 Hanya konten publik",
           "body": "Hanya konten yang dipublikasikan Snapchat secara publik yang bisa diambil. Snap yang dikunci, obrolan, dan pesan yang menghilang tidak pernah bisa diakses."
         }
       ],
       "faqs": [
         {
-          "q": "Bisakah saya mengunduh video Snapchat Spotlight?",
-          "a": "Bisa — tempel link snapchat.com/spotlight/… dan alat ini memproses MP4-nya agar kamu bisa melihat pratinjau dan menyimpannya."
+          "q": "Bagaimana cara mengunduh video Snapchat Spotlight?",
+          "a": "Buka Spotlight, ketuk Bagikan, lalu Salin link. Tempel link di kotak pada halaman ini dan simpan MP4-nya. Gratis, tanpa login Snapchat dan tanpa aplikasi."
         },
         {
           "q": "Bisakah saya mengunduh snap atau obrolan yang dikunci milik seseorang?",

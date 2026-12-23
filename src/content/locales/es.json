@@ -1183,14 +1183,18 @@
           "body": "¿Solo quieres el sonido? Cambia el formato a MP3 antes de pegar y se guarda el audio del clip en lugar del video."
         },
         {
+          "title": "📱 Guarda un Spotlight en el móvil",
+          "body": "En Snapchat, toca Compartir en el Spotlight y luego Copiar enlace. Abre esta página en el navegador del móvil, pega el enlace y guarda el video en tu iPhone o Android. No hay que instalar nada."
+        },
+        {
           "title": "🔒 Solo contenido público",
           "body": "Solo se puede descargar el contenido que Snapchat publica de forma pública. Los snaps privados, los chats y los mensajes temporales nunca son accesibles."
         }
       ],
       "faqs": [
         {
-          "q": "¿Puedo descargar videos de Snapchat Spotlight?",
-          "a": "Sí: pega un enlace snapchat.com/spotlight/… y la herramienta resuelve el MP4 para que lo previsualices y lo guardes."
+          "q": "¿Cómo descargo un video de Snapchat Spotlight?",
+          "a": "Abre el Spotlight, toca Compartir y luego Copiar enlace. Pega el enlace en el cuadro de esta página y guarda el MP4. Es gratis y no necesitas iniciar sesión en Snapchat ni instalar una app."
         },
         {
           "q": "¿Puedo descargar los snaps o chats privados de alguien?",

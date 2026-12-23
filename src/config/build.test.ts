@@ -26,7 +26,8 @@ describe.skipIf(shallow)('sitemap dates', () => {
         .map((p) => `${locale} ${p.slug}`),
     ])
     expect(undated).toEqual([])
-  })
+    // Five files through git blame: 4.6 s alone, so 5 s failed whenever the machine was busy.
+  }, 30_000)
 
   // One shared date tells Google that everything changed, so it trusts none of it.
   it('dates each platform page on its own', () => {

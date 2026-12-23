@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pnpm cls [--routes /,/ar] [--max 0.001] [--url https://live.site]`
+ * `pnpm cls [--routes /,/ar] [--only installable] [--max 0.001] [--url https://live.site]`
  *
  * Every layout shift a REFRESH causes, per visitor kind, with the element that
  * moved. Lighthouse only ever sees a first-time anonymous visitor; the shifts
@@ -38,6 +38,7 @@ function arg(name, fallback) {
 
 const ROUTES = arg('routes', '/,/tiktok-downloader,/ar,/pro').split(',')
 const MAX = Number(arg('max', '0.001'))
+const ONLY = arg('only', null)
 const SETTLE_MS = Number(arg('settle', '5000'))
 
 const now = Date.now()
@@ -51,6 +52,10 @@ const HISTORY = Array.from({ length: 6 }, (_, i) => ({
 
 const SCENARIOS = {
   free: { cookie: null, storage: {}, pro: false },
+  // Android Chrome offers the install a second or two after load, when a visitor may
+  // already have scrolled to where its card goes. Headless Chrome never offers, so every
+  // run before 23 Dec missed that card: 200+ poor phone readings in two weeks.
+  installable: { cookie: null, storage: {}, pro: false, installs: true },
   returning: { cookie: null, storage: { 'smd:history:v1': HISTORY }, pro: false },
   pro: {
     cookie: 'smd_account=1',
@@ -60,6 +65,10 @@ const SCENARIOS = {
     },
     pro: true,
   },
+}
+if (ONLY && !SCENARIOS[ONLY]) {
+  console.error(`cls-audit: --only takes one of ${Object.keys(SCENARIOS).join(', ')}, got ${ONLY}`)
+  process.exit(2)
 }
 const VIEWPORTS = {
   phone: { width: 390, height: 844, mobile: true },
@@ -82,8 +91,16 @@ function refreshBody(pro) {
 }
 
 // Runs in the page before any of its own scripts, on every document.
-function bootSource({ cookie, storage }) {
+function bootSource({ cookie, storage, installs }) {
   return `(() => {
+    ${installs ? `addEventListener('load', () => {
+      document.getElementById('install-slot')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const offer = setInterval(() => {
+        const e = new Event('beforeinstallprompt', { cancelable: true });
+        dispatchEvent(e);
+        if (e.defaultPrevented) clearInterval(offer);
+      }, 500);
+    });` : ''}
     try {
       ${cookie ? `document.cookie = ${JSON.stringify(cookie + '; path=/')};` : ''}
       const seed = ${JSON.stringify(storage)};
@@ -93,6 +110,22 @@ function bootSource({ cookie, storage }) {
   })()`
 }
 
+
+/** Back at the top, with the slot under the fold: is the card in it? null when the slot never leaves the screen. */
+async function installCardAtTop(s) {
+  const { result } = await s('Runtime.evaluate', {
+    expression: `(async () => {
+      const slot = document.getElementById('install-slot')
+      scrollTo({ top: 0, behavior: 'instant' })
+      await new Promise((r) => setTimeout(r, 800))
+      if (!slot || slot.getBoundingClientRect().top < innerHeight) return null
+      return !!slot.firstElementChild
+    })()`,
+    awaitPromise: true,
+    returnByValue: true,
+  })
+  return result.value
+}
 
 async function measure(cdp, origin, route, scenario, viewport) {
   const { browserContextId } = await cdp.send('Target.createBrowserContext')
@@ -156,6 +189,7 @@ async function measure(cdp, origin, route, scenario, viewport) {
       returnByValue: true,
     })
     const { shifts, pro, pasteBox, reserved, list } = JSON.parse(result.value)
+    const installCard = scenario.installs ? await installCardAtTop(s) : null
     // The detector proves itself on every run: a block pushed in at the top must
     // register, or a 0 above means "could not see", not "did not move".
     const probe = await s('Runtime.evaluate', {
@@ -172,7 +206,7 @@ async function measure(cdp, origin, route, scenario, viewport) {
       returnByValue: true,
     })
     if (!(probe.result.value > 0)) throw new Error(`detector saw no shift from a 300px insert on ${route}`)
-    return { cls: shifts.reduce((a, x) => a + x.value, 0), shifts, pro, pasteBox, reserved, list, apiCalls: [...apiCalls] }
+    return { cls: shifts.reduce((a, x) => a + x.value, 0), shifts, pro, pasteBox, installCard, reserved, list, apiCalls: [...apiCalls] }
   } finally {
     cdp.off(handler)
     await cdp.send('Target.closeTarget', { targetId }).catch(() => {})
@@ -198,6 +232,7 @@ let runs = 0
 try {
   for (const route of ROUTES) {
     for (const [scenarioName, scenario] of Object.entries(SCENARIOS)) {
+      if (ONLY && scenarioName !== ONLY) continue
       for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
         const r = await measure(cdp, origin, route, scenario, viewport)
         runs++
@@ -205,6 +240,8 @@ try {
         // A supporter run that did not boot as one would pass for the wrong reason.
         if (r.pro !== scenario.pro) failures.push(`${route} ${scenarioName}: page booted as ${r.pro ? 'pro' : 'free'}`)
         const tag = `${route} ${scenarioName} ${viewportName}`
+        // The offer is a synthetic event: no card means it was missed, and a 0 proves nothing.
+        if (r.installCard === false) failures.push(`${tag}: the install card never appeared`)
         // Recent is not in the static HTML. Before paint, the head script must
         // reserve exactly the height the list renders at (src/lib/recentReserve.ts);
         // a fast machine hydrates before painting and would hide a missing reserve.

@@ -13,6 +13,7 @@ import {
 } from '@/lib/analytics'
 import { failureTitle } from '@/lib/errorMessages'
 import { d, useDeepWords } from '@/lib/i18nDeep'
+import { useT } from '@/lib/i18nStore'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { Surface } from '@/components/Surface'
@@ -342,6 +343,7 @@ function loadLanes(): number {
 
 export function BatchPanel() {
   useDeepWords()
+  const t = useT()
   const tier = useTier()
   // Batch is supporters-only, so the template always applies here — but it is
   // still read through the same hook, which is the one place that decides.
@@ -990,7 +992,7 @@ export function BatchPanel() {
       className='animate-section-in mt-4 p-4'
     >
       <div className='flex items-center justify-between gap-2'>
-        <h2 className='text-sm font-semibold text-white/85'>{d('Batch download')}</h2>
+        <h2 className='text-sm font-semibold text-white/85'>{t('batchTitle')}</h2>
         <span className='text-xs text-white/50'>
           {d('{count}/{max} links', { count: parsedUrls.length, max: MAX_BATCH_URLS })}
         </span>
@@ -1008,7 +1010,7 @@ export function BatchPanel() {
           ref={textareaRef}
           value={rawInput}
           onChange={(e) => setRawInput(e.target.value)}
-          placeholder={d('Paste up to {max} links, one per line or separated by spaces/commas', { max: MAX_BATCH_URLS })}
+          placeholder={t('batchHint', { max: MAX_BATCH_URLS })}
           aria-label={d('Batch links')}
           disabled={isRunning}
           className='field-sizing-content block max-h-64 min-h-24 w-full resize-none overflow-y-auto rounded-xl bg-transparent p-3 text-sm leading-relaxed text-white caret-cyan-300 outline-none selection:bg-cyan-400/25 placeholder:text-white/50 disabled:opacity-60'

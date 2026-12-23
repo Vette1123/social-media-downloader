@@ -82,4 +82,12 @@ describe('wiring', () => {
     expect(bar).toMatch(/data-pro-only/)
     expect(bar).toMatch(/open && tier === 'pro'/)
   })
+
+  it('has the watermark checkbox in the static HTML, so it pushes nothing at hydration', () => {
+    const app = src('components/DownloaderApp.tsx')
+    expect(app).toMatch(/\{format === 'video' && \(\s*<label\s+data-pro-only/)
+    expect(app).not.toMatch(/tier === 'pro' && format === 'video' && \(\s*<label/)
+    // Unticked before hydration, it told a supporter their watermarks would stay.
+    expect(app).toMatch(/checked=\{tier !== 'pro' \|\| removeWatermarks\}/)
+  })
 })

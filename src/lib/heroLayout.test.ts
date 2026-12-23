@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { homeHeroChips, linkCardWidth } from './heroLayout'
@@ -11,6 +12,12 @@ describe('hero link cards on a phone', () => {
   it('dev links keep half a row and their icon', () => {
     expect(linkCardWidth('half').card).toContain('50%')
     expect(linkCardWidth('half').icon).toBe('')
+  })
+  it('a card wraps to its own line before it cuts its word', () => {
+    const card = readFileSync('src/components/LinkCard.tsx', 'utf8')
+    const classes = card.slice(card.indexOf('const CARD_CLASS'), card.indexOf('type LinkCardProps'))
+    expect(classes).toContain('min-w-min')
+    expect(classes).not.toContain('min-w-0')
   })
 })
 

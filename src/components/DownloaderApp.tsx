@@ -486,10 +486,10 @@ function downloadManagerUrl(
  * see the pile themselves.
  */
 function UnsavedRow({ urls }: { urls: string[] }) {
-  useDeepWords()
+  const t = useT()
   const to = useLocalePath()
   const tier = useTier()
-  const label = d('{count} not saved yet', { count: urls.length })
+  const label = t('unsavedCount', { count: urls.length })
 
   return (
     <div className='mb-2 flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] py-1.5 pe-1.5 ps-3'>
@@ -504,7 +504,7 @@ function UnsavedRow({ urls }: { urls: string[] }) {
           className='btn-ghost btn-press flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap'
         >
           <DownloadIcon className='h-3.5 w-3.5 shrink-0' aria-hidden />
-          {d('Download them all')}
+          {t('unsavedGetAll')}
         </button>
       ) : (
         <Link
@@ -512,7 +512,7 @@ function UnsavedRow({ urls }: { urls: string[] }) {
           data-pro-cta='result_card'
           className='rounded-md px-1.5 py-0.5 text-[11px] text-cyan-300/80 underline-offset-4 transition-colors hover:text-cyan-200 hover:underline'
         >
-          {d('Supporters queue these →')}
+          {t('unsavedOffer')}
         </Link>
       )}
     </div>
@@ -807,7 +807,9 @@ const BatchPanel = dynamic(
  * Recent or the paste bar hands it links — both the visitor's own action.
  */
 function ProBatchPanel() {
+  // For arrivalQuestion only: what shows at first paint is in t().
   useDeepWords()
+  const t = useT()
   const tier = useTier()
   const pendingLinks = usePendingBatchLinks()
   const pendingImport = usePendingCollectionImport()
@@ -825,12 +827,12 @@ function ProBatchPanel() {
       className='card-hover btn-press mt-4 flex min-h-12 w-full items-center gap-x-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-start'
     >
       <span className='flex min-w-0 flex-1 flex-col gap-x-3 sm:flex-row sm:items-center'>
-        <span className='shrink-0 text-sm font-semibold text-white/85'>{d('Batch download')}</span>
+        <span className='shrink-0 text-sm font-semibold text-white/85'>{t('batchTitle')}</span>
         <span className='min-w-0 flex-1 text-xs text-white/50'>
           {/* The same slot asks about files sent on an earlier visit. */}
           {sent.length > 0
             ? arrivalQuestion(sent.length)
-            : d('Paste up to {max} links, one per line or separated by spaces/commas', { max: MAX_BATCH_URLS })}
+            : t('batchHint', { max: MAX_BATCH_URLS })}
         </span>
       </span>
       <ChevronDownIcon className='h-4 w-4 shrink-0 text-white/50' aria-hidden />
@@ -3052,9 +3054,12 @@ export function DownloaderApp() {
           dragging,
         )}`}
       >
-        <div className='relative flex min-w-0 flex-1 items-center'>
+        {/* A container, so the chip can drop its word when large text leaves the field no room. */}
+        <div className='@container relative flex min-w-0 flex-1 items-center'>
           <input
-            dir='auto'
+            /* Empty, it follows the page, so the Arabic placeholder starts on the right.
+               A link reads left to right in every language. */
+            dir={state.url ? 'auto' : undefined}
             ref={inputRef}
             id={PASTE_INPUT_ID}
             type='url'
@@ -3099,13 +3104,19 @@ export function DownloaderApp() {
             /* Reserve room for the Paste chip only while it's shown (empty
                field); once a link is typed the chip is gone, so reclaim the
                width. The right-edge fade mask feathers an overflowing URL out
-               instead of clipping it on a hard vertical edge.
-               Physical right, not logical end, even in Arabic: an empty or
-               URL-holding dir='auto' input computes LTR, so `pe-`/`end-` would
-               split the padding (right) from the chip (left, the container's
-               end) and the chip would cover the placeholder. */
-            className={`min-w-0 flex-1 rounded-xl bg-transparent py-3 pl-4 text-base text-white placeholder-white/50 outline-none [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] [-webkit-mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] ${
-              state.url || pasteBlocked ? 'pr-3' : 'pr-[4.75rem]'
+               instead of clipping it on a hard vertical edge, and only a URL:
+               an Arabic placeholder starts at that edge.
+               The chip and its padding are both at the logical end. They agree
+               because the chip only shows while the field is empty, and an empty
+               field has the page's direction. */
+            className={`min-w-0 flex-1 rounded-xl bg-transparent py-3 ps-4 text-base text-white placeholder-white/50 outline-none ${
+              state.url || pasteBlocked
+                ? 'pe-3'
+                : 'pe-[4.75rem] @max-[13rem]:pe-12 @max-[6rem]:placeholder:text-transparent'
+            } ${
+              state.url
+                ? '[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] [-webkit-mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]'
+                : ''
             }`}
           />
           {/* One-tap paste — only while the field is empty, so it never overlaps
@@ -3116,7 +3127,7 @@ export function DownloaderApp() {
               onClick={() => void handlePaste()}
               aria-label={t('pasteAria')}
               aria-busy={pasting}
-              className={`card-hover absolute right-1.5 flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium hover:text-white active:scale-95 md:px-2.5 md:py-1.5 ${pasting ? 'border-cyan-400/40 bg-cyan-400/10 text-white' : 'border-white/10 bg-white/[0.06] text-white/70'}`}
+              className={`card-hover absolute end-1.5 flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium hover:text-white active:scale-95 md:px-2.5 md:py-1.5 ${pasting ? 'border-cyan-400/40 bg-cyan-400/10 text-white' : 'border-white/10 bg-white/[0.06] text-white/70'}`}
             >
               {/* Same box either way, so the swap cannot nudge the field. */}
               {pasting ? (
@@ -3124,7 +3135,7 @@ export function DownloaderApp() {
               ) : (
                 <ClipboardIcon className='h-3.5 w-3.5' />
               )}
-              {t('paste')}
+              <span className='@max-[13rem]:sr-only'>{t('paste')}</span>
             </button>
           )}
         </div>
@@ -3338,16 +3349,22 @@ export function DownloaderApp() {
         )}
       </div>
 
-      {tier === 'pro' && format === 'video' && (
-        <label className='mx-auto mt-2 flex min-h-9 w-fit cursor-pointer items-center gap-2 text-xs text-white/65 transition-colors hover:text-white'>
+      {/* In the static HTML under the supporter mark, like the batch bar below: rendered
+          on `tier`, it arrived at hydration and pushed that bar and Recent down 44 px. */}
+      {format === 'video' && (
+        <label
+          data-pro-only
+          className='mx-auto mt-2 flex min-h-9 w-fit cursor-pointer items-center gap-2 text-xs text-white/65 transition-colors hover:text-white'
+        >
           <input
             type='checkbox'
             data-watermark-toggle
-            checked={removeWatermarks}
+            /* Ticked in the static HTML, as it is by default: it shows before the tier is known. */
+            checked={tier !== 'pro' || removeWatermarks}
             onChange={(event) => toggleWatermarks(event.target.checked)}
             className='h-4 w-4 shrink-0 accent-cyan-400'
           />
-          {d('Remove watermarks from videos')}
+          {t('removeWatermarks')}
         </label>
       )}
       {/* The same row for everyone else, where the checkbox would be. A link,
@@ -3359,7 +3376,7 @@ export function DownloaderApp() {
           data-pro-cta='watermark_row'
           className='mx-auto mt-2 flex min-h-9 w-fit items-center gap-2 text-xs text-white/65 underline-offset-4 transition-colors hover:text-white hover:underline'
         >
-          {d('Remove watermarks from videos')}
+          {t('removeWatermarks')}
           <span className='btn-grad shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide'>
             PRO
           </span>
