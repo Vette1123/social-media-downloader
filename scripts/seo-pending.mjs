@@ -18,6 +18,7 @@ import { GSC_SITE, baseUrl } from './indexnow.mjs'
 import { googleAccessToken, sitemapFeeds } from './lib/search-engines.mjs'
 import {
   emptyLedger,
+  inBatches,
   notIndexed,
   picks,
   rankUrls,
@@ -93,21 +94,30 @@ const token = await googleAccessToken(JSON.parse(process.env.GSC_SERVICE_ACCOUNT
 
 const batch = toInspect(urls, ledger, today, limit)
 let spent = 0
-for (const url of batch) {
+let quotaReached = false
+async function inspect(url) {
+  if (quotaReached) return
   const res = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify({ inspectionUrl: url, siteUrl: GSC_SITE }),
   })
   if (res.status === 429) {
-    say(`seo:pending: inspection quota reached after ${spent} calls; the rest waits for tomorrow`)
-    break
+    quotaReached = true
+    return
   }
   if (!res.ok) throw new Error(`seo:pending: inspect ${url} -> ${res.status} ${(await res.text()).slice(0, 200)}`)
   ledger.inspected[url] = { date: today, ...readInspection(await res.json()) }
   spent++
 }
-writeLedger(ledger)
+// One call takes about 5 s, so 60 in a row ran 5 minutes and a timeout lost them all.
+// Google allows 600 a minute. Every answer is saved, also when a later call throws.
+try {
+  await inBatches(batch, 10, inspect)
+} finally {
+  writeLedger(ledger)
+}
+if (quotaReached) say(`seo:pending: inspection quota reached after ${spent} calls; the rest waits for tomorrow`)
 
 const known = urls.filter((u) => ledger.inspected[u])
 const pending = notIndexed(urls, ledger)

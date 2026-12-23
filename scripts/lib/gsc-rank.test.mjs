@@ -41,10 +41,17 @@ describe('gsc-rank', () => {
       ...from('tracked', 'DESKTOP'),
       ...from('clicked', 'DESKTOP', 1),
       ...from('on phones too', 'DESKTOP'),
-      { keys: ['on phones too', 'c1', 'MOBILE'], clicks: 0, impressions: 1 },
+      { keys: ['on phones too', 'c1', 'MOBILE'], clicks: 0, impressions: 40 },
       { keys: ['one country', 'usa', 'DESKTOP'], clicks: 0, impressions: 900 },
     ])
     expect([...trackers]).toEqual(['tracked'])
+  })
+
+  it('one stray phone impression does not hide a tracker', () => {
+    // "pinterest downloader", 23 Dec 2026: 1168 desktop impressions, 1 mobile, 44 countries, no click.
+    const desktop = Array.from({ length: 44 }, (_, i) => ({ keys: ['tracked', `c${i}`, 'DESKTOP'], clicks: 0, impressions: 26 }))
+    const phone = { keys: ['tracked', 'c0', 'MOBILE'], clicks: 0, impressions: 1 }
+    expect([...rankTrackerQueries([...desktop, phone])]).toEqual(['tracked'])
   })
 
   it('sums one device in one window, position weighted by impressions', () => {

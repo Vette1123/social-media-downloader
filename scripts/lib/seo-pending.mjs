@@ -115,3 +115,19 @@ export function rankUrls(urls, preferred = []) {
     .sort((a, b) => a.s - b.s || a.i - b.i)
     .map((r) => r.url)
 }
+
+/**
+ * Run `work` over every item, `size` at a time. A batch finishes before its first error is
+ * thrown, so the answers that did arrive are kept.
+ * @template T
+ * @param {T[]} items
+ * @param {number} size
+ * @param {(item: T) => Promise<void>} work
+ */
+export async function inBatches(items, size, work) {
+  for (let i = 0; i < items.length; i += size) {
+    const done = await Promise.allSettled(items.slice(i, i + size).map(work))
+    const failed = done.find((d) => d.status === 'rejected')
+    if (failed) throw failed.reason
+  }
+}

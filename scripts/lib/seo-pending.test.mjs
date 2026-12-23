@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   DAILY_PICKS,
   emptyLedger,
+  inBatches,
   isRequestable,
   picks,
   rankUrls,
@@ -91,5 +92,23 @@ describe('rankUrls', () => {
       'https://www.example.com/collection/10',
       'https://www.example.com/person/1',
     ])
+  })
+})
+
+describe('inBatches', () => {
+  it('runs a batch at once, and keeps the answers that arrived when one call fails', async () => {
+    let running = 0
+    let most = 0
+    const kept = []
+    const work = async (n) => {
+      most = Math.max(most, ++running)
+      await new Promise((r) => setTimeout(r, 1))
+      running--
+      if (n === 2) throw new Error('inspect 2 -> 500')
+      kept.push(n)
+    }
+    await expect(inBatches([1, 2, 3, 4], 3, work)).rejects.toThrow('inspect 2 -> 500')
+    expect(kept).toEqual([1, 3])
+    expect(most).toBe(3)
   })
 })

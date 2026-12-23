@@ -132,7 +132,7 @@ if (json) {
   console.log(`${GSC_SITE}${page ? ` page ${page}` : ""}  ${startDate} -> ${endDate} (data lags 2-3 days)`)
   console.log(`total: ${report.total.clicks} clicks, ${report.total.impressions} impressions, avg position ${report.total.position}`)
   if (report.trackers.length) {
-    console.log(`\nrank trackers, left out below (desktop only, many countries, no click): ${report.trackers.length}`)
+    console.log(`\nrank trackers, left out below (desktop, many countries, no click): ${report.trackers.length}`)
     report.trackers.slice(0, 10).forEach((r) => console.log(row(r)))
   }
   console.log(`\ntop queries by impressions: ${queries.length}`)

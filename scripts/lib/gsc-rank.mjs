@@ -49,9 +49,11 @@ export async function allRows(fetchPage, pageSize = PAGE_SIZE) {
 /** Fewer impressions than this from many countries is just a rare query. */
 const BOT_MIN_IMPRESSIONS = 50
 const BOT_MIN_COUNTRIES = 15
+/** People search on phones: 71% of this site's impressions. A tracker's stray one is under 1%. */
+const BOT_MIN_DESKTOP_SHARE = 0.99
 
 /**
- * Queries a rank tracker makes, not people: seen often, from many countries, only ever on
+ * Queries a rank tracker makes, not people: seen often, from many countries, (almost) only on
  * desktop, never clicked. Rewriting a title for one is wasted work.
  * @param {{ keys: string[], clicks: number, impressions: number }[]} rows by [query, country, device]
  * @returns {Set<string>}
@@ -59,15 +61,18 @@ const BOT_MIN_COUNTRIES = 15
 export function rankTrackerQueries(rows) {
   const byQuery = new Map()
   for (const { keys: [query, country, device], clicks, impressions } of rows) {
-    const seen = byQuery.get(query) ?? { clicks: 0, impressions: 0, countries: new Set(), desktopOnly: true }
+    const seen = byQuery.get(query) ?? { clicks: 0, impressions: 0, desktop: 0, countries: new Set() }
     seen.clicks += clicks
     seen.impressions += impressions
     seen.countries.add(country)
-    seen.desktopOnly &&= device === 'DESKTOP'
+    if (device === 'DESKTOP') seen.desktop += impressions
     byQuery.set(query, seen)
   }
   const isTracker = (q) =>
-    q.clicks === 0 && q.desktopOnly && q.impressions >= BOT_MIN_IMPRESSIONS && q.countries.size >= BOT_MIN_COUNTRIES
+    q.clicks === 0 &&
+    q.impressions >= BOT_MIN_IMPRESSIONS &&
+    q.countries.size >= BOT_MIN_COUNTRIES &&
+    q.desktop / q.impressions >= BOT_MIN_DESKTOP_SHARE
   return new Set([...byQuery].filter(([, q]) => isTracker(q)).map(([query]) => query))
 }
 
