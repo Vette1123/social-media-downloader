@@ -43,6 +43,17 @@ describe('our own apps in the offer slot', () => {
   })
 })
 
+// Two proxy companies at once is allowed: no sponsor buys the slot alone.
+it('gives Byteful and Kasaro a card each on every download once Kasaro has its link', () => {
+  const booked = OFFERS.map((o) =>
+    o.id === 'kasaro' ? { ...o, href: 'https://kasaro.com/?ref=x', weight: 2, until: '2027-02-01T12:00:00Z' } : o)
+  const at = (offers: readonly Offer[], seed: number) =>
+    selectOffers(offers, { placement: 'post-result', now: Date.parse('2027-01-02T12:00:00Z'), seed })
+      .map((o) => o.id).sort()
+  for (const seed of [0, 1, 2, 3]) expect(at(booked, seed)).toEqual(['byteful', 'kasaro'])
+  expect(at(OFFERS, 0), 'benched until the partner link exists').toEqual(['byteful', 'masareef'])
+})
+
 describe('selectOffers', () => {
   const ids = (offers: readonly Offer[], platform?: string) =>
     selectOffers(offers, { placement: 'post-result', platform }).map((o) => o.id)

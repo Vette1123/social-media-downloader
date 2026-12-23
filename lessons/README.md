@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-23 | [Two proxy sponsors at once](2026-12-23-kasaro-next-to-byteful.md) | Competing sponsors run side by side: `until` is a paid-through date, never an exclusivity period. |
 | 2026-12-23 | [The install card pushed the page down, and English in the translated pages](2026-12-23-install-card-shift-and-page-recheck.md) | Words that show at first paint come from `t()`: the late dictionary left English in 64 translated pages and moved them after load. An intermittent shift is a race, not noise |
 | 2026-12-22 | [The search report reads every query](2026-12-22-search-report-reads-every-query.md) | Google sorts by clicks and cuts at the page size, so one page hides the unclicked queries: read them all, and list rank trackers apart |
 | 2026-12-22 | [The glow without a blur](2026-12-22-glow-without-a-blur.md) | Judge a web vital per person, and test paint with the graphics card off: a background blur doubled the focus delay |
