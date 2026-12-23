@@ -2,14 +2,16 @@
 /**
  * `pnpm inp:flow [--runs 3] [--max 150] [--url https://live.site] [--trace]`
  *
- * What the home page's two main taps cost the main thread, on a phone viewport
- * at 4x CPU throttle: the Paste chip (clipboard read allowed, a link on it) and
+ * What the home page's two main taps cost the main thread, on a touch phone
+ * viewport (3x pixels) at 4x CPU throttle: the Paste chip (clipboard read allowed, a link on it) and
  * the Download button (a link typed in). Event Timing splits each tap into input
  * delay, processing (handlers plus the render they trigger) and presentation.
  * Field INP on 17 Nov: Paste p75 1016 ms with processing 1011, Download p75 256.
  * This PC rasterises without a GPU, so presentation is not trusted; the gate is
  * on PROCESSING, the part the page's own code decides. Exits 1 when a tap's
- * median processing exceeds --max, printing the number. `--trace` prints the
+ * median processing exceeds --max, printing the number, and when anything is
+ * requested between the Download tap and its own /api/download: the visitor's
+ * request goes first. `--trace` prints the
  * top self-time functions of the first run of each tap from a CPU profile.
  * Needs `pnpm cf:build` unless --url. Limits: one canned resolve, headless.
  */
@@ -51,9 +53,10 @@ async function tap(s, find) {
   })
   if (!result.value) throw new Error(`nothing to tap for ${find}`)
   await wait(500)
-  for (const type of ['mousePressed', 'mouseReleased']) {
-    await s('Input.dispatchMouseEvent', { type, ...result.value, button: 'left', clickCount: 1 })
-  }
+  // A finger, not a mouse: a phone sets :hover on tap and has a gap between down and up.
+  await s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [result.value] })
+  await wait(60)
+  await s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 }
 
 async function startProfile(s) {
@@ -69,9 +72,15 @@ async function run(cdp, origin, which) {
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true })
   const s = (method, params) => cdp.send(method, params, sessionId)
   let loaded = null
+  let ahead = null // what was requested between the tap and the visitor's own request
   const onMsg = async (msg) => {
     if (msg.sessionId !== sessionId) return
     if (msg.method === 'Page.loadEventFired') loaded?.()
+    if (msg.method === 'Network.requestWillBeSent' && ahead?.open) {
+      const { pathname } = new URL(msg.params.request.url)
+      if (pathname === '/api/download') ahead.open = false
+      else ahead.paths.push(pathname)
+    }
     if (msg.method !== 'Fetch.requestPaused') return
     const { requestId, request } = msg.params
     const path = new URL(request.url).pathname
@@ -96,7 +105,9 @@ async function run(cdp, origin, which) {
       browserContextId,
       permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'],
     })
-    await s('Emulation.setDeviceMetricsOverride', { ...VIEWPORT, deviceScaleFactor: 1 })
+    await s('Network.enable')
+    await s('Emulation.setDeviceMetricsOverride', { ...VIEWPORT, deviceScaleFactor: 3 })
+    await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
     await s('Emulation.setCPUThrottlingRate', { rate: 4 })
     await s('Fetch.enable', { patterns: [{ urlPattern: '*/api/*' }] })
     await s('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {${RECORDER}})()` })
@@ -119,6 +130,7 @@ async function run(cdp, origin, which) {
       await wait(500)
       await s('Runtime.evaluate', { expression: 'window.__events = []' })
       if (TRACE) await startProfile(s)
+      ahead = { open: true, paths: [] }
       await tap(s, "document.querySelector('button.btn-grad')")
     }
     await wait(2500)
@@ -128,7 +140,8 @@ async function run(cdp, origin, which) {
     const events = JSON.parse(result.value)
     const click = events.find((e) => e.type === 'click')
     if (!click) throw new Error(`${which}: no click Event Timing entry; saw ${JSON.stringify(events)}`)
-    return { click, profile }
+    if (ahead?.open) throw new Error('download: the tap never requested /api/download')
+    return { click, profile, ahead: ahead?.paths ?? [] }
   } finally {
     cdp.off(onMsg)
     await cdp.send('Target.closeTarget', { targetId }).catch(() => {})
@@ -163,14 +176,19 @@ try {
     const rows = []
     for (let i = 0; i < RUNS; i++) {
       const r = await run(cdp, origin, which)
-      rows.push(r.click)
+      rows.push(r)
       console.log(`  ${which} run ${i + 1}: total ${r.click.total} = processing ${r.click.processing} + presentation ${r.click.presentation}`)
       if (TRACE && r.profile && i === 0) for (const [k, ms] of topSelf(r.profile)) console.log(`      ${ms.toFixed(0)}ms self  ${k}`)
     }
-    const proc = median(rows.map((x) => x.processing))
-    const pres = median(rows.map((x) => x.presentation))
+    const proc = median(rows.map((x) => x.click.processing))
+    const pres = median(rows.map((x) => x.click.presentation))
     const bad = proc > MAX
     if (bad) failed++
+    const early = [...new Set(rows.flatMap((x) => x.ahead))]
+    if (early.length) {
+      failed++
+      console.log(`FAIL ${which} tap: requested ahead of the download: ${early.join(', ')}`)
+    }
     console.log(`${bad ? 'FAIL' : 'ok  '} ${which} tap: median processing ${proc} ms (max ${MAX}), presentation ${pres} ms`)
   }
 } finally {

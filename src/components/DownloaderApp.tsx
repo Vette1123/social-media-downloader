@@ -51,6 +51,7 @@ import { ProNudge } from '@/components/ProNudge'
 import { parseBatchInput } from '@/lib/batchQueue'
 import { attachedNudgeDue, attachedNudgeKind, recordResolve, useProSignals } from '@/lib/proSignals'
 import {
+  afterPaint,
   formatDate,
   nowMs,
   useHasFinePointer,
@@ -889,33 +890,44 @@ function ResolveNarration({
   )
 }
 
+/**
+ * Mounts its children one frame late, so the tap that caused them paints its own
+ * feedback first. On a mid-range phone the skeleton was about a third of the wait
+ * between tapping Download and seeing the button react.
+ *
+ * `now` skips the wait. Use it when the children take the place of something on
+ * screen: a frame with neither collapses the page and throws it back.
+ */
+function AfterPaint({ now, children }: { now: boolean; children: React.ReactNode }) {
+  const [painted, setPainted] = useState(now)
+  useEffect(() => afterPaint(() => setPainted(true)), [])
+  return painted ? children : null
+}
+
+// One pulse on the wrapper, not one per block: they always pulsed in step, so it
+// looks the same, and a phone draws one layer instead of thirteen.
 function ResultsSkeleton() {
   return (
-    <Surface
-      aria-hidden
-      elevation='raised'
-      className='animate-fade-in-up space-y-4 p-4'
-    >
-      <div className='flex items-start gap-3'>
-        <div className='h-16 w-16 shrink-0 animate-pulse rounded-lg bg-white/[0.07] md:h-20 md:w-20' />
-        <div className='flex-1 space-y-2 pt-1'>
-          <div className='h-4 w-3/4 animate-pulse rounded bg-white/[0.07]' />
-          <div className='h-3 w-2/5 animate-pulse rounded bg-white/[0.06]' />
-          <div className='h-3 w-1/4 animate-pulse rounded bg-white/[0.05]' />
+    <Surface aria-hidden elevation='raised' className='animate-fade-in-up p-4'>
+      <div className='animate-pulse space-y-4 motion-reduce:animate-none'>
+        <div className='flex items-start gap-3'>
+          <div className='h-16 w-16 shrink-0 rounded-lg bg-white/[0.07] md:h-20 md:w-20' />
+          <div className='flex-1 space-y-2 pt-1'>
+            <div className='h-4 w-3/4 rounded bg-white/[0.07]' />
+            <div className='h-3 w-2/5 rounded bg-white/[0.06]' />
+            <div className='h-3 w-1/4 rounded bg-white/[0.05]' />
+          </div>
         </div>
-      </div>
-      <div className='h-11 w-full animate-pulse rounded-xl bg-white/[0.05]' />
-      <div className='grid grid-cols-3 gap-3'>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div
-            key={i}
-            className='aspect-square animate-pulse rounded-xl bg-white/[0.05]'
-          />
-        ))}
-      </div>
-      <div className='grid grid-cols-2 gap-3'>
-        <div className='h-11 animate-pulse rounded-xl bg-white/[0.06]' />
-        <div className='h-11 animate-pulse rounded-xl bg-white/[0.05]' />
+        <div className='h-11 w-full rounded-xl bg-white/[0.05]' />
+        <div className='grid grid-cols-3 gap-3'>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className='aspect-square rounded-xl bg-white/[0.05]' />
+          ))}
+        </div>
+        <div className='grid grid-cols-2 gap-3'>
+          <div className='h-11 rounded-xl bg-white/[0.06]' />
+          <div className='h-11 rounded-xl bg-white/[0.05]' />
+        </div>
       </div>
     </Surface>
   )
@@ -3725,13 +3737,13 @@ export function DownloaderApp() {
         )}
 
         {state.loading && !batch && !state.videoMetadata && (
-          <>
+          <AfterPaint now={state.replacedResult}>
             {/* The platform comes from the link, so this is known before the
                 first request and doubles as a receipt that the paste was
                 understood. */}
             <ResolveNarration platform={detectPlatform(state.url)} />
             <ResultsSkeleton />
-          </>
+          </AfterPaint>
         )}
 
           {state.videoMetadata && (

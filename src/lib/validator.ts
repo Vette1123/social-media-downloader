@@ -258,11 +258,12 @@ export function parseVideoId(url: string): string | null {
 /**
  * Extracts the Instagram shortcode (the alphanumeric id in /p/<code>,
  * /reel/<code>, /reels/<code>, /tv/<code>) from a post URL. Tolerates an
- * optional leading /<username>/ segment and trailing query/hash.
+ * optional leading /<username>/ segment and trailing query/hash. `/share/reel/…`
+ * is not one: that code names a share, not a post.
  */
 export function parseInstagramShortcode(url: string): string | null {
   const patterns = [
-    /instagram\.com\/(?:[\w.-]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/,
+    /instagram\.com\/(?:(?!share\/)[\w.-]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/,
     /instagr\.am\/(?:p|reel|reels|tv)\/([\w-]+)/,
   ]
   for (const pattern of patterns) {
@@ -448,7 +449,12 @@ export function wrapperMiss(link: string): string | undefined {
 
 export function extractLink(text: string | null | undefined): string | null {
   const link = findLink(text)
-  return link ? cutGluedText(unwrapRedirect(link)) : null
+  return link ? twitchVod(cutGluedText(unwrapRedirect(link))) : null
+}
+
+/** The Twitch app shares a VOD as /<channel>/v/<id>; only /videos/<id> is known downstream. */
+function twitchVod(link: string): string {
+  return link.replace(/(\btwitch\.tv)\/\w+\/v(?:ideo)?\/(\d+)/i, '$1/videos/$2')
 }
 
 /**
@@ -472,7 +478,9 @@ function findLink(text: string | null | undefined): string | null {
   // anchored pattern, so take the first.
   const tokens = linkTokens(trimmed)
   if (tokens.length > 1) return trimTail(tokens[0])
-  if (!/\s/.test(trimmed) && detectPlatform(trimmed) !== 'unknown') return trimmed
+  if (!/\s/.test(trimmed) && detectPlatform(trimmed) !== 'unknown') {
+    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  }
   const withScheme = trimmed.match(/https?:\/\/[^\s<>"']+/i)
   if (withScheme) return trimTail(withScheme[0])
   // No scheme: only a www. host, or a host with a path, counts — "hello.world"

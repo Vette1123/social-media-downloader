@@ -94,6 +94,9 @@ export interface AppState {
   // Active-download progress: 0–100 when the stream reports a Content-Length,
   // null when indeterminate (chunked response) or no download is running.
   progress: number | null
+  /** The last reset cleared a result or a message off the screen. Kept here, not
+      in the component: "paste anywhere" submits with its first render's state. */
+  replacedResult: boolean
 }
 
 export type AppAction =
@@ -142,6 +145,7 @@ export const initialState: AppState = {
   downloadType: 'video',
   downloadImagesAsZip: false,
   progress: null,
+  replacedResult: false,
 }
 
 /**
@@ -452,6 +456,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         showPreview: false,
         showImageGallery: false,
         progress: null,
+        replacedResult: Boolean(state.videoMetadata || state.message),
       }
 
     case 'SET_DOWNLOAD_SUCCESS': {

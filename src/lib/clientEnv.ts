@@ -269,3 +269,19 @@ export function usePeekOnScroll(
     }
   }, [ref, enabled])
 }
+
+/**
+ * Runs `run` once the frame in progress is on screen: the callback of
+ * requestAnimationFrame comes before that paint, a task queued from it after.
+ * Returns the cancel. A hidden tab paints nothing, so there it waits.
+ */
+export function afterPaint(run: () => void): () => void {
+  let task: ReturnType<typeof setTimeout> | undefined
+  const frame = requestAnimationFrame(() => {
+    task = setTimeout(run, 0)
+  })
+  return () => {
+    cancelAnimationFrame(frame)
+    clearTimeout(task)
+  }
+}

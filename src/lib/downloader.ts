@@ -625,8 +625,8 @@ const DISCORD_CRAWLER_AGENT =
  * Threads' `/share/<code>` (the app's Copy link) does the same: 200 and an app
  * shell for a browser, a 302 to `/@user/post/<id>` for a crawler.
  *
- * Instagram's share links answer a browser normally (checked the same day), so
- * they keep the plain path rather than take a behaviour change nothing asked for.
+ * Instagram's share links are asked for as a browser first, and as the crawler
+ * only when that names no post; see `resolveInstagramUrl`.
  */
 export function isCrawlerOnlyShareLink(url: string): boolean {
   return (
@@ -773,6 +773,13 @@ export const THREADS_SHARE_GONE =
 
 /** A live share link, the control for threadsShareGone. When its post goes, the verdict just stops. */
 export const THREADS_SHARE_CONTROL = "https://www.threads.com/share/D5fb90eNC";
+
+/**
+ * An Instagram share link that named its post to nobody. A guess on purpose
+ * ("may be private" files it as inconclusive): nothing answered about the post.
+ */
+export const INSTAGRAM_SHARE_UNREAD =
+  "Instagram did not say which post this share link opens, so it could not be read. The post may be private, or the link may have stopped working.";
 
 export function isThreadsShareLink(url: string): boolean {
   return /^(https?:\/\/)?([\w-]+\.)?threads\.(net|com)\/share\/[\w-]+/i.test(
@@ -3766,6 +3773,11 @@ export class Downloader {
       );
     }
 
+    // No post was ever named, so nothing below is known about it.
+    if (!shortcode && url.includes("/share/")) {
+      throw landedFailure(INSTAGRAM_SHARE_UNREAD, url, resolvedUrl);
+    }
+
     // A credentialed request whose session is locked reached here as if it were
     // anonymous. Say so, rather than describing this post as the unusual one:
     // for a grant holder every login-gated post fails until the lock clears.
@@ -5039,8 +5051,16 @@ export class Downloader {
   }
 
   // Follow redirects on Instagram share/short links to the canonical post URL.
+  // A share link that names no post to a browser is asked for once more as the
+  // link crawler, which is what opens Facebook's and Threads' share links.
   private async resolveInstagramUrl(url: string): Promise<string> {
-    return this.resolveRedirect(url);
+    const browser = await this.followRedirect(url);
+    if (!url.includes("/share/") || parseInstagramShortcode(browser.url)) return browser.url;
+    const crawler = await this.followRedirect(url, true);
+    console.warn(
+      `instagram share link named no post to a browser: ${browser.status ?? "no answer"} at ${linkShape(browser.url)}; crawler ${crawler.status ?? "no answer"} at ${linkShape(crawler.url)}`,
+    );
+    return crawler.url === url ? browser.url : crawler.url;
   }
 
   /**
@@ -5112,15 +5132,15 @@ export class Downloader {
    */
   private async followRedirect(
     url: string,
+    asCrawler = isCrawlerOnlyShareLink(url),
   ): Promise<{ url: string; answered: boolean; status?: number }> {
-    const share = isCrawlerOnlyShareLink(url);
     try {
-      const send = share ? "head" : "get";
+      const send = asCrawler ? "head" : "get";
       const response = await http[send](url, {
         maxRedirects: 5,
         validateStatus: () => true,
         headers: {
-          "User-Agent": share ? LINK_CRAWLER_AGENT : this.userAgent,
+          "User-Agent": asCrawler ? LINK_CRAWLER_AGENT : this.userAgent,
         },
         timeout: 12000,
       });

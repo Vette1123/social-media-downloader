@@ -354,11 +354,13 @@ summary {
   );
   animation: ring-spin 22s linear infinite paused;
 }
-.glow-card:hover > .glow-ring {
-  opacity: 1;
-}
-.glow-card:hover .glow-ring-spin {
-  animation-play-state: running;
+@media (hover: hover) and (pointer: fine) {
+  .glow-card:hover > .glow-ring {
+    opacity: 1;
+  }
+  .glow-card:hover .glow-ring-spin {
+    animation-play-state: running;
+  }
 }
 @keyframes ring-spin {
   to {
@@ -380,8 +382,10 @@ summary {
     transparent 65%
   );
 }
-.glow-card:hover::after {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .glow-card:hover::after {
+    opacity: 1;
+  }
 }
 .glow-card > * {
   position: relative;
@@ -444,10 +448,14 @@ summary {
     0 10px 30px -8px rgba(34, 211, 238, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
-.btn-grad:hover:not(:disabled) {
-  box-shadow:
-    0 14px 38px -8px rgba(34, 211, 238, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+/* Real pointers only, like every hover rule here: a phone sets :hover on tap, so
+   the wider shadow was repainted for 0.3 s in the frames the tap waits on. */
+@media (hover: hover) and (pointer: fine) {
+  .btn-grad:hover:not(:disabled) {
+    box-shadow:
+      0 14px 38px -8px rgba(34, 211, 238, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
 }
 
 /* Quiet secondary button for toggles. */
@@ -456,9 +464,11 @@ summary {
   border: 1px solid var(--line);
   color: #cffafe;
 }
-.btn-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: var(--line-strong);
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: var(--line-strong);
+  }
 }
 
 /* The one destructive button style: closing an account, and confirming it.
@@ -469,10 +479,12 @@ summary {
   border: 1px solid rgba(248, 113, 113, 0.35);
   color: #fca5a5;
 }
-.btn-danger:hover:not(:disabled) {
-  background: rgba(248, 113, 113, 0.16);
-  border-color: rgba(248, 113, 113, 0.6);
-  color: #fecaca;
+@media (hover: hover) and (pointer: fine) {
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(248, 113, 113, 0.16);
+    border-color: rgba(248, 113, 113, 0.6);
+    color: #fecaca;
+  }
 }
 
 /* CSS micro-interactions — a drop-in replacement for the old motion.button
@@ -486,8 +498,10 @@ summary {
     border-color 0.2s ease-out;
   will-change: transform;
 }
-.btn-press:hover:not(:disabled) {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-press:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
 }
 .btn-press:active:not(:disabled) {
   transform: scale(0.985);

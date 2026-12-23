@@ -202,3 +202,36 @@ describe('share text glued to a TikTok short code', () => {
     expect(extractLink(link)).toBe(link)
   })
 })
+
+/**
+ * A recognised link typed without its scheme came back as typed, and then
+ * everything that opens it (`new URL`, the redirect walk) threw "Invalid URL"
+ * (Worker logs, 3 events in 3 days to 2026-12-23).
+ */
+describe('a link pasted without https://', () => {
+  it.each([
+    'vm.tiktok.com/ZMabcdefg/',
+    'www.instagram.com/share/BAbCdEfGh12',
+    'www.threads.com/@someone/post/Dc1j54Rmhw4',
+    'www.snapchat.com/spotlight/W7_EDlXWTBiXAEEniNoMPwAAY',
+  ])('comes back openable: %s', (typed) => {
+    expect(extractLink(typed)).toBe(`https://${typed}`)
+  })
+})
+
+/** What Twitch's app shares for a VOD. It fell to the generic resolver as an unknown page (2026-12-23). */
+describe('a Twitch VOD shared from the app', () => {
+  it('becomes the /videos/ link every extractor knows', () => {
+    const link = extractLink('https://www.twitch.tv/some_channel/v/2331234567?sr=a')!
+    expect(link).toBe('https://www.twitch.tv/videos/2331234567?sr=a')
+    expect(detectPlatform(link)).toBe('twitch')
+    expect(extractLink('https://www.twitch.tv/some_channel/video/2331234567')).toBe(
+      'https://www.twitch.tv/videos/2331234567',
+    )
+  })
+
+  it('leaves clips and channels alone', () => {
+    for (const link of ['https://www.twitch.tv/some_channel/clip/HappyPanda-x1', 'https://www.twitch.tv/some_channel'])
+      expect(extractLink(link)).toBe(link)
+  })
+})

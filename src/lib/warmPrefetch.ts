@@ -22,12 +22,21 @@ export function canWarm(connection: Connection | undefined): boolean {
   return !connection.saveData && !/(^|-)2g$/.test(connection.effectiveType ?? '')
 }
 
+/**
+ * How long the first interaction gets to itself. Idle time alone is no wait: the
+ * gap between a finger landing and lifting is idle, so three prefetches ran inside
+ * the tap on Paste or Download and went out ahead of the visitor's own request.
+ */
+export const WARM_DELAY_MS = 1500
+
 function whenIdle(run: () => void) {
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2000 })
-  else setTimeout(run, 200)
+  setTimeout(() => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2000 })
+    else run()
+  }, WARM_DELAY_MS)
 }
 
-/** Runs `warm` once, in idle time, after the first interaction. Returns the cleanup. */
+/** Runs `warm` once, well after the first interaction, in idle time. Returns the cleanup. */
 export function warmOnFirstInteraction(
   target: EventTarget,
   warm: () => void,

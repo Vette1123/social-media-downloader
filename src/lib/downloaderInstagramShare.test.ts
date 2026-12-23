@@ -1,0 +1,71 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { failureCode } from './analyticsErrors'
+import { Downloader, INSTAGRAM_SHARE_UNREAD } from './downloader'
+import { friendlyError } from './errorMessages'
+import { parseInstagramShortcode } from './validator'
+
+/**
+ * An Instagram share link that names no post to a browser agent. The chain has no
+ * shortcode then, skips every method but Cobalt, and told 32 people in a week
+ * (94 tries, 2026-12-23) that their post "is private", which nobody had answered.
+ */
+const SHARE = 'https://www.instagram.com/share/BAbCdEfGh12'
+const REEL = 'https://www.instagram.com/reel/DaBcDeFgHiJ/'
+
+const at = (finalUrl: string, status = 200) => {
+  const res = new Response(null, { status })
+  Object.defineProperty(res, 'url', { value: finalUrl })
+  return res
+}
+
+/** Share-link answers by method: a browser asks with GET, the link crawler with HEAD. */
+const instagram = (browser: string, crawler: string) =>
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    if (!String(input).startsWith(SHARE)) throw new TypeError('fetch failed')
+    return at(init?.method?.toUpperCase() === 'HEAD' ? crawler : browser)
+  })
+
+type Internals = {
+  resolveInstagramUrl(url: string): Promise<string>
+  tryCobaltInstances(url: string): Promise<null>
+}
+const make = () => {
+  const d = new Downloader()
+  const inner = d as unknown as Internals
+  vi.spyOn(inner, 'tryCobaltInstances').mockResolvedValue(null)
+  return { d, inner }
+}
+
+describe('an Instagram share link', () => {
+  beforeEach(() => vi.spyOn(console, 'warn').mockImplementation(() => {}))
+  afterEach(() => vi.restoreAllMocks())
+
+  it('is asked for once when the browser answer already names the post', async () => {
+    const spy = instagram(REEL, SHARE)
+    expect(await make().inner.resolveInstagramUrl(SHARE)).toBe(REEL)
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
+
+  it('is asked for again as a link crawler when the browser answer names none', async () => {
+    instagram(SHARE, REEL)
+    expect(await make().inner.resolveInstagramUrl(SHARE)).toBe(REEL)
+  })
+
+  it('is not called private when neither answer names a post', async () => {
+    instagram(SHARE, 'https://www.instagram.com/')
+    const error = await make().d.downloadVideo(SHARE).then(
+      () => null,
+      (e: Error & { landed?: string }) => e,
+    )
+    expect(error?.message).toBe(INSTAGRAM_SHARE_UNREAD)
+    expect(error?.landed).toBe('www|/')
+    expect(failureCode(INSTAGRAM_SHARE_UNREAD)).toBe('inconclusive')
+    expect(friendlyError(INSTAGRAM_SHARE_UNREAD, SHARE).title).toBe('We couldn’t download this one')
+  })
+
+  it('never has its share code read as a post id', () => {
+    expect(parseInstagramShortcode('https://www.instagram.com/share/reel/BAbCdEfGh12')).toBeNull()
+    expect(parseInstagramShortcode('https://www.instagram.com/share/p/BAbCdEfGh12/')).toBeNull()
+    expect(parseInstagramShortcode('https://www.instagram.com/some.one/reel/DaBcDeFgHiJ/')).toBe('DaBcDeFgHiJ')
+  })
+})
