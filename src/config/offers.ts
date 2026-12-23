@@ -125,12 +125,11 @@ export const OFFERS: readonly Offer[] = [
     until: '2027-01-14T12:00:00Z',
   },
   {
-    // Paid per order through their partner program, alongside Byteful: slots
-    // are unlimited. Body is the sponsor's own. The label is the disclosure
-    // their affiliate terms ask for, next to the button. No coupon code: the
-    // offer is built into the link. Benched until the partner link exists. To
-    // go live: put the link in `href`, set `weight: 2` and `until` (one month,
-    // moved on while it earns), and add the dated README line.
+    // A fixed monthly sponsor alongside Byteful: slots are unlimited. Body is
+    // the sponsor's own. Benched until the first month is paid. To go live:
+    // put the sponsor's link in `href` (it carries the 10 GB offer), set
+    // `weight: 2` and `until` (one paid month plus 3 days, moved on at each
+    // charge), and add the dated README line.
     id: 'kasaro',
     headline: '10 GB of proxies free, then 10% off',
     body: 'Kasaro: residential proxies at a flat $0.30/GB, pay as you go. Get 10 GB free and 10% off for 30 days.',
@@ -139,7 +138,6 @@ export const OFFERS: readonly Offer[] = [
     weight: 0,
     platforms: 'all',
     placements: ['post-result'],
-    label: 'Sponsored. We may earn a commission.',
   },
   {
     id: 'hitpaw-converter',
