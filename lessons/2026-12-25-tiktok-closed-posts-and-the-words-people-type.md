@@ -35,6 +35,8 @@
 - The Indonesian copy first said "download", because 19 impressions a month do. A test stopped it: those
   pages use Unduh/Pengunduh only (`2026-11-17-seo-marketing-sweep.md`). Search `seoSweep.test.ts` for the
   page's wording rules before writing copy.
+- `cf:logs --at` shipped reading a time without a zone as this PC's own, two hours off, while it prints UTC.
+  Its test only used a `Z` time. PostHog got the blame first; `SELECT now()` showed that it prints UTC.
 
 ## What worked
 

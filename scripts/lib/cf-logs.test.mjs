@@ -17,6 +17,8 @@ describe('parseLogArgs', () => {
       text: '',
       at: Date.UTC(2026, 11, 24, 6, 19, 41),
     })
+    for (const time of ['2026-12-24T06:19:41', '2026-12-24 06:19:41.000000', '2026-12-24T08:19:41+02:00'])
+      expect(parseLogArgs(['--at', time]).at, time).toBe(Date.UTC(2026, 11, 24, 6, 19, 41))
     expect(() => parseLogArgs(['--at', 'yesterday'])).toThrow('--at')
   })
 
