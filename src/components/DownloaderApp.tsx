@@ -48,7 +48,7 @@ import { InstallPrompt } from '@/components/InstallPrompt'
 import { PastDueBanner } from '@/components/PastDueBanner'
 import { PromoSlot } from '@/components/PromoSlot'
 import { ProNudge } from '@/components/ProNudge'
-import { parseBatchInput } from '@/lib/batchQueue'
+import { MAX_BATCH_URLS, parseBatchInput, pastTheCap } from '@/lib/batchQueue'
 import {
   attachedNudgeDue,
   attachedNudgeKind,
@@ -105,7 +105,7 @@ import {
   removeFormat,
   type FormatMap,
 } from '@/lib/platformFormat'
-import { detectPlatform, extractLink, linkTokens, type SupportedPlatform } from '@/lib/validator'
+import { detectPlatform, extractLink, linkTokens, linksIn, type SupportedPlatform } from '@/lib/validator'
 import {
   beginDownload,
   contentProps,
@@ -190,7 +190,6 @@ import {
   usePendingBatchLinks,
   usePendingCollectionImport,
 } from '@/lib/batchHandoff'
-import { MAX_BATCH_URLS } from '@/lib/batchQueue'
 import { previewAspectRatio } from '@/lib/previewAspect'
 
 // Pull the first http(s) URL out of arbitrary shared text. Android's share sheet
@@ -199,24 +198,6 @@ import { previewAspectRatio } from '@/lib/previewAspect'
 function extractFirstUrl(s: string): string | null {
   if (!s) return null
   return linkTokens(s)[0] ?? null
-}
-
-// Pull EVERY http(s) URL out of pasted text, de-duplicated in order. Powers
-// batch mode: paste a list (one per line, or space-separated) and each link is
-// resolved and saved to Recent in turn.
-function extractAllUrls(s: string): string[] {
-  if (!s) return []
-  const matches = linkTokens(s)
-  const seen = new Set<string>()
-  const out: string[] = []
-  for (const raw of matches) {
-    const u = raw.trim()
-    if (u && !seen.has(u)) {
-      seen.add(u)
-      out.push(u)
-    }
-  }
-  return out
 }
 
 // How big a body we're willing to hold in memory to show a percentage. Past
@@ -1475,9 +1456,10 @@ export function DownloaderApp() {
     // Batch: a pasted list of links resolves each in turn (see processBatch).
     // The paste button / share target pass a single overrideUrl and skip this.
     if (overrideUrl === undefined) {
-      const urls = extractAllUrls(target)
+      // The whole text: `target` is already down to its first link.
+      const urls = parseBatchInput(typed)
       if (urls.length > 1) {
-        void processBatch(urls)
+        void processBatch(urls, pastTheCap(typed))
         return
       }
     }
@@ -1578,7 +1560,7 @@ export function DownloaderApp() {
   // the public extractor). Each success is saved to Recent; the last one also
   // fills the result card so there's something to act on immediately, and a
   // summary line reports how many landed.
-  const processBatch = async (urls: string[]) => {
+  const processBatch = async (urls: string[], rest: string) => {
     setUrlError(null)
     resetResult()
     dispatch({ type: 'SET_LOADING', payload: true })
@@ -1637,7 +1619,7 @@ export function DownloaderApp() {
         },
       })
     }
-    dispatch({ type: 'SET_URL', payload: '' })
+    dispatch({ type: 'SET_URL', payload: rest })
     dispatch({
       type: 'SET_MESSAGE',
       payload: {
@@ -1648,6 +1630,16 @@ export function DownloaderApp() {
             : d('Couldn’t resolve any of those {total} links. Check they’re public post URLs and try again.', { total: urls.length }),
       },
     })
+  }
+
+  /** Several links stay in the box, under the offer to take them all. */
+  const keepList = (text: string): boolean => {
+    const links = linksIn(text)
+    if (links.length < 2) return false
+    setUrlError(null)
+    dispatch({ type: 'SET_URL', payload: links.join(' ') })
+    inputRef.current?.scrollIntoView({ behavior: motionScrollBehavior(), block: 'nearest' })
+    return true
   }
 
   // One-tap paste: read the clipboard, and if it holds a link, resolve it
@@ -1664,6 +1656,10 @@ export function DownloaderApp() {
     setPasting(true)
     try {
       const text = await navigator.clipboard.readText()
+      if (keepList(text)) {
+        trackFeatureUsed(via, { outcome: 'list' })
+        return
+      }
       const found = extractFirstUrl(text)
       if (found) {
         trackFeatureUsed(via, { outcome: 'link' })
@@ -1787,10 +1783,12 @@ export function DownloaderApp() {
     const onPaste = (event: ClipboardEvent) => {
       if (isEditableTarget(event.target)) return
       if (!window.getSelection()?.isCollapsed) return
-      const found = extractFirstUrl(event.clipboardData?.getData('text') ?? '')
+      const text = event.clipboardData?.getData('text') ?? ''
+      const found = extractFirstUrl(text)
       if (!found) return
       event.preventDefault()
       trackFeatureUsed('paste_anywhere')
+      if (keepList(text)) return
       void handleProcess(found, 'paste_anywhere')
     }
     document.addEventListener('paste', onPaste)
@@ -1841,6 +1839,7 @@ export function DownloaderApp() {
       lastClipboard.current = decision.seen
       if (decision.resolve) {
         trackFeatureUsed('clipboard_watch')
+        if (keepList(text)) return
         void handleProcess(decision.resolve, 'clipboard_watch')
       }
     }
@@ -2930,7 +2929,7 @@ export function DownloaderApp() {
     trackRetryClicked({ surface: 'batch_misses' })
     const links = batchMisses
     if (links.length === 1) void handleProcess(links[0], 'retry')
-    else void processBatch(links)
+    else void processBatch(links, state.url)
   }
 
   // Whether this result is worth offering a listen for, and what to call the
@@ -3263,7 +3262,7 @@ export function DownloaderApp() {
           onAction={() => {
             trackFeatureUsed('send_to_queue', { action: 'paste', count: pastedLinks })
             requestBatchLinks(parseBatchInput(state.url))
-            dispatch({ type: 'SET_URL', payload: '' })
+            dispatch({ type: 'SET_URL', payload: pastTheCap(state.url) })
           }}
           lede={
             <>

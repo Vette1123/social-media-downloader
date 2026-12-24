@@ -16,6 +16,8 @@
 
 import { useSyncExternalStore } from 'react'
 
+import { linksIn } from '@/lib/validator'
+
 let pending: string | null = null
 const listeners = new Set<() => void>()
 
@@ -118,13 +120,13 @@ export function linksToRun(requested: readonly string[], busy: ReadonlySet<strin
 
 /** The text box once this link's file is saved: what is left to do. */
 export function withoutLink(text: string, url: string): string {
-  const links = text.split(/[\s,]+/).filter(Boolean)
+  const links = linksIn(text)
   return links.includes(url) ? links.filter((link) => link !== url).join('\n') : text
 }
 
 /** The text box with a link put back: its file never arrived. */
 export function withLink(text: string, url: string): string {
-  const links = text.split(/[\s,]+/).filter(Boolean)
+  const links = linksIn(text)
   return links.includes(url) ? text : [...links, url].join('\n')
 }
 

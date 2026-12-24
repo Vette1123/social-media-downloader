@@ -452,7 +452,11 @@ export function wrapperMiss(link: string): string | undefined {
 
 export function extractLink(text: string | null | undefined): string | null {
   const link = findLink(text)
-  return link ? twitchVod(cutGluedText(unwrapRedirect(link))) : null
+  return link ? cleanLink(link) : null
+}
+
+function cleanLink(link: string): string {
+  return twitchVod(cutGluedText(unwrapRedirect(link)))
 }
 
 /** The Twitch app shares a VOD as /<channel>/v/<id>; only /videos/<id> is known downstream. */
@@ -473,9 +477,21 @@ function cutGluedText(link: string): string {
   )
 }
 
+const BARE_LINK =
+  /(?:^|[\s(<"'])((?:www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+|[a-z0-9-]+(?:\.[a-z0-9-]+)+\/)[^\s<>"']*)/i
+
+/** Zero-width and direction marks: an Arabic chat wraps a copied link in them. */
+const INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g
+
+/** TikTok Lite ends the share text of every video with a link to the app itself. */
+const APP_PROMO = /^https?:\/\/(?:www\.)?tiktok\.com\/tiktoklite\b/i
+
+/** Whitespace, or a comma with another link right after it. */
+const BETWEEN_LINKS = /\s+|,(?=https?:\/\/|www\.|[a-z0-9-]+(?:\.[a-z0-9-]+)+\/)/i
+
 function findLink(text: string | null | undefined): string | null {
   if (!text || typeof text !== 'string') return null
-  const trimmed = text.trim()
+  const trimmed = text.replace(INVISIBLE, '').trim()
   if (!trimmed) return null
   // Several links pasted with nothing between them are one long "link" to every
   // anchored pattern, so take the first.
@@ -488,9 +504,7 @@ function findLink(text: string | null | undefined): string | null {
   if (withScheme) return trimTail(withScheme[0])
   // No scheme: only a www. host, or a host with a path, counts — "hello.world"
   // in a sentence is not a link.
-  const bare = trimmed.match(
-    /(?:^|[\s(<"'])((?:www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+|[a-z0-9-]+(?:\.[a-z0-9-]+)+\/)[^\s<>"']*)/i,
-  )
+  const bare = trimmed.match(BARE_LINK)
   if (!bare) return null
   const candidate = `https://${trimTail(bare[1])}`
   return isHttpUrl(candidate) ? candidate : null
@@ -498,7 +512,23 @@ function findLink(text: string | null | undefined): string | null {
 
 // Sentence punctuation and a closing bracket are not part of a link.
 function trimTail(link: string): string {
-  return link.replace(/[.,;:!?)\]}>'"]+$/, '')
+  return link.replace(/[.,;:!?)\]}>'"،؛؟]+$/, '')
+}
+
+/**
+ * Every distinct link in pasted text, in order: what "3 links" counts and what the
+ * queue runs. The words around a link are not links.
+ */
+export function linksIn(text: string): string[] {
+  const parts = text.replace(INVISIBLE, '').split(BETWEEN_LINKS)
+  const links = parts.flatMap((part) => {
+    const found = linkTokens(part)
+    if (found.length > 0) return found.map((link) => cleanLink(trimTail(link)))
+    const bare = part.match(BARE_LINK)?.[1]
+    const link = bare ? `https://${trimTail(bare)}` : ''
+    return isHttpUrl(link) ? [cleanLink(link)] : []
+  })
+  return [...new Set(links)].filter((link) => !APP_PROMO.test(link))
 }
 
 /**

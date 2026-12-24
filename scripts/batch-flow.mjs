@@ -147,13 +147,49 @@ async function freeVisitor() {
   // Typed until it is heard, for the same reason as `openPanel`.
   await until('the paste offer', async () => {
     await ev(typed(main, `''`))
-    await ev(typed(main, JSON.stringify(`${SINGLE} ${LINKS[0]}`)))
+    await ev(typed(main, JSON.stringify(`Watch these: ${SINGLE} and ${LINKS[0]}, today`)))
     return reads('Get them in one go')
   })
   if (SHOTS) await shot('free-paste')
+  // One link inside a sentence was called "6 links" and its words were queued.
+  await ev(typed(main, JSON.stringify(`Watch this on YouTube now ${SINGLE}`)))
+  await until('no list offer for one link in a caption', async () => !(await reads('Get them in one go')))
+  if (SHOTS) await shot('free-caption')
+  await ev(typed(main, JSON.stringify(`Watch these: ${SINGLE} and ${LINKS[0]}, today`)))
+  await until('the paste offer again', () => reads('Get them in one go'))
   check('free: the pasted list goes to the queue', await ev(`(() => { const b = [...document.querySelectorAll('button.btn-grad')].find(b => b.textContent.trim() === 'Download them all'); b?.click(); return !!b })()`), 0)
   await until('the pasted run to end', offer)
   check('free: both pasted links ran and the box is empty', await ev(`document.querySelectorAll('#batch li').length === 2 && ${main}.value === ''`), await rows())
+
+  // The day's run is used, and the note says these save to Recent one at a time.
+  // From 2026-11-10 to 2026-12-24 Download took the first link and dropped the rest.
+  const two = JSON.stringify(`${LINKS[1]} ${LINKS[2]}`)
+  await until('the used-run note', async () => {
+    await ev(typed(main, `''`))
+    await ev(typed(main, two))
+    return reads('these save to Recent')
+  })
+  await until('Download pressed', () => press('Download'))
+  check('free: Download on a list resolves every link', await until('both links in Recent', () => reads('Saved 2 of 2 links'), 12_000).catch(() => false), 0)
+
+  // One run takes 50; what is past that waits in the box.
+  const many = Array.from({ length: 52 }, (_, i) => `https://x.com/creator/status/19000000000000000${i + 10}`)
+  await ev(typed(main, JSON.stringify(many.join(' '))))
+  await until('Download pressed again', () => press('Download'))
+  check('free: a list of 52 runs 50 and keeps 2', await until('the summary', () => reads('Saved 50 of 50 links'), 20_000).catch(() => false)
+    && await ev(`${main}.value === ${JSON.stringify(many.slice(50).join(' '))}`), await ev(`${main}.value.length`))
+  if (SHOTS) {
+    await ev(`${main}.scrollIntoView({ block: 'center', behavior: 'instant' })`)
+    await shot('free-list-saved')
+  }
+  await reopen(390)
+  await until('the page again', () => reads('Batch download'))
+  // Pasted with no field focused: the list waits in the box with the offer above.
+  check('free: a list pasted on the page is kept whole', await until('the list in the box', async () => {
+    await ev(`(() => { document.activeElement?.blur(); const data = new DataTransfer(); data.setData('text', ${two}); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })) })()`)
+    return ev(`${main}.value === ${two}`)
+  }, 8_000).catch(() => false), 0)
+  if (SHOTS) await shot('free-list-kept')
 
   await ev('localStorage.clear(); sessionStorage.clear()')
   await cdp.send('Target.closeTarget', { targetId })

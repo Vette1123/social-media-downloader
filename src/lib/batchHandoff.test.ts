@@ -55,7 +55,10 @@ describe('running what was sent', () => {
   })
 
   it('drops a saved link from the box and leaves the rest', () => {
-    expect(withoutLink('a, b\nc', 'b')).toBe('a\nc')
+    const [a, b, c] = ['https://a.example/1', 'https://a.example/2', 'https://a.example/3']
+    expect(withoutLink(`${a}, ${b}\n${c}`, b)).toBe(`${a}\n${c}`)
+    // The caption around the last link goes with it: nothing is left to run.
+    expect(withoutLink(`Watch this ${a} today`, a)).toBe('')
     expect(withoutLink('a typed\n', 'zzz')).toBe('a typed\n')
   })
 })

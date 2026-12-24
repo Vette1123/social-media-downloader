@@ -83,6 +83,15 @@ describe('detectPlatform: share-sheet shapes that were landing in generic', () =
   })
 })
 
+describe('invisible direction marks', () => {
+  it('are not part of the link a right-to-left chat copied', () => {
+    expect(extractLink('\u200fhttps://www.instagram.com/reel/DAbc123xyz/\u200f')).toBe(
+      'https://www.instagram.com/reel/DAbc123xyz/',
+    )
+    expect(extractLink('شاهد \u202bhttps://x.com/u/status/1\u202c، رائع')).toBe('https://x.com/u/status/1')
+  })
+})
+
 describe('linkTokens', () => {
   it('splits links pasted with no space between them', () => {
     expect(linkTokens('https://a.com/xhttps://b.com/y http://c.com/z')).toEqual([

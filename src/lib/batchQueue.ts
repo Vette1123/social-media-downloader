@@ -1,4 +1,5 @@
 import type { ResolveResult } from './resolve'
+import { linksIn } from './validator'
 
 /**
  * Fifty, the size a playlist import comes back at (MAX_IMPORT_ITEMS): at twenty,
@@ -23,17 +24,18 @@ export interface BatchItem {
 }
 
 /**
- * Accepts however the user pasted them: one per line, comma-separated, or space
- * separated. Duplicates are dropped because resolving the same link twice is
- * always a mistake, and the list is capped so a paste of a thousand links
+ * Accepts however the user pasted them: one per line, comma-separated, space
+ * separated, or inside a caption. Duplicates are dropped because resolving the same
+ * link twice is always a mistake, and the list is capped so a paste of a thousand links
  * cannot be turned into a thousand extractor calls.
  */
 export function parseBatchInput(raw: string): string[] {
-  const parts = raw
-    .split(/[\s,]+/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-  return [...new Set(parts)].slice(0, MAX_BATCH_URLS)
+  return linksIn(raw).slice(0, MAX_BATCH_URLS)
+}
+
+/** What stays in the box when a list is longer than one run takes. */
+export function pastTheCap(raw: string): string {
+  return linksIn(raw).slice(MAX_BATCH_URLS).join(' ')
 }
 
 function messageOf(error: unknown): string {

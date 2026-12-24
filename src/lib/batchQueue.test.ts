@@ -7,10 +7,71 @@ import {
   CANCELLED_ERROR,
   MAX_BATCH_URLS,
   parseBatchInput,
+  pastTheCap,
   runBatch,
 } from './batchQueue'
 
 describe('parseBatchInput', () => {
+  // One shared link with its caption was announced as "6 links", and its five
+  // words went to the queue as five failures and spent a free run (2026-12-24).
+  it('counts the links, never the words around them', () => {
+    expect(parseBatchInput('Watch this on YouTube now https://youtu.be/abc123?si=x')).toEqual([
+      'https://youtu.be/abc123?si=x',
+    ])
+    expect(parseBatchInput('شاهد هذا الفيديو https://vt.tiktok.com/ZSGabc12/ رائع، جدًا.')).toEqual([
+      'https://vt.tiktok.com/ZSGabc12/',
+    ])
+    expect(parseBatchInput('see hello.world and/or v1.2, ok')).toEqual([])
+  })
+
+  it('drops Arabic punctuation and the invisible marks a right-to-left chat adds', () => {
+    expect(parseBatchInput('https://youtu.be/a، https://youtu.be/b؛ \u200fhttps://youtu.be/c\u200f')).toEqual([
+      'https://youtu.be/a',
+      'https://youtu.be/b',
+      'https://youtu.be/c',
+    ])
+  })
+
+  it('does not count the app link TikTok Lite adds to one shared video', () => {
+    const shared =
+      'https://vt.tiktok.com/ZSGabc12/ This post is shared via TikTok Lite. Download TikTok Lite to enjoy more posts: https://www.tiktok.com/tiktoklite'
+    expect(parseBatchInput(shared)).toEqual(['https://vt.tiktok.com/ZSGabc12/'])
+  })
+
+  it('cleans each link the way the main box does', () => {
+    expect(
+      parseBatchInput('https://l.instagram.com/?u=https%3A%2F%2Fyoutu.be%2Fa&e=1 https://www.twitch.tv/chan/v/123'),
+    ).toEqual(['https://youtu.be/a', 'https://www.twitch.tv/videos/123'])
+  })
+
+  it('leaves the links past the cap for the next run', () => {
+    const links = Array.from({ length: MAX_BATCH_URLS + 2 }, (_, i) => `https://x.com/u/status/${i}`)
+    expect(parseBatchInput(links.join(' '))).toHaveLength(MAX_BATCH_URLS)
+    expect(pastTheCap(links.join(' '))).toBe(links.slice(MAX_BATCH_URLS).join(' '))
+    expect(pastTheCap(links.slice(0, 3).join(' '))).toBe('')
+  })
+
+  it('splits a comma list where only some links have a scheme', () => {
+    expect(parseBatchInput('https://a.com/1,youtu.be/2,www.tiktok.com/@u/video/3')).toEqual([
+      'https://a.com/1',
+      'https://youtu.be/2',
+      'https://www.tiktok.com/@u/video/3',
+    ])
+  })
+
+  it('reads links with no scheme, glued together, or ending a sentence', () => {
+    expect(parseBatchInput('youtu.be/a,www.tiktok.com/@u/video/1 (vimeo.com/2)')).toEqual([
+      'https://youtu.be/a',
+      'https://www.tiktok.com/@u/video/1',
+      'https://vimeo.com/2',
+    ])
+    expect(parseBatchInput('https://a.com/xhttps://b.com/y. https://c.com/1,2,3')).toEqual([
+      'https://a.com/x',
+      'https://b.com/y',
+      'https://c.com/1,2,3',
+    ])
+  })
+
   it('splits on newlines and trims', () => {
     expect(parseBatchInput(' https://a.com \n\nhttps://b.com\n')).toEqual([
       'https://a.com',
