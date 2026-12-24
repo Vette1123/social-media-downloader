@@ -112,7 +112,7 @@
     },
     "support": {
       "compactTitle": "Este site é grátis e não tem limites.",
-      "compactBody": "Manter os resolvedores no ar custa dinheiro. ${monthly} por mês cobre uma parte disso e ativa a fila em lote.",
+      "compactBody": "Manter os resolvedores no ar custa dinheiro. ${monthly} por mês cobre uma parte disso e deixa você usar a fila em lote quando quiser.",
       "coffee": "Apoie isto",
       "title": "Grátis para sempre. Mas não é de graça para manter.",
       "body": "Todo download aqui é grátis, sem conta e sem limites, e isso não vai mudar. A assinatura cobre uma parte do custo de manter os resolvedores no ar — e ativa estes quatro recursos para você.",
@@ -127,7 +127,7 @@
         },
         {
           "title": "A fila em lote",
-          "body": "Cole até 50 links e deixe que sejam resolvidos em sequência — os vídeos são salvos sozinhos conforme cada um termina."
+          "body": "Cole até 50 links e deixe que sejam resolvidos em sequência — os vídeos são salvos sozinhos conforme cada um termina. Todos têm uma leva por dia, e apoiadores usam quando quiserem."
         },
         {
           "title": "Importação de coleção com um só colar",
@@ -206,7 +206,7 @@
       },
       "pro": {
         "metaTitle": "Apoie o Social Media Downloader",
-        "metaDescription": "Este downloader é grátis e continuará grátis. Quem apoia também recebe a fila em lote, importação de playlists, legendas, pacotes ZIP e resolução prioritária.",
+        "metaDescription": "Este downloader é grátis e continuará grátis. Quem apoia usa a fila em lote quando quiser e recebe playlists, legendas, pacotes ZIP e resolução prioritária.",
         "h1Lead": "Cole 50 links.",
         "h1Accent": "Os vídeos se salvam sozinhos.",
         "intro": "Baixar continua grátis para todos, sem conta e sem limites. Seu apoio paga os servidores e ativa estes extras.",
@@ -214,6 +214,7 @@
         "queueSaved": "Salvo",
         "queueResolving": "Resolvendo…",
         "queueWaiting": "Na fila",
+        "tryRun": "Experimente antes: uma leva grátis por dia",
         "membership": "Torne-se apoiador",
         "membershipPrice": "${monthly}/mês · ${yearly}/ano",
         "lifetime": "Vitalício",
@@ -338,7 +339,7 @@
             "heading": "Apoiar este projeto",
             "paragraphs": [
               "Nada em {site} é vendido pelo site, e o site nunca cobra você. Se algum dia você for cobrado por algo que diz ser este site e que você não combinou por e-mail conosco, não somos nós, e gostaríamos de saber.",
-              "Você pode apoiar o projeto voluntariamente por e-mail: uma assinatura mensal ou anual que dura até você pedir para encerrá-la, ou um nível vitalício pago uma única vez. Escreva e a resposta explica como pagar. O apoio ativa algumas conveniências para o endereço que você informar, assim que você entrar aqui com esse endereço: uma fila em lote, pacote ZIP de uma leva, resolução prioritária, nomes de arquivo personalizados e nenhum cartão de patrocínio. As conveniências de uma assinatura terminam quando a assinatura termina. Se você entrou com outro endereço, escreva para nós e transferiremos manualmente.",
+              "Você pode apoiar o projeto voluntariamente por e-mail: uma assinatura mensal ou anual que dura até você pedir para encerrá-la, ou um nível vitalício pago uma única vez. Escreva e a resposta explica como pagar. O apoio ativa algumas conveniências para o endereço que você informar, assim que você entrar aqui com esse endereço: a fila em lote a qualquer hora em vez de uma vez por dia, pacote ZIP de uma leva, resolução prioritária, nomes de arquivo personalizados e nenhum cartão de patrocínio. As conveniências de uma assinatura terminam quando a assinatura termina. Se você entrou com outro endereço, escreva para nós e transferiremos manualmente.",
               "Essas comodidades são um presente, e não um direito adquirido. Podemos alterá-las ou retirá-las a qualquer momento e, como não vendemos nada, não há nada para reembolsarmos. Nenhuma delas muda o que um link pode alcançar; veja acima.",
               "Se quiser estornar um pagamento, escreva para {email}."
             ]
@@ -424,7 +425,7 @@
     },
     {
       "q": "Posso importar uma playlist ou coleção inteira de uma vez?",
-      "a": "Sim. Apoiadores podem colar na fila em lote uma playlist do YouTube, um subreddit ou página de usuário do Reddit, um quadro do Pinterest ou um canal do Vimeo, e ela se expande em links individuais automaticamente — sem duplicados e com limite por execução — e depois é resolvida como uma fila. A fila em lote em si é um dos extras para apoiadores; baixar links um de cada vez continua grátis, ilimitado e sem conta."
+      "a": "Sim. Apoiadores podem colar na fila em lote uma playlist do YouTube, um subreddit ou página de usuário do Reddit, um quadro do Pinterest ou um canal do Vimeo, e ela se expande em links individuais automaticamente — sem duplicados e com limite por execução — e depois é resolvida como uma fila. Qualquer pessoa pode usar a fila em lote com links colados uma vez por dia, e baixar links um de cada vez continua grátis, ilimitado e sem conta."
     },
     {
       "q": "Posso salvar legendas junto com um vídeo?",

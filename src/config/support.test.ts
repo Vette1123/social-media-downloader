@@ -114,10 +114,12 @@ describe('the hero ask', () => {
     for (const locale of LOCALES) {
       if (locale !== 'en') registerDictionary(locale, dictionaries[locale])
       const first = `${translate(locale, 'proHeroFree')} ${translate(locale, 'proHeroLink')}`
-      const habit = `${translate(locale, 'proHeroHabit', { n: 128 })} ${translate(locale, 'proHeroHabitLink', { max: 50 })}`
+      const habits = (['proHeroHabitLink', 'proHeroFreeRun'] as const).map(
+        (link) => `${translate(locale, 'proHeroHabit', { n: 128 })} ${translate(locale, link, { max: 50 })}`,
+      )
       // Arabic vowel marks take no width of their own.
       const width = (text: string) => text.replace(/\p{M}/gu, '').length
-      expect(width(habit), locale).toBeLessThanOrEqual(width(first))
+      for (const habit of habits) expect(width(habit), locale).toBeLessThanOrEqual(width(first))
     }
   })
 })

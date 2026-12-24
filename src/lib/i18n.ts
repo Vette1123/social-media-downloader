@@ -71,6 +71,8 @@ export type TKey =
   | 'msgImagesDone'
   | 'batchTitle'
   | 'batchHint'
+  | 'batchHintFree'
+  | 'batchFreeUsed'
   | 'removeWatermarks'
   | 'unsavedCount'
   | 'unsavedGetAll'
@@ -108,6 +110,7 @@ export type TKey =
   | 'proHeroLink'
   | 'proHeroHabit'
   | 'proHeroHabitLink'
+  | 'proHeroFreeRun'
   | 'dismiss'
   | 'ourApps'
   | 'appCardTitle'
@@ -139,6 +142,8 @@ export type TKey =
   | 'savedOn'
   | 'seeHow'
   | 'pastedLinks'
+  | 'pastedLinksFree'
+  | 'freeOnceADay'
   | 'pastedLinksHint'
   | 'alreadyDownloaded'
   | 'removeRecent'
@@ -207,6 +212,8 @@ const en: Record<TKey, string> = {
   msgImagesDone: '{n} image(s) downloaded individually! 🖼️',
   batchTitle: 'Batch download',
   batchHint: 'Paste up to {max} links, one per line or separated by spaces/commas',
+  batchHintFree: 'Up to {max} links at once, free once a day',
+  batchFreeUsed: 'Today’s free run is used. Back tomorrow.',
   removeWatermarks: 'Remove watermarks from videos',
   unsavedCount: '{count} not saved yet',
   unsavedGetAll: 'Download them all',
@@ -244,6 +251,7 @@ const en: Record<TKey, string> = {
   proHeroLink: 'Support the project →',
   proHeroHabit: '{n} links today.',
   proHeroHabitLink: 'Supporters save {max} at once →',
+  proHeroFreeRun: 'Save {max} at once, free →',
   dismiss: 'Dismiss',
   ourApps: 'Our apps',
   appCardTitle: '{app} — an app made by us, on {stores}',
@@ -275,7 +283,9 @@ const en: Record<TKey, string> = {
   savedOn: 'Saved on {date}',
   seeHow: 'See how',
   pastedLinks: '{n} links.',
-  pastedLinksHint: 'These save to Recent to download one at a time. Supporters get a queue that runs the whole list.',
+  pastedLinksFree: 'Get them in one go instead of one at a time, free once a day.',
+  freeOnceADay: 'Free once a day',
+  pastedLinksHint: 'Today’s free run is used, so these save to Recent to download one at a time. Supporters run the whole list any time.',
   alreadyDownloaded: 'Already downloaded',
   removeRecent: 'Remove {title} from recent',
   thumbnailAlt: 'Video thumbnail',

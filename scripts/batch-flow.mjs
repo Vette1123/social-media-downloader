@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
- * `pnpm batch:flow [--url http://localhost:3000] [--shots <dir>]`
+ * `pnpm batch:flow [--part free|supporter] [--url http://localhost:3000] [--shots <dir>]`
  *
- * Presses "Download them all" as a supporter in real headless Chrome and counts
- * the files that reach the disk. Asserts, in order: every sent link runs even
+ * Presses "Download them all" in real headless Chrome and counts the files that
+ * reach the disk. A free visitor first: one run a day, told so before the press,
+ * nothing lost when the files never arrived, a new run the next day. Then a
+ * supporter. Asserts, in order: every sent link runs even
  * with 20 older links sitting in the box; videos land on disk and photos as one
  * ZIP; each saved link is ticked in Recent; a link whose file is an error page
  * is not ticked and Retry saves it; a file handed over finishes after the tab is
@@ -29,6 +31,8 @@ if (!LIVE && !existsSync(OUT_DIR)) throw new Error(`no build in ${OUT_DIR}: run 
 const site = LIVE ? null : await serve()
 const BASE = site ? `http://127.0.0.1:${site.address().port}` : LIVE.replace(/\/$/, '')
 const SHOTS = arg('shots', '')
+// The two halves share nothing, so they can run side by side.
+const PART = arg('part', '')
 const YES_AR = JSON.parse(readFileSync('src/content/locales/deep/ar.json', 'utf8'))['Yes, mark as saved']
 const server = await serveStub(BASE)
 const ORIGIN = `http://127.0.0.1:${server.address().port}`
@@ -81,9 +85,86 @@ const check = (what, ok, detail) => {
   console.log(`ok   ${what}`)
 }
 
+const history = LINKS.map((url, i) => ({ url, title: `Row ${i}`, author: 'creator', platform: 'twitter', ts: 1000 + i }))
+const button = (text) => ev(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === ${JSON.stringify(text)} && b.offsetParent)`)
+/** For `until`: a press before the page is ready does nothing, so press until it opens. */
+const openPanel = () => ev(`(() => { document.querySelector('button#batch')?.click(); return !!document.querySelector('textarea.field-sizing-content') })()`)
+const offer = () => ev(`!!document.querySelector('[data-pro-cta="nudge_free-run-used"]')`)
+const reads = (text) => ev(`!!document.querySelector('main')?.innerText.includes(${JSON.stringify(text)})`)
+
+/** Everyone gets one run of the queue a day (owner, 2026-12-24). */
+async function freeVisitor() {
+  const reopen = async (width, path) => {
+    await cdp.send('Target.closeTarget', { targetId })
+    await openPage(width, '', path)
+  }
+  await openPage(390, `if (location.origin === ${JSON.stringify(ORIGIN)} && !localStorage.getItem('smd:history:v1')) localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(history))})`)
+  await until('the free note beside the Recent button', () => reads('Free once a day'), 90_000)
+  check('free: the bar says one run a day', await reads('Up to 50 links at once, free once a day'), 0)
+  if (SHOTS) await shot('free-home')
+  await press('Download them all')
+  await until('the free run to end', offer)
+  check('free: the run is spent and Start is gone', !(await button('Start batch')) && (await ev(`!!localStorage.getItem('smd:free-run')`)), 0)
+  check('free: the empty box does not invite a paste', (await ev(`document.querySelector('#batch textarea').placeholder`)).startsWith('Today’s free run is used'), 0)
+  check('free: Recent offers support instead', await ev(`!!document.querySelector('[data-pro-cta="result_card"]')`), 0)
+  check('free: a failed link can still be retried', await button('Retry failed (1)'), await rows())
+  check('free: importing a playlist is not offered', (await ev(`document.querySelectorAll('#batch input').length`)) === 0, 0)
+  if (SHOTS) await shot('free-used')
+
+  // The files never came, and the page was reloaded: only those links go again.
+  await reopen(390)
+  await until('the panel after a reload', openPanel)
+  await until('the question', () => press('No, something is missing'))
+  const box = `document.querySelector('textarea')`
+  const typed = (el, text) => `(() => { const el = ${el}; Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, ${text}); el.dispatchEvent(new Event('input', { bubbles: true })) })()`
+  const missing = await until('the links back in the box', () => ev(`${box}.value.split('\\n').length`))
+  await ev(typed(box, `el.value + '\\n${SINGLE}'`))
+  await until('Start for the missing links', () => press('Start batch'))
+  await until('the second try to end', () => ev(`!!document.querySelector('[data-arrival]')`))
+  const ran = await ev(`document.querySelectorAll('#batch li').length`)
+  check('free: missing files go again, a new link does not', missing === 7 && ran === 7, { missing, ran })
+  await press('Yes, mark as saved')
+  await until('the offer once nothing is missing', offer)
+  check('free: Start is gone again', !(await button('Start batch')), 0)
+
+  for (const [path, width] of [['/ar', 320], ['/es', 320], ['/', 1100]]) {
+    await reopen(width, path)
+    await until(`the panel on ${path}`, openPanel)
+    await until(`the offer on ${path}`, offer)
+    check(`free: ${path} at ${width}px has no sideways scroll`, await ev('document.documentElement.scrollWidth <= innerWidth'), width)
+    if (SHOTS) {
+      await ev(`document.querySelector('[data-pro-cta="nudge_free-run-used"]').scrollIntoView({ block: 'center' })`)
+      await wait(400)
+      await shot(`free-used${path.replace('/', '-')}-${width}`)
+    }
+  }
+
+  // The next day, two links pasted into the main box.
+  await ev(`localStorage.setItem('smd:free-run', '2020-01-01')`)
+  await reopen(390)
+  await until('a run again the next day', () => reads('Up to 50 links at once, free once a day'))
+  const main = `document.querySelector('main input')`
+  // Typed until it is heard, for the same reason as `openPanel`.
+  await until('the paste offer', async () => {
+    await ev(typed(main, `''`))
+    await ev(typed(main, JSON.stringify(`${SINGLE} ${LINKS[0]}`)))
+    return reads('Get them in one go')
+  })
+  if (SHOTS) await shot('free-paste')
+  check('free: the pasted list goes to the queue', await ev(`(() => { const b = [...document.querySelectorAll('button.btn-grad')].find(b => b.textContent.trim() === 'Download them all'); b?.click(); return !!b })()`), 0)
+  await until('the pasted run to end', offer)
+  check('free: both pasted links ran and the box is empty', await ev(`document.querySelectorAll('#batch li').length === 2 && ${main}.value === ''`), await rows())
+
+  await ev('localStorage.clear(); sessionStorage.clear()')
+  await cdp.send('Target.closeTarget', { targetId })
+  await wait(SLOW_MS)
+  for (const f of files()) rmSync(join(downloads, f), { force: true })
+}
+
 let failed = false
 try {
-  const history = LINKS.map((url, i) => ({ url, title: `Row ${i}`, author: 'creator', platform: 'twitter', ts: 1000 + i }))
+  if (PART !== 'supporter') await freeVisitor()
+  if (PART === 'free') await finish()
   const old = Array.from({ length: 20 }, (_, i) => `https://x.com/old/status/17000000000000000${10 + i}`)
   await openPage(
     1100,
@@ -133,7 +214,8 @@ try {
   await until('the question', () => ev(`[...document.querySelectorAll('button')].some(b => b.textContent === 'No, something is missing')`))
   await cdp.send('Target.closeTarget', { targetId })
   await openPage(1100, 'window.showDirectoryPicker = () => navigator.storage.getDirectory()')
-  check('the closed batch bar asks after a reload', await until('the bar', () => press('Batch downloadAre all')).then(() => true), 0)
+  check('the closed batch bar asks after a reload', await until('the bar', () => reads('Are all')).then(() => true), 0)
+  await until('the panel after a reload', openPanel)
   await until('the question after a reload', () => press('No, something is missing'))
   check('a "no" leaves all 8 unticked', (await unsaved()).length === 8, await unsaved())
   await until('the folder button', () => press('Save to a folder'))
@@ -173,7 +255,6 @@ try {
   const single = LINKS.find((l) => ![BROKEN, PHOTO, SLOW].includes(l))
   const seedOne = `localStorage.clear(); localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(history.filter((h) => h.url === single)))}); localStorage.setItem('smd_profile', '{"email":"a@b.test","pro":true}'); localStorage.setItem('seeded', '1'); sessionStorage.clear(); sessionStorage.setItem('smd:batch:draft', ${JSON.stringify(single)})`
   // A press before the page is ready is lost, so press until the panel is there.
-  const openPanel = () => ev(`(() => { document.querySelector('button[data-pro-only][aria-expanded=false]')?.click(); return !!document.querySelector('textarea.field-sizing-content') })()`)
   const runOne = async (width) => {
     await ev(seedOne)
     await cdp.send('Target.closeTarget', { targetId })
@@ -292,6 +373,10 @@ try {
   failed = true
   console.error(error.message)
 } finally {
+  await finish()
+}
+
+async function finish() {
   cdp.close()
   child.removeAllListeners('exit')
   child.kill()
@@ -307,5 +392,5 @@ try {
       // Chrome can hold its profile a moment longer; the OS cleans temp.
     }
   }
+  process.exit(failed ? 1 : 0)
 }
-process.exit(failed ? 1 : 0)

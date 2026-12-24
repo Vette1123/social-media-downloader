@@ -20,7 +20,7 @@ const PAGE_H1 = 'text-3xl font-bold tracking-tight text-white text-balance sm:te
 const PAGE_INTRO = 'mx-auto mt-3 max-w-xl text-sm text-pretty text-white/70 md:text-base'
 
 const PRIVACY_UPDATED = '2026-10-31'
-const TERMS_UPDATED = '2026-10-31'
+const TERMS_UPDATED = '2026-12-24'
 
 const LINK = 'text-cyan-300 underline underline-offset-2 hover:text-cyan-200'
 
@@ -339,9 +339,14 @@ export function ProPage({ locale = 'en' }: { locale?: Locale }) {
       <Surface glow radius='3xl' className='mt-8 p-5 shadow-2xl sm:p-8'>
         <QueuePicture title={benefits[1].title} pro={pro} />
         <PlanButtons pro={pro} />
+        <p className='mt-4 text-center text-sm'>
+          <Link href={`${localePath(locale, '/')}#batch`} className={`${LINK} inline-flex min-h-9 items-center`}>
+            {pro.tryRun}
+          </Link>
+        </p>
 
         {/* The picture shows one extra; these are the others people ask for by name. */}
-        <ul className='mt-4 flex flex-wrap justify-center gap-x-5 text-sm'>
+        <ul className='mt-1 flex flex-wrap justify-center gap-x-5 text-sm'>
           {ALSO.map((perk) => (
             <li key={perk}>
               <a href={`#${sectionOf(perk)}`} className={`${LINK} inline-flex min-h-9 items-center`}>

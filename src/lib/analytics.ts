@@ -145,6 +145,7 @@ export const FEATURE_AREA = {
   batch_folder: 'batch',
   batch_format: 'batch',
   send_to_queue: 'batch',
+  free_run_offer: 'batch',
   batch_save_all: 'batch',
   history_reopen: 'history',
   history_remove: 'history',
@@ -424,6 +425,7 @@ export function trackBatchStarted(props: {
   format?: string
   lanes?: number
   is_retry?: boolean
+  is_free_run?: boolean
 }): void {
   track(EVENTS.BATCH_STARTED, props)
 }

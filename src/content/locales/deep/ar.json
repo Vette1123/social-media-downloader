@@ -162,7 +162,7 @@
   "That page wandered off.": "هذه الصفحة تاهت.",
   "That sign-in took too long, or it started in a different browser. Please try again from here.": "استغرق تسجيل الدخول وقتًا طويلًا، أو بدأ في متصفح آخر. حاول مرة أخرى من هنا.",
   "The URL you opened doesn’t match anything here. Try the main downloader or pick a platform-specific tool below.": "الرابط الذي فتحته لا يطابق أي شيء هنا. جرّب الأداة الرئيسية أو اختر أداة مخصصة لمنصة من الأسفل.",
-  "The batch queue can expand it into rows and work through them. Or open any single post from it and paste that link instead.": "يستطيع طابور الدفعات توسيعه إلى صفوف ومعالجتها واحدًا تلو الآخر. أو افتح أي منشور منه وألصق رابطه بدلًا من ذلك.",
+  "Supporters can expand it into rows in the batch queue. Or open any single post from it and paste that link instead.": "يمكن للداعمين توسيعه إلى صفوف في طابور الدفعات. أو افتح أي منشور منه وألصق رابطه بدلًا من ذلك.",
   "The billing portal could not be opened just now. Please try again in a minute.": "تعذر فتح بوابة الفوترة الآن. حاول مرة أخرى بعد دقيقة.",
   "The extras are switched on for this account. Thank you.": "المزايا الإضافية مفعّلة لهذا الحساب. شكرًا لك.",
   "The grace period ends": "تنتهي فترة السماح",
@@ -264,5 +264,7 @@
   "Removing watermark…": "جارٍ إزالة العلامة المائية…",
   "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "هل على هذا الفيديو علامة مائية؟ للداعمين، يُزال الشعار الموجود في الزاوية أو المتنقّل أثناء حفظ الفيديو، داخل المتصفح نفسه.",
   "Telegram keeps this one in its app": "يعرض تيليجرام هذا الملف داخل تطبيقه فقط",
-  "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "لا يشارك تيليجرام هذا الملف مع المواقع الأخرى: إما أن حجمه كبير جدًا أو أن القناة تقيّد الحفظ. لن تغيّر إعادة المحاولة ذلك."
+  "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "لا يشارك تيليجرام هذا الملف مع المواقع الأخرى: إما أن حجمه كبير جدًا أو أن القناة تقيّد الحفظ. لن تغيّر إعادة المحاولة ذلك.",
+  "{count} links today, one at a time. Paste up to {max} together instead, free once a day.": "عدد الروابط اليوم: {count}، واحدًا تلو الآخر. ألصق حتى {max} رابطًا معًا، مجانًا مرة كل يوم.",
+  "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "استخدمت الدفعة المجانية لليوم. الدفعة التالية جاهزة غدًا، والداعمون يشغّلون الطابور في أي وقت."
 }

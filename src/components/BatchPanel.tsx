@@ -16,6 +16,7 @@ import { d, useDeepWords } from '@/lib/i18nDeep'
 import { useT } from '@/lib/i18nStore'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
+import { ProNudge } from '@/components/ProNudge'
 import { Surface } from '@/components/Surface'
 import {
   MAX_BATCH_URLS,
@@ -41,6 +42,7 @@ import {
   usePendingCollectionImport,
 } from '@/lib/batchHandoff'
 import {
+  useCanRunQueue,
   useFilenameTemplate,
   useProToken,
   useTier,
@@ -55,6 +57,7 @@ import { getHeld, holdFiles, releaseHeld, roomToHold, useHeld } from '@/lib/batc
 import { correctExtension } from '@/lib/mediaFormat'
 import { fileFromBlob, shareFiles } from '@/lib/shareFile'
 import { addSent, arrivalAnswers, arrivalQuestion, dropSent, getAnswer, missingAdvice, savedNote, setAnswer, useSent } from '@/lib/batchDelivery'
+import { queueHintKey, recordFreeRun } from '@/lib/proSignals'
 import { canSaveToFolder, pickFolder, saveToFolder } from '@/lib/folderSave'
 import { markSaved, markViewOnly, unmarkSaved } from '@/lib/history'
 
@@ -267,8 +270,8 @@ export function BatchPanel() {
   useDeepWords()
   const t = useT()
   const tier = useTier()
-  // Batch is supporters-only, so the template always applies here — but it is
-  // still read through the same hook, which is the one place that decides.
+  // Everyone gets one run a day and supporters run it any time.
+  const canRun = useCanRunQueue()
   const filenameTemplate = useFilenameTemplate()
   const proToken = useProToken()
 
@@ -299,6 +302,12 @@ export function BatchPanel() {
   // Links sent while a run was going, which run right after it.
   const waitingRef = useRef<string[]>([])
   const runningRef = useRef(false)
+  // A free run counts from its first link that comes through, so a run where
+  // everything failed costs nothing. Once per run: one that crosses midnight
+  // must not spend tomorrow's.
+  const countsRef = useRef(false)
+  /** Links back in the box because the visitor said their files never came. */
+  const [missingUrls, setMissingUrls] = useState<string[]>([])
   const actionsRef = useRef<HTMLDivElement>(null)
   // Files still being written. A row reads "done" the moment its link
   // resolves, while the bytes are still arriving: a refresh then lost every
@@ -503,6 +512,10 @@ export function BatchPanel() {
       setItems(next)
       for (const item of incoming) {
         const justDone = before.get(item.url) !== 'done' && item.status === 'done'
+        if (justDone && countsRef.current) {
+          countsRef.current = false
+          recordFreeRun()
+        }
         if (justDone && holding && !dirRef.current && categorizeResult(item.result) !== 'none') {
           queueHold(item, abortRef.current?.signal)
         } else if (justDone && categorizeResult(item.result) === 'video') {
@@ -599,6 +612,10 @@ export function BatchPanel() {
       setNote('')
       setIsRunning(true)
       runStartedAtRef.current = Date.now()
+      // Trying the failed links again belongs to the run they failed in, and is
+      // what counts it when nothing had come through until then.
+      const isFreeRun = tier !== 'pro' && !options.isRetry
+      if (!options.isRetry) countsRef.current = isFreeRun
       dirRef.current = options.dir ?? null
       // Known to be allowed: a desktop window losing focus is then just that.
       const noPrompt = options.dir || (getAnswer() === 'yes' && !onTouch())
@@ -632,6 +649,7 @@ export function BatchPanel() {
             format,
             lanes,
             ...(isRetry ? { is_retry: true } : {}),
+            ...(isFreeRun ? { is_free_run: true } : {}),
           })
           await runBatch(
             todo,
@@ -674,12 +692,18 @@ export function BatchPanel() {
         abortRef.current = null
       }
     },
-    [canHandOff, format, holding, lanes, proToken, promptSettled, publish, reportBatchEnd, saveZip, setSave, summarizeRun],
+    [canHandOff, format, holding, lanes, proToken, promptSettled, publish, reportBatchEnd, saveZip, setSave, summarizeRun, tier],
+  )
+
+  // With the daily run used, only its own links whose files never arrived.
+  const newUrls = useMemo(
+    () => (canRun ? parsedUrls : parsedUrls.filter((url) => missingUrls.includes(url))),
+    [canRun, missingUrls, parsedUrls],
   )
 
   const handleStart = useCallback(
-    () => run(parsedUrls, { keepRows: false }),
-    [parsedUrls, run],
+    () => run(newUrls, { keepRows: false, isRetry: !canRun }),
+    [canRun, newUrls, run],
   )
 
   /** Links sent from Recent: run now, or straight after the run in progress. */
@@ -727,12 +751,12 @@ export function BatchPanel() {
     try {
       const dir = await pickFolder()
       if (!dir) return
-      const todo = [...new Set([...failedUrls, ...parsedUrls])].slice(0, MAX_BATCH_URLS)
-      await run(todo, { keepRows: failedUrls.length > 0, dir })
+      const todo = [...new Set([...failedUrls, ...newUrls])].slice(0, MAX_BATCH_URLS)
+      await run(todo, { keepRows: failedUrls.length > 0, dir, isRetry: !canRun || newUrls.length === 0 })
     } catch {
       setNote(d('That folder could not be used. Pick another one.'))
     }
-  }, [failedUrls, parsedUrls, run])
+  }, [canRun, failedUrls, newUrls, run])
 
   /** The last word on a card that is about to go: focus moves to it with the card. */
   const sayLast = useCallback((text: string) => {
@@ -790,6 +814,7 @@ export function BatchPanel() {
       for (const url of sent) if (onScreen.has(url)) setSave(url, 'failed')
       const others = sent.filter((url) => !onScreen.has(url))
       setRawInput((text) => others.reduce(withLink, text))
+      setMissingUrls(parseBatchInput(others.join('\n')))
       dropSent(sent)
       // One archive, not many downloads: nothing to allow, only to try again.
       if (holding) {
@@ -915,13 +940,12 @@ export function BatchPanel() {
     return () => window.removeEventListener('beforeunload', ask)
   }, [held, savingCount])
 
-  if (tier !== 'pro') return null
-
   return (
     <Surface
       ref={panelRef}
+      id='batch'
       elevation='raised'
-      className='animate-section-in mt-4 p-4'
+      className='animate-section-in mt-4 scroll-mt-24 p-4'
     >
       <div className='flex items-center justify-between gap-2'>
         <h2 className='text-sm font-semibold text-white/85'>{t('batchTitle')}</h2>
@@ -942,7 +966,7 @@ export function BatchPanel() {
           ref={textareaRef}
           value={rawInput}
           onChange={(e) => setRawInput(e.target.value)}
-          placeholder={t('batchHint', { max: MAX_BATCH_URLS })}
+          placeholder={t(queueHintKey(tier === 'pro', canRun), { max: MAX_BATCH_URLS })}
           aria-label={d('Batch links')}
           disabled={isRunning}
           className='field-sizing-content block max-h-64 min-h-24 w-full resize-none overflow-y-auto rounded-xl bg-transparent p-3 text-sm leading-relaxed text-white caret-cyan-300 outline-none selection:bg-cyan-400/25 placeholder:text-white/50 disabled:opacity-60'
@@ -951,8 +975,9 @@ export function BatchPanel() {
 
       {/* Playlist import — the reason a queue beats a paste box for YouTube
           viewers: one link becomes up to MAX_BATCH_URLS rows without anyone
-          copying fifty URLs by hand. */}
-      <Surface
+          copying fifty URLs by hand. Supporters only: the server does the
+          expanding, and asks for their token. */}
+      {tier === 'pro' && <Surface
         radius='xl'
         className='mt-2 transition-colors duration-200 focus-within:[--surface-line:rgba(34,211,238,0.55)]'
       >
@@ -980,7 +1005,7 @@ export function BatchPanel() {
             {isImporting ? d('Importing…') : d('Import')}
           </button>
         </div>
-      </Surface>
+      </Surface>}
 
       {/* Resolve lanes — the one knob that trades speed against extractor
           rate limits, so it lives beside the format choice and explains
@@ -1048,20 +1073,22 @@ export function BatchPanel() {
       </div>
 
       <div ref={actionsRef} className='mt-3 flex flex-wrap items-center gap-2'>
-        <button
-          type='button'
-          onClick={() => void handleStart()}
-          disabled={isRunning || parsedUrls.length === 0}
-          className='btn-grad btn-press min-h-9 rounded-xl px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50'
-        >
-          {isRunning ? d('Saving…') : d('Start batch')}
-        </button>
+        {(canRun || isRunning || newUrls.length > 0) && (
+          <button
+            type='button'
+            onClick={() => void handleStart()}
+            disabled={isRunning || newUrls.length === 0}
+            className='btn-grad btn-press min-h-9 rounded-xl px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50'
+          >
+            {isRunning ? d('Saving…') : d('Start batch')}
+          </button>
+        )}
 
-        {folderOffered && !isRunning && (
+        {folderOffered && !isRunning && (canRun || newUrls.length > 0 || failedUrls.length > 0) && (
           <button
             type='button'
             onClick={() => void handleFolder()}
-            disabled={parsedUrls.length === 0 && failedUrls.length === 0}
+            disabled={newUrls.length === 0 && failedUrls.length === 0}
             className={GHOST}
           >
             {d('Save to a folder')}
@@ -1141,6 +1168,18 @@ export function BatchPanel() {
             </button>
           </div>
         </div>
+      )}
+
+      {/* After the question about the files, never above it: did they arrive
+          comes before asking for anything. */}
+      {!canRun && !isRunning && newUrls.length === 0 && (
+        <ProNudge
+          id='free-run-used'
+          tone='attached'
+          dismissible={false}
+          action={t('seeHow')}
+          lede={d('Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.')}
+        />
       )}
 
       {items.length > 0 && (

@@ -17,6 +17,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { currentAccessToken, ensureFreshToken, useAccount } from './account'
 import { usePrefs } from './prefs'
 import { PRO_ATTR, tierFrom } from './proFlag'
+import { useProSignals } from './proSignals'
 
 const neverChanges = () => () => {}
 
@@ -43,6 +44,17 @@ export function useTier(): 'free' | 'pro' {
     ensureFreshToken()
   }, [])
   return tierFrom(account, bootPro)
+}
+
+/**
+ * Whether the batch queue can start a run now: supporters always, everyone else
+ * once a day (owner, 2026-12-24). Importing a playlist stays with supporters;
+ * the server checks that one.
+ */
+export function useCanRunQueue(): boolean {
+  const tier = useTier()
+  const { freeRunUsed } = useProSignals()
+  return tier === 'pro' || !freeRunUsed
 }
 
 /**

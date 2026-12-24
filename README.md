@@ -132,7 +132,7 @@ Supporting is a donation: **$5 a month, $50 a year, or $99 once for life**. Down
 
 | | Free | Supporter |
 | --- | --- | --- |
-| Links at a time | One | Up to 50 links; photos and audio arrive as one ZIP |
+| Links at a time | One, plus one batch a day | Up to 50 links, any time; photos and audio arrive as one ZIP |
 | Playlists, subreddits, Pinterest boards, Vimeo channels | One post at a time | Up to 50 posts from one link |
 | YouTube subtitles | No | SRT or VTT |
 | Visible watermark on a saved video | Stays | Removed |

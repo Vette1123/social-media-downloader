@@ -162,7 +162,7 @@
   "That page wandered off.": "Halaman itu menghilang.",
   "That sign-in took too long, or it started in a different browser. Please try again from here.": "Proses masuk itu terlalu lama, atau dimulai di browser lain. Silakan coba lagi dari sini.",
   "The URL you opened doesn’t match anything here. Try the main downloader or pick a platform-specific tool below.": "URL yang kamu buka tidak cocok dengan apa pun di sini. Coba pengunduh utama atau pilih alat khusus platform di bawah.",
-  "The batch queue can expand it into rows and work through them. Or open any single post from it and paste that link instead.": "Antrean batch bisa menguraikannya menjadi baris dan memprosesnya satu per satu. Atau buka satu postingan darinya dan tempel link itu.",
+  "Supporters can expand it into rows in the batch queue. Or open any single post from it and paste that link instead.": "Pendukung bisa menguraikannya menjadi baris di antrean batch. Atau buka satu postingan darinya dan tempel link itu.",
   "The billing portal could not be opened just now. Please try again in a minute.": "Portal penagihan tidak bisa dibuka saat ini. Silakan coba lagi sebentar lagi.",
   "The extras are switched on for this account. Thank you.": "Fitur tambahan sudah aktif untuk akun ini. Terima kasih.",
   "The grace period ends": "Masa tenggang berakhir",
@@ -264,5 +264,7 @@
   "Removing watermark…": "Menghapus watermark…",
   "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "Video ini ada watermark-nya? Untuk pendukung, logo di sudut atau yang berpindah-pindah dihapus saat video disimpan, langsung di browser.",
   "Telegram keeps this one in its app": "Telegram hanya menampilkan file ini di aplikasinya",
-  "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "Telegram tidak membagikan file ini ke situs lain: ukurannya terlalu besar, atau channel membatasi penyimpanan. Mencoba lagi tidak akan mengubahnya."
+  "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "Telegram tidak membagikan file ini ke situs lain: ukurannya terlalu besar, atau channel membatasi penyimpanan. Mencoba lagi tidak akan mengubahnya.",
+  "{count} links today, one at a time. Paste up to {max} together instead, free once a day.": "{count} link hari ini, satu per satu. Tempel hingga {max} sekaligus, gratis sekali sehari.",
+  "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "Jatah gratis hari ini sudah dipakai. Jatah berikutnya tersedia besok, dan pendukung memakai antrean kapan saja."
 }

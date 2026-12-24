@@ -24,6 +24,8 @@ import { canUseLocalStorage } from '@/lib/storageAccess'
 const COUNT_KEY = 'smd:resolves'
 /** Nudges the visitor has closed. One key, so a new nudge cannot resurrect an old dismissal. */
 const DISMISSED_KEY = 'smd:nudged'
+/** The day the free batch run was used, by the same date key as the count. */
+const FREE_RUN_KEY = 'smd:free-run'
 
 /**
  * How many resolves in a day before the header pill is allowed to say more than
@@ -40,9 +42,11 @@ export interface ProSignals {
   /** Successful resolves today. Resets at local midnight, by date key. */
   today: number
   dismissed: readonly string[]
+  /** Whether today's free run of the batch queue is spent. */
+  freeRunUsed: boolean
 }
 
-const EMPTY: ProSignals = { today: 0, dismissed: [] }
+const EMPTY: ProSignals = { today: 0, dismissed: [], freeRunUsed: false }
 
 let cache: ProSignals | null = null
 const listeners = new Set<() => void>()
@@ -52,10 +56,18 @@ function emit(): void {
   for (const listener of listeners) listener()
 }
 
-function subscribe(listener: () => void): () => void {
+/** Coming back to the tab reads again: a phone keeps one open past midnight. */
+function onReturn(): void {
+  if (document.visibilityState === 'visible') emit()
+}
+
+/** Exported for the test, like `getSnapshot`. */
+export function subscribe(listener: () => void): () => void {
+  if (listeners.size === 0) document.addEventListener('visibilitychange', onReturn)
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
+    if (listeners.size === 0) document.removeEventListener('visibilitychange', onReturn)
   }
 }
 
@@ -90,10 +102,19 @@ function readDismissed(): string[] {
   }
 }
 
-function getSnapshot(): ProSignals {
+function readFreeRunUsed(): boolean {
+  try {
+    return localStorage.getItem(FREE_RUN_KEY) === dayKey(new Date())
+  } catch {
+    return false
+  }
+}
+
+/** Exported for the test; components read it through `useProSignals`. */
+export function getSnapshot(): ProSignals {
   if (cache) return cache
   if (!canUseLocalStorage()) return EMPTY
-  cache = { today: readCount(), dismissed: readDismissed() }
+  cache = { today: readCount(), dismissed: readDismissed(), freeRunUsed: readFreeRunUsed() }
   return cache
 }
 
@@ -112,6 +133,23 @@ export function recordResolve(): void {
     localStorage.setItem(COUNT_KEY, JSON.stringify({ day: dayKey(new Date()), n: readCount() + 1 }))
   } catch {
     // Private mode, or a full quota. A nudge is not worth an exception.
+    return
+  }
+  emit()
+}
+
+/**
+ * Today's free run of the batch queue is spent.
+ *
+ * ponytail: local like the count above, so clearing site data gives another run.
+ * A run costs what the same links cost one at a time, so there is nothing here
+ * worth a server check; move it to the token if that ever changes.
+ */
+export function recordFreeRun(): void {
+  if (!canUseLocalStorage()) return
+  try {
+    localStorage.setItem(FREE_RUN_KEY, dayKey(new Date()))
+  } catch {
     return
   }
   emit()
@@ -154,11 +192,21 @@ export function attachedNudgeDue(resolvesToday: number): boolean {
  * N links") got 17 clicks from 146. So a habit names the habit, a video names its
  * watermark, and everything else gets one short line.
  */
-export type AttachedNudge = 'links-today' | 'watermark-video' | 'auto-save'
+export type AttachedNudge = 'free-run' | 'links-today' | 'watermark-video' | 'auto-save'
 
-export function attachedNudgeKind(resolvesToday: number, offersWatermark: boolean): AttachedNudge {
-  if (resolvesToday >= HABIT_THRESHOLD) return 'links-today'
+export function attachedNudgeKind(
+  resolvesToday: number,
+  offersWatermark: boolean,
+  freeRunUsed: boolean,
+): AttachedNudge {
+  if (resolvesToday >= HABIT_THRESHOLD) return freeRunUsed ? 'links-today' : 'free-run'
   return offersWatermark ? 'watermark-video' : 'auto-save'
+}
+
+/** What the empty queue box says. A spent run is never invited to paste. */
+export function queueHintKey(isPro: boolean, canRun: boolean): 'batchHint' | 'batchHintFree' | 'batchFreeUsed' {
+  if (isPro) return 'batchHint'
+  return canRun ? 'batchHintFree' : 'batchFreeUsed'
 }
 
 export function useProSignals(): ProSignals {

@@ -146,6 +146,15 @@ describe('the home FAQ does not promise free YouTube audio', () => {
   })
 })
 
+// It called the queue a supporter extra on a page whose own bar says "free once a day".
+describe('the home FAQ says the queue is free once a day', () => {
+  const playlist = homepageFaqs.findIndex(({ q }) => q.includes('whole playlist'))
+  const answers = [homepageFaqs, ...Object.values(LOCALE_CONTENT).map((c) => c.homeFaqs)]
+  it.each(answers.map((faqs) => faqs[playlist].a))('%s', (answer) => {
+    expect(answer).toMatch(/once a day|una vez al día|uma vez por dia|sekali sehari|مرة كل يوم/)
+  })
+})
+
 // Two ways a right-to-left line comes out in the wrong order. Latin on both sides
 // of a dash joins into one left-to-right run ("Twitter / X — MP4 HD"), and the
 // "/…" that ends a link example jumps to the other side of the link unless a

@@ -49,7 +49,13 @@ import { PastDueBanner } from '@/components/PastDueBanner'
 import { PromoSlot } from '@/components/PromoSlot'
 import { ProNudge } from '@/components/ProNudge'
 import { parseBatchInput } from '@/lib/batchQueue'
-import { attachedNudgeDue, attachedNudgeKind, recordResolve, useProSignals } from '@/lib/proSignals'
+import {
+  attachedNudgeDue,
+  attachedNudgeKind,
+  recordResolve,
+  useProSignals,
+  type AttachedNudge,
+} from '@/lib/proSignals'
 import {
   afterPaint,
   formatDate,
@@ -140,6 +146,7 @@ import {
   useFilenameTemplate,
   useProToken,
   useSaveBoth,
+  useCanRunQueue,
   useTier,
 } from '@/lib/entitlements'
 import {
@@ -481,28 +488,35 @@ function downloadManagerUrl(
 /**
  * The links in Recent that were resolved but never saved.
  *
- * Only meaningful because the list now records the difference. For a supporter
- * this is a job the queue can take in one tap; for everyone else it is the
- * clearest possible statement of what the queue is for, at the moment they can
- * see the pile themselves.
+ * Only meaningful because the list now records the difference. It is a job the
+ * queue takes in one tap; with today's free run used it is the clearest possible
+ * statement of what the queue is for, at the moment they can see the pile.
  */
 function UnsavedRow({ urls }: { urls: string[] }) {
   const t = useT()
   const to = useLocalePath()
-  const tier = useTier()
+  const canRun = useCanRunQueue()
   const label = t('unsavedCount', { count: urls.length })
 
   return (
-    <div className='mb-2 flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] py-1.5 pe-1.5 ps-3'>
-      <span className='min-w-0 text-xs tabular-nums text-white/65'>{label}</span>
-      {tier === 'pro' ? (
+    <div className='mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] py-1.5 pe-1.5 ps-3'>
+      <span className='min-w-0 flex-1 basis-28 text-xs tabular-nums text-white/65'>
+        {label}
+        {/* Said before the press, because the press is what uses the run. */}
+        {canRun && (
+          <span data-free-only className='block text-white/50'>
+            {t('freeOnceADay')}
+          </span>
+        )}
+      </span>
+      {canRun ? (
         <button
           type='button'
           onClick={() => {
             trackFeatureUsed('send_to_queue', { action: 'links', count: urls.length })
             requestBatchLinks(urls)
           }}
-          className='btn-ghost btn-press flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap'
+          className='btn-ghost btn-press ms-auto flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap'
         >
           <DownloadIcon className='h-3.5 w-3.5 shrink-0' aria-hidden />
           {t('unsavedGetAll')}
@@ -511,7 +525,7 @@ function UnsavedRow({ urls }: { urls: string[] }) {
         <Link
           href={to('/pro')}
           data-pro-cta='result_card'
-          className='rounded-md px-1.5 py-0.5 text-[11px] text-cyan-300/80 underline-offset-4 transition-colors hover:text-cyan-200 hover:underline'
+          className='ms-auto rounded-md px-1.5 py-0.5 text-[11px] text-cyan-300/80 underline-offset-4 transition-colors hover:text-cyan-200 hover:underline'
         >
           {t('unsavedOffer')}
         </Link>
@@ -581,6 +595,12 @@ function pasteBarAccent(hasError: boolean, dragging: boolean): string {
   if (hasError) return '[--surface-line:rgba(248,113,113,0.6)]'
   if (dragging) return '[--surface-line:rgba(34,211,238,0.6)]'
   return 'focus-within:[--surface-line:rgba(34,211,238,0.6)]'
+}
+
+/** Where the ask on a finished card goes; undefined is the pitch page's top. */
+function attachedNudgeHref(kind: AttachedNudge, pro: string): string | undefined {
+  if (kind === 'free-run') return '#batch'
+  return kind === 'watermark-video' ? `${pro}#files` : undefined
 }
 
 /** Whatever a rejected promise turned out to be carrying. */
@@ -788,9 +808,7 @@ const ImageLightbox = dynamic(
   },
 )
 
-// Supporters only, and the largest thing this file imports, so nobody else
-// downloads it. The tier check lives here rather than leaning on the panel's own
-// self-hiding, because that check only runs once the chunk has already arrived.
+// The largest thing this file imports, so it downloads only once it is opened.
 const BatchPanel = dynamic(
   () => import('@/components/BatchPanel').then((m) => m.BatchPanel),
   { ssr: false, loading: () => null },
@@ -802,38 +820,50 @@ const BatchPanel = dynamic(
  * The full panel is a lazy chunk, so it can only appear after the JS lands, and
  * its height depends on wrapped, translated text that also arrives late; held
  * open on load it pushed everything below it down on every supporter's refresh.
- * The bar is in the static HTML, one fixed-height line, shown only under the
- * supporter mark (`data-pro-only`, see proFlag.ts), so it is there from the
- * first paint and never moves anything. The panel opens on a press, or when
+ * The bar is in the static HTML, one fixed-height line, so it is there from the
+ * first paint and never moves anything. Everyone sees it: supporters run the
+ * queue any time, everybody else once a day. The panel opens on a press, or when
  * Recent or the paste bar hands it links — both the visitor's own action.
  */
-function ProBatchPanel() {
+function BatchSlot() {
   // For arrivalQuestion only: what shows at first paint is in t().
   useDeepWords()
   const t = useT()
-  const tier = useTier()
+  const canRun = useCanRunQueue()
   const pendingLinks = usePendingBatchLinks()
   const pendingImport = usePendingCollectionImport()
   const sent = useSent()
   const [open, setOpen] = useState(false)
   if (!open && (pendingLinks !== null || pendingImport !== null)) setOpen(true)
 
-  if (open && tier === 'pro') return <BatchPanel />
+  if (open) return <BatchPanel />
   return (
     <button
       type='button'
-      data-pro-only
+      id='batch'
       onClick={() => setOpen(true)}
       aria-expanded={false}
-      className='card-hover btn-press mt-4 flex min-h-12 w-full items-center gap-x-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-start'
+      className='card-hover btn-press mt-4 flex min-h-12 w-full scroll-mt-24 items-center gap-x-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-start'
     >
       <span className='flex min-w-0 flex-1 flex-col gap-x-3 sm:flex-row sm:items-center'>
         <span className='shrink-0 text-sm font-semibold text-white/85'>{t('batchTitle')}</span>
-        <span className='min-w-0 flex-1 text-xs text-white/50'>
+        <span className='min-w-0 flex-1 text-xs text-balance text-white/50'>
           {/* The same slot asks about files sent on an earlier visit. */}
-          {sent.length > 0
-            ? arrivalQuestion(sent.length)
-            : t('batchHint', { max: MAX_BATCH_URLS })}
+          {sent.length > 0 ? (
+            arrivalQuestion(sent.length)
+          ) : (
+            <>
+              <span data-pro-only>{t('batchHint', { max: MAX_BATCH_URLS })}</span>
+              {/* Both in one cell, so the bar is as tall as the longer one: which
+                  one is true is only known after the page has painted. */}
+              <span data-free-only className='grid *:[grid-area:1/1]'>
+                <span className={canRun ? '' : 'invisible'}>
+                  {t('batchHintFree', { max: MAX_BATCH_URLS })}
+                </span>
+                <span className={canRun ? 'invisible' : ''}>{t('batchFreeUsed')}</span>
+              </span>
+            </>
+          )}
         </span>
       </span>
       <ChevronDownIcon className='h-4 w-4 shrink-0 text-white/50' aria-hidden />
@@ -1166,7 +1196,8 @@ export function DownloaderApp() {
   // The per-day resolve count already lives in the pro-signal store — reused
   // to keep the attached Pro ask rare (attachedNudgeDue), not as a second
   // counter for the same behaviour.
-  const { today: resolvesToday } = useProSignals()
+  const { today: resolvesToday, freeRunUsed } = useProSignals()
+  const canRunQueue = useCanRunQueue()
   const to = useLocalePath()
   // The same choice as a tag, for the Intl formatters that do their own wording.
   const locale = useLocale()
@@ -2871,7 +2902,7 @@ export function DownloaderApp() {
     !!state.downloadUrl &&
     !state.videoMetadata?.isPhotoCarousel &&
     (state.videoMetadata?.images?.length ?? 0) === 0
-  const attachedNudge = attachedNudgeKind(resolvesToday, offersWatermark)
+  const attachedNudge = attachedNudgeKind(resolvesToday, offersWatermark, freeRunUsed)
 
   /**
    * Save the video, then the MP3.
@@ -3219,14 +3250,34 @@ export function DownloaderApp() {
         </Surface>
       )}
 
-      {/* The strongest moment to make the case, and it costs nothing to be
-          wrong: someone holding one link never sees it. A pasted list already
-          works without the extras — it resolves one at a time into Recent and
-          leaves every download to be tapped by hand — so this describes the
-          tedium the visitor is one page away from, not a gated feature. */}
-      {pastedLinks > 1 && (
+      {/* A pasted list goes to the queue in one press. Without a run left it
+          resolves one at a time into Recent and leaves every download to be
+          tapped by hand, so that is the moment to make the case. Someone
+          holding one link never sees either. */}
+      {pastedLinks > 1 && canRunQueue && (
         <ProNudge
-          id='paste-multi'
+          id='paste-free-run'
+          tone='attached'
+          dismissible={false}
+          action={t('unsavedGetAll')}
+          onAction={() => {
+            trackFeatureUsed('send_to_queue', { action: 'paste', count: pastedLinks })
+            requestBatchLinks(parseBatchInput(state.url))
+            dispatch({ type: 'SET_URL', payload: '' })
+          }}
+          lede={
+            <>
+              <strong className='font-semibold text-white'>
+                {t('pastedLinks', { n: pastedLinks })}
+              </strong>{' '}
+              {tier !== 'pro' && t('pastedLinksFree')}
+            </>
+          }
+        />
+      )}
+      {pastedLinks > 1 && !canRunQueue && (
+        <ProNudge
+          id='paste-run-used'
           tone='attached'
           action={t('seeHow')}
           lede={
@@ -3396,7 +3447,7 @@ export function DownloaderApp() {
       )}
 
       {/* Pro-only batch queue: a bar until opened; hidden for everyone else. */}
-      <ProBatchPanel />
+      <BatchSlot />
 
       {/* Recent — locally-stored links (never leaves the device). Stays on
           screen alongside a result: it is the way back to an earlier link, and
@@ -4496,9 +4547,11 @@ export function DownloaderApp() {
             id={attachedNudge}
             tone='attached'
             action={t('seeHow')}
-            href={attachedNudge === 'watermark-video' ? `${to('/pro')}#files` : undefined}
+            href={attachedNudgeHref(attachedNudge, to('/pro'))}
             lede={
               <>
+                {attachedNudge === 'free-run' &&
+                  d('{count} links today, one at a time. Paste up to {max} together instead, free once a day.', { count: resolvesToday, max: MAX_BATCH_URLS })}
                 {attachedNudge === 'links-today' &&
                   d('{count} links today, one at a time. Supporters paste up to {max} at once, and each video saves itself.', { count: resolvesToday, max: MAX_BATCH_URLS })}
                 {attachedNudge === 'watermark-video' &&

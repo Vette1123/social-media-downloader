@@ -74,13 +74,15 @@ describe('wiring', () => {
   ])('%s marks its free-only element', (file) => {
     expect(src(file)).toMatch(/data-free-only/)
   })
-  it('keeps the batch queue in the static HTML as a supporter-only bar', () => {
+  it('keeps the batch queue in the static HTML as a bar, worded for each visitor', () => {
     // The lazy panel popping in on load pushed the rest of the page down.
     expect(src('app/globals.css')).toMatch(/html:not\(\[data-pro\]\) \[data-pro-only\]\s*\{\s*display: none !important/)
     const app = src('components/DownloaderApp.tsx')
-    const bar = app.slice(app.indexOf('function ProBatchPanel'))
-    expect(bar).toMatch(/data-pro-only/)
-    expect(bar).toMatch(/open && tier === 'pro'/)
+    const bar = app.slice(app.indexOf('function BatchSlot'), app.indexOf('<ChevronDownIcon'))
+    expect(bar).toMatch(/<span data-pro-only>\{t\('batchHint'/)
+    // Both free lines share one cell: the swap after hydration moves nothing.
+    expect(bar).toMatch(/<span data-free-only className='grid \*:\[grid-area:1\/1\]'>/)
+    expect(bar).toMatch(/if \(open\) return <BatchPanel \/>/)
   })
 
   it('has the watermark checkbox in the static HTML, so it pushes nothing at hydration', () => {

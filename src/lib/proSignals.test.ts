@@ -1,5 +1,13 @@
-import { describe, expect, it } from 'vitest'
-import { attachedNudgeDue, attachedNudgeKind } from './proSignals'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { attachedNudgeDue, attachedNudgeKind, queueHintKey } from './proSignals'
+
+describe('queueHintKey', () => {
+  it('invites a paste only from somebody who can run it', () => {
+    expect(queueHintKey(true, true)).toBe('batchHint')
+    expect(queueHintKey(false, true)).toBe('batchHintFree')
+    expect(queueHintKey(false, false)).toBe('batchFreeUsed')
+  })
+})
 
 /**
  * The gate the finished-download ask uses. It must not fire on every save
@@ -28,6 +36,61 @@ describe('attachedNudgeDue', () => {
   })
 })
 
+// Everyone gets one run of the batch queue a day (owner, 2026-12-24).
+describe('the free batch run', () => {
+  const stored = new Map<string, string>()
+  let onVisible: () => void = () => {}
+
+  beforeEach(() => {
+    vi.resetModules()
+    stored.clear()
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 24, 22, 0))
+    const localStorage = {
+      getItem: (k: string) => stored.get(k) ?? null,
+      setItem: (k: string, v: string) => void stored.set(k, v),
+    }
+    vi.stubGlobal('localStorage', localStorage)
+    vi.stubGlobal('window', { localStorage })
+    vi.stubGlobal('document', {
+      visibilityState: 'visible',
+      addEventListener: (_: string, fn: () => void) => { onVisible = fn },
+      removeEventListener: () => { onVisible = () => {} },
+    })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('is there until it is used, and gone for the rest of the day', async () => {
+    const { getSnapshot, recordFreeRun } = await import('./proSignals')
+    expect(getSnapshot().freeRunUsed).toBe(false)
+    recordFreeRun()
+    expect(getSnapshot().freeRunUsed).toBe(true)
+  })
+
+  it('comes back the next day in a tab that was never reloaded', async () => {
+    const { getSnapshot, recordFreeRun, subscribe } = await import('./proSignals')
+    const seen = vi.fn()
+    const stop = subscribe(seen)
+    recordFreeRun()
+    expect(getSnapshot().freeRunUsed).toBe(true)
+    seen.mockClear()
+    vi.setSystemTime(new Date(2026, 11, 25, 8, 0))
+    onVisible()
+    expect(seen).toHaveBeenCalled()
+    expect(getSnapshot().freeRunUsed).toBe(false)
+    stop()
+  })
+
+  it('is what a habit is offered first; supporting is offered once it is used', () => {
+    expect(attachedNudgeKind(3, true, false)).toBe('free-run')
+    expect(attachedNudgeKind(3, true, true)).toBe('links-today')
+    expect(attachedNudgeKind(1, true, false)).toBe('watermark-video')
+  })
+})
+
 // A browser with site storage blocked throws from the `localStorage` getter, and
 // `typeof localStorage` calls that getter too. The old guard threw during render
 // and blanked the page (PostHog early_crash, Android Chrome, 2026-11-14).
@@ -51,12 +114,12 @@ describe('storage that refuses access', () => {
 
 describe('attachedNudgeKind', () => {
   it('names the habit once there is one, whatever the media', () => {
-    expect(attachedNudgeKind(3, true)).toBe('links-today')
-    expect(attachedNudgeKind(6, false)).toBe('links-today')
+    expect(attachedNudgeKind(3, true, true)).toBe('links-today')
+    expect(attachedNudgeKind(6, false, true)).toBe('links-today')
   })
 
   it('names the video or the saved tap before that', () => {
-    expect(attachedNudgeKind(1, true)).toBe('watermark-video')
-    expect(attachedNudgeKind(1, false)).toBe('auto-save')
+    expect(attachedNudgeKind(1, true, true)).toBe('watermark-video')
+    expect(attachedNudgeKind(1, false, false)).toBe('auto-save')
   })
 })

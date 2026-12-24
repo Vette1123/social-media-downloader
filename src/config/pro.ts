@@ -47,7 +47,7 @@ export const PRO_BENEFITS: ProBenefit[] = [
   },
   {
     title: 'The batch queue',
-    body: 'Paste up to 50 links and let them resolve in turn — videos save themselves as each finishes.',
+    body: 'Paste up to 50 links and let them resolve in turn — videos save themselves as each finishes. Everyone gets one run a day, and supporters run it any time.',
   },
   {
     title: 'One-paste collection import',

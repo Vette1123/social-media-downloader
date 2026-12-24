@@ -112,7 +112,7 @@
     },
     "support": {
       "compactTitle": "Situs ini gratis dan tanpa batas.",
-      "compactBody": "Menjaga resolver tetap hidup butuh biaya. ${monthly} sebulan menutup sebagian biayanya dan mengaktifkan antrean batch.",
+      "compactBody": "Menjaga resolver tetap hidup butuh biaya. ${monthly} sebulan menutup sebagian biayanya, dan antrean batch bisa dipakai kapan saja.",
       "coffee": "Dukung ini",
       "title": "Gratis selamanya. Tapi menjalankannya tidak gratis.",
       "body": "Setiap unduhan di sini gratis, tanpa akun dan tanpa batas, dan itu tidak akan berubah. Keanggotaan menutup sebagian biaya menjaga resolver tetap hidup — dan mengaktifkan keempat fitur ini untukmu.",
@@ -127,7 +127,7 @@
         },
         {
           "title": "Antrean batch",
-          "body": "Tempel hingga 50 link dan biarkan diproses bergantian — video tersimpan sendiri begitu masing-masing selesai."
+          "body": "Tempel hingga 50 link dan biarkan diproses bergantian — video tersimpan sendiri begitu masing-masing selesai. Semua orang dapat satu kali sehari, pendukung bisa kapan saja."
         },
         {
           "title": "Impor koleksi sekali tempel",
@@ -206,7 +206,7 @@
       },
       "pro": {
         "metaTitle": "Dukung Social Media Downloader",
-        "metaDescription": "Pengunduh ini gratis dan tetap gratis. Pendukung juga mendapat antrean batch, impor playlist, unduhan subtitle, paket ZIP, dan pemrosesan prioritas.",
+        "metaDescription": "Pengunduh ini gratis dan tetap gratis. Pendukung memakai antrean batch kapan saja, plus impor playlist, subtitle, paket ZIP, dan pemrosesan prioritas.",
         "h1Lead": "Tempel 50 link.",
         "h1Accent": "Videonya tersimpan sendiri.",
         "intro": "Mengunduh tetap gratis untuk semua orang, tanpa akun dan tanpa batas. Dukunganmu membayar server dan mengaktifkan fitur tambahan ini.",
@@ -214,6 +214,7 @@
         "queueSaved": "Tersimpan",
         "queueResolving": "Memproses…",
         "queueWaiting": "Dalam antrean",
+        "tryRun": "Coba dulu: satu kali gratis per hari",
         "membership": "Jadi pendukung",
         "membershipPrice": "${monthly}/bulan · ${yearly}/tahun",
         "lifetime": "Seumur hidup",
@@ -338,7 +339,7 @@
             "heading": "Mendukung proyek ini",
             "paragraphs": [
               "Tidak ada apa pun di {site} yang dijual melalui situs, dan situs ini tidak pernah menagih Anda. Jika Anda pernah ditagih oleh sesuatu yang mengaku sebagai situs ini dan tidak Anda atur lewat email dengan kami, itu bukan kami, dan kami ingin mengetahuinya.",
-              "Anda dapat mendukung proyek ini secara sukarela lewat email: keanggotaan bulanan atau tahunan yang berjalan sampai Anda meminta untuk menghentikannya, atau level seumur hidup yang dibayar sekali. Kirim email dan balasannya menjelaskan cara membayar. Dukungan mengaktifkan beberapa kemudahan untuk alamat yang Anda sebutkan, setelah Anda masuk di sini dengan alamat tersebut: antrean batch, bundel ZIP untuk satu rangkaian, resolve prioritas, nama file kustom, dan tanpa kartu sponsor. Kemudahan dari keanggotaan berakhir saat keanggotaannya berakhir. Jika Anda masuk dengan alamat yang berbeda, kirim email kepada kami dan kami akan memindahkannya secara manual.",
+              "Anda dapat mendukung proyek ini secara sukarela lewat email: keanggotaan bulanan atau tahunan yang berjalan sampai Anda meminta untuk menghentikannya, atau level seumur hidup yang dibayar sekali. Kirim email dan balasannya menjelaskan cara membayar. Dukungan mengaktifkan beberapa kemudahan untuk alamat yang Anda sebutkan, setelah Anda masuk di sini dengan alamat tersebut: antrean batch kapan saja alih-alih sekali sehari, bundel ZIP untuk satu rangkaian, resolve prioritas, nama file kustom, dan tanpa kartu sponsor. Kemudahan dari keanggotaan berakhir saat keanggotaannya berakhir. Jika Anda masuk dengan alamat yang berbeda, kirim email kepada kami dan kami akan memindahkannya secara manual.",
               "Kemudahan tersebut adalah hadiah, bukan hak yang dibeli. Kami dapat mengubah atau menariknya kapan saja, dan karena kami tidak menjual apa pun, tidak ada yang perlu kami kembalikan. Tidak satu pun mengubah apa yang dapat dijangkau sebuah tautan; lihat di atas.",
               "Jika Anda ingin pembayaran dibatalkan, kirim email ke {email}."
             ]
@@ -424,7 +425,7 @@
     },
     {
       "q": "Bisakah saya mengimpor seluruh playlist atau koleksi sekaligus?",
-      "a": "Bisa. Pendukung dapat menempelkan playlist YouTube, subreddit atau halaman pengguna Reddit, board Pinterest, atau channel Vimeo ke antrean batch dan otomatis diurai menjadi link satu per satu — tanpa duplikat dan dengan batas per proses — lalu diproses sebagai antrean. Antrean batch itu sendiri adalah salah satu fitur tambahan untuk pendukung; mengunduh link satu per satu tetap gratis, tanpa batas, dan tanpa akun."
+      "a": "Bisa. Pendukung dapat menempelkan playlist YouTube, subreddit atau halaman pengguna Reddit, board Pinterest, atau channel Vimeo ke antrean batch dan otomatis diurai menjadi link satu per satu — tanpa duplikat dan dengan batas per proses — lalu diproses sebagai antrean. Siapa pun bisa menjalankan antrean batch untuk link yang ditempel sekali sehari, dan mengunduh link satu per satu tetap gratis, tanpa batas, dan tanpa akun."
     },
     {
       "q": "Bisakah saya menyimpan subtitle bersama video?",

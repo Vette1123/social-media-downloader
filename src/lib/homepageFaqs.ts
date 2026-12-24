@@ -49,7 +49,7 @@ export const homepageFaqs: HomepageFaq[] = [
   },
   {
     q: 'Can I import a whole playlist or collection at once?',
-    a: 'Yes. Supporters can paste a YouTube playlist, a Reddit subreddit or user page, a Pinterest board, or a Vimeo channel into the batch queue and it expands into individual links automatically — de-duplicated and capped per run — then resolves them as a queue. The batch queue itself is one of the supporter extras; downloading links one at a time stays free, unlimited, and needs no account.',
+    a: 'Yes. Supporters can paste a YouTube playlist, a Reddit subreddit or user page, a Pinterest board, or a Vimeo channel into the batch queue and it expands into individual links automatically — de-duplicated and capped per run — then resolves them as a queue. Anyone can run the batch queue on pasted links once a day, and downloading links one at a time stays free, unlimited, and needs no account.',
   },
   {
     q: 'Can I save subtitles along with a video?',

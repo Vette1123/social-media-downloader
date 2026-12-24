@@ -112,7 +112,7 @@
     },
     "support": {
       "compactTitle": "Este sitio es gratis y no tiene límites.",
-      "compactBody": "Mantener los servicios de resolución en marcha cuesta dinero. ${monthly} al mes cubre una parte y activa la cola por lotes.",
+      "compactBody": "Mantener los servicios de resolución en marcha cuesta dinero. ${monthly} al mes cubre una parte y te deja usar la cola por lotes cuando quieras.",
       "coffee": "Apoya esto",
       "title": "Gratis para siempre. Pero mantenerlo cuesta.",
       "body": "Cada descarga aquí es gratis, sin cuenta y sin límites, y eso no va a cambiar. Una membresía cubre una parte de lo que cuesta mantener en marcha los servicios de resolución, y activa estas cuatro funciones para ti.",
@@ -127,7 +127,7 @@
         },
         {
           "title": "La cola por lotes",
-          "body": "Pega hasta 50 enlaces y deja que se resuelvan uno tras otro: los videos se guardan solos a medida que terminan."
+          "body": "Pega hasta 50 enlaces y deja que se resuelvan uno tras otro: los videos se guardan solos a medida que terminan. Todos tienen una tanda al día, y quienes apoyan la usan cuando quieran."
         },
         {
           "title": "Importar colecciones con un solo pegado",
@@ -206,7 +206,7 @@
       },
       "pro": {
         "metaTitle": "Apoya Social Media Downloader",
-        "metaDescription": "Este descargador es gratis y seguirá siéndolo. Quienes apoyan reciben también cola por lotes, listas, subtítulos, ZIP y prioridad.",
+        "metaDescription": "Este descargador es gratis y seguirá siéndolo. Quienes apoyan usan la cola por lotes cuando quieran y reciben listas, subtítulos, ZIP y prioridad.",
         "h1Lead": "Pega 50 enlaces.",
         "h1Accent": "Los videos se guardan solos.",
         "intro": "Descargar sigue siendo gratis para todos, sin cuenta y sin límites. Tu apoyo paga los servidores y activa estos extras.",
@@ -214,6 +214,7 @@
         "queueSaved": "Guardado",
         "queueResolving": "Resolviendo…",
         "queueWaiting": "En cola",
+        "tryRun": "Pruébala antes: una tanda gratis al día",
         "membership": "Empieza a apoyar",
         "membershipPrice": "${monthly}/mes · ${yearly}/año",
         "lifetime": "De por vida",
@@ -338,7 +339,7 @@
             "heading": "Apoyar este proyecto",
             "paragraphs": [
               "Nada en {site} se vende a través del sitio, y el sitio nunca te cobra. Si alguna vez te cobra algo que dice ser este sitio y que no acordaste por correo con nosotros, no somos nosotros, y nos gustaría saberlo.",
-              "Puedes apoyar el proyecto de forma voluntaria por correo: con una membresía mensual o anual que dura hasta que pidas terminarla, o con un nivel vitalicio pagado una sola vez. Escribe y la respuesta te dice cómo pagar. El apoyo activa algunas comodidades para la dirección que indiques, una vez que inicies sesión aquí con esa dirección: una cola por lotes, empaquetado ZIP de una tanda, resolución prioritaria, nombres de archivo personalizados y sin tarjeta de patrocinio. Las comodidades de una membresía terminan cuando termina la membresía. Si iniciaste sesión con otra dirección, escríbenos y la pasaremos a mano.",
+              "Puedes apoyar el proyecto de forma voluntaria por correo: con una membresía mensual o anual que dura hasta que pidas terminarla, o con un nivel vitalicio pagado una sola vez. Escribe y la respuesta te dice cómo pagar. El apoyo activa algunas comodidades para la dirección que indiques, una vez que inicies sesión aquí con esa dirección: la cola por lotes en cualquier momento en lugar de una vez al día, empaquetado ZIP de una tanda, resolución prioritaria, nombres de archivo personalizados y sin tarjeta de patrocinio. Las comodidades de una membresía terminan cuando termina la membresía. Si iniciaste sesión con otra dirección, escríbenos y la pasaremos a mano.",
               "Esas comodidades son un regalo y no un derecho adquirido. Podemos cambiarlas o retirarlas en cualquier momento y, como no vendemos nada, no hay nada que debamos reembolsar. Ninguna cambia lo que un enlace puede alcanzar; consulta lo anterior.",
               "Si quieres revertir un pago, escribe a {email}."
             ]
@@ -424,7 +425,7 @@
     },
     {
       "q": "¿Puedo importar una lista de reproducción o colección completa de una vez?",
-      "a": "Sí. Quienes apoyan el proyecto pueden pegar en la cola por lotes una lista de reproducción de YouTube, un subreddit o página de usuario de Reddit, un tablero de Pinterest o un canal de Vimeo, y se expande automáticamente en enlaces individuales, sin duplicados y con un tope por ejecución, y luego los resuelve como una cola. La cola por lotes es uno de los extras para quienes apoyan; descargar enlaces de uno en uno sigue siendo gratis, ilimitado y sin cuenta."
+      "a": "Sí. Quienes apoyan el proyecto pueden pegar en la cola por lotes una lista de reproducción de YouTube, un subreddit o página de usuario de Reddit, un tablero de Pinterest o un canal de Vimeo, y se expande automáticamente en enlaces individuales, sin duplicados y con un tope por ejecución, y luego los resuelve como una cola. Cualquiera puede usar la cola por lotes con enlaces pegados una vez al día, y descargar enlaces de uno en uno sigue siendo gratis, ilimitado y sin cuenta."
     },
     {
       "q": "¿Puedo guardar los subtítulos junto con un video?",

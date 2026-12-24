@@ -185,7 +185,7 @@ export function linkAdvice(raw: string): LinkAdvice | null {
     return {
       kind: 'collection',
       title: COLLECTION_TITLE[source.kind],
-      hint: 'The batch queue can expand it into rows and work through them. Or open any single post from it and paste that link instead.',
+      hint: 'Supporters can expand it into rows in the batch queue. Or open any single post from it and paste that link instead.',
     }
   }
 

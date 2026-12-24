@@ -24,6 +24,7 @@ const CAPABILITIES = [
   'Video download — the source MP4 for a public post, at its original quality.',
   'Audio extraction — MP3 pulled from the same link, no separate tool.',
   'Image and carousel download — every photo in a post at full resolution.',
+  'Batch queue — up to 50 links saved in one run, free once a day.',
   'Batch ZIP — all images from one slideshow as a single archive.',
 ] as const
 

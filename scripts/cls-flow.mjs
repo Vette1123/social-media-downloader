@@ -158,7 +158,7 @@ async function tap(s, find, route) {
 async function shootNudge(s, route, viewport) {
   const { result } = await s('Runtime.evaluate', {
     expression: `(() => {
-      const cta = document.querySelector('[data-pro-cta="nudge_links-today"], [data-pro-cta="nudge_watermark-video"], [data-pro-cta="nudge_auto-save"]')
+      const cta = document.querySelector('[data-pro-cta="nudge_free-run"], [data-pro-cta="nudge_links-today"], [data-pro-cta="nudge_watermark-video"], [data-pro-cta="nudge_auto-save"]')
       cta?.scrollIntoView({ block: 'center' })
       if (!cta) return null
       const small = [cta, ...cta.parentElement.querySelectorAll('button')]

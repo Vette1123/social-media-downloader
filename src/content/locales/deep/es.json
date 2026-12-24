@@ -162,7 +162,7 @@
   "That page wandered off.": "Esa página se perdió por el camino.",
   "That sign-in took too long, or it started in a different browser. Please try again from here.": "Ese inicio de sesión tardó demasiado, o empezó en otro navegador. Inténtalo de nuevo desde aquí.",
   "The URL you opened doesn’t match anything here. Try the main downloader or pick a platform-specific tool below.": "La URL que abriste no coincide con nada aquí. Prueba el descargador principal o elige una herramienta de una plataforma abajo.",
-  "The batch queue can expand it into rows and work through them. Or open any single post from it and paste that link instead.": "La cola por lotes puede expandirlo en filas y procesarlas. O abre cualquier publicación de ahí y pega ese enlace.",
+  "Supporters can expand it into rows in the batch queue. Or open any single post from it and paste that link instead.": "Quienes apoyan pueden expandirlo en filas en la cola por lotes. O abre cualquier publicación de ahí y pega ese enlace.",
   "The billing portal could not be opened just now. Please try again in a minute.": "No se pudo abrir el portal de facturación en este momento. Inténtalo de nuevo en un minuto.",
   "The extras are switched on for this account. Thank you.": "Los extras están activados en esta cuenta. Gracias.",
   "The grace period ends": "El periodo de gracia termina",
@@ -264,5 +264,7 @@
   "Removing watermark…": "Quitando marca de agua…",
   "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "¿Este video tiene marca de agua? A quienes apoyan se les quita al guardar el video, en el propio navegador, si es un logo en una esquina o uno que va saltando.",
   "Telegram keeps this one in its app": "Telegram solo muestra este archivo en su app",
-  "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "Telegram no comparte este archivo con otros sitios: es demasiado grande o el canal restringe guardarlo. Reintentar no lo cambiará."
+  "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "Telegram no comparte este archivo con otros sitios: es demasiado grande o el canal restringe guardarlo. Reintentar no lo cambiará.",
+  "{count} links today, one at a time. Paste up to {max} together instead, free once a day.": "{count} enlaces hoy, uno por uno. Pega hasta {max} juntos, gratis una vez al día.",
+  "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "Ya usaste la tanda gratis de hoy. La próxima estará lista mañana, y quienes apoyan usan la cola cuando quieran."
 }

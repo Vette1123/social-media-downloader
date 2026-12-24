@@ -106,7 +106,7 @@ export const pageCopy = {
   support: {
     compactTitle: 'This site is free and has no limits.',
     compactBody:
-      'Keeping the resolvers up costs money. ${monthly} a month covers a slice of it, and switches on the batch queue.',
+      'Keeping the resolvers up costs money. ${monthly} a month covers a slice of it, and lets you run the batch queue any time.',
     coffee: 'Support this',
     title: 'Free forever. Not free to run.',
     body: 'Every download here is free, with no account and no limits, and that is not changing. A membership covers a slice of what it costs to keep the resolvers up — and switches these four on for you.',

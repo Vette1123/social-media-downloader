@@ -50,6 +50,9 @@ const HISTORY = Array.from({ length: 6 }, (_, i) => ({
   ts: now - i * 3_600_000,
 }))
 
+const today = new Date(now)
+const DAY = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+
 const SCENARIOS = {
   free: { cookie: null, storage: {}, pro: false },
   // Android Chrome offers the install a second or two after load, when a visitor may
@@ -57,6 +60,13 @@ const SCENARIOS = {
   // run before 23 Dec missed that card: 200+ poor phone readings in two weeks.
   installable: { cookie: null, storage: {}, pro: false, installs: true },
   returning: { cookie: null, storage: { 'smd:history:v1': HISTORY }, pro: false },
+  // Today's free run of the queue is used and there is a habit: every line that
+  // the static page words for a first visit is swapped after it has painted.
+  spent: {
+    cookie: null,
+    storage: { 'smd:history:v1': HISTORY, 'smd:free-run': DAY, 'smd:resolves': { day: DAY, n: 128 } },
+    pro: false,
+  },
   pro: {
     cookie: 'smd_account=1',
     storage: {
@@ -104,7 +114,7 @@ function bootSource({ cookie, storage, installs }) {
     try {
       ${cookie ? `document.cookie = ${JSON.stringify(cookie + '; path=/')};` : ''}
       const seed = ${JSON.stringify(storage)};
-      for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, JSON.stringify(v));
+      for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
     } catch {}
     ${shiftRecorderSource()}
   })()`

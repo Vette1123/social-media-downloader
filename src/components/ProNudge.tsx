@@ -37,16 +37,22 @@ export interface ProNudgeProps {
   action: string
   /** Where the button goes. Defaults to the pitch page. */
   href?: string
+  /** The button does the job right here. Not an ask, so supporters see it too. */
+  onAction?: () => void
   /** `inline` sits inside the flow; `attached` reads as a footnote to the thing above it. */
   tone?: 'inline' | 'attached'
   dismissible?: boolean
 }
+
+const ACTION =
+  'btn-grad btn-press inline-flex min-h-11 shrink-0 items-center self-start rounded-xl px-4 py-2 text-start text-sm font-semibold sm:self-auto sm:whitespace-nowrap'
 
 export function ProNudge({
   id,
   lede,
   action,
   href,
+  onAction,
   tone = 'inline',
   dismissible = true,
 }: ProNudgeProps) {
@@ -54,19 +60,19 @@ export function ProNudge({
   const { dismissed } = useProSignals()
   const to = useLocalePath()
   const t = useT()
-  const visible = tier !== 'pro' && !(dismissible && dismissed.includes(id))
+  const isForTier = tier !== 'pro' || onAction !== undefined
+  const visible = isForTier && !(dismissible && dismissed.includes(id))
 
   useEffect(() => {
-    if (visible) trackProNudgeShown({ nudge: id })
-  }, [id, visible])
+    if (visible && tier !== 'pro') trackProNudgeShown({ nudge: id })
+  }, [id, tier, visible])
   const ref = useRef<HTMLDivElement>(null)
   useSeen(ref, 'nudge_seen', id, undefined, visible)
 
   // Self-hiding, so no call site needs a conditional — the same contract
   // BatchPanel already has. Someone who already supports this must never be
   // asked again.
-  if (tier === 'pro') return null
-  if (dismissible && dismissed.includes(id)) return null
+  if (!visible) return null
 
   return (
     // Stacked on a phone, side by side from `sm`. Never `flex-wrap`: with a
@@ -74,7 +80,7 @@ export function ProNudge({
     // four-word-wide column beside the button.
     <Surface
       ref={ref}
-      data-free-only
+      data-free-only={onAction ? undefined : true}
       tone='accent'
       radius={tone === 'attached' ? '2xl' : '3xl'}
       className={`animate-section-in relative flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 ${
@@ -91,13 +97,15 @@ export function ProNudge({
         {lede}
       </p>
 
-      <Link
-        href={href ?? to('/pro')}
-        data-pro-cta={`nudge_${id}`}
-        className='btn-grad btn-press inline-flex min-h-11 shrink-0 items-center self-start rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap sm:self-auto'
-      >
-        {action}
-      </Link>
+      {onAction ? (
+        <button type='button' onClick={onAction} className={ACTION}>
+          {action}
+        </button>
+      ) : (
+        <Link href={href ?? to('/pro')} data-pro-cta={`nudge_${id}`} className={ACTION}>
+          {action}
+        </Link>
+      )}
 
       {/* Pinned to the corner on a phone, where the stacked layout leaves it
           nowhere sensible inline; an ordinary last item in the row from `sm`,
@@ -134,27 +142,31 @@ export function ProNudge({
  *
  * From the third link of the day it names what they are doing instead: this line
  * brings more people to /pro than any other ask, and the asks that name a habit
- * are the ones that get pressed. Shorter than the first line in every language,
- * so the swap after hydration moves nothing.
+ * are the ones that get pressed. Until today's free run is used it points at the
+ * queue on this page, and at /pro after. Shorter than the first line in every
+ * language, so the swap after hydration moves nothing.
  */
 export function ProHeroLine() {
   const tier = useTier()
   const t = useT()
   const to = useLocalePath()
-  const { today } = useProSignals()
+  const { today, freeRunUsed } = useProSignals()
   if (tier === 'pro') return null
   const habit = today >= HABIT_THRESHOLD
+  const link = 'font-medium whitespace-nowrap text-cyan-300 underline-offset-4 transition-colors hover:text-cyan-200 hover:underline'
 
   return (
     <p data-free-only className='mb-7 text-xs text-white/50 md:text-sm'>
       {habit ? t('proHeroHabit', { n: today }) : t('proHeroFree')}{' '}
-      <Link
-        href={to('/pro')}
-        data-pro-cta={habit ? 'hero_habit' : 'hero_line'}
-        className='font-medium whitespace-nowrap text-cyan-300 underline-offset-4 transition-colors hover:text-cyan-200 hover:underline'
-      >
-        {habit ? t('proHeroHabitLink', { max: MAX_BATCH_URLS }) : t('proHeroLink')}
-      </Link>
+      {habit && !freeRunUsed ? (
+        <a href='#batch' onClick={() => trackFeatureUsed('free_run_offer', { action: 'hero' })} className={link}>
+          {t('proHeroFreeRun', { max: MAX_BATCH_URLS })}
+        </a>
+      ) : (
+        <Link href={to('/pro')} data-pro-cta={habit ? 'hero_habit' : 'hero_line'} className={link}>
+          {habit ? t('proHeroHabitLink', { max: MAX_BATCH_URLS }) : t('proHeroLink')}
+        </Link>
+      )}
     </p>
   )
 }

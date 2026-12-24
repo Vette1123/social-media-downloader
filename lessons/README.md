@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-24 | [Everyone gets one batch-queue run a day](2026-12-24-free-daily-queue-run.md) | A limit must not trap the people it failed: links whose files never arrived go again. A new audit scenario proves nothing until it has been seen failing; this one never did, a direct height log did. |
 | 2026-12-24 | [/pro shows the queue, and the queue takes 50 links](2026-12-24-pro-page-shows-the-queue.md) | Check what the free path does before writing a contrast with it. A link into the middle of a page needs its own button there. `fill()` isolates Arabic prices. Re-check /pro presses from 2027-01-07. |
 | 2026-12-24 | [The slow tap, and share links called private](2026-12-24-tap-speed-and-instagram-share-links.md) | Delay a loading state only when its space is empty: check the SECOND download, not just the first. Hover rules need a real pointer. A share page that names no post is "could not read", never "private". Re-check field INP from 2026-12-31 |
 | 2026-12-23 | [Two proxy sponsors at once](2026-12-23-kasaro-next-to-byteful.md) | Competing sponsors run side by side: `until` is a paid-through date, never an exclusivity period. |

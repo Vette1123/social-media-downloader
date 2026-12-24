@@ -15,7 +15,7 @@ export const legalCopy = {
   pro: {
     metaTitle: 'Support Social Media Downloader',
     metaDescription:
-      'This downloader is free and stays free. Supporters also get the batch queue, playlist import, subtitle downloads, ZIP bundling and priority resolve.',
+      'This downloader is free and stays free. Supporters run the batch queue any time and also get playlist import, subtitles, ZIP bundling and priority resolve.',
     h1Lead: 'Paste 50 links.',
     h1Accent: 'Videos save themselves.',
     intro:
@@ -24,6 +24,7 @@ export const legalCopy = {
     queueSaved: 'Saved',
     queueResolving: 'Resolving…',
     queueWaiting: 'Queued',
+    tryRun: 'Try it first: one free run a day',
     membership: 'Become a supporter',
     membershipPrice: '${monthly}/month · ${yearly}/year',
     lifetime: 'Lifetime',
@@ -156,7 +157,7 @@ export const legalCopy = {
         heading: 'Supporting this project',
         paragraphs: [
           'Nothing on {site} is sold through the site, and the site never charges you. If you are ever billed by something claiming to be this site that you did not arrange by email with us, it is not us, and we would like to hear about it.',
-          'You can support the project voluntarily by email: a monthly or yearly membership that runs until you ask to stop it, or a lifetime level paid once. Write and the reply says how to pay. Support switches some conveniences on for the address you name, once you sign in here with that address: a batch queue, ZIP bundling for a run, priority resolve, custom file names, and no sponsor card. A membership’s conveniences end when the membership does. If you signed in under a different address, email us and we will move it by hand.',
+          'You can support the project voluntarily by email: a monthly or yearly membership that runs until you ask to stop it, or a lifetime level paid once. Write and the reply says how to pay. Support switches some conveniences on for the address you name, once you sign in here with that address: the batch queue any time instead of once a day, ZIP bundling for a run, priority resolve, custom file names, and no sponsor card. A membership’s conveniences end when the membership does. If you signed in under a different address, email us and we will move it by hand.',
           'Those conveniences are a gift and not a purchased entitlement. We may change or withdraw them at any time, and because we sell nothing there is nothing for us to refund. None of them change what a link can reach; see above.',
           'If you want a payment reversed, email {email}.',
         ],
