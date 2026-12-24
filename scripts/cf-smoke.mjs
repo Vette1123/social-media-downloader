@@ -33,7 +33,7 @@
  * Exits non-zero if any check fails, so it can gate a deploy.
  */
 
-import { createPacer } from './lib/request-pacer.mjs'
+import { createPacer, EXTRACTOR_PACE } from './lib/request-pacer.mjs'
 
 /**
  * The canonical origin, because it is the only one that serves the whole app.
@@ -82,8 +82,8 @@ const BASE = (args.find((a) => a.startsWith('http')) ?? DEFAULT_BASE).replace(/\
 // per-request CPU budget).
 const CONCURRENCY = 6
 // The zone allows 30 /api/download requests per 10 s per IP
-// (scripts/cf-setup.mjs). 24 leaves room for anything else this IP sends.
-const paceExtractor = createPacer({ limit: 24, windowMs: 10_000 })
+// (scripts/cf-setup.mjs). The pace leaves room for anything else this IP sends.
+const paceExtractor = createPacer(EXTRACTOR_PACE)
 const isExtractorPath = (pathname) => pathname.startsWith('/api/download')
 
 const C = {

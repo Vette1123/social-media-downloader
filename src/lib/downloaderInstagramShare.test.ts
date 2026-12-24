@@ -19,14 +19,14 @@ const at = (finalUrl: string, status = 200) => {
 }
 
 /** Share-link answers by method: a browser asks with GET, the link crawler with HEAD. */
-const instagram = (browser: string, crawler: string) =>
+const instagram = (browser: string, crawler: string, crawlerStatus = 200) =>
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     if (!String(input).startsWith(SHARE)) throw new TypeError('fetch failed')
-    return at(init?.method?.toUpperCase() === 'HEAD' ? crawler : browser)
+    return init?.method?.toUpperCase() === 'HEAD' ? at(crawler, crawlerStatus) : at(browser)
   })
 
 type Internals = {
-  resolveInstagramUrl(url: string): Promise<string>
+  resolveInstagramUrl(url: string): Promise<{ url: string; throttled: boolean }>
   tryCobaltInstances(url: string): Promise<null>
 }
 const make = () => {
@@ -42,13 +42,13 @@ describe('an Instagram share link', () => {
 
   it('is asked for once when the browser answer already names the post', async () => {
     const spy = instagram(REEL, SHARE)
-    expect(await make().inner.resolveInstagramUrl(SHARE)).toBe(REEL)
+    expect((await make().inner.resolveInstagramUrl(SHARE)).url).toBe(REEL)
     expect(spy).toHaveBeenCalledTimes(1)
   })
 
   it('is asked for again as a link crawler when the browser answer names none', async () => {
     instagram(SHARE, REEL)
-    expect(await make().inner.resolveInstagramUrl(SHARE)).toBe(REEL)
+    expect((await make().inner.resolveInstagramUrl(SHARE)).url).toBe(REEL)
   })
 
   it('is not called private when neither answer names a post', async () => {
@@ -61,6 +61,18 @@ describe('an Instagram share link', () => {
     expect(error?.landed).toBe('www|/')
     expect(failureCode(INSTAGRAM_SHARE_UNREAD)).toBe('inconclusive')
     expect(friendlyError(INSTAGRAM_SHARE_UNREAD, SHARE).title).toBe('We couldn’t download this one')
+  })
+
+  it('says to wait when Instagram answered the link crawler with a 429', async () => {
+    // 18 of the 36 share links asked for on 2026-12-24 ended this way, and their
+    // visitors were told the post may be private. One retried 8 times in a minute.
+    instagram(SHARE, 'https://www.instagram.com/some/where', 429)
+    const error = await make().d.downloadVideo(SHARE).then(
+      () => null,
+      (e: Error) => e,
+    )
+    expect(failureCode(error?.message ?? '')).toBe('rate_limited')
+    expect(friendlyError(error?.message ?? '', SHARE).title).toBe('Temporarily rate-limited')
   })
 
   it('never has its share code read as a post id', () => {

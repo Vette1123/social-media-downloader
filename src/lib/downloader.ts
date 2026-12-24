@@ -778,6 +778,9 @@ export const THREADS_SHARE_CONTROL = "https://www.threads.com/share/D5fb90eNC";
  * An Instagram share link that named its post to nobody. A guess on purpose
  * ("may be private" files it as inconclusive): nothing answered about the post.
  */
+const INSTAGRAM_THROTTLED =
+  "Instagram is rate-limiting this downloader right now, so this post could not be read. Nothing is wrong with the post — give it a few minutes and try again.";
+
 export const INSTAGRAM_SHARE_UNREAD =
   "Instagram did not say which post this share link opens, so it could not be read. The post may be private, or the link may have stopped working.";
 
@@ -3562,8 +3565,11 @@ export class Downloader {
     if (story) return this.downloadInstagramStory(story, url);
 
     let resolvedUrl = url;
+    let shareThrottled = false;
     if (url.includes("/share/") || url.includes("instagr.am")) {
-      resolvedUrl = await this.resolveInstagramUrl(url);
+      const landed = await this.resolveInstagramUrl(url);
+      resolvedUrl = landed.url;
+      shareThrottled = landed.throttled;
     }
 
     const shortcode =
@@ -3784,13 +3790,12 @@ export class Downloader {
     // the crawler view.
     const embedThrottled = outcomes.some((o) => /^embed:threw\(.*code 429/.test(o));
     if (embedThrottled || (expectsVideo && instagramCrawlerCoolingDown())) {
-      throw new Error(
-        "Instagram is rate-limiting this downloader right now, so this post could not be read. Nothing is wrong with the post — give it a few minutes and try again.",
-      );
+      throw new Error(INSTAGRAM_THROTTLED);
     }
 
     // No post was ever named, so nothing below is known about it.
     if (!shortcode && url.includes("/share/")) {
+      if (shareThrottled) throw landedFailure(INSTAGRAM_THROTTLED, url, resolvedUrl);
       throw landedFailure(INSTAGRAM_SHARE_UNREAD, url, resolvedUrl);
     }
 
@@ -5077,14 +5082,19 @@ export class Downloader {
   // Follow redirects on Instagram share/short links to the canonical post URL.
   // A share link that names no post to a browser is asked for once more as the
   // link crawler, which is what opens Facebook's and Threads' share links.
-  private async resolveInstagramUrl(url: string): Promise<string> {
+  private async resolveInstagramUrl(url: string): Promise<{ url: string; throttled: boolean }> {
     const browser = await this.followRedirect(url);
-    if (!url.includes("/share/") || parseInstagramShortcode(browser.url)) return browser.url;
+    if (!url.includes("/share/") || parseInstagramShortcode(browser.url)) {
+      return { url: browser.url, throttled: false };
+    }
     const crawler = await this.followRedirect(url, true);
     console.warn(
       `instagram share link named no post to a browser: ${browser.status ?? "no answer"} at ${linkShape(browser.url)}; crawler ${crawler.status ?? "no answer"} at ${linkShape(crawler.url)}`,
     );
-    return crawler.url === url ? browser.url : crawler.url;
+    return {
+      url: crawler.url === url ? browser.url : crawler.url,
+      throttled: crawler.status === 429,
+    };
   }
 
   /**

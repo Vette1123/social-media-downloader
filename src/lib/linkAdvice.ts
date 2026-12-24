@@ -26,6 +26,8 @@ export type AdviceKind =
   | 'collection'
   /** Someone's page. There is nothing here to download; a post is one click in. */
   | 'profile'
+  /** A real post, of a kind that holds no file this site reads. */
+  | 'post'
   /** The site itself, with no path at all. */
   | 'home'
 
@@ -199,6 +201,15 @@ export function linkAdvice(raw: string): LinkAdvice | null {
   }
 
   const h = host(u)
+  // youtube.com/post/<id> took the whole generic chain and failed as "generic".
+  if (isHostOf(h, 'youtube.com') && segments(u.pathname)[0] === 'post') {
+    return {
+      kind: 'post',
+      title: 'That is a YouTube community post, not a video',
+      hint: 'Open the video or Short you want and paste the link to that. A community post holds text and pictures, and only YouTube videos and Shorts work here.',
+    }
+  }
+
   if (segments(u.pathname).length === 0 && KNOWN_HOSTS.some((k) => isHostOf(h, k))) {
     return {
       kind: 'home',

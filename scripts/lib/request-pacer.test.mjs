@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createPacer } from './request-pacer.mjs'
+import { createPacer, EXTRACTOR_PACE } from './request-pacer.mjs'
 
 /** A clock that only moves when the pacer sleeps. */
 function fakeClock() {
@@ -46,5 +46,25 @@ describe('createPacer', () => {
       const inWindow = starts.filter((s) => s >= start && s < start + 10_000)
       expect(inWindow.length).toBeLessThanOrEqual(24)
     }
+  })
+
+  it('keeps the smoke under the zone limit when two bursts are counted together', async () => {
+    // The estimate: this 10 s block's count plus the last block's, weighted by
+    // the part of it still inside the window.
+    const clock = fakeClock()
+    const pace = createPacer({ ...EXTRACTOR_PACE, ...clock })
+    const starts = []
+    for (let i = 0; i < 120; i++) {
+      await pace()
+      starts.push(clock.now())
+    }
+    const estimates = starts.map((at, i) => {
+      const block = Math.floor(at / 10_000)
+      const seen = starts.slice(0, i + 1)
+      const current = seen.filter((s) => Math.floor(s / 10_000) === block).length
+      const previous = seen.filter((s) => Math.floor(s / 10_000) === block - 1).length
+      return current + previous * (1 - (at % 10_000) / 10_000)
+    })
+    expect(Math.max(...estimates)).toBeLessThanOrEqual(26)
   })
 })

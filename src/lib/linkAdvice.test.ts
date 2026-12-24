@@ -13,6 +13,7 @@ describe('links that are not a post', () => {
     ['TikTok profile', 'https://www.tiktok.com/@nasa', 'profile'],
     ['YouTube handle', 'https://www.youtube.com/@NASA', 'profile'],
     ['YouTube channel id', 'https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ', 'profile'],
+    ['YouTube community post', 'https://www.youtube.com/post/UgkxAbCdEfGhIjKlMnOpQrStUvWxYz012345?si=abc', 'post'],
     ['X profile', 'https://x.com/NASA', 'profile'],
     ['Threads profile', 'https://www.threads.net/@zuck', 'profile'],
     ['Facebook page', 'https://www.facebook.com/NASA', 'profile'],
