@@ -28,9 +28,9 @@
       },
       "h1Lead": "Unduh video publik apa saja,",
       "h1Accent": "dalam kualitas asli",
-      "intro": "Simpan video, ekstrak audio MP3, atau ambil galeri gambar lengkap dari postingan publik di TikTok, X, Instagram, Facebook, YouTube, Pinterest, Reddit, Threads, Snapchat, Twitch, Vimeo, Dailymotion & LinkedIn.",
+      "intro": "Simpan video, ekstrak audio MP3, atau ambil galeri gambar lengkap dari postingan publik di TikTok, X, Instagram, Facebook, YouTube, Pinterest, Reddit, Threads, Snapchat, Twitch, Vimeo, Dailymotion, LinkedIn & Telegram.",
       "featuresTitle": "Semua dari satu link",
-      "featuresSub": "Satu pengunduh untuk semua media sosial di atas: sekali tempel, empat cara menyimpan. Tanpa aplikasi, tanpa akun, tidak ada yang perlu dipasang.",
+      "featuresSub": "Satu pengunduh online untuk semua media sosial di atas: sekali tempel, empat cara menyimpan. Tanpa aplikasi, tanpa akun, tidak ada yang perlu dipasang.",
       "features": {
         "video": {
           "label": "Video HD",
@@ -417,7 +417,7 @@
     },
     {
       "q": "Apakah bisa dipakai di iPhone, iPad, dan Android?",
-      "a": "Ya. Berjalan sepenuhnya di browser pada perangkat modern apa saja — iPhone, iPad, ponsel Android, tablet, Mac, Windows atau Linux. Tidak perlu instal aplikasi."
+      "a": "Ya. Bisa dipakai online, langsung di browser perangkat modern apa saja: iPhone, iPad, ponsel Android, tablet, Mac, Windows atau Linux. Tidak perlu instal aplikasi."
     },
     {
       "q": "Apakah bisa dipakai untuk situs selain empat belas platform itu?",
@@ -613,7 +613,7 @@
       "metaDescription": "Simpan video Twitter atau X dalam HD, termasuk video GIF dan postingan panjang. Tempel URL status twitter.com atau x.com dan unduh MP4-nya, tanpa login.",
       "h1": "Unduh Video Twitter / X — MP4 HD & GIF",
       "tagline": "Simpan video Twitter, klip X, dan tweet GIF sebagai MP4 dalam kualitas aslinya.",
-      "intro": "Pakai pengunduh Twitter ini untuk link postingan twitter.com atau x.com mana pun: alat ini menemukan video atau GIF-nya supaya kamu bisa melihat pratinjau dan menyimpan MP4 ke perangkatmu. Tanpa login, tanpa ekstensi, tidak ada yang dipasang.",
+      "intro": "Pakai pengunduh Twitter ini untuk link postingan twitter.com atau x.com mana pun: alat ini menemukan video atau GIF-nya supaya kamu bisa melihat pratinjau dan menyimpan MP4 ke perangkatmu. Bisa dipakai online: tanpa login, tanpa ekstensi, tidak ada yang dipasang.",
       "cards": [
         {
           "title": "🎬 Twitter ke MP4 HD",
@@ -878,7 +878,7 @@
       "faqs": [
         {
           "q": "Bagaimana cara mengunduh reel Facebook di Android atau iPhone?",
-          "a": "Buka reel, ketuk Bagikan lalu Salin link. Buka halaman ini di browser ponsel, tempel link, lalu simpan file-nya. Tidak perlu menginstal apa pun. Reel tetap dalam format vertikal 9:16 aslinya."
+          "a": "Buka reel, ketuk Bagikan lalu Salin link. Buka halaman ini di browser ponsel, tempel link, lalu simpan file-nya. Bisa dipakai online, tanpa menginstal aplikasi. Reel tetap dalam format vertikal 9:16 aslinya."
         },
         {
           "q": "Bisakah saya mengunduh video dari Facebook Watch, Halaman, dan grup?",
@@ -893,8 +893,8 @@
           "a": "facebook.com/…/videos/…, fb.watch/…, facebook.com/reel/…, facebook.com/watch/?v=…, link facebook.com/share/…, dan link postingan publik semuanya berfungsi. Tempel yang diberikan menu Bagikan."
         },
         {
-          "q": "Apakah ada watermark, dan apakah pengunggah tahu?",
-          "a": "Alat ini tidak menambahkan watermark atau logo: Anda menyimpan file yang disajikan Facebook untuk video itu. Tidak ada pemberitahuan «diunduh oleh», jadi pengunggah tidak diberi tahu. Hormati kreator dan ketentuan Facebook saat memakai ulang kontennya."
+          "q": "Bisakah mengunduh reel Facebook tanpa watermark, dan apakah pengunggah tahu?",
+          "a": "Bisa, tanpa watermark: Anda menyimpan file yang disajikan Facebook untuk video itu, dan alat ini tidak menambahkan logo apa pun. Logo yang dipasang kreator di videonya tetap ada. Tidak ada pemberitahuan «diunduh oleh», jadi pengunggah tidak diberi tahu. Hormati kreator dan ketentuan Facebook saat memakai ulang kontennya."
         }
       ],
       "featureList": [
@@ -929,7 +929,7 @@
       "metaDescription": "Unduh video dan gambar pin Pinterest dalam kualitas penuh. Tempel link pinterest.com/pin/ atau pin.it dan simpan medianya — gratis, tanpa login, tanpa aplikasi.",
       "h1": "Unduh Video & Gambar Pinterest — Gratis, Tanpa Login",
       "tagline": "Simpan pin video dan gambar resolusi penuh dari Pinterest langsung ke perangkatmu.",
-      "intro": "Tempel link pinterest.com/pin/… atau pin.it/… apa saja dan alat ini memproses media di baliknya — video idea pin atau gambar ukuran penuh — sehingga kamu bisa melihat pratinjau dan mengunduhnya langsung. Tanpa login Pinterest, tanpa ekstensi browser, tidak ada yang dipasang. Board yang dikunci dan pin rahasia tidak bisa diambil.",
+      "intro": "Tempel link pinterest.com/pin/… atau pin.it/… apa saja dan alat ini memproses media di baliknya — video idea pin atau gambar ukuran penuh — sehingga kamu bisa melihat pratinjau dan mengunduhnya langsung. Bisa dipakai online: tanpa login Pinterest, tanpa ekstensi browser, tidak ada yang dipasang. Board yang dikunci dan pin rahasia tidak bisa diambil.",
       "cards": [
         {
           "title": "🎬 Pin video dalam HD",
@@ -1010,7 +1010,7 @@
       "metaDescription": "Unduh video Reddit dalam HD lengkap dengan suara. Reddit menyimpan video dan audio terpisah — alat ini menggabungkannya. Tempel link reddit.com atau v.redd.it.",
       "h1": "Unduh Video Reddit — HD, dengan Suara",
       "tagline": "Simpan video Reddit dengan trek audio yang sudah digabung kembali — seperti seharusnya.",
-      "intro": "Reddit menyimpan video dan audio sebuah postingan sebagai dua stream terpisah, itulah sebabnya \"simpan video\" biasa menghasilkan klip tanpa suara. Tempel link reddit.com/r/…/comments/… atau v.redd.it/… apa saja dan alat ini memproses kedua stream lalu menggabungkannya agar kamu mendapat video dengan suara. Tanpa login, tanpa ekstensi, tidak ada yang dipasang.",
+      "intro": "Reddit menyimpan video dan audio sebuah postingan sebagai dua stream terpisah, itulah sebabnya \"simpan video\" biasa menghasilkan klip tanpa suara. Tempel link reddit.com/r/…/comments/… atau v.redd.it/… apa saja dan alat ini memproses kedua stream lalu menggabungkannya agar kamu mendapat video dengan suara. Bisa dipakai online: tanpa login, tanpa ekstensi, tidak ada yang dipasang.",
       "cards": [
         {
           "title": "🔊 Video dengan suara",
@@ -1095,7 +1095,7 @@
       "metaDescription": "Unduh video dan foto dari Threads (threads.net) dalam kualitas penuh. Tempel link threads.net/@user/post dan simpan medianya — gratis, tanpa login.",
       "h1": "Unduh Video & Foto Threads — Gratis, Tanpa Login",
       "tagline": "Simpan video dan foto dari postingan Threads dalam kualitas aslinya.",
-      "intro": "Tempel URL postingan threads.net (atau threads.com) apa saja — threads.net/@username/post/… — dan alat ini memproses media yang dilampirkan agar kamu bisa melihat pratinjau dan mengunduh video atau fotonya langsung. Tanpa login Threads atau Instagram, tanpa ekstensi, tidak ada yang dipasang. Profil yang dikunci tidak bisa diambil.",
+      "intro": "Tempel URL postingan threads.net (atau threads.com) apa saja — threads.net/@username/post/… — dan alat ini memproses media yang dilampirkan agar kamu bisa melihat pratinjau dan mengunduh video atau fotonya langsung. Bisa dipakai online: tanpa login Threads atau Instagram, tanpa ekstensi, tidak ada yang dipasang. Profil yang dikunci tidak bisa diambil.",
       "cards": [
         {
           "title": "🎬 Video dalam HD",
@@ -1136,8 +1136,8 @@
           "a": "threads.net/@pengguna/post/…, threads.com/@pengguna/post/…, tautan pendek threads.net/t/… dan tautan threads.com/share/… yang disalin aplikasi. Tautan profil seperti threads.net/@pengguna bukan postingan, dan alat ini meminta tautan postingannya."
         },
         {
-          "q": "Apa kualitas video Threads yang diunduh, dan apakah ada watermark?",
-          "a": "Anda mendapat file yang disajikan Threads untuk postingan itu, disimpan apa adanya. Aplikasi tidak melakukan encode ulang atau menambah watermark, dan resolusinya sama dengan yang diunggah pemosting."
+          "q": "Bisakah mengunduh video Threads tanpa watermark, dan apa kualitasnya?",
+          "a": "Bisa, tanpa watermark: Anda mendapat file yang disajikan Threads untuk postingan itu, disimpan apa adanya. Aplikasi tidak melakukan encode ulang, dan resolusinya sama dengan yang diunggah pemosting."
         }
       ],
       "featureList": [
@@ -1330,7 +1330,7 @@
       "metaDescription": "Ubah link Vimeo publik jadi file MP4. Tempel link vimeo.com, pilih HD atau Hemat data, lalu simpan — gratis, tanpa login, tanpa instal apa pun.",
       "h1": "Vimeo ke MP4: Unduh Video Vimeo dalam HD",
       "tagline": "Simpan video Vimeo publik sebagai MP4 dalam kualitas tertinggi yang ditawarkan sumbernya.",
-      "intro": "Tempel link vimeo.com yang publik dan dapatkan videonya sebagai MP4 yang bisa kamu pratinjau dan simpan. Alat ini membaca konfigurasi player Vimeo sendiri dan mengembalikan MP4 progresif langsung dalam kualitas terbaik yang ditawarkan video (umumnya hingga 1080p). Tanpa login Vimeo, tanpa ekstensi, tidak ada yang dipasang. Video privat, yang dilindungi kata sandi, atau dibatasi domain tidak bisa diambil, begitu juga sedikit video yang hanya di-streaming Vimeo.",
+      "intro": "Tempel link vimeo.com yang publik dan dapatkan videonya sebagai MP4 yang bisa kamu pratinjau dan simpan. Alat ini membaca konfigurasi player Vimeo sendiri dan mengembalikan MP4 progresif langsung dalam kualitas terbaik yang ditawarkan video (umumnya hingga 1080p). Bisa dipakai online: tanpa login Vimeo, tanpa ekstensi, tidak ada yang dipasang. Video privat, yang dilindungi kata sandi, atau dibatasi domain tidak bisa diambil, begitu juga sedikit video yang hanya di-streaming Vimeo.",
       "cards": [
         {
           "title": "🎬 Unduhan MP4 HD",

@@ -41,7 +41,7 @@ export const homepageFaqs: HomepageFaq[] = [
   },
   {
     q: 'Does it work on iPhone, iPad and Android?',
-    a: 'Yes. It runs entirely in the browser on any modern device — iPhone, iPad, Android phone, tablet, Mac, Windows or Linux. No app install required.',
+    a: 'Yes. It works online, in the browser of any modern device: iPhone, iPad, Android phone, tablet, Mac, Windows or Linux. No app install required.',
   },
   {
     q: 'Does it work with sites other than the fourteen platforms?',

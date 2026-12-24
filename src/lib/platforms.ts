@@ -244,7 +244,7 @@ export const platforms: Platform[] = [
     tagline:
       'Save Twitter videos, X clips, and GIF tweets as MP4 in their original quality.',
     intro:
-      'Use this Twitter downloader on any twitter.com or x.com post link: it finds the video or GIF so you can preview it and save the MP4 to your device. No login, no extensions, nothing installed.',
+      'Use this Twitter downloader on any twitter.com or x.com post link: it finds the video or GIF so you can preview it and save the MP4 to your device. It works online: no login, no extensions, nothing installed.',
     steps: [
       {
         name: 'Copy the X link',
@@ -591,7 +591,7 @@ export const platforms: Platform[] = [
     faqs: [
       {
         q: 'How do I download a Facebook reel on Android or iPhone?',
-        a: 'Open the reel, tap Share, then Copy link. Open this page in your phone’s browser, paste the link and save the file. Nothing to install. The reel keeps its native vertical 9:16 format.',
+        a: 'Open the reel, tap Share, then Copy link. Open this page in your phone’s browser, paste the link and save the file. It works online, so there is no application to install. The reel keeps its native vertical 9:16 format.',
       },
       {
         q: 'Can I download videos from Facebook Watch, Pages and groups?',
@@ -606,8 +606,8 @@ export const platforms: Platform[] = [
         a: 'facebook.com/…/videos/…, fb.watch/…, facebook.com/reel/…, facebook.com/watch/?v=…, facebook.com/share/… links and public post links all work. Paste whichever the Share menu gives you.',
       },
       {
-        q: 'Does it add a watermark, and will the poster know?',
-        a: 'The tool adds no watermark or logo: you save the file Facebook serves for the video. There is no “downloaded by” notice, so the poster is not told. Please respect the creator and Facebook’s terms when re-using their content.',
+        q: 'Can I download Facebook reels without a watermark, and will the poster know?',
+        a: 'Yes, without a watermark: you save the file Facebook serves for the video, and the tool adds no logo to it. A logo the creator edited into the video stays there. There is no “downloaded by” notice, so the poster is not told. Please respect the creator and Facebook’s terms when re-using their content.',
       },
     ],
     featureList: [
@@ -629,7 +629,7 @@ export const platforms: Platform[] = [
     tagline:
       'Save Pinterest video pins and full-resolution images straight to your device.',
     intro:
-      'Paste any pinterest.com/pin/… or pin.it/… link and the tool resolves the underlying media — an idea-pin video or a full-size image — so you can preview and download it directly. No Pinterest login, no browser extension, nothing installed. Private boards and secret pins can’t be fetched.',
+      'Paste any pinterest.com/pin/… or pin.it/… link and the tool resolves the underlying media — an idea-pin video or a full-size image — so you can preview and download it directly. It works online: no Pinterest login, no browser extension, nothing installed. Private boards and secret pins can’t be fetched.',
     steps: [
       {
         name: 'Copy the Pinterest link',
@@ -727,7 +727,7 @@ export const platforms: Platform[] = [
     tagline:
       'Save Reddit videos with the audio track merged back in — the way they should download.',
     intro:
-      'Reddit hosts a post’s video and its audio as two separate streams, which is why a naive “save video” grabs a silent clip. Paste any reddit.com/r/…/comments/… or v.redd.it/… link and the tool resolves both streams and merges them so you get the video with sound. No login, no extension, nothing installed.',
+      'Reddit hosts a post’s video and its audio as two separate streams, which is why a naive “save video” grabs a silent clip. Paste any reddit.com/r/…/comments/… or v.redd.it/… link and the tool resolves both streams and merges them so you get the video with sound. It works online: no login, no extension, nothing installed.',
     steps: [
       {
         name: 'Copy the Reddit link',
@@ -829,7 +829,7 @@ export const platforms: Platform[] = [
     tagline:
       'Save videos and photos from Threads posts in their original quality.',
     intro:
-      'Paste any threads.net (or threads.com) post URL — threads.net/@username/post/… — and the tool resolves the attached media so you can preview and download the video or photo directly. No Threads or Instagram login, no extension, nothing installed. Private profiles can’t be fetched.',
+      'Paste any threads.net (or threads.com) post URL — threads.net/@username/post/… — and the tool resolves the attached media so you can preview and download the video or photo directly. It works online: no Threads or Instagram login, no extension, nothing installed. Private profiles can’t be fetched.',
     steps: [
       {
         name: 'Copy the Threads link',
@@ -900,8 +900,8 @@ export const platforms: Platform[] = [
         a: 'threads.net/@user/post/…, threads.com/@user/post/…, short threads.net/t/… links and the threads.com/share/… links the app copies. A profile link such as threads.net/@user is not a post, and the tool asks for the post link.',
       },
       {
-        q: 'What quality is a downloaded Threads video, and is it watermarked?',
-        a: 'You get the file Threads serves for the post, saved as is. The app does not re-encode it or add a watermark, and the resolution is whatever the poster uploaded.',
+        q: 'Can I download a Threads video without a watermark, and in what quality?',
+        a: 'Yes, without a watermark: you get the file Threads serves for the post, saved as is. The app does not re-encode it, and the resolution is whatever the poster uploaded.',
       },
     ],
     featureList: [
@@ -1115,7 +1115,7 @@ export const platforms: Platform[] = [
     tagline:
       'Save public Vimeo videos as MP4 in the highest quality the source offers.',
     intro:
-      'Paste a public vimeo.com link and get the video as an MP4 you can preview and save. The tool reads Vimeo’s own player configuration and returns the direct progressive MP4, in the best rendition the video offers (commonly up to 1080p). No Vimeo login, no extension, nothing installed. Private, password-protected and domain-restricted videos can’t be fetched, and neither can the few videos Vimeo only streams.',
+      'Paste a public vimeo.com link and get the video as an MP4 you can preview and save. The tool reads Vimeo’s own player configuration and returns the direct progressive MP4, in the best rendition the video offers (commonly up to 1080p). It works online: no Vimeo login, no extension, nothing installed. Private, password-protected and domain-restricted videos can’t be fetched, and neither can the few videos Vimeo only streams.',
     steps: [
       {
         name: 'Copy the Vimeo link',

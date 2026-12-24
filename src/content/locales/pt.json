@@ -30,7 +30,7 @@
       "h1Accent": "na qualidade original",
       "intro": "Salve o vídeo, extraia o áudio em MP3 ou pegue galerias de imagens completas de posts públicos do TikTok, X, Instagram, Facebook, YouTube, Pinterest, Reddit, Threads, Snapchat, Twitch, Vimeo, Dailymotion, LinkedIn e Telegram.",
       "featuresTitle": "Tudo a partir de um único link",
-      "featuresSub": "Um só downloader para todas as redes sociais listadas acima: um só colar, quatro formas de salvar. Sem app, sem conta, nada para instalar.",
+      "featuresSub": "Um só downloader online para todas as redes sociais listadas acima: um só colar, quatro formas de salvar. Sem app, sem conta, nada para instalar.",
       "features": {
         "video": {
           "label": "Vídeo em HD",
@@ -417,7 +417,7 @@
     },
     {
       "q": "Funciona no iPhone, no iPad e no Android?",
-      "a": "Sim. Roda inteiramente no navegador, em qualquer dispositivo moderno — iPhone, iPad, celular ou tablet Android, Mac, Windows ou Linux. Não precisa instalar app."
+      "a": "Sim. Funciona online, no navegador de qualquer dispositivo moderno: iPhone, iPad, celular ou tablet Android, Mac, Windows ou Linux. Não precisa instalar app."
     },
     {
       "q": "Funciona com sites além das catorze plataformas?",
@@ -613,7 +613,7 @@
       "metaDescription": "Salve qualquer vídeo do Twitter ou X em HD, inclusive GIFs e posts mais longos. Cole uma URL de status do twitter.com ou x.com e baixe o MP4 na hora, sem login.",
       "h1": "Baixar vídeo do Twitter / X — MP4 HD e GIF",
       "tagline": "Salve vídeos do Twitter, clipes do X e tweets com GIF em MP4, na qualidade original.",
-      "intro": "Use este downloader do Twitter com o link de qualquer post do twitter.com ou x.com: ele encontra o vídeo ou GIF para você ver a prévia e salvar o MP4 no seu dispositivo. Sem login, sem extensões, nada para instalar.",
+      "intro": "Use este downloader do Twitter com o link de qualquer post do twitter.com ou x.com: ele encontra o vídeo ou GIF para você ver a prévia e salvar o MP4 no seu dispositivo. Funciona online: sem login, sem extensões, nada para instalar.",
       "cards": [
         {
           "title": "🎬 Twitter para MP4 em HD",
@@ -878,7 +878,7 @@
       "faqs": [
         {
           "q": "Como baixo um reel do Facebook no Android ou iPhone?",
-          "a": "Abra o reel, toque em Compartilhar e depois em Copiar link. Abra esta página no navegador do celular, cole o link e salve o arquivo. Não é preciso instalar nada. O reel mantém o formato vertical 9:16 original."
+          "a": "Abra o reel, toque em Compartilhar e depois em Copiar link. Abra esta página no navegador do celular, cole o link e salve o arquivo. Funciona online, sem instalar nenhum aplicativo ou programa. O reel mantém o formato vertical 9:16 original."
         },
         {
           "q": "Posso baixar vídeos do Facebook Watch, de páginas e de grupos?",
@@ -893,8 +893,8 @@
           "a": "Funcionam facebook.com/…/videos/…, fb.watch/…, facebook.com/reel/…, facebook.com/watch/?v=…, links facebook.com/share/… e links de publicações públicas. Cole o que o menu Compartilhar entregar."
         },
         {
-          "q": "Ela adiciona marca d’água e quem postou fica sabendo?",
-          "a": "A ferramenta não adiciona marca d’água nem logo: você salva o arquivo que o Facebook serve para o vídeo. Não existe aviso de «baixado por», então quem postou não é avisado. Respeite o criador e os termos do Facebook ao reutilizar o conteúdo."
+          "q": "Dá para baixar reels do Facebook sem marca d’água, e quem postou fica sabendo?",
+          "a": "Sim, sem marca d’água: você salva o arquivo que o Facebook serve para o vídeo, e a ferramenta não adiciona nenhum logo. Se o criador colocou um logo no vídeo, ele continua lá. Não existe aviso de «baixado por», então quem postou não é avisado. Respeite o criador e os termos do Facebook ao reutilizar o conteúdo."
         }
       ],
       "featureList": [
@@ -929,7 +929,7 @@
       "metaDescription": "Baixe vídeos e imagens de pins do Pinterest em qualidade total. Cole um link pinterest.com/pin/ ou pin.it e salve na hora — grátis, sem login, sem app.",
       "h1": "Baixar vídeo e imagem do Pinterest — grátis, sem login",
       "tagline": "Salve pins de vídeo e imagens em resolução total do Pinterest direto no seu dispositivo.",
-      "intro": "Cole qualquer link pinterest.com/pin/… ou pin.it/… e a ferramenta encontra a mídia — um vídeo de idea pin ou uma imagem em tamanho total — para você ver a prévia e baixar direto. Sem login no Pinterest, sem extensão de navegador, nada para instalar. Quadros privados e pins secretos não podem ser acessados.",
+      "intro": "Cole qualquer link pinterest.com/pin/… ou pin.it/… e a ferramenta encontra a mídia — um vídeo de idea pin ou uma imagem em tamanho total — para você ver a prévia e baixar direto. Funciona online: sem login no Pinterest, sem extensão de navegador, nada para instalar. Quadros privados e pins secretos não podem ser acessados.",
       "cards": [
         {
           "title": "🎬 Pins de vídeo em HD",
@@ -1010,7 +1010,7 @@
       "metaDescription": "Baixe vídeos do Reddit em HD com som. O Reddit guarda vídeo e áudio separados — esta ferramenta os junta. Cole um link reddit.com ou v.redd.it, sem login.",
       "h1": "Baixar vídeo do Reddit — HD, com som",
       "tagline": "Salve vídeos do Reddit com a faixa de áudio de volta — do jeito que deveriam baixar.",
-      "intro": "O Reddit hospeda o vídeo de um post e o áudio como dois streams separados, e é por isso que um “salvar vídeo” comum pega um clipe mudo. Cole qualquer link reddit.com/r/…/comments/… ou v.redd.it/… e a ferramenta resolve os dois streams e os junta, para você receber o vídeo com som. Sem login, sem extensão, nada para instalar.",
+      "intro": "O Reddit hospeda o vídeo de um post e o áudio como dois streams separados, e é por isso que um “salvar vídeo” comum pega um clipe mudo. Cole qualquer link reddit.com/r/…/comments/… ou v.redd.it/… e a ferramenta resolve os dois streams e os junta, para você receber o vídeo com som. Funciona online: sem login, sem extensão, nada para instalar.",
       "cards": [
         {
           "title": "🔊 Vídeo com som",
@@ -1095,7 +1095,7 @@
       "metaDescription": "Baixe vídeos e fotos do Threads (threads.net) em qualidade total. Cole um link threads.net/@user/post e salve a mídia na hora — grátis, sem login.",
       "h1": "Baixar vídeo e foto do Threads — grátis, sem login",
       "tagline": "Salve vídeos e fotos de posts do Threads na qualidade original.",
-      "intro": "Cole qualquer URL de post do threads.net (ou threads.com) — threads.net/@username/post/… — e a ferramenta encontra a mídia anexada para você ver a prévia e baixar o vídeo ou a foto direto. Sem login no Threads nem no Instagram, sem extensão, nada para instalar. Perfis privados não podem ser acessados.",
+      "intro": "Cole qualquer URL de post do threads.net (ou threads.com) — threads.net/@username/post/… — e a ferramenta encontra a mídia anexada para você ver a prévia e baixar o vídeo ou a foto direto. Funciona online: sem login no Threads nem no Instagram, sem extensão, nada para instalar. Perfis privados não podem ser acessados.",
       "cards": [
         {
           "title": "🎬 Vídeos em HD",
@@ -1136,8 +1136,8 @@
           "a": "threads.net/@usuario/post/…, threads.com/@usuario/post/…, links curtos threads.net/t/… e os links threads.com/share/… que o app copia. O link de um perfil como threads.net/@usuario não é uma publicação, e a ferramenta pede o link da publicação."
         },
         {
-          "q": "Qual a qualidade de um vídeo do Threads baixado e ele tem marca d’água?",
-          "a": "Você recebe o arquivo que o Threads serve para o post, salvo como está. O app não recodifica nem adiciona marca d’água, e a resolução é a que a pessoa enviou."
+          "q": "Dá para baixar um vídeo do Threads sem marca d’água, e em que qualidade?",
+          "a": "Sim, sem marca d’água: você recebe o arquivo que o Threads serve para o post, salvo como está. O app não recodifica, e a resolução é a que a pessoa enviou."
         }
       ],
       "featureList": [
@@ -1330,7 +1330,7 @@
       "metaDescription": "Transforme um link público do Vimeo em arquivo MP4. Cole o link vimeo.com, escolha HD ou Economia de dados e salve: grátis, sem login, sem instalar nada.",
       "h1": "Vimeo para MP4: baixar vídeos do Vimeo em HD",
       "tagline": "Salve vídeos públicos do Vimeo em MP4, na maior qualidade que a fonte oferece.",
-      "intro": "Cole um link público vimeo.com e receba o vídeo como um MP4 que você pode ver na prévia e salvar. A ferramenta lê a configuração do próprio player do Vimeo e devolve o MP4 progressivo direto, na melhor qualidade que o vídeo oferece (geralmente até 1080p). Sem login no Vimeo, sem extensão, nada para instalar. Vídeos privados, protegidos por senha ou restritos a domínios não podem ser baixados, nem os poucos que o Vimeo só transmite por streaming.",
+      "intro": "Cole um link público vimeo.com e receba o vídeo como um MP4 que você pode ver na prévia e salvar. A ferramenta lê a configuração do próprio player do Vimeo e devolve o MP4 progressivo direto, na melhor qualidade que o vídeo oferece (geralmente até 1080p). Funciona online: sem login no Vimeo, sem extensão, nada para instalar. Vídeos privados, protegidos por senha ou restritos a domínios não podem ser baixados, nem os poucos que o Vimeo só transmite por streaming.",
       "cards": [
         {
           "title": "🎬 Downloads em MP4 HD",
