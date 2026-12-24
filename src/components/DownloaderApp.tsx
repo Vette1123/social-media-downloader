@@ -3383,7 +3383,7 @@ export function DownloaderApp() {
           not a dead checkbox: it must never look like a switch that is stuck. */}
       {tier !== 'pro' && format === 'video' && (
         <Link
-          href={to('/pro')}
+          href={`${to('/pro')}#files`}
           data-free-only
           data-pro-cta='watermark_row'
           className='mx-auto mt-2 flex min-h-9 w-fit items-center gap-2 text-xs text-white/65 underline-offset-4 transition-colors hover:text-white hover:underline'
@@ -4496,10 +4496,11 @@ export function DownloaderApp() {
             id={attachedNudge}
             tone='attached'
             action={t('seeHow')}
+            href={attachedNudge === 'watermark-video' ? `${to('/pro')}#files` : undefined}
             lede={
               <>
                 {attachedNudge === 'links-today' &&
-                  d('{count} links today, one at a time. Supporters paste up to 20 at once, and each video saves itself.', { count: resolvesToday })}
+                  d('{count} links today, one at a time. Supporters paste up to {max} at once, and each video saves itself.', { count: resolvesToday, max: MAX_BATCH_URLS })}
                 {attachedNudge === 'watermark-video' &&
                   d('Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.')}
                 {attachedNudge === 'auto-save' &&

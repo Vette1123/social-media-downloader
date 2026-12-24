@@ -30,7 +30,7 @@
       "h1Accent": "na qualidade original",
       "intro": "Salve o vídeo, extraia o áudio em MP3 ou pegue galerias de imagens completas de posts públicos do TikTok, X, Instagram, Facebook, YouTube, Pinterest, Reddit, Threads, Snapchat, Twitch, Vimeo, Dailymotion, LinkedIn e Telegram.",
       "featuresTitle": "Tudo a partir de um único link",
-      "featuresSub": "Um só colar, quatro formas de salvar. Sem app, sem conta, nada para instalar.",
+      "featuresSub": "Um só downloader para todas as redes sociais listadas acima: um só colar, quatro formas de salvar. Sem app, sem conta, nada para instalar.",
       "features": {
         "video": {
           "label": "Vídeo em HD",
@@ -127,7 +127,7 @@
         },
         {
           "title": "A fila em lote",
-          "body": "Cole até 20 links e deixe que sejam resolvidos em sequência — os vídeos são salvos sozinhos conforme cada um termina."
+          "body": "Cole até 50 links e deixe que sejam resolvidos em sequência — os vídeos são salvos sozinhos conforme cada um termina."
         },
         {
           "title": "Importação de coleção com um só colar",
@@ -147,7 +147,7 @@
         },
         {
           "title": "Pacotes ZIP com um toque",
-          "body": "Um lote inteiro é reunido em um único arquivo — vinte links entrando, um arquivo saindo — em vez de vinte downloads separados."
+          "body": "As fotos e faixas de um lote inteiro chegam juntas em um ZIP, em vez de um salvamento para cada."
         },
         {
           "title": "Salva sem perguntar",
@@ -207,10 +207,13 @@
       "pro": {
         "metaTitle": "Apoie o Social Media Downloader",
         "metaDescription": "Este downloader é grátis e continuará grátis. Quem apoia também recebe a fila em lote, importação de playlists, legendas, pacotes ZIP e resolução prioritária.",
-        "badge": "Apoio",
-        "h1Lead": "Grátis para sempre.",
-        "h1Accent": "Mas não é de graça para manter.",
-        "intro": "Todo download neste site é grátis, sem conta e sem limites, e isso não vai mudar. A assinatura cobre uma parte do custo de manter os resolvedores no ar — e ativa alguns recursos que poupam você de ficar acompanhando tudo de perto.",
+        "h1Lead": "Cole 50 links.",
+        "h1Accent": "Os vídeos se salvam sozinhos.",
+        "intro": "Baixar continua grátis para todos, sem conta e sem limites. Seu apoio paga os servidores e ativa estes extras.",
+        "queueCount": "50/50 links",
+        "queueSaved": "Salvo",
+        "queueResolving": "Resolvendo…",
+        "queueWaiting": "Na fila",
         "membership": "Torne-se apoiador",
         "membershipPrice": "${monthly}/mês · ${yearly}/ano",
         "lifetime": "Vitalício",
@@ -218,12 +221,16 @@
         "howItSwitches": "Qualquer um dos botões abre um e-mail para mim. Uma resposta automática traz o link do nível do GitHub Sponsors para pagar, e os extras são liberados para o endereço com que você entra assim que o pagamento é concluído.",
         "noMailApp": "Nada abriu? {gmail} ou escreva para {email} com “{subject}” no assunto.",
         "openGmail": "Escreva pelo Gmail",
-        "extrasTitle": "Apoiadores recebem os extras",
+        "groups": {
+          "links": "Vários links de uma vez",
+          "files": "Arquivos prontos para guardar",
+          "tap": "Menos coisas no caminho"
+        },
         "levels": "A mensal cobre este downloader; a vitalícia cobre todos os projetos que eu crio, incluindo os que ainda não existem. Entre aqui com o endereço que você informou no e-mail e os extras já estarão ativos.",
         "oneOff": "Entrou com um endereço diferente do que você informou? Escreva para {email} e eu transfiro, normalmente no mesmo dia.",
         "directTitle": "E uma linha direta comigo.",
         "directBody": "Apoiadores recebem meu número — me escreva quando quiser, sobre qualquer assunto. Peça um recurso e eu o construo se for possível construir. A lista é curta, então isso é uma promessa de verdade, e não uma frase bonita.",
-        "closing": "Tudo o que está acima é sobre fazer o mesmo trabalho sem ficar em cima: uma fila em vez de um link por vez, um lote inteiro em um único arquivo em vez de vinte, uma playlist em vez de vinte colagens, e downloads que chegam com o nome que você usa para organizar as coisas. Nenhum deles alcança algo que um visitante sem eles já não possa baixar, e nenhum deles envolve este site entrar em algum lugar em seu nome. Tudo o que hoje é grátis continua grátis, quer alguém apoie isto ou não.",
+        "closing": "Nenhum desses extras alcança algo que um visitante sem eles já não possa baixar, e nenhum deles envolve este site entrar em algum lugar em seu nome. Tudo o que hoje é grátis continua grátis, quer alguém apoie isto ou não.",
         "tip": "Apoiar isto é uma gorjeta, não uma compra: não há fatura nossa nem política de reembolso, porque nada está sendo vendido. Por enquanto é combinado por e-mail, e parar leva um único e-mail. Dúvidas: {email}, respondidas por {author}."
       },
       "privacy": {
@@ -605,10 +612,10 @@
       "metaDescription": "Salve qualquer vídeo do Twitter ou X em HD, inclusive GIFs e posts mais longos. Cole uma URL de status do twitter.com ou x.com e baixe o MP4 na hora, sem login.",
       "h1": "Baixar vídeo do Twitter / X — MP4 HD e GIF",
       "tagline": "Salve vídeos do Twitter, clipes do X e tweets com GIF em MP4, na qualidade original.",
-      "intro": "Cole qualquer URL de status do twitter.com ou x.com e a ferramenta encontra a mídia — vídeo em HD, GIF ou thread com vários anexos — para você ver a prévia e baixar o MP4 direto no seu dispositivo. Sem login, sem extensões, nada para instalar.",
+      "intro": "Use este downloader do Twitter com o link de qualquer post do twitter.com ou x.com: ele encontra o vídeo ou GIF para você ver a prévia e salvar o MP4 no seu dispositivo. Sem login, sem extensões, nada para instalar.",
       "cards": [
         {
-          "title": "🎬 Downloads em MP4 HD",
+          "title": "🎬 Twitter para MP4 em HD",
           "body": "Pegue o maior bitrate disponível de qualquer vídeo de tweet — inclusive posts mais longos e clipes de contas X Premium."
         },
         {

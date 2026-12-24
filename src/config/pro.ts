@@ -47,7 +47,7 @@ export const PRO_BENEFITS: ProBenefit[] = [
   },
   {
     title: 'The batch queue',
-    body: 'Paste up to 20 links and let them resolve in turn — videos save themselves as each finishes.',
+    body: 'Paste up to 50 links and let them resolve in turn — videos save themselves as each finishes.',
   },
   {
     title: 'One-paste collection import',
@@ -75,7 +75,7 @@ export const PRO_BENEFITS: ProBenefit[] = [
     // lessons/2026-08-25-pre-push-review.md. What is genuinely behind the
     // support is the queue's own archive, because the queue is.
     title: 'One-tap ZIP bundles',
-    body: 'A whole batch run collects into a single archive — twenty links in, one file out — instead of twenty separate saves.',
+    body: 'Photos and tracks from a whole run arrive together in a ZIP, instead of one save each.',
   },
   {
     // Nothing here that a free visitor cannot already download; what is dropped
@@ -107,3 +107,13 @@ export const PRO_BENEFITS: ProBenefit[] = [
     body: 'Site-wide, immediately, on every page.',
   },
 ]
+
+/**
+ * The sections of /pro: which perks, by position above, answer which wish. The
+ * id is the anchor an ask links to, so a watermark ask lands on watermarks.
+ */
+export const PRO_GROUPS = [
+  { id: 'links', perks: [1, 2, 3, 5] },
+  { id: 'files', perks: [0, 6, 8, 4, 11] },
+  { id: 'tap', perks: [7, 10, 9, 12] },
+] as const

@@ -893,7 +893,7 @@ function FilenamesSection() {
 
       {!isPro && (
         <Link
-          href={to('/pro')}
+          href={`${to('/pro')}#files`}
           data-pro-cta='account_filename'
           className='mt-4 inline-flex text-sm font-medium text-cyan-300 underline-offset-4 transition-colors hover:text-cyan-200 hover:underline'
         >

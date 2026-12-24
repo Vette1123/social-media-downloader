@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 
-import { PRO_BENEFITS } from './pro'
+import { PRO_BENEFITS, PRO_GROUPS } from './pro'
 import { panelBenefits, PRO_EMAIL, PRO_SUBJECT, proGmailUrl, proMailto } from './support'
 
 // The old payment provider suspended the account on 2026-11-06. Every link to
@@ -80,5 +80,55 @@ describe('panelBenefits', () => {
       expect(panelBenefits(support.benefits)).toHaveLength(4)
       expect(support.benefits.length).toBeGreaterThan(4)
     }
+  })
+})
+
+describe('/pro sections', () => {
+  it('list every perk once', () => {
+    const listed = PRO_GROUPS.flatMap((group) => [...group.perks]).sort((a, b) => a - b)
+    expect(listed).toEqual(PRO_BENEFITS.map((_, index) => index))
+  })
+
+  it('keep watermarks and file names under #files, where those asks link', () => {
+    const files = PRO_GROUPS.find((group) => group.id === 'files')?.perks.map((index) => PRO_BENEFITS[index].title)
+    expect(files).toEqual(expect.arrayContaining(['Watermarks come off', 'File names your way']))
+  })
+
+  it('name the real queue size in every language', async () => {
+    const { LOCALES } = await import('@/lib/i18n')
+    const { contentFor } = await import('@/lib/localeContent')
+    const { MAX_BATCH_URLS } = await import('@/lib/batchQueue')
+    for (const locale of LOCALES) {
+      const { support, legal } = contentFor(locale).copy
+      expect(support.benefits[1].body, locale).toContain(String(MAX_BATCH_URLS))
+      expect(legal.pro.h1Lead, locale).toContain(String(MAX_BATCH_URLS))
+      expect(legal.pro.queueCount, locale).toContain(`${MAX_BATCH_URLS}/${MAX_BATCH_URLS}`)
+    }
+  })
+})
+
+describe('the hero ask', () => {
+  it('is never longer than the line it replaces, so the swap cannot add a row', async () => {
+    const { LOCALES, registerDictionary, translate } = await import('@/lib/i18n')
+    const { dictionaries } = await import('@/lib/i18nDictionaries')
+    for (const locale of LOCALES) {
+      if (locale !== 'en') registerDictionary(locale, dictionaries[locale])
+      const first = `${translate(locale, 'proHeroFree')} ${translate(locale, 'proHeroLink')}`
+      const habit = `${translate(locale, 'proHeroHabit', { n: 128 })} ${translate(locale, 'proHeroHabitLink', { max: 50 })}`
+      // Arabic vowel marks take no width of their own.
+      const width = (text: string) => text.replace(/\p{M}/gu, '').length
+      expect(width(habit), locale).toBeLessThanOrEqual(width(first))
+    }
+  })
+})
+
+describe('Arabic prices', () => {
+  it('keep the dollar sign on the same side of every number', async () => {
+    const { fill } = await import('@/lib/i18n')
+    const { contentFor } = await import('@/lib/localeContent')
+    const { membershipPrice } = contentFor('ar').copy.legal.pro
+    // After an Arabic word the bidi rules draw a bare $50 as 50$; \u2066…\u2069 stops that.
+    expect(fill(membershipPrice, { monthly: 5, yearly: 50 })).toBe('\u2066$5\u2069 شهريًا · \u2066$50\u2069 سنويًا')
+    expect(fill('${monthly}/month', { monthly: 5 })).toBe('$5/month')
   })
 })

@@ -4,14 +4,15 @@ import { AccountPanel } from '@/components/AccountPanel'
 import { Rich } from '@/components/Rich'
 import { SiteFooter } from '@/components/SiteFooter'
 import { Surface } from '@/components/Surface'
-import { CheckIcon, MailIcon } from '@/components/icons'
+import { CheckIcon, InstagramIcon, PinterestIcon, TikTokIcon, TwitterXIcon } from '@/components/icons'
+import { PRO_GROUPS } from '@/config/pro'
 import { siteConfig } from '@/config/site'
 import { PRO_EMAIL, PRO_SUBJECT, proGmailUrl, proMailto, SUPPORT_PRICES } from '@/config/support'
 import { fill, type Locale } from '@/lib/i18n'
 import { contentFor } from '@/lib/localeContent'
 import { localePath } from '@/lib/localeRoutes'
 import { infoStructuredData, jsonLdText } from '@/lib/structuredData'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 // Balanced so a two-line heading never strands its last word ("run." on /pro).
 const PAGE_H1 = 'text-3xl font-bold tracking-tight text-white text-balance sm:text-4xl'
@@ -213,6 +214,92 @@ export function AccountPage({ locale = 'en' }: { locale?: Locale }) {
   )
 }
 
+type ProCopy = ReturnType<typeof contentFor>['copy']['legal']['pro']
+
+/** The two ways to support: at the top of /pro, after the files section and under the last perk. */
+function PlanButtons({ pro, place = '' }: { pro: ProCopy; place?: '' | '_files' | '_end' }) {
+  const button = 'btn-press flex flex-col items-center justify-center gap-0.5 rounded-xl px-4 py-3.5 text-center'
+  return (
+    <div className='grid gap-3 sm:grid-cols-2'>
+      <a
+        href={proMailto('Monthly or yearly')}
+        data-pro-cta={`pro_membership${place}`}
+        className={`btn-grad ${button}`}
+      >
+        <span className='text-sm font-medium'>{pro.membership}</span>
+        <span className='text-lg font-bold text-balance tabular-nums'>
+          {fill(pro.membershipPrice, {
+            monthly: SUPPORT_PRICES.monthly,
+            yearly: SUPPORT_PRICES.yearly,
+          })}
+        </span>
+      </a>
+      <a
+        href={proMailto('Lifetime')}
+        data-pro-cta={`pro_lifetime${place}`}
+        className={`border border-white/15 bg-white/5 text-white transition-colors hover:bg-white/10 ${button}`}
+      >
+        <span className='text-sm font-medium text-white/75'>{pro.lifetime}</span>
+        <span className='text-lg font-bold text-balance tabular-nums'>
+          {fill(pro.lifetimePrice, { lifetime: SUPPORT_PRICES.lifetime })}
+        </span>
+      </a>
+    </div>
+  )
+}
+
+/** Perks named under the first plan buttons, by position in PRO_BENEFITS: watermarks, ZIP, auto-save. */
+const ALSO = [0, 6, 7]
+const sectionOf = (perk: number) => PRO_GROUPS.find((group) => group.perks.some((index) => index === perk))?.id
+
+/** Shapes of links, not somebody's posts: a made-up title would be English on every page. */
+const QUEUE_ROWS = [
+  { Icon: TikTokIcon, link: 'tiktok.com/@…/video/…', becomes: 'saved', at: '600ms' },
+  { Icon: InstagramIcon, link: 'instagram.com/reel/…', becomes: 'saved', at: '1100ms' },
+  { Icon: TwitterXIcon, link: 'x.com/…/status/…', becomes: 'resolving', at: '1500ms' },
+  { Icon: PinterestIcon, link: 'pinterest.com/pin/…', becomes: null, at: undefined },
+] as const
+
+/**
+ * The queue as it looks mid-run, because 13 paragraphs never showed anyone what
+ * it is. Each row goes from queued to its state once (.queue-was / .queue-now in
+ * globals.css). Decoration: the perks below say the same in words.
+ */
+function QueuePicture({ title, pro }: { title: string; pro: ProCopy }) {
+  return (
+    <div aria-hidden className='mb-6'>
+      <div className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'>
+        <span className='text-base font-semibold text-white'>{title}</span>
+        <span className='text-sm font-medium text-white/60 tabular-nums'>{pro.queueCount}</span>
+      </div>
+      <div className='mt-2 divide-y divide-white/[0.08] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]'>
+        {QUEUE_ROWS.map(({ Icon, link, becomes, at }) => (
+          <div key={link} className='flex items-center gap-3 py-2.5 text-sm'>
+            <Icon className='h-4 w-4 shrink-0 text-white' />
+            <span dir='ltr' className='min-w-0 flex-1 truncate text-start text-white/70 rtl:text-end'>
+              {link}
+            </span>
+            <span className='grid shrink-0 justify-items-end font-medium' style={{ '--queue-at': at } as CSSProperties}>
+              <span className={`col-start-1 row-start-1 text-white/50 ${becomes ? 'queue-was' : ''}`}>
+                {pro.queueWaiting}
+              </span>
+              {becomes === 'saved' && (
+                <span className='queue-now col-start-1 row-start-1 flex items-center gap-1.5 text-emerald-300'>
+                  <CheckIcon className='h-3.5 w-3.5 shrink-0' />
+                  {pro.queueSaved}
+                </span>
+              )}
+              {becomes === 'resolving' && (
+                <span className='queue-now col-start-1 row-start-1 text-cyan-300'>{pro.queueResolving}</span>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /**
  * The page that used to sell a subscription.
  *
@@ -236,15 +323,13 @@ export function AccountPage({ locale = 'en' }: { locale?: Locale }) {
 export function ProPage({ locale = 'en' }: { locale?: Locale }) {
   const { copy } = contentFor(locale)
   const { pro, shared } = copy.legal
+  const { benefits } = copy.support
   return (
     <Shell locale={locale} path='/pro'>
       <div className='text-center'>
-        <span className='btn-grad inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase'>
-          <MailIcon className='h-3.5 w-3.5' />
-          {pro.badge}
-        </span>
-        <h1 className={`mt-4 ${PAGE_H1}`}>
-          {pro.h1Lead} <span className='text-grad'>{pro.h1Accent}</span>
+        {/* Capped by the screen: at 320 px with doubled text one word was wider than the page. */}
+        <h1 className={`${PAGE_H1} max-sm:text-[min(1.875rem,13vw)] max-sm:leading-tight`}>
+          {pro.h1Lead} <span className='text-grad inline-block text-balance'>{pro.h1Accent}</span>
         </h1>
         <p className={PAGE_INTRO}>
           {pro.intro}
@@ -252,37 +337,21 @@ export function ProPage({ locale = 'en' }: { locale?: Locale }) {
       </div>
 
       <Surface glow radius='3xl' className='mt-8 p-5 shadow-2xl sm:p-8'>
-        <div className='grid gap-3 sm:grid-cols-2'>
-          <a
-            href={proMailto('Monthly or yearly')}
-            data-pro-cta='pro_membership'
-            className='btn-grad btn-press flex flex-col items-center gap-0.5 rounded-xl px-6 text-center py-3.5'
-          >
-            <span className='text-sm font-semibold sm:text-base'>
-              {pro.membership}
-            </span>
-            <span className='text-xs font-medium opacity-80'>
-              {fill(pro.membershipPrice, {
-                monthly: SUPPORT_PRICES.monthly,
-                yearly: SUPPORT_PRICES.yearly,
-              })}
-            </span>
-          </a>
-          <a
-            href={proMailto('Lifetime')}
-            data-pro-cta='pro_lifetime'
-            className='btn-press flex flex-col items-center gap-0.5 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-center transition-colors hover:bg-white/10'
-          >
-            <span className='text-sm font-semibold text-white sm:text-base'>
-              {pro.lifetime}
-            </span>
-            <span className='text-xs font-medium text-white/60'>
-              {fill(pro.lifetimePrice, { lifetime: SUPPORT_PRICES.lifetime })}
-            </span>
-          </a>
-        </div>
+        <QueuePicture title={benefits[1].title} pro={pro} />
+        <PlanButtons pro={pro} />
 
-        <p className='mt-4 text-center text-sm text-white/60'>{pro.howItSwitches}</p>
+        {/* The picture shows one extra; these are the others people ask for by name. */}
+        <ul className='mt-4 flex flex-wrap justify-center gap-x-5 text-sm'>
+          {ALSO.map((perk) => (
+            <li key={perk}>
+              <a href={`#${sectionOf(perk)}`} className={`${LINK} inline-flex min-h-9 items-center`}>
+                {benefits[perk].title}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <p className='mt-3 text-center text-sm text-pretty text-white/60'>{pro.howItSwitches}</p>
         <p className='mt-3 text-center text-sm text-pretty text-white/60'>
           <Rich
             text={pro.noMailApp}
@@ -305,53 +374,55 @@ export function ProPage({ locale = 'en' }: { locale?: Locale }) {
             }}
           />
         </p>
+      </Surface>
 
-        <div className='mt-8 border-t border-white/10 pt-6'>
-          <h2 className='text-lg font-semibold text-white'>{pro.extrasTitle}</h2>
-          <p className='mt-1 text-sm text-white/60'>
-            {pro.levels}
-          </p>
-          <p className='mt-3 text-sm text-white/60'>
-            <Rich
-              text={pro.oneOff}
-              parts={{
-                email: <EmailLink subject='Supporter — switch on the extras' />,
-              }}
-            />
-          </p>
-
-          <ul className='mt-5 grid gap-3 sm:grid-cols-2'>
-            {copy.support.benefits.map((benefit) => (
-              <li
-                key={benefit.title}
-                className='rounded-xl border border-white/[0.08] bg-white/[0.03] p-4'
-              >
-                <div className='flex items-start gap-2.5'>
-                  <CheckIcon className='mt-0.5 h-4 w-4 shrink-0 text-cyan-300' aria-hidden />
-                  <div>
-                    <p className='text-sm font-semibold text-white'>{benefit.title}</p>
-                    <p className='mt-1 text-sm leading-relaxed text-white/60'>
-                      <TemplateText text={benefit.body} />
-                    </p>
-                  </div>
-                </div>
+      {PRO_GROUPS.map(({ id, perks }) => (
+        <section
+          key={id}
+          id={id}
+          className='mt-10 scroll-mt-6 border-t border-white/10 pt-6 sm:grid sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-8'
+        >
+          <h2 className='text-xl font-semibold text-balance text-white'>{pro.groups[id]}</h2>
+          <ul className='mt-4 space-y-5 sm:mt-0.5'>
+            {perks.map((index) => benefits[index]).map((benefit) => (
+              <li key={benefit.title}>
+                <h3 className='text-base font-semibold text-white'>{benefit.title}</h3>
+                <p className='mt-1 text-sm leading-relaxed text-pretty text-white/70'>
+                  <TemplateText text={benefit.body} />
+                </p>
               </li>
             ))}
           </ul>
+          {/* The watermark and file-name asks land here, past the first pair. */}
+          {id === 'files' && (
+            <div className='mt-6 sm:col-start-2'>
+              <PlanButtons pro={pro} place='_files' />
+            </div>
+          )}
+        </section>
+      ))}
 
-          {/* Not in PRO_BENEFITS on purpose: that list is what the *site*
-              switches on for an entitled account, and this is a promise from
-              a person. Keeping it out of the array is what stops it from
-              turning up in the nudges, where an anonymous visitor would read
-              it as a feature they are being denied. */}
-          <p className='mt-5 rounded-xl border border-cyan-300/25 bg-cyan-400/5 p-4 text-sm text-white/75'>
-            <strong className='font-semibold text-white'>{pro.directTitle}</strong>{' '}
-            {pro.directBody}
-          </p>
-        </div>
-
-        <p className='mt-6 text-sm text-white/60'>{pro.closing}</p>
+      {/* Not in PRO_BENEFITS on purpose: that list is what the *site*
+          switches on for an entitled account, and this is a promise from
+          a person. Keeping it out of the array is what stops it from
+          turning up in the nudges, where an anonymous visitor would read
+          it as a feature they are being denied. */}
+      <Surface tone='accent' radius='3xl' className='mt-10 p-5 sm:p-8'>
+        <h2 className='text-xl font-semibold text-balance text-white'>{pro.directTitle}</h2>
+        <p className='mt-2 mb-6 text-sm leading-relaxed text-pretty text-white/75'>{pro.directBody}</p>
+        <PlanButtons pro={pro} place='_end' />
+        <p className='mt-4 text-sm text-pretty text-white/60'>{pro.levels}</p>
+        <p className='mt-3 text-sm text-pretty text-white/60'>
+          <Rich
+            text={pro.oneOff}
+            parts={{
+              email: <EmailLink subject='Supporter — switch on the extras' />,
+            }}
+          />
+        </p>
       </Surface>
+
+      <p className='mt-8 text-sm text-pretty text-white/60'>{pro.closing}</p>
 
       <p className='mt-6 text-center text-xs text-white/50'>
         <Rich

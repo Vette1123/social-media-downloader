@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ResolveResult } from './resolve'
+import { MAX_IMPORT_ITEMS } from './importSources'
+import { MAX_PLAYLIST_ITEMS } from './playlist'
 import {
   BATCH_CONCURRENCY,
   CANCELLED_ERROR,
@@ -32,8 +34,14 @@ describe('parseBatchInput', () => {
   })
 
   it('caps at MAX_BATCH_URLS', () => {
-    const many = Array.from({ length: 30 }, (_, i) => `https://a.com/${i}`).join('\n')
+    const many = Array.from({ length: MAX_BATCH_URLS + 10 }, (_, i) => `https://a.com/${i}`).join('\n')
     expect(parseBatchInput(many)).toHaveLength(MAX_BATCH_URLS)
+  })
+
+  // At 20 a 50-post playlist import lost 30 rows on arrival.
+  it('holds everything one import can bring', () => {
+    expect(MAX_BATCH_URLS).toBeGreaterThanOrEqual(MAX_IMPORT_ITEMS)
+    expect(MAX_BATCH_URLS).toBeGreaterThanOrEqual(MAX_PLAYLIST_ITEMS)
   })
 
   it('returns an empty array for empty input', () => {

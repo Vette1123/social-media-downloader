@@ -1,6 +1,11 @@
 import type { ResolveResult } from './resolve'
 
-export const MAX_BATCH_URLS = 20
+/**
+ * Fifty, the size a playlist import comes back at (MAX_IMPORT_ITEMS): at twenty,
+ * thirty of its rows were dropped on arrival. How fast they are asked for is set
+ * by the lanes, so a longer list takes longer and hits a source no harder.
+ */
+export const MAX_BATCH_URLS = 50
 
 /**
  * Two at a time. The extractors are third-party and several of them rate-limit

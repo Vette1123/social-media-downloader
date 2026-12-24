@@ -1,3 +1,5 @@
+import { isTelegramPostLink } from './telegramPost'
+
 export type SupportedPlatform =
   | 'tiktok'
   | 'twitter'
@@ -199,7 +201,7 @@ export function validateUrl(url: string): boolean {
 
 /**
  * Hosts nobody can read, so a failure there is never "private". They reach the
- * generic extractor (t.me, a search page, a shop), whose give-up line guesses
+ * generic extractor (a Telegram invite, a search page, a shop), whose give-up line guesses
  * "may be private" and was filed as private on 66% of generic failures.
  */
 const UNSUPPORTED_HOSTS = [
@@ -222,7 +224,8 @@ export function isUnsupportedHost(url: string | undefined): boolean {
   if (!url || detectPlatform(url) !== 'generic') return false
   try {
     const trimmed = url.trim()
-    const host = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`).hostname
+    const { href, hostname: host } = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`)
+    if (isTelegramPostLink(href)) return false
     return UNSUPPORTED_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))
   } catch {
     return false

@@ -117,7 +117,7 @@
   "Retry failed ({n})": "Reintentar los fallidos ({n})",
   "Save all ({n})": "Guardar todo ({n})",
   "Downloads here stay free. Supporters skip the second tap: a link saves itself as soon as it resolves.": "Las descargas aquí siguen siendo gratis. Quienes apoyan se ahorran el segundo toque: el enlace se guarda solo en cuanto se resuelve.",
-  "{count} links today, one at a time. Supporters paste up to 20 at once, and each video saves itself.": "{count} enlaces hoy, uno por uno. Quienes apoyan pegan hasta 20 a la vez, y cada video se guarda solo.",
+  "{count} links today, one at a time. Supporters paste up to {max} at once, and each video saves itself.": "{count} enlaces hoy, uno por uno. Quienes apoyan pegan hasta {max} a la vez, y cada video se guarda solo.",
   "Saved {saved} of {total} links to Recent — tap any to download. 🎉": "Se guardaron {saved} de {total} enlaces en Recientes: toca cualquiera para descargarlo. 🎉",
   "Saving": "Guardando",
   "Saving…": "Guardando…",
@@ -262,5 +262,7 @@
   "Allow downloads for this site in your browser’s settings, reload the page, then try again.": "Permite las descargas de este sitio en los ajustes del navegador, recarga la página e inténtalo de nuevo.",
   "Checking for a watermark…": "Buscando marca de agua…",
   "Removing watermark…": "Quitando marca de agua…",
-  "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "¿Este video tiene marca de agua? A quienes apoyan se les quita al guardar el video, en el propio navegador, si es un logo en una esquina o uno que va saltando."
+  "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "¿Este video tiene marca de agua? A quienes apoyan se les quita al guardar el video, en el propio navegador, si es un logo en una esquina o uno que va saltando.",
+  "Telegram keeps this one in its app": "Telegram solo muestra este archivo en su app",
+  "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "Telegram no comparte este archivo con otros sitios: es demasiado grande o el canal restringe guardarlo. Reintentar no lo cambiará."
 }

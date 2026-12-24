@@ -108,7 +108,7 @@ export function proOgCard() {
 
       <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22, width: 590 }}>
-          <OgHeadline parts={['Twenty links in.', 'One ZIP out.']} size={66} />
+          <OgHeadline parts={['Fifty links,', 'one paste.']} size={66} />
           <div style={{ display: 'flex', fontSize: 25, lineHeight: 1.4, color: 'rgba(250, 250, 250, 0.62)' }}>
             {`Batch downloads, priority resolving and no sponsor card. $${SUPPORT_PRICES.yearly} a year.`}
           </div>

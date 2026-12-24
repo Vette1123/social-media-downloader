@@ -47,6 +47,7 @@ import {
 } from '@/lib/entitlements'
 import { CheckIcon, SpinnerIcon } from '@/components/icons'
 import { batchSaveSources } from '@/lib/batchSave'
+import { zipBatch } from '@/lib/batchZip'
 import { linksToRun, takeBatchLinks, withLink, withoutLink } from '@/lib/batchHandoff'
 import { onTouch, promptWatch, startBrowserDownload } from '@/lib/browserDownload'
 import { useIsIOSLike } from '@/lib/clientEnv'
@@ -60,7 +61,7 @@ import { markSaved, markViewOnly, unmarkSaved } from '@/lib/history'
 /**
  * Pro's headline feature: paste up to MAX_BATCH_URLS links and resolve them as
  * a queue (see `src/lib/batchQueue.ts` for the driver). Delivery is
- * deliberately not "always ZIP" — a client-side archive of twenty videos would
+ * deliberately not "always ZIP" — a client-side archive of fifty videos would
  * exhaust memory on the phones this audience uses:
  *  - Videos go one by one to the browser's download manager, the same hand-off
  *    the single card's Background button uses (see `src/lib/batchSave.ts`).
@@ -75,7 +76,7 @@ import { markSaved, markViewOnly, unmarkSaved } from '@/lib/history'
  */
 
 // Batch is one format for the whole run, not per-item — the queue has no UI
-// real estate for twenty individual toggles, and this is the choice that
+// real estate for fifty individual toggles, and this is the choice that
 // actually matters: TikTok/Instagram creators are exactly the audience this
 // feature targets, and audio-only extraction is a common thing to want in
 // bulk. Threaded straight into `resolve()`'s existing `format` option.
@@ -206,85 +207,6 @@ async function fetchParts(item: BatchItem, template?: string, signal?: AbortSign
   }
 }
 
-/**
- * Fetch every zippable (image/audio) "done" item and fold it into one ZIP
- * archive. Callers are expected to have already filtered to
- * `isZippable(categorizeResult(item.result))` — this only branches on
- * 'image'/'audio' and silently skips anything else, so a stray non-zippable
- * item contributes nothing rather than erroring.
- */
-async function buildBatchZip(
-  zipCandidates: BatchItem[],
-  template?: string,
-): Promise<{ blob: Blob; complete: Set<string> }> {
-  const { default: JSZip } = await import('jszip')
-  const zip = new JSZip()
-  // Links whose every file made it in: only these may be marked as saved.
-  const complete = new Set<string>()
-
-  for (const item of zipCandidates) {
-    const result = item.result
-    if (!result) continue
-    const meta = result.metadata
-    const kind = categorizeResult(result)
-
-    if (kind === 'image') {
-      const images = meta?.images ?? []
-      let added = 0
-      for (let i = 0; i < images.length; i++) {
-        const img = images[i]
-        try {
-          const response = await fetch(img.url)
-          if (!response.ok) continue
-          zip.file(
-            buildDownloadFilename({
-              platform: meta?.platform,
-              author: meta?.author,
-              title: meta?.title,
-              // A carousel slide can be a clip. Naming one .jpg is how a video
-              // reaches the disk as a file nothing will open — see
-              // lessons/2026-09-06-the-tunnel-that-served-a-jpeg.md.
-              ext: img.kind === 'video' ? 'mp4' : 'jpg',
-              index: i + 1,
-              total: images.length,
-              template,
-            }),
-            await response.arrayBuffer(),
-          )
-          added += 1
-        } catch {
-          // One bad image shouldn't drop the rest of the archive.
-        }
-      }
-      if (added === images.length) complete.add(item.url)
-    } else if (kind === 'audio' && result.audioUrl) {
-      try {
-        const response = await fetch(result.audioUrl)
-        if (response.ok) {
-          zip.file(
-            buildDownloadFilename({
-              platform: meta?.platform,
-              author: meta?.author,
-              title: meta?.title,
-              ext: 'mp3',
-              template,
-            }),
-            await response.arrayBuffer(),
-          )
-          complete.add(item.url)
-        }
-      } catch {
-        // Same best-effort contract as the image branch above.
-      }
-    }
-  }
-
-  // STORE, not DEFLATE: these are already-compressed JPEGs/MP3s, so deflating
-  // them buys nothing but a frozen tab on a big batch (mirrors the single-link
-  // image ZIP in DownloaderApp.tsx).
-  return { blob: await zip.generateAsync({ type: 'blob', compression: 'STORE' }), complete }
-}
-
 function StatusIcon({ item, save }: { item: BatchItem; save?: SaveState }) {
   if (item.status === 'done') {
     if (categorizeResult(item.result) === 'none') {
@@ -316,7 +238,7 @@ function StatusIcon({ item, save }: { item: BatchItem; save?: SaveState }) {
   return null
 }
 
-// Where the pasted list survives a reload. A twenty-link queue resolved over
+// Where the pasted list survives a reload. A fifty-link queue resolved over
 // several minutes should not die because the tab refreshed.
 const BATCH_DRAFT_KEY = 'smd:batch:draft'
 // How many parallel resolve lanes the queue runs. Local by design — extractors
@@ -629,23 +551,33 @@ export function BatchPanel() {
     setIsZipping(true)
     setSavingCount((n) => n + 1)
     const transfer = beginDownload('batch_zip', {}, { count: zipCandidates.length })
+    const saved = new Set<string>()
+    let size = 0
     try {
-      const { blob, complete } = await buildBatchZip(zipCandidates, templateRef.current)
-      if (complete.size === 0) throw new Error('No file could be added to the ZIP')
-      const name = buildDownloadFilename({ title: 'batch', ext: 'zip', template: templateRef.current })
-      if (dirRef.current) await saveToFolder(dirRef.current, name, new Response(blob))
-      else saveBlob(blob, name)
-      for (const item of zipCandidates) {
-        if (complete.has(item.url)) noteOut(item.url, Date.now())
-        else setSave(item.url, 'failed')
-      }
-      setNote(d('{n} photo/audio item(s) saved as a ZIP.', { n: complete.size }))
-      transfer.completed({ size_bytes: blob.size, delivery: 'zip' })
+      await zipBatch(
+        zipCandidates,
+        async (blob, part, urls) => {
+          const title = part === 1 ? 'batch' : `batch ${part}`
+          const name = buildDownloadFilename({ title, ext: 'zip', template: templateRef.current })
+          if (dirRef.current) await saveToFolder(dirRef.current, name, new Response(blob))
+          else saveBlob(blob, name)
+          size += blob.size
+          for (const url of urls) {
+            saved.add(url)
+            noteOut(url, Date.now())
+          }
+        },
+        { template: templateRef.current },
+      )
+      if (saved.size === 0) throw new Error('No file could be added to the ZIP')
+      setNote(d('{n} photo/audio item(s) saved as a ZIP.', { n: saved.size }))
+      transfer.completed({ size_bytes: size, delivery: 'zip' })
     } catch (error) {
       transfer.failed(error)
-      for (const item of zipCandidates) setSave(item.url, 'failed')
       setNote(d('Could not build the ZIP — try again.'))
     } finally {
+      // A later archive failing leaves the earlier ones, and their posts, saved.
+      for (const item of zipCandidates) if (!saved.has(item.url)) setSave(item.url, 'failed')
       setIsZipping(false)
       setSavingCount((n) => n - 1)
     }
@@ -1019,7 +951,7 @@ export function BatchPanel() {
 
       {/* Playlist import — the reason a queue beats a paste box for YouTube
           viewers: one link becomes up to MAX_BATCH_URLS rows without anyone
-          copying twenty URLs by hand. */}
+          copying fifty URLs by hand. */}
       <Surface
         radius='xl'
         className='mt-2 transition-colors duration-200 focus-within:[--surface-line:rgba(34,211,238,0.55)]'

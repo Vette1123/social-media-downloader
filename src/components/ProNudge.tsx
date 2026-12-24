@@ -7,7 +7,8 @@ import { useEffect, useRef } from 'react'
 import { trackFeatureUsed, trackProNudgeShown } from '@/lib/analytics'
 import { useTier } from '@/lib/entitlements'
 import { useLocalePath, useT } from '@/lib/i18nStore'
-import { dismissNudge, useProSignals } from '@/lib/proSignals'
+import { MAX_BATCH_URLS } from '@/lib/batchQueue'
+import { dismissNudge, HABIT_THRESHOLD, useProSignals } from '@/lib/proSignals'
 import { useSeen } from '@/lib/useSeen'
 
 /**
@@ -130,22 +131,29 @@ export function ProNudge({
  * It leads with what is free, because that is both true and the reason the rest
  * of the sentence is believable — and because "free, no account, no limits" is
  * the entire pitch for the site itself, not a lead-in to a price.
+ *
+ * From the third link of the day it names what they are doing instead: this line
+ * brings more people to /pro than any other ask, and the asks that name a habit
+ * are the ones that get pressed. Shorter than the first line in every language,
+ * so the swap after hydration moves nothing.
  */
 export function ProHeroLine() {
   const tier = useTier()
   const t = useT()
   const to = useLocalePath()
+  const { today } = useProSignals()
   if (tier === 'pro') return null
+  const habit = today >= HABIT_THRESHOLD
 
   return (
     <p data-free-only className='mb-7 text-xs text-white/50 md:text-sm'>
-      {t('proHeroFree')}{' '}
+      {habit ? t('proHeroHabit', { n: today }) : t('proHeroFree')}{' '}
       <Link
         href={to('/pro')}
-        data-pro-cta='hero_line'
+        data-pro-cta={habit ? 'hero_habit' : 'hero_line'}
         className='font-medium whitespace-nowrap text-cyan-300 underline-offset-4 transition-colors hover:text-cyan-200 hover:underline'
       >
-        {t('proHeroLink')}
+        {habit ? t('proHeroHabitLink', { max: MAX_BATCH_URLS }) : t('proHeroLink')}
       </Link>
     </p>
   )

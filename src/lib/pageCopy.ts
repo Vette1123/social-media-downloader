@@ -43,7 +43,7 @@ export const pageCopy = {
       'Save the video, extract MP3 audio, or grab full image galleries from public posts on TikTok, X, Instagram, Facebook, YouTube, Pinterest, Reddit, Threads, Snapchat, Twitch, Vimeo, Dailymotion & LinkedIn.',
     featuresTitle: 'Everything from one link',
     featuresSub:
-      'One paste, four ways to save it. No app, no account, nothing installed.',
+      'One downloader for all the social media sites listed above: one paste, four ways to save. No app, no account, nothing installed.',
     features: {
       video: {
         label: 'HD video',

@@ -104,6 +104,11 @@ export function isTelegramPrivateLink(url: string): boolean {
   );
 }
 
+/** A link the Telegram extractor answers for itself: its reason beats any guess about the host. */
+export function isTelegramPostLink(url: string): boolean {
+  return telegramPostRef(url) !== null || isTelegramPrivateLink(url);
+}
+
 export const TELEGRAM_PRIVATE_CHANNEL =
   "This is a link to a private Telegram channel or group. Its posts open only inside Telegram for members, so they cannot be downloaded here.";
 

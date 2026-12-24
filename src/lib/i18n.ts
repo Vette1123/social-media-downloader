@@ -106,6 +106,8 @@ export type TKey =
   | 'yourAccount'
   | 'proHeroFree'
   | 'proHeroLink'
+  | 'proHeroHabit'
+  | 'proHeroHabitLink'
   | 'dismiss'
   | 'ourApps'
   | 'appCardTitle'
@@ -240,6 +242,8 @@ const en: Record<TKey, string> = {
   yourAccount: 'Your account',
   proHeroFree: 'Free, no account, no limits.',
   proHeroLink: 'Support the project →',
+  proHeroHabit: '{n} links today.',
+  proHeroHabitLink: 'Supporters save {max} at once →',
   dismiss: 'Dismiss',
   ourApps: 'Our apps',
   appCardTitle: '{app} — an app made by us, on {stores}',
@@ -326,9 +330,11 @@ export async function loadDictionaries(): Promise<void> {
 /** Replace `{name}` placeholders; missing vars leave the token visible. */
 export function fill(template: string, vars?: Record<string, string | number>): string {
   if (!vars) return template
-  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+  const text = template.replace(/\{(\w+)\}/g, (match, name: string) =>
     name in vars ? String(vars[name]) : match,
   )
+  // After an Arabic word a bare $50 is drawn as 50$, so each price is isolated.
+  return /\p{Script=Arabic}/u.test(template) ? text.replace(/\$[\d.,]*\d/g, '\u2066$&\u2069') : text
 }
 
 /**

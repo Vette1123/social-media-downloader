@@ -85,7 +85,7 @@ function getLinksServerSnapshot(): null {
  *
  * A second channel rather than a second use of the first: a collection goes to
  * the importer, which expands it, and a list is run as it is. It never passes
- * through the panel's text box, whose 20-link cap dropped the sent links
+ * through the panel's text box, whose link cap dropped the sent links
  * whenever older ones were still sitting in it.
  *
  * Every press is a new request, even with the same list; `linksToRun` is what

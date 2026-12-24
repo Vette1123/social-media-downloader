@@ -244,7 +244,7 @@ export const platforms: Platform[] = [
     tagline:
       'Save Twitter videos, X clips, and GIF tweets as MP4 in their original quality.',
     intro:
-      'Paste any twitter.com or x.com status URL and the tool resolves the underlying media — HD video, GIF, or multi-attachment thread — so you can preview and download the MP4 directly to your device. No login, no extensions, nothing installed.',
+      'Use this Twitter downloader on any twitter.com or x.com post link: it finds the video or GIF so you can preview it and save the MP4 to your device. No login, no extensions, nothing installed.',
     steps: [
       {
         name: 'Copy the X link',
@@ -277,7 +277,7 @@ export const platforms: Platform[] = [
     ],
     cards: [
       {
-        title: '🎬 HD MP4 downloads',
+        title: '🎬 Twitter to MP4 in HD',
         body: 'Get the highest available bitrate of any tweet video — including longer-form posts and clips on X Premium accounts.',
       },
       {
@@ -1174,7 +1174,7 @@ export const platforms: Platform[] = [
     ],
     faqs: [
       {
-        q: 'How do I turn a Vimeo link into an MP4?',
+        q: 'How do I convert a Vimeo link to MP4?',
         a: 'Paste the vimeo.com link above, check the preview, choose HD or Data saver and save. There is no conversion step: Vimeo publishes a ready-made MP4 for most public videos and the tool downloads that file. If a video has none, it can only be played, not saved.',
       },
       {

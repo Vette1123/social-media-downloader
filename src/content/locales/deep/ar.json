@@ -117,7 +117,7 @@
   "Retry failed ({n})": "إعادة محاولة ما فشل ({n})",
   "Save all ({n})": "حفظ الكل ({n})",
   "Downloads here stay free. Supporters skip the second tap: a link saves itself as soon as it resolves.": "التحميل هنا يبقى مجانيًا. يوفّر الداعمون الضغطة الثانية: يُحفظ الرابط بنفسه فور جلبه.",
-  "{count} links today, one at a time. Supporters paste up to 20 at once, and each video saves itself.": "عدد الروابط اليوم: {count}، واحدًا تلو الآخر. يلصق الداعمون حتى 20 رابطًا دفعة واحدة، ويُحفظ كل فيديو بنفسه.",
+  "{count} links today, one at a time. Supporters paste up to {max} at once, and each video saves itself.": "عدد الروابط اليوم: {count}، واحدًا تلو الآخر. يلصق الداعمون حتى {max} رابطًا دفعة واحدة، ويُحفظ كل فيديو بنفسه.",
   "Saved {saved} of {total} links to Recent — tap any to download. 🎉": "حُفظ {saved} من أصل {total} في الأخيرة. اضغط على أي منها لتحميله. 🎉",
   "Saving": "جارٍ الحفظ",
   "Saving…": "جارٍ الحفظ…",
@@ -262,5 +262,7 @@
   "Allow downloads for this site in your browser’s settings, reload the page, then try again.": "اسمح بالتنزيلات لهذا الموقع من إعدادات متصفحك، ثم أعد تحميل الصفحة وحاول مرة أخرى.",
   "Checking for a watermark…": "جارٍ البحث عن علامة مائية…",
   "Removing watermark…": "جارٍ إزالة العلامة المائية…",
-  "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "هل على هذا الفيديو علامة مائية؟ للداعمين، يُزال الشعار الموجود في الزاوية أو المتنقّل أثناء حفظ الفيديو، داخل المتصفح نفسه."
+  "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "هل على هذا الفيديو علامة مائية؟ للداعمين، يُزال الشعار الموجود في الزاوية أو المتنقّل أثناء حفظ الفيديو، داخل المتصفح نفسه.",
+  "Telegram keeps this one in its app": "يعرض تيليجرام هذا الملف داخل تطبيقه فقط",
+  "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "لا يشارك تيليجرام هذا الملف مع المواقع الأخرى: إما أن حجمه كبير جدًا أو أن القناة تقيّد الحفظ. لن تغيّر إعادة المحاولة ذلك."
 }

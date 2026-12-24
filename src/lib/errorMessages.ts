@@ -38,6 +38,7 @@ const NETWORK =
   /network|timeout|timed out|econn|fetch failed|failed to fetch|load failed|socket/i
 const STORY = /story|stories|highlight/i
 const SUPPORTER = /supporter feature/i
+const TELEGRAM_ONLY = /telegram does not show this post's media outside the app/i
 // The extractors' last resort lists GUESSES: "may be private, age-restricted,
 // or unavailable". Read word by word, that made every X failure "Age-restricted"
 // and every unknown site "private" (14 Nov), and people retried a post they had
@@ -115,6 +116,13 @@ export function friendlyError(
     return {
       title: 'This site isn’t supported',
       hint: 'We can only download from supported platforms, such as TikTok, Instagram, X, Facebook, YouTube and Reddit. Retrying won’t change this.',
+      retry: 'no',
+    }
+  }
+  if (TELEGRAM_ONLY.test(text)) {
+    return {
+      title: 'Telegram keeps this one in its app',
+      hint: 'Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.',
       retry: 'no',
     }
   }

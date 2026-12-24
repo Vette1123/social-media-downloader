@@ -694,6 +694,27 @@ summary {
   animation: section-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* /pro's picture of the queue: one word fades out, the next fades in, once.
+   `backwards` with no end state, so with no animation the finished row is what
+   shows. Opacity only, so it is the same for reduced motion minus the wait. */
+@keyframes queue-was {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes queue-now {
+  from {
+    opacity: 0;
+  }
+}
+.queue-was {
+  opacity: 0;
+  animation: queue-was 160ms cubic-bezier(0.22, 1, 0.36, 1) var(--queue-at, 0ms) backwards;
+}
+.queue-now {
+  animation: queue-now 240ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--queue-at, 0ms) + 120ms) backwards;
+}
+
 /* Indeterminate download bar — a short segment sweeping the track, used when a
    download response has no Content-Length so no real percentage is known. */
 @keyframes progress-indeterminate {
@@ -831,6 +852,8 @@ dialog[open]::backdrop {
   .animate-fade-in-up,
   .animate-soft-fade,
   .animate-section-in,
+  .queue-was,
+  .queue-now,
   dialog[open] > .animate-dialog-in,
   dialog[open]::backdrop {
     animation: none;

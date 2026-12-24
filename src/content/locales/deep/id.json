@@ -117,7 +117,7 @@
   "Retry failed ({n})": "Coba ulang yang gagal ({n})",
   "Save all ({n})": "Simpan semua ({n})",
   "Downloads here stay free. Supporters skip the second tap: a link saves itself as soon as it resolves.": "Unduhan di sini tetap gratis. Pendukung tidak perlu ketukan kedua: link tersimpan sendiri begitu selesai diproses.",
-  "{count} links today, one at a time. Supporters paste up to 20 at once, and each video saves itself.": "{count} link hari ini, satu per satu. Pendukung menempel hingga 20 sekaligus, dan setiap video tersimpan sendiri.",
+  "{count} links today, one at a time. Supporters paste up to {max} at once, and each video saves itself.": "{count} link hari ini, satu per satu. Pendukung menempel hingga {max} sekaligus, dan setiap video tersimpan sendiri.",
   "Saved {saved} of {total} links to Recent — tap any to download. 🎉": "{saved} dari {total} link disimpan ke Terbaru — ketuk salah satunya untuk mengunduh. 🎉",
   "Saving": "Menyimpan",
   "Saving…": "Menyimpan…",
@@ -262,5 +262,7 @@
   "Allow downloads for this site in your browser’s settings, reload the page, then try again.": "Izinkan unduhan untuk situs ini di pengaturan browser, muat ulang halaman, lalu coba lagi.",
   "Checking for a watermark…": "Memeriksa watermark…",
   "Removing watermark…": "Menghapus watermark…",
-  "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "Video ini ada watermark-nya? Untuk pendukung, logo di sudut atau yang berpindah-pindah dihapus saat video disimpan, langsung di browser."
+  "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "Video ini ada watermark-nya? Untuk pendukung, logo di sudut atau yang berpindah-pindah dihapus saat video disimpan, langsung di browser.",
+  "Telegram keeps this one in its app": "Telegram hanya menampilkan file ini di aplikasinya",
+  "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "Telegram tidak membagikan file ini ke situs lain: ukurannya terlalu besar, atau channel membatasi penyimpanan. Mencoba lagi tidak akan mengubahnya."
 }

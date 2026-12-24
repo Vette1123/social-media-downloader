@@ -16,11 +16,14 @@ export const legalCopy = {
     metaTitle: 'Support Social Media Downloader',
     metaDescription:
       'This downloader is free and stays free. Supporters also get the batch queue, playlist import, subtitle downloads, ZIP bundling and priority resolve.',
-    badge: 'Support',
-    h1Lead: 'Free forever.',
-    h1Accent: 'Not free to run.',
+    h1Lead: 'Paste 50 links.',
+    h1Accent: 'Videos save themselves.',
     intro:
-      'Every download on this site is free, with no account and no limits, and that is not changing. A membership covers a slice of what it costs to keep the resolvers up — and switches on a few things that save you standing over them.',
+      'Downloading stays free for everyone, with no account and no limits. Supporting it pays for the servers and switches on these extras.',
+    queueCount: '50/50 links',
+    queueSaved: 'Saved',
+    queueResolving: 'Resolving…',
+    queueWaiting: 'Queued',
     membership: 'Become a supporter',
     membershipPrice: '${monthly}/month · ${yearly}/year',
     lifetime: 'Lifetime',
@@ -30,7 +33,11 @@ export const legalCopy = {
     noMailApp:
       'Nothing opened? {gmail}, or write to {email} with “{subject}” in the subject.',
     openGmail: 'Write it in Gmail',
-    extrasTitle: 'Supporters get the extras',
+    groups: {
+      links: 'Many links at once',
+      files: 'Files ready to keep',
+      tap: 'Less in the way',
+    },
     levels:
       'The monthly covers this downloader; the lifetime covers every project I build, including the ones that do not exist yet. Sign in here with the address you named in the email and the extras are already on.',
     oneOff:
@@ -39,7 +46,7 @@ export const legalCopy = {
     directBody:
       'Supporters get my number — message me any time, about anything. Ask for a feature and I’ll build it if it can be built. It’s a short list, so that is a real promise rather than a nice sentence.',
     closing:
-      'Every one above is about doing the same work without standing over it — a queue instead of one link at a time, a whole run in one archive instead of twenty files, a playlist instead of twenty pastes, and downloads that land named the way you file things. None of them reach anything a visitor without them cannot already download, and none of them involve this site signing in anywhere on your behalf. Everything free today stays free whether anyone supports this or not.',
+      'None of these extras reach anything a visitor without them cannot already download, and none of them involve this site signing in anywhere on your behalf. Everything free today stays free whether anyone supports this or not.',
     tip: 'Supporting this is a tip, not a purchase: no invoice from us and no refund policy, because nothing is being sold. It is arranged by email for now, and stopping it takes one email. Questions: {email}, answered by {author}.',
   },
   privacy: {
