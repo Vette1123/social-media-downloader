@@ -164,7 +164,7 @@ const cobaltCooldown = new Map<string, number>();
  * codes count: `fetch.fail`/`fetch.rate` are the instance's own trouble.
  */
 const COBALT_MISS_MS = 2 * 60_000;
-const cobaltMiss = new Map<string, number>();
+const cobaltMiss = new Map<string, { until: number; postClosed: boolean }>();
 
 /**
  * A Cobalt POST answers in under a second when the instance is well; the old
@@ -1645,6 +1645,16 @@ export const TIKTOK_LINK_RETIRED =
 export const TIKTOK_POST_GONE =
   "This TikTok video was removed or is not public. TikTok shows nothing for this link.";
 
+/**
+ * The post exists (its preview is live) but TikTok's own page will not play it:
+ * Cobalt reads that page and answers `content.post.unavailable`. Said only once
+ * every source has missed, because tikwm still reads some of these.
+ */
+export const TIKTOK_POST_CLOSED =
+  "TikTok itself does not play this video to visitors. It was removed, is private, or is limited to some countries.";
+
+const COBALT_POST_CLOSED = "error.api.content.post.unavailable";
+
 const TIKTOK_PREVIEW_CONTROL =
   "https://www.tiktok.com/@scout2015/video/6718335390845095173";
 
@@ -1783,6 +1793,9 @@ export class Downloader {
    * production: the second run lands on another isolate.
    */
   cobaltRefusedAll = false;
+
+  /** An instance read the post's own page and the platform refused to play it. */
+  private cobaltPostClosed = false;
 
   constructor(opts?: {
     quality?: "hd" | "sd";
@@ -2104,9 +2117,9 @@ export class Downloader {
     url: string,
     platform: SupportedPlatform,
   ): Promise<VideoData> {
-    // Video-first platforms keep the video chain's verdict (private, rate
-    // limited): it is the same chain the video button runs, so it is the honest
-    // answer, and "could not extract audio" would hide it.
+    // Video-first platforms and TikTok keep the video chain's verdict (private,
+    // removed, rate limited): it is the same chain the video button runs, so it is
+    // the honest answer, and "could not extract audio" would hide it.
     const result = VIDEO_FIRST_AUDIO.has(platform)
       ? await this.fallbackAudioViaVideo(url, true, true)
       : await this.audioCobaltFirst(url, platform);
@@ -2176,7 +2189,7 @@ export class Downloader {
     // quality.
     const viaInnertube = await this.tryYouTubeInnertubeAudio(url, platform);
     if (viaInnertube) return viaInnertube;
-    return this.fallbackAudioViaVideo(url, cobaltAnswered);
+    return this.fallbackAudioViaVideo(url, cobaltAnswered, platform === "tiktok");
   }
 
   /**
@@ -2251,11 +2264,14 @@ export class Downloader {
       // have not had their turn. When Cobalt answered with an audio tunnel
       // that did not stream, its video tunnel is still worth asking: for
       // TikTok it is the only path that works from the Worker.
-      resolved = await new Downloader({
+      const inner = new Downloader({
         quality: this.videoQuality,
         mode: "auto",
         skipCobalt: !cobaltAnswered,
-      }).downloadVideo(url);
+      });
+      // It skips Cobalt, so it is told what Cobalt already said.
+      inner.cobaltPostClosed = this.cobaltPostClosed;
+      resolved = await inner.downloadVideo(url);
     } catch (e) {
       if (keepVerdict) throw e;
       return null;
@@ -4185,6 +4201,7 @@ export class Downloader {
     }
 
     if (await this.tiktokPostGone(url)) throw new Error(TIKTOK_POST_GONE);
+    if (this.cobaltPostClosed) throw new Error(TIKTOK_POST_CLOSED);
 
     throw new Error(
       "All download methods failed. TikTok might be blocking requests or the video is private.",
@@ -4422,7 +4439,9 @@ export class Downloader {
     // missed this URL — see skipCobalt.
     if (this.skipCobalt) return null;
     const missKey = `${this.mode}|${this.videoQuality}|${url}`;
-    if ((cobaltMiss.get(missKey) ?? 0) > Date.now()) {
+    const missed = cobaltMiss.get(missKey);
+    if (missed && missed.until > Date.now()) {
+      this.cobaltPostClosed ||= missed.postClosed;
       console.warn(
         "cobalt: skipped, every instance refused this link moments ago",
       );
@@ -4498,13 +4517,18 @@ export class Downloader {
             Date.now() + COBALT_COOLDOWN_MS,
           );
         }
-        if (isLinkRefusal(cobaltErrorCode(e))) refusals++;
+        const code = cobaltErrorCode(e);
+        if (isLinkRefusal(code)) refusals++;
+        if (code === COBALT_POST_CLOSED) this.cobaltPostClosed = true;
         errors.push(`${instance}: ${e}`);
       }
     }
     if (redirectFallback) return redirectFallback;
     if (refusals > 0 && refusals === instances.length) {
-      cobaltMiss.set(missKey, Date.now() + COBALT_MISS_MS);
+      cobaltMiss.set(missKey, {
+        until: Date.now() + COBALT_MISS_MS,
+        postClosed: this.cobaltPostClosed,
+      });
       this.cobaltRefusedAll = true;
     }
     console.warn("All cobalt instances failed:", errors);

@@ -2,10 +2,15 @@
 
 export function parseLogArgs(argv) {
   const words = []
-  const options = { days: 3, limit: 200, shapes: false }
+  const options = { days: 3, limit: 200, shapes: false, at: null }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--shapes') options.shapes = true
+    else if (arg === '--at') {
+      const at = Date.parse(argv[++i])
+      if (Number.isNaN(at)) throw new Error('cf-logs: --at needs a time, such as 2026-12-24T06:19:41Z')
+      options.at = at
+    }
     else if (arg === '--days' || arg === '--limit') {
       const n = Number(argv[++i])
       if (!(n > 0)) throw new Error(`cf-logs: ${arg} needs a number above 0`)
@@ -13,6 +18,18 @@ export function parseLogArgs(argv) {
     } else words.push(arg)
   }
   return { text: words.join(' '), ...options }
+}
+
+/**
+ * The whole line. `console.warn('failed:', reasons)` reaches Workers Logs as the
+ * message plus numbered fields beside it, and the reason is in the numbered ones.
+ */
+export function logText(event) {
+  const rest = Object.entries(event.source ?? {})
+    .filter(([key]) => /^\d+$/.test(key))
+    .map(([, value]) => (typeof value === 'string' ? value : JSON.stringify(value)))
+  const message = String(event.$metadata?.message ?? '')
+  return [message, ...rest.filter((part) => !message.includes(part))].join(' ').replace(/\s+/g, ' ').trim()
 }
 
 /**

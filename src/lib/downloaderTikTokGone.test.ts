@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { failureCode } from './analyticsErrors'
-import { Downloader, TIKTOK_POST_GONE, tiktokPreviewIsLive } from './downloader'
+import { Downloader, TIKTOK_POST_CLOSED, TIKTOK_POST_GONE, resetCobaltMiss, tiktokPreviewIsLive } from './downloader'
 import { http } from './httpClient'
+
+// As on the Worker: no yt-dlp, so the MP3 fallback goes straight to the video resolve.
+vi.mock('./nativeMedia', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./nativeMedia')>()),
+  nativeMediaAvailable: () => false,
+}))
 
 /**
  * Issue #70: every TikTok give-up ended "might be blocking requests or the video
@@ -38,7 +44,11 @@ function pages(target: string, control: string | Error) {
   })
 }
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  resetCobaltMiss()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('a TikTok post TikTok itself shows nothing for', () => {
   it('reads a live title and a generic one', () => {
@@ -91,5 +101,69 @@ describe('a TikTok post TikTok itself shows nothing for', () => {
   it('stays inconclusive when the preview request itself fails', async () => {
     pages(GENERIC, new Error('socket hang up'))
     await expect(chainFails().downloadTikTok(POST)).rejects.toThrow(/might be blocking/)
+  })
+})
+
+/**
+ * 2026-12-24, issue #70 reopened: the failing links were posts whose preview is
+ * live while TikTok's own page refuses to play them, which Cobalt reports as
+ * `content.post.unavailable`. The visitor read "TikTok might be blocking requests".
+ */
+describe('a TikTok post that exists but TikTok plays for nobody we can ask', () => {
+  const refusing = (codes: string[]) => {
+    const d = chainFails() as unknown as Record<string, unknown>
+    delete d.tryTikTokCobalt // the real one, down to the instance call
+    // A getter on the class, so an own property has to be defined over it.
+    Object.defineProperty(d, 'cobaltInstances', { value: codes.map((_, i) => `https://cobalt${i}.example/`) })
+    d.tryCobaltInstance = vi.fn(async (instance: string) => {
+      const code = codes[Number(/cobalt(\d)/.exec(instance)![1])]
+      throw Object.assign(new Error('status 400'), { cobaltCode: code })
+    })
+    return d as unknown as Private
+  }
+  const quiet = () => vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+  it('says TikTok refuses it, once every source has missed', async () => {
+    pages(LIVE, LIVE)
+    quiet()
+    const chain = refusing(['error.api.content.post.unavailable', 'error.api.fetch.fail'])
+    const error = (await chain.downloadTikTok(POST).catch((e: Error) => e)) as Error
+    expect(error.message).toBe(TIKTOK_POST_CLOSED)
+    expect(failureCode(error.message)).toBe('private')
+  })
+
+  it('says the same on a second press, when the refusal comes from the memo', async () => {
+    pages(LIVE, LIVE)
+    quiet()
+    const both = ['error.api.content.post.unavailable', 'error.api.content.post.unavailable']
+    await refusing(both).downloadTikTok(POST).catch(() => {})
+    await expect(refusing(both).downloadTikTok(POST)).rejects.toThrow(TIKTOK_POST_CLOSED)
+  })
+
+  it('still says removed when TikTok shows nothing for the post at all', async () => {
+    pages(GENERIC, LIVE)
+    quiet()
+    await expect(refusing(['error.api.content.post.unavailable']).downloadTikTok(POST)).rejects.toThrow(TIKTOK_POST_GONE)
+  })
+
+  it('stays inconclusive when the instances failed for their own reasons', async () => {
+    pages(LIVE, LIVE)
+    quiet()
+    await expect(refusing(['error.api.fetch.fail']).downloadTikTok(POST)).rejects.toThrow(/might be blocking/)
+  })
+
+  it('keeps the verdict for an MP3, instead of blaming the audio source', async () => {
+    pages(LIVE, LIVE)
+    quiet()
+    const proto = Downloader.prototype as unknown as { downloadTikTok: () => Promise<unknown> }
+    vi.spyOn(proto, 'downloadTikTok').mockImplementation(async function (this: { cobaltPostClosed: boolean }) {
+      throw new Error(this.cobaltPostClosed ? TIKTOK_POST_CLOSED : TIKTOK_POST_GONE)
+    } as never)
+    const audio = new Downloader({ mode: 'audio' }) as unknown as Record<string, unknown>
+    Object.defineProperty(audio, 'cobaltInstances', { value: ['https://cobalt0.example/'] })
+    audio.tryCobaltInstance = vi.fn().mockRejectedValue(
+      Object.assign(new Error('status 400'), { cobaltCode: 'error.api.content.post.unavailable' }),
+    )
+    await expect((audio as unknown as Downloader).downloadVideo(POST)).rejects.toThrow(TIKTOK_POST_CLOSED)
   })
 })

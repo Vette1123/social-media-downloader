@@ -98,6 +98,8 @@ describe('linkShape', () => {
     )
     expect(linkShape('https://m.threads.com/%40someone/post/Db-50iLEbpn')).toBe('m|/@*/post/*')
     expect(linkShape('x.com/jack/status/20')).toBe('|/*/status/#')
+    // A login wall has to say so: masked to '/*/*' it read as somebody's post.
+    expect(linkShape('https://www.instagram.com/accounts/login/?next=%2Fshare%2FBAbC')).toBe('www|/accounts/login?next')
   })
 
   it('never carries a query value or a long path', () => {

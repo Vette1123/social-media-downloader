@@ -89,6 +89,7 @@ const ROUTE_WORDS = new Set([
   'video.php', 'story.php', 'channel', 'c', 'add', 'x', 'sv',
   'music', 'tag', 'discover', 'search', 'playlist', 'effect', 'sticker', 'shop', 'place', 'player',
   'web', 'broadcasts', 'spaces', 'grok', 'article', 'articles', 'communities', 'events', 'lists',
+  'accounts', 'login', 'login.php', 'challenge', 'checkpoint', 'explore',
 ])
 
 /**
