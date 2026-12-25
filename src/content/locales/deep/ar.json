@@ -175,6 +175,8 @@
   "There is no {token} — use {list}.": "لا يوجد {token}، استخدم {list}.",
   "This does not cancel your subscription. It will keep renewing after the account is gone, so use \"Cancel plan\" on your plan card first. Your email address, preferences and sessions are removed, and this cannot be undone.": "هذا لا يلغي اشتراكك. سيستمر في التجدد بعد زوال الحساب، فاستخدم «إلغاء الباقة» في بطاقة باقتك أولًا. يُزال بريدك الإلكتروني وتفضيلاتك وجلساتك، ولا يمكن التراجع عن ذلك.",
   "This link needs a connection to resolve. Reconnect and try again — nothing about the post is wrong.": "يحتاج هذا الرابط إلى اتصال ليُجلب. أعد الاتصال وحاول مرة أخرى؛ لا عيب في المنشور.",
+  "Instagram shows this one only to logged-in people": "يعرض Instagram هذا المنشور لمن سجّلوا الدخول فقط",
+  "The post is up and your link is right, but Instagram put a limit on it, so people who are not logged in can’t see it. Retrying won’t change this.": "المنشور موجود ورابطك صحيح، لكن Instagram وضع قيدًا عليه، فلا يراه من لم يسجّل الدخول. إعادة المحاولة لن تغيّر ذلك.",
   "This post is private or login-only": "هذا المنشور خاص أو يتطلب تسجيل الدخول",
   "This video has no subtitle tracks.": "هذا الفيديو لا يحتوي على مسارات ترجمة.",
   "Those videos are already in the batch.": "هذه الفيديوهات موجودة في الدفعة أصلًا.",

@@ -778,6 +778,10 @@ export const THREADS_SHARE_CONTROL = "https://www.threads.com/share/D5fb90eNC";
  * An Instagram share link that named its post to nobody. A guess on purpose
  * ("may be private" files it as inconclusive): nothing answered about the post.
  */
+/** Said only when the page Instagram sent carries the ruling itself (instagramGate). */
+export const INSTAGRAM_POST_GATED =
+  "Instagram shows this post only to people who are logged in. The post is up, but Instagram put a limit on it.";
+
 const INSTAGRAM_THROTTLED =
   "Instagram is rate-limiting this downloader right now, so this post could not be read. Nothing is wrong with the post — give it a few minutes and try again.";
 
@@ -1280,6 +1284,22 @@ export function parseInstagramCrawlerMedia(
   return { videoUrl, poster, duration: instagramUrlDuration(videoUrl) };
 }
 
+/**
+ * The limit Instagram put on a post it will not show logged out, as
+ * `type "title"`, or "" when the page carries no ruling. The page then holds
+ * the post's id and caption with nothing where the media goes. Both values are
+ * Instagram's own fixed wording, not the author's.
+ */
+function instagramGate(html: string, mediaId: string): string {
+  const anchor = html.indexOf(`"pk":"${mediaId}"`);
+  if (anchor === -1) return "";
+  const near = html.slice(anchor, anchor + IG_CLUE_SPAN);
+  const ruling = near.match(/"gating_ruling":\{([^{}]*)/)?.[1];
+  if (!ruling) return "";
+  const field = (key: string) => ruling.match(new RegExp(`"${key}":"([^"]{0,60})`))?.[1];
+  return `${field("gating_type") ?? "unnamed"} "${field("title") ?? ""}"`;
+}
+
 /** How far past the post's id its own fields are listed. */
 const IG_CLUE_SPAN = 4000;
 
@@ -1293,7 +1313,8 @@ export function instagramPageClues(html: string, mediaId: string): string {
   const fields = [...new Set([...near.matchAll(/"(\w{2,40})":/g)].map((m) => m[1]))];
   const isPrivate = near.match(/"is_private":(true|false)/)?.[1] ?? "unsaid";
   const has = (needle: string) => (html.includes(needle) ? "yes" : "no");
-  return `private ${isPrivate}, og:title ${has("og:title")}, mp4 ${has(".mp4")}, fields ${fields.slice(0, 40).join(" ") || "none"}`;
+  const gate = instagramGate(html, mediaId);
+  return `${gate ? `gate ${gate}, ` : ""}private ${isPrivate}, og:title ${has("og:title")}, mp4 ${has(".mp4")}, fields ${fields.slice(0, 40).join(" ") || "none"}`;
 }
 
 /**
@@ -1815,6 +1836,8 @@ export class Downloader {
 
   /** An instance read the post's own page and the platform refused to play it. */
   private cobaltPostClosed = false;
+  /** Instagram's page named this post and the limit that hides its media. */
+  private instagramGated = false;
 
   constructor(opts?: {
     quality?: "hd" | "sd";
@@ -3829,6 +3852,7 @@ export class Downloader {
     // requires a valid IG_SESSIONID. Surface that distinctly so the operator
     // knows whether to configure/refresh the cookie.
     if (!this.instagramSessionId) {
+      if (this.instagramGated) throw new Error(INSTAGRAM_POST_GATED);
       console.warn(
         this.instagramSessionConfigured
           ? "Instagram extraction failed on an anonymous request. A session IS configured; it is withheld by design from requests without the `ig` grant. Public posts resolve without it, so this is a post Instagram will not serve logged-out — not a missing secret."
@@ -5787,6 +5811,7 @@ export class Downloader {
 
     const found = parseInstagramCrawlerMedia(html, mediaId);
     if (!found?.videoUrl) {
+      this.instagramGated ||= instagramGate(html, mediaId) !== "";
       console.warn(
         `instagram crawler view: no clip for ${shortcode} in ${html.length} chars`,
         `anchor ${html.includes(`"pk":"${mediaId}"`) ? "found" : "MISSING"}`,

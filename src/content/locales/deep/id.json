@@ -175,6 +175,8 @@
   "There is no {token} — use {list}.": "Tidak ada {token} — gunakan {list}.",
   "This does not cancel your subscription. It will keep renewing after the account is gone, so use \"Cancel plan\" on your plan card first. Your email address, preferences and sessions are removed, and this cannot be undone.": "Ini tidak membatalkan langgananmu. Langganan akan terus diperpanjang setelah akunnya tiada, jadi gunakan “Batalkan paket” di kartu paketmu lebih dulu. Alamat email, preferensi, dan sesimu dihapus, dan ini tidak bisa dibatalkan.",
   "This link needs a connection to resolve. Reconnect and try again — nothing about the post is wrong.": "Link ini memerlukan koneksi untuk diproses. Sambungkan lagi dan coba lagi — tidak ada yang salah dengan postingannya.",
+  "Instagram shows this one only to logged-in people": "Instagram hanya menampilkan postingan ini ke pengguna yang sudah login",
+  "The post is up and your link is right, but Instagram put a limit on it, so people who are not logged in can’t see it. Retrying won’t change this.": "Postingannya masih ada dan link kamu benar, tapi Instagram membatasinya, jadi orang yang belum login tidak bisa melihatnya. Mencoba lagi tidak akan mengubahnya.",
   "This post is private or login-only": "Postingan ini pribadi atau hanya untuk yang login",
   "This video has no subtitle tracks.": "Video ini tidak punya trek subtitle.",
   "Those videos are already in the batch.": "Video-video itu sudah ada di batch.",

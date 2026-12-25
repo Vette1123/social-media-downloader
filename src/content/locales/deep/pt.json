@@ -175,6 +175,8 @@
   "There is no {token} — use {list}.": "Não existe {token} — use {list}.",
   "This does not cancel your subscription. It will keep renewing after the account is gone, so use \"Cancel plan\" on your plan card first. Your email address, preferences and sessions are removed, and this cannot be undone.": "Isso não cancela a sua assinatura. Ela continuará renovando depois que a conta não existir mais, então use \"Cancelar plano\" no card do seu plano primeiro. Seu e-mail, suas preferências e suas sessões são removidos, e isso não pode ser desfeito.",
   "This link needs a connection to resolve. Reconnect and try again — nothing about the post is wrong.": "Este link precisa de conexão para ser resolvido. Reconecte e tente de novo — não há nada de errado com o post.",
+  "Instagram shows this one only to logged-in people": "O Instagram só mostra este post a quem está logado",
+  "The post is up and your link is right, but Instagram put a limit on it, so people who are not logged in can’t see it. Retrying won’t change this.": "O post está no ar e o seu link está certo, mas o Instagram colocou um limite nele, então quem não está logado não consegue ver. Tentar de novo não muda isso.",
   "This post is private or login-only": "Este post é privado ou exige login",
   "This video has no subtitle tracks.": "Este vídeo não tem faixas de legenda.",
   "Those videos are already in the batch.": "Esses vídeos já estão no lote.",

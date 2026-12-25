@@ -1,17 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { failureCode } from './analyticsErrors'
 import {
   cobaltMediaKind,
   Downloader,
   instagramCaptionAuthor,
   instagramCaptionTitle,
   instagramLinkIsVideo,
+  instagramMediaId,
   instagramUrlDuration,
+  INSTAGRAM_POST_GATED,
   instagramPageClues,
   parseInstagramCrawlerMedia,
   resetCobaltCooldown,
   resetInstagramCrawlerCooldown,
   stillsAreJustTheCover,
 } from './downloader'
+import { friendlyError } from './errorMessages'
 import { PAGE_RELAY, pageRelayUrl } from './pageRelay'
 
 /**
@@ -526,6 +530,54 @@ describe('what a page without a clip says about its post', () => {
 
   it('says so when the page does not name the post', () => {
     expect(instagramPageClues(page, '999')).toBe('private unsaid, og:title yes, mp4 no, fields none')
+  })
+})
+
+/**
+ * What Instagram sent for a reel on 2026-12-25: the post by name, an empty
+ * `if_not_gated_logged_out` where its media goes, and the ruling that emptied it.
+ * The visitor read "private, or has been deleted" about a post that was up.
+ */
+describe('a post Instagram limits to logged-in people', () => {
+  const CODE = 'DKcalTzoftf'
+  const page = (ruling: string) =>
+    `<meta property="og:title" content="x"/>{"pk":"${instagramMediaId(CODE)}","code":"${CODE}",` +
+    `"if_not_gated_logged_out":null,"gating_ruling":${ruling},"title":null}`
+  const answer = (html: string) =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request) =>
+        String(input).includes(`instagram.com/reel/${CODE}`)
+          ? new Response(html, { status: 200, headers: { 'content-type': 'text/html' } })
+          : new Response('', { status: 400 }),
+      ),
+    )
+  const failure = () =>
+    new Downloader().downloadVideo(`https://www.instagram.com/reel/${CODE}/`).then(
+      () => '',
+      (e: Error) => e.message,
+    )
+  afterEach(() => resetInstagramCrawlerCooldown())
+
+  it('says that, and not that the post is private or deleted', async () => {
+    answer(page('{"gating_type":"some_limit","description":"d","title":"Limited","id":"1"}'))
+    const message = await failure()
+    expect(message).toBe(INSTAGRAM_POST_GATED)
+    expect(failureCode(message)).toBe('private')
+    expect(friendlyError(message, `https://www.instagram.com/reel/${CODE}/`)).toMatchObject({
+      title: 'Instagram shows this one only to logged-in people',
+      retry: 'no',
+    })
+  })
+
+  it('logs which limit it is', () => {
+    const html = page('{"gating_type":"some_limit","description":"d","title":"Limited","id":"1"}')
+    expect(instagramPageClues(html, instagramMediaId(CODE)!)).toContain('gate some_limit "Limited"')
+  })
+
+  it('does not claim it when the page carries no ruling', async () => {
+    answer(page('null'))
+    expect(await failure()).toMatch(/this one is private, age- or region-restricted/)
   })
 })
 

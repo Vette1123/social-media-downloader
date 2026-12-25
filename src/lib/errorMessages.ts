@@ -39,6 +39,7 @@ const NETWORK =
 const STORY = /story|stories|highlight/i
 const SUPPORTER = /supporter feature/i
 const TELEGRAM_ONLY = /telegram does not show this post's media outside the app/i
+const INSTAGRAM_GATED = /instagram shows this post only to people who are logged in/i
 // The extractors' last resort lists GUESSES: "may be private, age-restricted,
 // or unavailable". Read word by word, that made every X failure "Age-restricted"
 // and every unknown site "private" (14 Nov), and people retried a post they had
@@ -123,6 +124,13 @@ export function friendlyError(
     return {
       title: 'Telegram keeps this one in its app',
       hint: 'Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.',
+      retry: 'no',
+    }
+  }
+  if (INSTAGRAM_GATED.test(text)) {
+    return {
+      title: 'Instagram shows this one only to logged-in people',
+      hint: 'The post is up and your link is right, but Instagram put a limit on it, so people who are not logged in can’t see it. Retrying won’t change this.',
       retry: 'no',
     }
   }
