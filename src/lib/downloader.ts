@@ -1280,6 +1280,22 @@ export function parseInstagramCrawlerMedia(
   return { videoUrl, poster, duration: instagramUrlDuration(videoUrl) };
 }
 
+/** How far past the post's id its own fields are listed. */
+const IG_CLUE_SPAN = 4000;
+
+/**
+ * What a crawler page without a clip says about its post, for the log: field
+ * NAMES and the private flag, never a value, so the line names no person.
+ */
+export function instagramPageClues(html: string, mediaId: string): string {
+  const anchor = html.indexOf(`"pk":"${mediaId}"`);
+  const near = anchor === -1 ? "" : html.slice(anchor, anchor + IG_CLUE_SPAN);
+  const fields = [...new Set([...near.matchAll(/"(\w{2,40})":/g)].map((m) => m[1]))];
+  const isPrivate = near.match(/"is_private":(true|false)/)?.[1] ?? "unsaid";
+  const has = (needle: string) => (html.includes(needle) ? "yes" : "no");
+  return `private ${isPrivate}, og:title ${has("og:title")}, mp4 ${has(".mp4")}, fields ${fields.slice(0, 40).join(" ") || "none"}`;
+}
+
 /**
  * A clip's length, read off the CDN URL itself.
  *
@@ -5776,6 +5792,7 @@ export class Downloader {
         `anchor ${html.includes(`"pk":"${mediaId}"`) ? "found" : "MISSING"}`,
         `video_versions ${html.includes("video_versions") ? "present" : "absent"}`,
         found?.poster ? "poster only" : "nothing",
+        instagramPageClues(html, mediaId),
       );
       return null;
     }

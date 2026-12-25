@@ -6,6 +6,7 @@ import {
   instagramCaptionTitle,
   instagramLinkIsVideo,
   instagramUrlDuration,
+  instagramPageClues,
   parseInstagramCrawlerMedia,
   resetCobaltCooldown,
   resetInstagramCrawlerCooldown,
@@ -503,6 +504,31 @@ describe('choosing a rendition from the media API', () => {
  * day, gets `429, 0 chars` for the same URL in the same minute. The limit is on
  * the address, not the post — so the answer is to ask less, not to retry.
  */
+/**
+ * 155 posts in a day (2026-12-24) came back with the post named and no video in
+ * the page, and the log could not say why. Field names only: the log must not
+ * carry whose post it was.
+ */
+describe('what a page without a clip says about its post', () => {
+  const page =
+    '<meta property="og:title" content="x"/>' +
+    '{"pk":"123","code":"AbC","user":{"username":"some.one","is_private":true},"media_type":2}'
+
+  it('names the fields after the post id and the private flag', () => {
+    expect(instagramPageClues(page, '123')).toBe(
+      'private true, og:title yes, mp4 no, fields pk code user username is_private media_type',
+    )
+  })
+
+  it('never repeats a value', () => {
+    expect(instagramPageClues(page, '123')).not.toMatch(/some\.one|AbC/)
+  })
+
+  it('says so when the page does not name the post', () => {
+    expect(instagramPageClues(page, '999')).toBe('private unsaid, og:title yes, mp4 no, fields none')
+  })
+})
+
 describe('the crawler view under a rate limit', () => {
   afterEach(() => {
     resetInstagramCrawlerCooldown()
