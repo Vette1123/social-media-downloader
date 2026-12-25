@@ -782,6 +782,10 @@ export const THREADS_SHARE_CONTROL = "https://www.threads.com/share/D5fb90eNC";
 export const INSTAGRAM_POST_GATED =
   "Instagram shows this post only to people who are logged in. The post is up, but Instagram put a limit on it.";
 
+/** The same, when the ruling's own title is "Age-restricted content". */
+const INSTAGRAM_POST_AGE_GATED =
+  "Instagram marks this post as age-restricted and shows it only to people who are logged in.";
+
 const INSTAGRAM_THROTTLED =
   "Instagram is rate-limiting this downloader right now, so this post could not be read. Nothing is wrong with the post — give it a few minutes and try again.";
 
@@ -1837,7 +1841,7 @@ export class Downloader {
   /** An instance read the post's own page and the platform refused to play it. */
   private cobaltPostClosed = false;
   /** Instagram's page named this post and the limit that hides its media. */
-  private instagramGated = false;
+  private instagramGated = "";
 
   constructor(opts?: {
     quality?: "hd" | "sd";
@@ -3852,6 +3856,7 @@ export class Downloader {
     // requires a valid IG_SESSIONID. Surface that distinctly so the operator
     // knows whether to configure/refresh the cookie.
     if (!this.instagramSessionId) {
+      if (/age.?restrict/i.test(this.instagramGated)) throw new Error(INSTAGRAM_POST_AGE_GATED);
       if (this.instagramGated) throw new Error(INSTAGRAM_POST_GATED);
       console.warn(
         this.instagramSessionConfigured
@@ -5811,7 +5816,7 @@ export class Downloader {
 
     const found = parseInstagramCrawlerMedia(html, mediaId);
     if (!found?.videoUrl) {
-      this.instagramGated ||= instagramGate(html, mediaId) !== "";
+      this.instagramGated ||= instagramGate(html, mediaId);
       console.warn(
         `instagram crawler view: no clip for ${shortcode} in ${html.length} chars`,
         `anchor ${html.includes(`"pk":"${mediaId}"`) ? "found" : "MISSING"}`,

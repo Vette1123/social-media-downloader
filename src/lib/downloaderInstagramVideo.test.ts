@@ -570,6 +570,13 @@ describe('a post Instagram limits to logged-in people', () => {
     })
   })
 
+  it('says age-restricted when that is the limit Instagram names', async () => {
+    answer(page('{"gating_type":null,"description":"d","title":"Age-restricted content","id":"1"}'))
+    const message = await failure()
+    expect(failureCode(message)).toBe('private')
+    expect(friendlyError(message).title).toBe('Age-restricted content')
+  })
+
   it('logs which limit it is', () => {
     const html = page('{"gating_type":"some_limit","description":"d","title":"Limited","id":"1"}')
     expect(instagramPageClues(html, instagramMediaId(CODE)!)).toContain('gate some_limit "Limited"')
