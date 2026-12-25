@@ -774,10 +774,6 @@ export const THREADS_SHARE_GONE =
 /** A live share link, the control for threadsShareGone. When its post goes, the verdict just stops. */
 export const THREADS_SHARE_CONTROL = "https://www.threads.com/share/D5fb90eNC";
 
-/**
- * An Instagram share link that named its post to nobody. A guess on purpose
- * ("may be private" files it as inconclusive): nothing answered about the post.
- */
 /** Said only when the page Instagram sent carries the ruling itself (instagramGate). */
 export const INSTAGRAM_POST_GATED =
   "Instagram shows this post only to people who are logged in. The post is up, but Instagram put a limit on it.";
@@ -789,6 +785,18 @@ const INSTAGRAM_POST_AGE_GATED =
 const INSTAGRAM_THROTTLED =
   "Instagram is rate-limiting this downloader right now, so this post could not be read. Nothing is wrong with the post — give it a few minutes and try again.";
 
+/** A sound's page lists the reels that use it and is no post itself. */
+export const INSTAGRAM_SOUND =
+  "This Instagram link opens a sound, not a single post. Open the reel you want in Instagram, tap Share, then Copy link.";
+
+function isInstagramSound(url: string): boolean {
+  return /instagram\.com\/reels?\/audio\//.test(url);
+}
+
+/**
+ * An Instagram share link that named its post to nobody. A guess on purpose
+ * ("may be private" files it as inconclusive): nothing answered about the post.
+ */
 export const INSTAGRAM_SHARE_UNREAD =
   "Instagram did not say which post this share link opens, so it could not be read. The post may be private, or the link may have stopped working.";
 
@@ -3635,6 +3643,8 @@ export class Downloader {
       shareThrottled = landed.throttled;
     }
 
+    if (isInstagramSound(resolvedUrl)) throw new EmptyPost(INSTAGRAM_SOUND);
+
     const shortcode =
       parseInstagramShortcode(resolvedUrl) || parseInstagramShortcode(url);
 
@@ -5149,7 +5159,8 @@ export class Downloader {
   // link crawler, which is what opens Facebook's and Threads' share links.
   private async resolveInstagramUrl(url: string): Promise<{ url: string; throttled: boolean }> {
     const browser = await this.followRedirect(url);
-    if (!url.includes("/share/") || parseInstagramShortcode(browser.url)) {
+    const answered = parseInstagramShortcode(browser.url) || isInstagramSound(browser.url);
+    if (!url.includes("/share/") || answered) {
       return { url: browser.url, throttled: false };
     }
     const crawler = await this.followRedirect(url, true);

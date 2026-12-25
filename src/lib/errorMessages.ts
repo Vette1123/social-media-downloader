@@ -39,6 +39,7 @@ const NETWORK =
 const STORY = /story|stories|highlight/i
 const SUPPORTER = /supporter feature/i
 const TELEGRAM_ONLY = /telegram does not show this post's media outside the app/i
+const INSTAGRAM_SOUND = /instagram link opens a sound/i
 const INSTAGRAM_GATED = /instagram shows this post only to people who are logged in/i
 // The extractors' last resort lists GUESSES: "may be private, age-restricted,
 // or unavailable". Read word by word, that made every X failure "Age-restricted"
@@ -127,6 +128,14 @@ export function friendlyError(
       retry: 'no',
     }
   }
+  if (INSTAGRAM_SOUND.test(text)) {
+    return {
+      title: 'That is an Instagram sound, not a post',
+      hint: 'Open the post you want on that site and paste the link from its address bar.',
+      retry: 'no',
+    }
+  }
+
   if (INSTAGRAM_GATED.test(text)) {
     return {
       title: 'Instagram shows this one only to logged-in people',

@@ -5,7 +5,9 @@ Three leftovers from the same day's Instagram work.
 
 - `instagram.com/reels/audio/<id>` is a sound's page. The shortcode parser read "audio" as a post
   code, so we asked Instagram for a post called "audio" and told the visitor it was private or
-  deleted. It now gets its own advice ("That is an Instagram sound, not a post") in five languages.
+  deleted. It now gets its own advice ("That is an Instagram sound, not a post") in five languages,
+  on the page before any request and from the server, which also covers a `/share/` link that lands
+  on a sound.
 - Ten packages updated, among them next 16.5.3, TypeScript 7.1.2, oxlint 1.99 and posthog-js
   1.467. The Worker is 171 KiB against the 200 KiB gate.
 - A page with a cover and no clip (3 posts in a day) now logs what the first video list after the
@@ -26,6 +28,8 @@ Settled without a change:
   posts were answered by the fallback, and the line could not say which post the words belonged to.
 - `instagramCsrf` had no caller since `a29ebe77` removed the extractor that sent the header. Two
   tests kept calling it, so it looked used. oxlint 1.99 found it.
+- The first push fixed the sound link only in the page's own check. Asking the live API once showed
+  the old "private" answer still there for every other caller and for share links.
 - I wrote a script to ask our own live site for four reels. The social-pace guard blocks any
   scripted request built around Instagram links, and it is right to: each one still costs an
   Instagram request. Visitors' own requests answer the same question through the log.
@@ -36,6 +40,7 @@ Settled without a change:
 
 ## Rules
 - A log clue says where it looked. "Present" without a position is not evidence about one post.
+- A link refused in the page is refused in the server too: share links and API callers skip the page.
 - Private code that only a test calls is dead. Delete both.
 - Next: after a day of traffic, `pnpm cf:logs "carries another id" --days 1` and
   `pnpm cf:logs "poster only" --days 1`. A neighbour's clip means the parser needs a tighter anchor.
