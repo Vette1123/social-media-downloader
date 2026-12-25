@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { failureCode } from './analyticsErrors'
+import { resolveFailure } from './apiRoutes'
 import {
   Downloader,
   isTikTokHomePage,
@@ -183,7 +184,9 @@ describe('a short code that opens a page, not a post', () => {
       ),
     )
     const d = setup(landing)
-    await expect(d.downloadVideo('https://vt.tiktok.com/ZSpage/')).rejects.toThrow(TIKTOK_NOT_A_POST)
+    const error = await d.downloadVideo('https://vt.tiktok.com/ZSpage/').catch((e: Error) => e)
+    expect((error as Error).message).toBe(TIKTOK_NOT_A_POST)
+    expect(resolveFailure(error, 'x').status).toBe(422)
     expect((d as unknown as Private).tryTikwmMethod).not.toHaveBeenCalled()
     expect(failureCode(TIKTOK_NOT_A_POST, 'https://vt.tiktok.com/ZSpage/')).toBe('declined')
   })

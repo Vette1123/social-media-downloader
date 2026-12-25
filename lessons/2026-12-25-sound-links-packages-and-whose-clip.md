@@ -8,6 +8,9 @@ Three leftovers from the same day's Instagram work.
   deleted. It now gets its own advice ("That is an Instagram sound, not a post") in five languages,
   on the page before any request and from the server, which also covers a `/share/` link that lands
   on a sound.
+- An `EmptyPost` thrown outside the method loop was answered with a 500, which files a visitor's link
+  as a Worker crash. TikTok's "opens a profile, a sound or a LIVE" had this since it shipped. The
+  shared `resolveFailure` now answers 422 by the class name.
 - Ten packages updated, among them next 16.5.3, TypeScript 7.1.2, oxlint 1.99 and posthog-js
   1.467. The Worker is 171 KiB against the 200 KiB gate.
 - A page with a cover and no clip (3 posts in a day) now logs what the first video list after the
@@ -30,6 +33,8 @@ Settled without a change:
   tests kept calling it, so it looked used. oxlint 1.99 found it.
 - The first push fixed the sound link only in the page's own check. Asking the live API once showed
   the old "private" answer still there for every other caller and for share links.
+- The second push copied TikTok's `EmptyPost` throw and its test. That test checked the message and
+  the failure code, never the HTTP status, so both answered 500. The live probe printed it.
 - I wrote a script to ask our own live site for four reels. The social-pace guard blocks any
   scripted request built around Instagram links, and it is right to: each one still costs an
   Instagram request. Visitors' own requests answer the same question through the log.
@@ -41,6 +46,7 @@ Settled without a change:
 ## Rules
 - A log clue says where it looked. "Present" without a position is not evidence about one post.
 - A link refused in the page is refused in the server too: share links and API callers skip the page.
+- A new refusal is tested through `resolveFailure`, status included, not only by its message.
 - Private code that only a test calls is dead. Delete both.
 - Next: after a day of traffic, `pnpm cf:logs "carries another id" --days 1` and
   `pnpm cf:logs "poster only" --days 1`. A neighbour's clip means the parser needs a tighter anchor.

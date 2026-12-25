@@ -1629,7 +1629,10 @@ const IG_COOKIE_ORDER: readonly { name: string; env: string }[] = [
  * A post page read in full that held no media (Telegram's and Threads' embed
  * views); the message says why, and no later method can do better.
  */
-class EmptyPost extends Error {}
+class EmptyPost extends Error {
+  // resolveFailure answers 422 by this name; without it the link reads as our crash.
+  name = "EmptyPost";
+}
 
 /** A Threads embed that rendered the post and held no video or photo. */
 export const THREADS_POST_HAS_NO_MEDIA =

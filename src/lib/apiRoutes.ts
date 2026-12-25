@@ -189,6 +189,7 @@ export function resolveFailure(
     error instanceof Error &&
     (error.name === 'OriginBlockedError' ||
       error.name === 'SiteNotAnsweringError' ||
+      error.name === 'EmptyPost' ||
       error.constructor === Error)
   ) {
     return Response.json(body, { status: 422 })

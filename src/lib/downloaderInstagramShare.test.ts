@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { failureCode } from './analyticsErrors'
+import { resolveFailure } from './apiRoutes'
 import { Downloader, INSTAGRAM_SHARE_UNREAD, INSTAGRAM_SOUND } from './downloader'
 import { friendlyError } from './errorMessages'
 import { parseInstagramShortcode } from './validator'
@@ -81,7 +82,10 @@ describe('an Instagram share link', () => {
   ])('is called a sound when it opens one: %s', async (_name, link) => {
     instagram('https://www.instagram.com/reels/audio/1234567890123456/', 'https://www.instagram.com/')
     const { d, inner } = make()
-    await expect(d.downloadVideo(link)).rejects.toThrow(INSTAGRAM_SOUND)
+    const error = await d.downloadVideo(link).catch((e: Error) => e)
+    expect((error as Error).message).toBe(INSTAGRAM_SOUND)
+    // A 500 files the visitor's link as a Worker crash.
+    expect(resolveFailure(error, 'x').status).toBe(422)
     expect(inner.tryCobaltInstances).not.toHaveBeenCalled()
     expect(failureCode(INSTAGRAM_SOUND, link)).toBe('declined')
     expect(friendlyError(INSTAGRAM_SOUND, link).title).toBe('That is an Instagram sound, not a post')
