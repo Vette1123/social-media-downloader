@@ -181,17 +181,10 @@ describe('the CSRF token precedence', () => {
     ).instagramCookieWith(harvested)
   }
 
-  function csrfHeader(downloader: Downloader, harvested: string): string {
-    return (
-      downloader as unknown as { instagramCsrf(csrf: string): string }
-    ).instagramCsrf(harvested)
-  }
-
   it('appends the harvested token when none is configured', () => {
     process.env.IG_SESSIONID = COOKIE
     const d = new Downloader({ credentialed: true })
     expect(withCsrf(d, 'harvested')).toBe(`sessionid=${COOKIE}; csrftoken=harvested`)
-    expect(csrfHeader(d, 'harvested')).toBe('harvested')
   })
 
   it('never emits csrftoken twice when one is configured', () => {
@@ -201,18 +194,6 @@ describe('the CSRF token precedence', () => {
     expect(cookie.match(/csrftoken=/g)).toHaveLength(1)
     expect(cookie).toContain('csrftoken=configured')
     expect(cookie).not.toContain('harvested')
-  })
-
-  /**
-   * The header and the cookie must agree or Instagram rejects the POST, so the
-   * configured value has to win in both places or neither.
-   */
-  it('keeps the X-CSRFToken header in step with the cookie', () => {
-    process.env.IG_SESSIONID = COOKIE
-    process.env.IG_CSRFTOKEN = 'configured'
-    const d = new Downloader({ credentialed: true })
-    expect(csrfHeader(d, 'harvested')).toBe('configured')
-    expect(withCsrf(d, 'harvested')).toContain('csrftoken=configured')
   })
 
   it('sends no cookie at all without the credential, harvested token or not', () => {

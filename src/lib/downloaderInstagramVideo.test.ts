@@ -10,6 +10,7 @@ import {
   instagramUrlDuration,
   INSTAGRAM_POST_GATED,
   instagramPageClues,
+  instagramCoverOwner,
   parseInstagramCrawlerMedia,
   resetCobaltCooldown,
   resetInstagramCrawlerCooldown,
@@ -528,9 +529,36 @@ describe('what a page without a clip says about its post', () => {
     expect(instagramPageClues(page, '123')).not.toMatch(/some\.one|AbC/)
   })
 
+  /**
+   * 3 of 53 pages on 2026-12-25 had the cover and no clip. "video_versions
+   * present" only meant the words were somewhere in 730 KB, neighbours included.
+   */
+  it('says what the first video list after the post holds, and how many posts come before it', () => {
+    const at = (value: string) =>
+      instagramPageClues(`{"pk":"123","code":"AbC","edges":[{"code":"DeF"}],"video_versions":${value}}`, '123')
+    expect(at('null')).toContain('clip null at +49 after 2 codes, ')
+    expect(at('[]')).toContain('clip empty at +49 after 2 codes, ')
+    expect(at('[{"type":101}]')).toContain('clip list at +49 after 2 codes, ')
+  })
+
   it('says so when the page does not name the post', () => {
     expect(instagramPageClues(page, '999')).toBe('private unsaid, og:title yes, mp4 no, fields none')
   })
+})
+
+/** The page also carries the author's other posts, so an answer can be checked against its id. */
+describe('whose cover a CDN link is', () => {
+  it('reads the media id out of the link', () => {
+    const key = encodeURIComponent(btoa('3646906711360535391'))
+    expect(instagramCoverOwner(`https://cdn.example/a.jpg?ig_cache_key=${key}.3-ccb7-5&oe=1`)).toBe(
+      '3646906711360535391',
+    )
+  })
+
+  it.each(['', 'not a url', 'https://cdn.example/a.jpg', 'https://cdn.example/a.jpg?ig_cache_key=%%%'])(
+    'says nothing about %j',
+    (link) => expect(instagramCoverOwner(link)).toBe(''),
+  )
 })
 
 /**

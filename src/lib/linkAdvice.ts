@@ -28,6 +28,8 @@ export type AdviceKind =
   | 'profile'
   /** A real post, of a kind that holds no file this site reads. */
   | 'post'
+  /** A sound's page, which lists the reels that use it. */
+  | 'sound'
   /** The site itself, with no path at all. */
   | 'home'
 
@@ -207,6 +209,14 @@ export function linkAdvice(raw: string): LinkAdvice | null {
       kind: 'post',
       title: 'That is a YouTube community post, not a video',
       hint: 'Open the video or Short you want and paste the link to that. A community post holds text and pictures, and only YouTube videos and Shorts work here.',
+    }
+  }
+
+  if (isHostOf(h, 'instagram.com') && /^\/reels?\/audio\//.test(u.pathname)) {
+    return {
+      kind: 'sound',
+      title: 'That is an Instagram sound, not a post',
+      hint: 'Open the post you want on that site and paste the link from its address bar.',
     }
   }
 

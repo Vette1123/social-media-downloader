@@ -21,6 +21,8 @@ describe('links that are not a post', () => {
     ['Snapchat profile', 'https://www.snapchat.com/u/djkhaled305', 'profile'],
     ['Snapchat @ profile', 'https://www.snapchat.com/@djkhaled305', 'profile'],
     ['Dailymotion channel', 'https://www.dailymotion.com/user/nasa', 'profile'],
+    // Read as a reel whose code was "audio", 3 times on 2026-12-25.
+    ['Instagram sound', 'https://www.instagram.com/reels/audio/1234567890123456/', 'sound'],
     ['Instagram home', 'https://www.instagram.com/', 'home'],
     ['TikTok home', 'https://www.tiktok.com', 'home'],
   ])('%s', (_label, url, kind) => {
@@ -54,6 +56,7 @@ describe('links it must leave alone', () => {
     ['Instagram post', 'https://www.instagram.com/p/CmUv48DLvxd/'],
     ['Dailymotion video', 'https://www.dailymotion.com/video/x8abcde'],
     ['Instagram reel', 'https://www.instagram.com/reel/DKcalTzoftf/'],
+    ['Instagram reel whose code starts with audio', 'https://www.instagram.com/reels/audioTzoftf/'],
     ['Instagram reel under a handle', 'https://www.instagram.com/nasa/reel/DKcalTzoftf/'],
     ['Instagram story', 'https://www.instagram.com/stories/nasa/3212345/'],
     ['TikTok video', 'https://www.tiktok.com/@scout2015/video/6718335390845095173'],

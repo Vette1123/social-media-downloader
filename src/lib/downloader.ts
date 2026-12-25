@@ -1318,7 +1318,36 @@ export function instagramPageClues(html: string, mediaId: string): string {
   const isPrivate = near.match(/"is_private":(true|false)/)?.[1] ?? "unsaid";
   const has = (needle: string) => (html.includes(needle) ? "yes" : "no");
   const gate = instagramGate(html, mediaId);
-  return `${gate ? `gate ${gate}, ` : ""}private ${isPrivate}, og:title ${has("og:title")}, mp4 ${has(".mp4")}, fields ${fields.slice(0, 40).join(" ") || "none"}`;
+  const clip = instagramClipPlace(html, anchor);
+  return `${gate ? `gate ${gate}, ` : ""}${clip ? `${clip}, ` : ""}private ${isPrivate}, og:title ${has("og:title")}, mp4 ${has(".mp4")}, fields ${fields.slice(0, 40).join(" ") || "none"}`;
+}
+
+/** What the first video list after the post's id holds, and how far past it. */
+function instagramClipPlace(html: string, anchor: number): string {
+  const at = anchor === -1 ? -1 : html.indexOf('"video_versions":', anchor);
+  if (at === -1) return "";
+  const value = html.slice(at + '"video_versions":'.length, at + 24);
+  const codes = html.slice(anchor, at).split('"code":"').length - 1;
+  return `clip ${clipListKind(value)} at +${at - anchor} after ${codes} codes`;
+}
+
+function clipListKind(value: string): string {
+  if (value.startsWith("null")) return "null";
+  if (value.startsWith("[]")) return "empty";
+  return value.startsWith("[") ? "list" : "unread";
+}
+
+/**
+ * The media id an Instagram cover link was minted for, or "". The page carries
+ * the author's other posts too, so this tells their cover from the asked one's.
+ */
+export function instagramCoverOwner(link: string): string {
+  try {
+    const key = new URL(link).searchParams.get("ig_cache_key") ?? "";
+    return /^\d+/.exec(atob(key.split(".")[0]))?.[0] ?? "";
+  } catch {
+    return "";
+  }
 }
 
 /**
@@ -1576,8 +1605,7 @@ const IG_COOKIE_ORDER: readonly { name: string; env: string }[] = [
   // Machine id. Stable per browser profile, and one of the oldest signals Meta
   // uses to tie requests together.
   { name: "mid", env: "IG_MID" },
-  // Anti-CSRF token. Also sent as the X-CSRFToken header, and the two must
-  // match — see instagramCsrf.
+  // Anti-CSRF token, sent in the cookie only (see instagramCookieWith).
   { name: "csrftoken", env: "IG_CSRFTOKEN" },
   // The logged-in account's numeric id. Always present alongside a real
   // sessionid, which is exactly why sending sessionid without it stands out.
@@ -2022,14 +2050,6 @@ export class Downloader {
     if (!base) return "";
     if (!csrf || process.env.IG_CSRFTOKEN?.trim()) return base;
     return `${base}; csrftoken=${csrf}`;
-  }
-
-  /**
-   * The CSRF token to put in `X-CSRFToken`, which must equal the one in the
-   * cookie or Instagram rejects the POST. Same precedence as the cookie above.
-   */
-  private instagramCsrf(harvested: string): string {
-    return process.env.IG_CSRFTOKEN?.trim() || harvested;
   }
 
   // Main entry point: auto-detects platform and routes accordingly
@@ -5825,6 +5845,16 @@ export class Downloader {
         instagramPageClues(html, mediaId),
       );
       return null;
+    }
+
+    // ponytail: logged, not refused. A cover can be uploaded on its own id, so
+    // refuse only once the log shows a mismatch that was the wrong clip.
+    const coverOwner = instagramCoverOwner(found.poster);
+    if (coverOwner && coverOwner !== mediaId) {
+      console.warn(
+        `instagram crawler view: the cover for ${shortcode} carries another id,`,
+        instagramClipPlace(html, html.indexOf(`"pk":"${mediaId}"`)),
+      );
     }
 
     const caption = decodeEntities(metaContent(html, "og:title") || "");

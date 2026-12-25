@@ -262,11 +262,12 @@ export function parseVideoId(url: string): string | null {
  * Extracts the Instagram shortcode (the alphanumeric id in /p/<code>,
  * /reel/<code>, /reels/<code>, /tv/<code>) from a post URL. Tolerates an
  * optional leading /<username>/ segment and trailing query/hash. `/share/reel/…`
- * is not one: that code names a share, not a post.
+ * is not one: that code names a share, not a post. Nor is `/reels/audio/<id>`,
+ * a sound page.
  */
 export function parseInstagramShortcode(url: string): string | null {
   const patterns = [
-    /instagram\.com\/(?:(?!share\/)[\w.-]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/,
+    /instagram\.com\/(?:(?!share\/)[\w.-]+\/)?(?:p|reel|reels|tv)\/(?!audio\/)([\w-]+)/,
     /instagr\.am\/(?:p|reel|reels|tv)\/([\w-]+)/,
   ]
   for (const pattern of patterns) {

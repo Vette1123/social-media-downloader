@@ -75,6 +75,11 @@ describe('an Instagram share link', () => {
     expect(friendlyError(error?.message ?? '', SHARE).title).toBe('Temporarily rate-limited')
   })
 
+  it('never has a sound page read as a post id', () => {
+    expect(parseInstagramShortcode('https://www.instagram.com/reels/audio/1234567890123456/')).toBeNull()
+    expect(parseInstagramShortcode('https://www.instagram.com/reels/audioTzoftf/')).toBe('audioTzoftf')
+  })
+
   it('never has its share code read as a post id', () => {
     expect(parseInstagramShortcode('https://www.instagram.com/share/reel/BAbCdEfGh12')).toBeNull()
     expect(parseInstagramShortcode('https://www.instagram.com/share/p/BAbCdEfGh12/')).toBeNull()
