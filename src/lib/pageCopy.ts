@@ -37,10 +37,10 @@ export const pageCopy = {
       'facebook-downloader': 'Facebook video & reels downloader',
       'youtube-downloader': 'YouTube & Shorts downloader',
     },
-    h1Lead: 'Download any public video,',
-    h1Accent: 'in original quality',
+    h1Lead: 'Social media video downloader',
+    h1Accent: 'for any public video',
     intro:
-      'Save the video, extract MP3 audio, or grab full image galleries from public posts on TikTok, X, Instagram, Facebook, YouTube, Pinterest, Reddit, Threads, Snapchat, Twitch, Vimeo, Dailymotion, LinkedIn & Telegram.',
+      'Save the video in its original quality, extract MP3 audio, or grab full image galleries from public posts on TikTok, X, Instagram, Facebook, YouTube, Pinterest, Reddit, Threads, Snapchat, Twitch, Vimeo, Dailymotion, LinkedIn & Telegram.',
     featuresTitle: 'Everything from one link',
     featuresSub:
       'One online downloader for all the social media sites listed above: one paste, four ways to save. No app, no account, nothing installed.',
@@ -81,7 +81,7 @@ export const pageCopy = {
     jumpTitle: 'Jump to a dedicated downloader',
     jumpSub: 'Prefer a page built for one platform? Pick yours.',
     whyEyebrow: 'Why it works',
-    seoTitle: 'Free TikTok, X, Instagram, Facebook & YouTube Video Downloader',
+    seoTitle: 'Free video downloader for all your social media',
     seoParagraphs: [
       'Save any public TikTok, Twitter/X, Instagram, Facebook, or YouTube post in a couple of clicks. Paste the link, preview the content, and download the full-quality video, the original MP3 soundtrack, or every image from a photo carousel.',
       'Everything happens in your browser — no app, no sign-up, and no limit on how much you save. Only publicly visible posts are reachable, and you are responsible for having the rights to whatever you download.',

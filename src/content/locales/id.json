@@ -26,7 +26,7 @@
         "facebook-downloader": "Unduh video & reels Facebook",
         "youtube-downloader": "Unduh video YouTube & Shorts"
       },
-      "h1Lead": "Unduh video publik apa saja,",
+      "h1Lead": "Unduh video publik dari media sosial,",
       "h1Accent": "dalam kualitas asli",
       "intro": "Simpan video, ekstrak audio MP3, atau ambil galeri gambar lengkap dari postingan publik di TikTok, X, Instagram, Facebook, YouTube, Pinterest, Reddit, Threads, Snapchat, Twitch, Vimeo, Dailymotion, LinkedIn & Telegram.",
       "featuresTitle": "Semua dari satu link",
@@ -68,7 +68,7 @@
       "jumpTitle": "Langsung ke pengunduh khusus",
       "jumpSub": "Lebih suka halaman yang dibuat untuk satu platform? Pilih punyamu.",
       "whyEyebrow": "Kenapa ini berhasil",
-      "seoTitle": "Unduh Video TikTok, X, Instagram, Facebook & YouTube Gratis",
+      "seoTitle": "Unduh video dari semua media sosial, gratis",
       "seoParagraphs": [
         "Simpan postingan publik TikTok, Twitter/X, Instagram, Facebook, atau YouTube dengan beberapa klik saja. Tempel link, lihat pratinjau kontennya, lalu unduh video berkualitas penuh, soundtrack MP3 aslinya, atau semua gambar dari carousel foto.",
         "Semuanya berjalan di browser kamu — tanpa aplikasi, tanpa daftar, dan tanpa batas jumlah yang kamu simpan. Hanya postingan yang terlihat publik yang bisa diakses, dan kamu bertanggung jawab atas hak untuk apa pun yang kamu unduh."
@@ -844,9 +844,9 @@
     },
     "facebook-downloader": {
       "brandLabel": "Unduh video & reels Facebook",
-      "metaTitle": "Unduh Video & Reels Facebook — HD, Tanpa Login",
+      "metaTitle": "Unduh Reels & Video Facebook — HD, Tanpa Login",
       "metaDescription": "Simpan video, klip watch, atau reel Facebook publik dalam HD. Tempel URL facebook.com/.../videos/, fb.watch, atau /reel/ — tanpa login atau ekstensi.",
-      "h1": "Unduh Video & Reels Facebook — HD, Tanpa Login",
+      "h1": "Unduh Reels & Video Facebook — HD, Tanpa Login",
       "tagline": "Unduh video, klip watch, dan reels Facebook dalam HD langsung ke perangkatmu.",
       "intro": "Tempel URL video, klip watch, atau reel Facebook yang publik — facebook.com/…/videos/…, fb.watch/…, atau facebook.com/reel/… — dan alat ini mengekstrak stream HD untuk pratinjau dan unduhan. Tanpa login Facebook, tanpa ekstensi, tanpa aplikasi. Postingan yang dikunci dan video dari grup yang dikunci tidak bisa diambil.",
       "cards": [
@@ -1038,7 +1038,7 @@
         },
         {
           "title": "🔁 GIF dan crosspost",
-          "body": "GIF yang di-host Reddit tersimpan sebagai MP4, dan crosspost mengarah ke video asli yang di-host."
+          "body": "GIF yang di-host Reddit tersimpan sebagai MP4, dan crosspost mengarah ke video asli yang di-host. Postingan foto dan galeri tersimpan sebagai gambar."
         }
       ],
       "faqs": [

@@ -5,6 +5,7 @@ import { metadata as notFoundMetadata } from '@/app/not-found'
 import { LOCALES } from '@/lib/i18n'
 import { contentFor } from '@/lib/localeContent'
 import { ogImageAlt } from '@/lib/pageMetadata'
+import { pageCopy } from '@/lib/pageCopy'
 import { platforms } from '@/lib/platforms'
 import { PLATFORM_SLUGS } from '@/lib/platformSlugs'
 
@@ -75,5 +76,34 @@ describe('Indonesian wording', () => {
       .replace(/Social Media Downloader|SocialDownloaderSpaceBot/g, '')
       .replace(/[\w-]+-downloader/g, '')
     expect(text.match(/\b[Dd]ownload(er)?\b/g)).toBeNull()
+  })
+})
+
+/**
+ * The words people type, read from Search Console 2026-12-26 (28 days). A title or
+ * heading that splits or drops the phrase its page is shown for loses the match:
+ * "Twitter / X Video Downloader" split the one 88% of that page's impressions use.
+ */
+describe('the phrase each page is searched by', () => {
+  const titled = (slug: string) => {
+    const page = platforms.find((p) => p.slug === slug)
+    return [page?.metaTitle, page?.h1]
+  }
+
+  it.each([
+    ['twitter-video-downloader', /^Twitter Video Downloader\b/],
+    ['facebook-downloader', /^Facebook Reels\b/],
+  ])('%s leads its title and heading with it', (slug, phrase) => {
+    for (const text of titled(slug)) expect(text).toMatch(phrase)
+  })
+
+  it('vimeo says both "to MP4" and "converter"', () => {
+    expect(titled('vimeo-downloader')[0]).toMatch(/^Vimeo to MP4 Converter\b/)
+  })
+
+  it('the home heading names social media', () => {
+    expect(pageCopy.home.h1Lead).toBe('Social media video downloader')
+    expect(contentFor('pt').copy.home.h1Lead).toContain('redes sociais')
+    expect(contentFor('id').copy.home.h1Lead).toContain('media sosial')
   })
 })

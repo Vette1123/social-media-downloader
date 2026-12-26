@@ -28,8 +28,8 @@ export function dedicatedPlatformNames(): string[] {
 const datePublished = `${siteConfig.foundingYear}-01-01`
 const dateModified = contentDay
 
-// Short name first, then the bare domain people type into a search box.
-const ALTERNATE_NAMES = [siteConfig.shortName, 'socialdownloader.space']
+// Short name first, then the two ways people type it into a search box.
+const ALTERNATE_NAMES = [siteConfig.shortName, 'SocialDownloader', 'socialdownloader.space']
 
 const personNode = {
   '@type': 'Person',

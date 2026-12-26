@@ -41,6 +41,7 @@
     "seo:submit": "node scripts/indexnow.mjs --sitemaps",
     "seo:daily": "node scripts/seo-daily.mjs",
     "seo:gsc": "node scripts/seo-gsc.mjs",
+    "seo:gaps": "node scripts/seo-gsc.mjs --gaps",
     "cf:setup": "node scripts/cf-setup.mjs",
     "cf:waf": "node scripts/cf-setup.mjs waf",
     "cf:health": "node scripts/cf-setup.mjs health",
