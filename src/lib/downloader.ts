@@ -614,6 +614,15 @@ const LINK_CRAWLER_AGENT =
 
 /** Reddit's media through a host reddit does not block. See tryRedditMirror. */
 const REDDIT_MIRROR = "https://vxreddit.com";
+
+/** `r/<sub>/comments/<id>` (or `comments/<id>`) from a link that names a post, else "". */
+export function redditPostPath(url: string): string {
+  const named =
+    /reddit\.com\/((?:(?:r|user|u)\/[\w.-]+\/)?comments\/\w+)/.exec(url)?.[1];
+  if (named) return named;
+  const gallery = /reddit\.com\/gallery\/(\w+)/.exec(url)?.[1];
+  return gallery ? `comments/${gallery}` : "";
+}
 const DISCORD_CRAWLER_AGENT =
   "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)";
 
@@ -1638,6 +1647,10 @@ class EmptyPost extends Error {
 export const THREADS_POST_HAS_NO_MEDIA =
   "This Threads post has no video or image to download. It is text only, or its media was removed.";
 
+/** A Reddit post the mirror read in full and typed as text or a link. */
+export const REDDIT_POST_HAS_NO_MEDIA =
+  "This Reddit post has no video or image of its own. It is text, it links to another site, or its media was removed.";
+
 /** A post the API read in full and found no media on. Maps to `unavailable`. */
 export const TWEET_HAS_NO_MEDIA =
   "This X post has no video or image to download. It is text only, or its media was removed.";
@@ -2077,7 +2090,8 @@ export class Downloader {
       if (isSnapchatShortCode(url) && hop.url === url && hop.status === 404)
         throw new Error(SNAPCHAT_SHARE_GONE);
       if (hop.url !== url) {
-        if (!isSnapchatShortCode(url)) return this.downloadVideo(hop.url, true);
+        if (!isSnapchatShortCode(url) && platform !== "threads")
+          return this.downloadVideo(hop.url, true);
         // Name where the code led: the event kept only the pasted `/t/*`.
         try {
           return await this.downloadVideo(hop.url, true);
@@ -2932,14 +2946,15 @@ export class Downloader {
   private async tryRedditEmbed(url: string): Promise<VideoData | null> {
     // Share links (/s/…), redd.it and v.redd.it all redirect to the canonical
     // permalink, which is the only shape the embed host answers.
-    const isPermalink = /reddit\.com\/(?:r|user|u)\/[\w.-]+\/comments\//.test(
-      url,
-    );
-    const permalink = isPermalink ? url : await this.resolveRedirect(url);
-    const path = /reddit\.com\/((?:r|user|u)\/[\w.-]+\/comments\/[\w]+)/.exec(
-      permalink,
-    )?.[1];
-    if (!path) return null;
+    const permalink = redditPostPath(url) ? url : await this.resolveRedirect(url);
+    const path = redditPostPath(permalink);
+    if (!path) {
+      // Reddit refuses the Worker's expansion too; the mirror opens it from outside.
+      const share = /reddit\.com\/((?:r|user|u)\/[\w.-]+\/s\/\w+)/.exec(url)?.[1];
+      if (share) return this.tryRedditMirror(share, url, url);
+      console.warn(`reddit: no post named, landed on ${linkShape(permalink) ?? "?"}`);
+      return null;
+    }
 
     const response = await http.get(`https://embed.reddit.com/${path}/`, {
       headers: {
@@ -2996,6 +3011,9 @@ export class Downloader {
    * Cloudflare: for a link crawler it publishes `og:video`, a URL that muxes
    * the post's v.redd.it video and audio into one mp4 and redirects to the
    * render. Measured from the edge: page 200 in 3.7s, render 206 video/mp4.
+   * A silent video is linked straight to v.redd.it, an image or gallery post is
+   * a `summary_large_image` card with one `og:image` per photo, and a text or
+   * link post is a `summary` card. All three hosts answer the edge (2026-12-26).
    *
    * ponytail: a third party we do not run. If it goes, Reddit is down again;
    * the self-hosted resolver in deploy/resolver is the upgrade path.
@@ -3005,35 +3023,61 @@ export class Downloader {
     permalink: string,
     url: string,
   ): Promise<VideoData | null> {
-    const response = await http.get(`${REDDIT_MIRROR}/${path}/`, {
+    // The mirror matches a share code with no slash after it.
+    const page = path.includes("/s/") ? path : `${path}/`;
+    const response = await http.get(`${REDDIT_MIRROR}/${page}`, {
       // It serves the preview card only to a client that looks like a crawler.
       headers: { "User-Agent": DISCORD_CRAWLER_AGENT, Accept: "text/html" },
       timeout: 15000,
       validateStatus: () => true,
     });
-    if (response.status !== 200 || typeof response.data !== "string")
+    if (response.status !== 200 || typeof response.data !== "string") {
+      console.warn(`reddit mirror: answered ${response.status}`);
       return null;
+    }
     const html = response.data;
-    const meta = (property: string) =>
-      decodeEntities(
-        new RegExp(
-          `<meta[^>]+property="${property}"[^>]+content="([^"]*)"`,
-        ).exec(html)?.[1] ?? "",
-      );
+    const metaAll = (property: string) =>
+      [
+        ...html.matchAll(
+          new RegExp(
+            `<meta[^>]+(?:property|name)="${property}"[^>]+content="([^"]*)"`,
+            "g",
+          ),
+        ),
+      ].map((m) => decodeEntities(m[1]));
+    const meta = (property: string) => metaAll(property)[0] ?? "";
 
     const video = meta("og:video");
-    // Only ever a render of reddit's own media, so a hijacked or changed page
-    // cannot hand our users a file from anywhere else.
-    if (
-      !video.startsWith(`${REDDIT_MIRROR}/redditvideo.mp4?`) ||
-      !video.includes("v.redd.it")
-    )
+    // Only ever reddit's own media, so a hijacked or changed page cannot hand
+    // our users a file from anywhere else.
+    const isRedditVideo =
+      video.startsWith("https://v.redd.it/") ||
+      (video.startsWith(`${REDDIT_MIRROR}/redditvideo.mp4?`) &&
+        video.includes("v.redd.it"));
+    const card = meta("twitter:card");
+    const photos =
+      card === "summary_large_image"
+        ? [...new Set(metaAll("og:image"))].filter((src) =>
+            /^https:\/\/(?:i|preview)\.redd\.it\//.test(src),
+          )
+        : [];
+    if (!isRedditVideo && photos.length === 0) {
+      if (card === "summary" && !video) throw new EmptyPost(REDDIT_POST_HAS_NO_MEDIA);
+      console.warn(
+        `reddit mirror: 200 without media, card ${card || "none"}, ${html.length} chars, asked ${linkShape(permalink) ?? "?"}`,
+      );
       return null;
+    }
 
     const subreddit = /\/r\/([\w.-]+)/.exec(permalink)?.[1] ?? "reddit";
     const slug = /comments\/[\w]+\/([\w_]+)/.exec(permalink)?.[1] ?? "";
+    // A share code names no post; the mirror's own og:url does.
+    const id =
+      /comments\/(\w+)/.exec(permalink)?.[1] ??
+      /comments\/(\w+)/.exec(meta("og:url"))?.[1] ??
+      path;
     return {
-      id: /comments\/([\w]+)/.exec(permalink)?.[1] ?? path,
+      id,
       title:
         meta("og:title") ||
         (slug
@@ -3044,8 +3088,11 @@ export class Downloader {
       duration: 0,
       author: `r/${subreddit}`,
       description: "",
-      downloadUrl: video,
-      isPhotoCarousel: false,
+      downloadUrl: isRedditVideo ? video : "",
+      isPhotoCarousel: !isRedditVideo,
+      images: isRedditVideo
+        ? undefined
+        : photos.map((src, i) => ({ id: `${id}_${i}`, url: src, thumbnail: src })),
     };
   }
 
@@ -3064,7 +3111,7 @@ export class Downloader {
    */
   private async tryThreadsEmbed(url: string): Promise<VideoData | null> {
     const embedUrl = threadsEmbedUrl(url);
-    const askOnce = async (): Promise<{ status?: number; html?: string }> => {
+    const askOnce = async (): Promise<{ status?: number; html?: string; landed?: string }> => {
       try {
         const response = await http.get(embedUrl, {
           headers: {
@@ -3079,6 +3126,7 @@ export class Downloader {
         }
         return {
           status: response.status,
+          landed: response.request?.res?.responseUrl,
           html: typeof response.data === "string" ? response.data : "",
         };
       } catch (error) {
@@ -3100,7 +3148,11 @@ export class Downloader {
     const media = extractMediaFromHtml(html, embedUrl);
     if (!media || media.isStream) {
       const photos = this.threadsPhotos(html, url, author);
-      if (!photos) console.warn("threads embed: 200 without media");
+      if (!photos) {
+        console.warn(
+          `threads embed: 200 without media, ${html.length} chars, asked ${linkShape(url) ?? "?"}, landed on ${linkShape(answer.landed) ?? "?"}`,
+        );
+      }
       return photos;
     }
 
@@ -3523,7 +3575,8 @@ export class Downloader {
       }
     }
 
-    if (await this.facebookReelGone(resolvedUrl)) throw new Error(FACEBOOK_SHARE_WALLED);
+    if (this.facebookPostWalled || (await this.facebookReelGone(resolvedUrl)))
+      throw new Error(FACEBOOK_SHARE_WALLED);
 
     throw landedFailure(
       "Could not download this Facebook video. The post may be private, age-restricted, or unavailable.",
@@ -3531,6 +3584,13 @@ export class Downloader {
       resolvedUrl,
     );
   }
+
+  /**
+   * Facebook answered the link crawler 200 with none of the post's tags, as it
+   * does for every gated link (see isWalledFacebookShare); a public post always
+   * carries them. Read only once every other route has refused the post.
+   */
+  private facebookPostWalled = false;
 
   /**
    * A video inside a post, in a public group or on a page. The plugin refuses the
@@ -3545,6 +3605,7 @@ export class Downloader {
     const { html, status } = await this.getCrawlerPage(postUrl);
     const videoId = facebookPostVideoId(html);
     if (!videoId) {
+      this.facebookPostWalled = status === 200 && html !== "" && !/property=["']?og:/i.test(html);
       // What the page said, never which page: enough to tell a wall from a photo.
       const tags = FACEBOOK_VIDEO_TAGS.map((tag) => `${tag} ${linkShape(metaContent(html, tag)) ?? "none"}`);
       console.warn(

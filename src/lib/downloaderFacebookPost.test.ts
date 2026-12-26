@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Downloader, facebookPostUrl, facebookPostVideoId } from './downloader'
+import { failureCode } from './analyticsErrors'
+import { Downloader, FACEBOOK_SHARE_WALLED, facebookPostUrl, facebookPostVideoId } from './downloader'
 import { http } from './httpClient'
 
 /**
@@ -17,7 +18,7 @@ const PAGE =
   `"browser_native_sd_url":"${LOOKASIDE}","browser_native_hd_url":"${LOOKASIDE}","id":"${VIDEO}"}`
 const PLUGIN = '{"hd_src":"https:\\/\\/video.example.fbcdn.net\\/clip.mp4?a=1","x":1}'
 
-function resolve(url: string, page: string) {
+function resolve(url: string, page: string, status = 200) {
   const asked: string[] = []
   const d = new Downloader() as unknown as Record<string, unknown>
   for (const name of ['tryFacebookScrape', 'tryCobaltInstances', 'tryFacebookSession']) {
@@ -25,7 +26,7 @@ function resolve(url: string, page: string) {
   }
   vi.spyOn(http, 'get').mockImplementation(async (target: string) => {
     asked.push(target)
-    if (!target.includes('/plugins/video.php')) return { status: 200, data: page, headers: new Headers() } as never
+    if (!target.includes('/plugins/video.php')) return { status, data: page, headers: new Headers() } as never
     return { data: target.includes(VIDEO) ? PLUGIN : '<title>Facebook</title>' } as never
   })
   const run = (d as unknown as { downloadFacebook(u: string): Promise<Record<string, unknown>> })
@@ -47,6 +48,22 @@ describe('a Facebook group post', () => {
   it('still fails for a post with no video', async () => {
     const { run } = resolve(POST, '<meta property="og:title" content="a photo" />')
     await expect(run).rejects.toThrow(/Could not download/)
+  })
+
+  // Logged live 2026-12-24 (#69): 200 with not one tag of the post, then every
+  // route refused. A public post always carries its tags, so that is the wall.
+  it('says a post is for logged-in viewers when its page names nothing', async () => {
+    const { run } = resolve(POST, '<title>Facebook</title><div>Log in</div>')
+    await expect(run).rejects.toThrow(FACEBOOK_SHARE_WALLED)
+    expect(failureCode(FACEBOOK_SHARE_WALLED)).toBe('private')
+  })
+
+  it('blames nobody when Facebook answered an error or an empty page', async () => {
+    for (const [page, status] of [['<title>Error</title>', 429], ['', 200]] as const) {
+      const { run } = resolve(POST, page, status)
+      await expect(run).rejects.toThrow(/Could not download/)
+      vi.restoreAllMocks()
+    }
   })
 
   it('resolves the same way for a page post and for the app\'s story.php link', async () => {
