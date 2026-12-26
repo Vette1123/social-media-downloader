@@ -15,7 +15,7 @@
  */
 
 /** What the first few bytes say the container is. */
-export type Container = 'mp3' | 'iso' | 'webm' | 'ogg'
+export type Container = 'mp3' | 'iso' | 'webm' | 'ogg' | 'png' | 'gif'
 
 /** Extensions that mean "this is audio", for choosing inside a container. */
 const AUDIO_EXTENSIONS = new Set([
@@ -42,7 +42,7 @@ function startsWith(head: Uint8Array, ascii: string, at = 0): boolean {
  * The container these bytes are in, or null when it is not one we name.
  *
  * Null is the common and correct answer for everything else this app saves —
- * JPEG, PNG, ZIP — and it means "leave the filename alone", which is exactly
+ * JPEG, ZIP — and it means "leave the filename alone", which is exactly
  * right for a format whose extension was never in doubt.
  */
 export function sniffContainer(head: Uint8Array): Container | null {
@@ -63,13 +63,16 @@ export function sniffContainer(head: Uint8Array): Container | null {
     return 'webm'
   }
   if (startsWith(head, 'OggS')) return 'ogg'
+  // Every still is asked for as `.jpg`, and Reddit serves these two as they are.
+  if (startsWith(head, '\x89PNG')) return 'png'
+  if (startsWith(head, 'GIF8')) return 'gif'
   return null
 }
 
 /** The extension a container takes, given whether the file is audio. */
 function extensionFor(container: Container, audio: boolean): string {
   if (container === 'mp3') return 'mp3'
-  if (container === 'ogg') return 'ogg'
+  if (container === 'ogg' || container === 'png' || container === 'gif') return container
   // The two containers that hold either. `.webm` covers audio-only WebM
   // everywhere that matters; `.weba` exists but is understood by almost
   // nothing, so naming an Opus stream `.webm` is the friendlier truth.

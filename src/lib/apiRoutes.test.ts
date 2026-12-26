@@ -207,6 +207,22 @@ describe('resolveFailure', () => {
  * carousel's clip reached the disk as a `.jpg` nothing would play.
  */
 describe('handleImages', () => {
+  it('names a still by the extension in its own address', async () => {
+    const urls = [
+      'https://i.redd.it/a.png',
+      'https://preview.redd.it/b.gif?width=9&s=1',
+      'https://pbs.twimg.com/media/c?format=jpg&name=orig',
+      // Instagram keeps the upload's extension and serves a JPEG.
+      'https://scontent.cdninstagram.com/v/d.png?stp=dst-jpg_e35',
+    ]
+    const response = await handleImages(
+      new Request('https://x.test/api/images', { method: 'POST', body: JSON.stringify({ imageUrls: urls, title: 'a post' }) }),
+    )
+    const { images } = (await response.json()) as { images: { filename: string; ext: string }[] }
+    expect(images.map((i) => i.ext)).toEqual(['png', 'gif', 'jpg', 'jpg'])
+    expect(images[1].filename).toBe('a-post_02.gif')
+  })
+
   const post = (body: unknown) =>
     handleImages(
       new Request('https://x.test/api/images', {

@@ -65,6 +65,12 @@ describe('zipBatch', () => {
 
   // Two untitled posts by one author share a templated name; the second used to
   // replace the first inside the archive, with both links marked as saved.
+  it('names a GIF .gif inside the archive', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('GIF89a, one of many frames')))
+    const { archives } = await run([photo('https://a/1', ['https://a/1.gif'])])
+    expect(archives[0]).toEqual([expect.stringMatching(/\.gif$/)])
+  })
+
   it('keeps both files when two posts produce the same name', async () => {
     serve()
     const { archives } = await run([photo('a', ['a1']), photo('b', ['b1'])], {

@@ -717,6 +717,17 @@ export function toRawMediaUrl(u: string): string {
 }
 
 /**
+ * What a still is saved as, read from its address: Reddit serves PNGs and GIFs as
+ * they are, and a GIF named `.jpg` shows one frame. `dst-jpg` is Instagram
+ * re-encoding to JPEG while the path keeps the upload's extension.
+ */
+function stillExtension(url: string): string {
+  const raw = toRawMediaUrl(url)
+  if (raw.includes('dst-jpg')) return 'jpg'
+  return /\.(png|gif)(?:$|[?#])/i.exec(raw)?.[1].toLowerCase() ?? 'jpg'
+}
+
+/**
  * Resolves a carousel's items to same-origin download URLs.
  *
  * Deliberately does no fetching. It used to build the ZIP here — pulling every
@@ -756,7 +767,7 @@ export async function handleImages(request: Request): Promise<Response> {
       success: true,
       images: list.map((item, index) => {
         const isVideo = item.kind === 'video'
-        const ext = isVideo ? 'mp4' : 'jpg'
+        const ext = isVideo ? 'mp4' : stillExtension(item.url)
         // Video bytes go through the video proxy, which sets the referer the
         // CDN demands and forces a type the browser will play.
         const proxy = isVideo ? '/api/video' : '/api/image'

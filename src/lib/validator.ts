@@ -103,6 +103,8 @@ const platformPatterns: Record<
   ],
   reddit: [
     /^(https?:\/\/)?(www\.|old\.|new\.|m\.)?reddit\.com\/(?:r|user|u)\/[\w.-]+\/comments\/[\w]+/,
+    // The same post by its id alone, as a gallery's own link writes it.
+    /^(https?:\/\/)?(www\.|old\.|new\.|m\.)?reddit\.com\/(?:comments|gallery)\/[\w]+/,
     // New-style share links: /r/<sub>/s/<id>
     /^(https?:\/\/)?(www\.)?reddit\.com\/(?:r|user|u)\/[\w.-]+\/s\/[\w]+/,
     /^(https?:\/\/)?v\.redd\.it\/[\w]+/,

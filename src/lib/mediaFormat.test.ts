@@ -31,7 +31,6 @@ describe('reading the container off the first bytes', () => {
    */
   it('says nothing about anything else', () => {
     expect(sniffContainer(ascii('PK'))).toBeNull()
-    expect(sniffContainer(bytes(0x89, 0x50, 0x4e, 0x47))).toBeNull()
     expect(sniffContainer(new Uint8Array(0))).toBeNull()
   })
 
@@ -74,6 +73,9 @@ describe('correcting a filename', () => {
       'gallery.zip',
     )
     expect(correctExtension('photo.jpg', JPEG)).toBe('photo.jpg')
+    // Every still is asked for as .jpg; a GIF under that name shows one frame.
+    expect(correctExtension('photo.jpg', bytes(0x89, 0x50, 0x4e, 0x47))).toBe('photo.png')
+    expect(correctExtension('photo.jpg', ascii('GIF89a'))).toBe('photo.gif')
     expect(correctExtension('noextension', MP4)).toBe('noextension')
   })
 

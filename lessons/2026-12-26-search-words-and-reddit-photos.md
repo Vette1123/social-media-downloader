@@ -19,6 +19,8 @@
 - **Reddit photos, galleries, GIFs and silent videos download now.** The mirror we ask
   since 11 Nov answers all of them, and we threw everything away except a video with sound. The page has
   promised "GIFs come through as MP4" the whole time.
+- **A PNG or GIF is saved under its own extension**, alone and in both ZIPs. Every still was named `.jpg`, and a
+  GIF under that name shows one frame.
 - **Reddit `/s/` share links** go to the mirror when Reddit refuses to expand them for the Worker: it
   opens them from outside Cloudflare. `/comments/<id>` and `/gallery/<id>` links are read too.
 - **A Reddit text or link post** says so, instead of "may be private".
@@ -50,6 +52,8 @@
 ## What worked
 
 - Reading the mirror's own source: its three card types gave the whole mapping.
+- `link:probe --live` after the deploy: `/gallery/` links passed every unit test and still went to the generic
+  extractor, because the link check in `validator.ts` did not know the shape. Second push.
 - One throwaway `wrangler dev --remote` worker settled "do these hosts answer the edge" in 30 seconds.
 
 ## Rules

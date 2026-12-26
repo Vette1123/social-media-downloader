@@ -1,6 +1,7 @@
 import type { BatchItem } from './batchQueue'
 import { categorizeResult } from './batchPresentation'
 import { buildDownloadFilename } from './filename'
+import { correctExtension } from './mediaFormat'
 
 /**
  * Past this an archive is handed over and the next one started. JSZip holds
@@ -81,13 +82,16 @@ export async function zipBatch(
         const data = await response.arrayBuffer()
         const name = freeEntryName(
           names,
-          buildDownloadFilename({
-            platform: meta?.platform,
-            author: meta?.author,
-            title: meta?.title,
-            template,
-            ...shape,
-          }),
+          correctExtension(
+            buildDownloadFilename({
+              platform: meta?.platform,
+              author: meta?.author,
+              title: meta?.title,
+              template,
+              ...shape,
+            }),
+            new Uint8Array(data).subarray(0, 16),
+          ),
         )
         zip.file(name, data)
         names.add(name)

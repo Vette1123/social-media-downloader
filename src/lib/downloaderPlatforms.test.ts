@@ -447,6 +447,14 @@ describe('the reddit embed extractor', () => {
       expect(redditPostPath('https://www.reddit.com/r/aww/')).toBe('')
     })
 
+    // The live probe caught it: the extractor could read these, and the link
+    // check sent them to the generic one, which cannot.
+    it('routes gallery and bare comment links to the reddit extractor', () => {
+      for (const link of ['https://www.reddit.com/gallery/hrrh23', 'https://reddit.com/comments/hrrh23/', 'https://old.reddit.com/comments/hrrh23'])
+        expect(detectPlatform(link), link).toBe('reddit')
+      expect(detectPlatform('https://www.reddit.com/r/aww/')).not.toBe('reddit')
+    })
+
     it('returns null when the mirror is down', async () => {
       stubReddit('', 502)
       await expect(
