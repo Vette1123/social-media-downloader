@@ -29,6 +29,12 @@ describe('shouldDropException', () => {
     expect(shouldDropException(exception('AbortError: PostHog request timed out'))).toBe(true)
   })
 
+  it("drops Edge on iOS's own page script failing to reach its app", () => {
+    // PostHog 01a2b035 (26 Dec 2026): nine at once, no stack, text shipped nowhere in out/.
+    expect(shouldDropException(exception('Failed to send the request'))).toBe(true)
+    expect(shouldDropException(exception('Failed to send the request to /api/download: 500'))).toBe(false)
+  })
+
   it('drops the early-crash "Script error." and the iOS no-stack DOMExceptions', () => {
     expect(shouldDropException(exception('[early_crash] Script error.'))).toBe(true)
     expect(shouldDropException(exception('NotSupportedError: The operation is not supported.'))).toBe(true)

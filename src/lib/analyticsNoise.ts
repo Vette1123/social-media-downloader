@@ -39,6 +39,8 @@ const NOISE_PATTERNS = [
   /reading 'M_ID'/,
   // Injected by a Safari extension or reader mode; nothing of ours defines it.
   /Can't find variable: EmptyRanges/i,
+  // Edge on iOS: its injected page script failed to reach the app. PostHog 01a2b035.
+  /^\s*(Error: )?Failed to send the request\.?\s*$/i,
   // A tab that outlived a deploy, or a connection that dropped.
   // Turbopack says "Failed to load chunk … from module …"; lib/staleChunk reloads.
   /ChunkLoadError|Loading (CSS )?chunk \S+ failed|Failed to load chunk /i,

@@ -30,6 +30,8 @@
   blames nobody.
 - **Threads "200 without media"** logs the size and the shape of the address asked and landed on, and a failed
   Threads share link carries where it landed. No message changed: the cause is not known yet.
+- **"Failed to send the request"** (PostHog 01a2b035) is filtered: Edge on iOS, nine in one millisecond, no stack,
+  and the text is in no file we ship.
 
 ## Measured, no change made
 
@@ -48,6 +50,8 @@
 - No step on the Reddit path logged anything, so the failures of 7 people in three days said only
   "inconclusive". Four requests to the mirror, one per kind of post, showed the answer was there.
 - The first test for the text post expected `unavailable`; X and Threads file the same case as `unsupported`.
+- I watched "the latest deploy run" and got another branch's pull request. Pick the run by commit:
+  `gh run list --commit <sha>`.
 
 ## What worked
 
