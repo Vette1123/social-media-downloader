@@ -26,7 +26,7 @@
         "facebook-downloader": "Baixar vídeos e reels do Facebook",
         "youtube-downloader": "Baixar vídeos e Shorts do YouTube"
       },
-      "h1Lead": "Baixe qualquer vídeo público,",
+      "h1Lead": "Baixe vídeos públicos de redes sociais,",
       "h1Accent": "na qualidade original",
       "intro": "Salve o vídeo, extraia o áudio em MP3 ou pegue galerias de imagens completas de posts públicos do TikTok, X, Instagram, Facebook, YouTube, Pinterest, Reddit, Threads, Snapchat, Twitch, Vimeo, Dailymotion, LinkedIn e Telegram.",
       "featuresTitle": "Tudo a partir de um único link",
@@ -68,7 +68,7 @@
       "jumpTitle": "Vá para um downloader específico",
       "jumpSub": "Prefere uma página feita para uma só plataforma? Escolha a sua.",
       "whyEyebrow": "Por que funciona",
-      "seoTitle": "Baixar vídeos do TikTok, X, Instagram, Facebook e YouTube grátis",
+      "seoTitle": "Baixe vídeos de todas as suas redes sociais, grátis",
       "seoParagraphs": [
         "Salve qualquer post público do TikTok, Twitter/X, Instagram, Facebook ou YouTube em poucos cliques. Cole o link, veja o conteúdo e baixe o vídeo em qualidade total, a trilha original em MP3 ou todas as imagens de um carrossel de fotos.",
         "Tudo acontece no seu navegador — sem app, sem cadastro e sem limite do quanto você salva. Só posts visíveis publicamente podem ser acessados, e você é responsável por ter os direitos sobre tudo o que baixar."
@@ -844,9 +844,9 @@
     },
     "facebook-downloader": {
       "brandLabel": "Baixar vídeos e reels do Facebook",
-      "metaTitle": "Baixar vídeo do Facebook e Reels — HD, sem login",
+      "metaTitle": "Baixar Reels e vídeos do Facebook — HD, sem login",
       "metaDescription": "Salve qualquer vídeo, clipe do Watch ou reel público do Facebook em HD. Cole uma URL facebook.com/.../videos/, fb.watch ou /reel/ — sem login nem extensão.",
-      "h1": "Baixar vídeo do Facebook e Reels — HD, sem login",
+      "h1": "Baixar Reels e vídeos do Facebook — HD, sem login",
       "tagline": "Baixe vídeos, clipes do Watch e reels do Facebook em HD direto no seu dispositivo.",
       "intro": "Cole qualquer URL pública de vídeo, clipe do Watch ou reel do Facebook — facebook.com/…/videos/…, fb.watch/… ou facebook.com/reel/… — e a ferramenta extrai o stream em HD para prévia e download. Sem login no Facebook, sem extensão, sem app. Posts privados e vídeos de grupos privados não podem ser acessados.",
       "cards": [
@@ -1038,7 +1038,7 @@
         },
         {
           "title": "🔁 GIFs e crossposts",
-          "body": "GIFs hospedados no Reddit saem como MP4, e um crosspost resolve para o vídeo hospedado original."
+          "body": "GIFs hospedados no Reddit saem como MP4, e um crosspost resolve para o vídeo hospedado original. Fotos e galerias são salvas como imagens."
         }
       ],
       "faqs": [

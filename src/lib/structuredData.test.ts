@@ -85,7 +85,7 @@ describe('brand entity', () => {
   })
 
   it('WebSite and Organization are also known as the bare domain, short name first', () => {
-    const expected = ['Social Downloader', 'socialdownloader.space']
+    const expected = ['Social Downloader', 'SocialDownloader', 'socialdownloader.space']
     expect(node('Organization').alternateName).toEqual(expected)
     expect(node('WebSite').alternateName).toEqual(expected)
   })

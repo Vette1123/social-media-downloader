@@ -9,6 +9,11 @@
 //   pnpm seo:gsc --page es/pinterest-downloader    the queries one page is shown for
 //   pnpm seo:gsc --split 2026-12-09                did a change that landed that day move its pages?
 //   pnpm seo:gsc --split 2026-12-09 --page twitter-video-downloader
+//   pnpm seo:gaps                                  words people search that the page never says
+//   pnpm seo:gaps --page vimeo-downloader          (the same as seo:gsc --gaps)
+//
+// --gaps reads the pages from out/, so build first (`pnpm cf:build`) and a new line of copy is
+// checked before it ships. It matches words, not meaning: answer a word only when it is true.
 //
 // --split compares the days before that date with the days after it (the date itself is left
 // out), per page, desktop and mobile apart: the two rank differently, and a shift in the mix
@@ -18,10 +23,13 @@
 // query rows add up to less than the totals. Operator queries (-site:, intitle:) are scrapers
 // and are dropped from the lists, and so are rank trackers (rankTrackerQueries: named in the
 // output, never silently); the totals still count both.
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import process from 'node:process'
 
 import { GSC_SITE, baseUrl } from './indexnow.mjs'
 import { PAGE_SIZE, allRows, flatten, rankTrackerQueries, seenNotClicked, strikingDistance, sumWindow } from './lib/gsc-rank.mjs'
+import { htmlRouteFor } from './lib/indexnow-diff.mjs'
+import { pageWords, queryGaps, wordTotals } from './lib/query-gaps.mjs'
 import { googleAccessToken } from './lib/search-engines.mjs'
 
 try {
@@ -29,9 +37,9 @@ try {
 } catch {}
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
-const bad = args.filter((a, i) => a.startsWith('--') && !['--days', '--json', '--page', '--split'].includes(a) && !['--days', '--page', '--split'].includes(args[i - 1]))
+const bad = args.filter((a, i) => a.startsWith('--') && !['--days', '--json', '--page', '--split', '--gaps'].includes(a) && !['--days', '--page', '--split'].includes(args[i - 1]))
 if (bad.length) {
-  console.error(`unknown flag ${bad.join(', ')}; accepts --days <n>, --json, --page <path>, --split <YYYY-MM-DD>`)
+  console.error(`unknown flag ${bad.join(', ')}; accepts --days <n>, --json, --page <path>, --split <YYYY-MM-DD>, --gaps`)
   process.exit(2)
 }
 const days = Number(args.includes('--days') ? args[args.indexOf('--days') + 1] : 28)
@@ -79,6 +87,34 @@ async function queryPage(dimensions, startRow, dimensionFilterGroups) {
 if (split) {
   await printSplit()
   process.exit(0)
+}
+if (args.includes('--gaps')) {
+  await printGaps()
+  process.exit(0)
+}
+
+/** Per page: the query words its built HTML never says, most-seen first. */
+async function printGaps() {
+  const builtAt = statSync('out/index.html', { throwIfNoEntry: false })?.mtime
+  if (!builtAt) throw new Error('out/ holds no build to read; run `pnpm cf:build` first')
+  const [byOrigin, byPage] = await Promise.all([query(['query', 'country', 'device']), query(['page', 'query'])])
+  const trackers = rankTrackerQueries(byOrigin)
+  const rows = byPage
+    .map(({ keys: [url, q], impressions, position }) => ({ page: url.replace(baseUrl, '') || '/', query: q, impressions, position }))
+    .filter((r) => r.page.startsWith('/') && !trackers.has(r.query))
+  const text = new Map()
+  for (const path of new Set(rows.map((r) => r.page))) {
+    const file = `out/${htmlRouteFor(baseUrl + path, baseUrl)}`
+    if (existsSync(file)) text.set(path, pageWords(readFileSync(file, 'utf8')))
+  }
+  if (text.size === 0) throw new Error(`none of ${rows.length} page+query rows has a page in out/`)
+  const gaps = queryGaps(rows, text)
+  console.log(`${GSC_SITE}  ${startDate} -> ${endDate}, against the build of ${builtAt.toISOString().slice(0, 16)}: ${text.size} pages read, ${gaps.length} with words they never say`)
+  for (const gap of gaps.slice(0, 25)) {
+    console.log(`\n${gap.impressions} imp  ${gap.page}\n   ${wordTotals(gap).slice(0, 14).map(([w, n]) => `${w} ${n}`).join(', ')}`)
+    for (const q of gap.queries.slice(0, page ? 25 : 4))
+      console.log(`   ${String(q.impressions).padStart(5)} at ${q.position.toFixed(0).padStart(2)}  ${q.query.slice(0, 90)}  -> ${q.missing.join(', ')}`)
+  }
 }
 
 /** One line per page: impressions, clicks and position on each device, before and after `split`. */

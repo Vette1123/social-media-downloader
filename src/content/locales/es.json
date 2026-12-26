@@ -68,7 +68,7 @@
       "jumpTitle": "Ve a un descargador dedicado",
       "jumpSub": "¿Prefieres una página hecha para una sola plataforma? Elige la tuya.",
       "whyEyebrow": "Por qué funciona",
-      "seoTitle": "Descargar videos de TikTok, X, Instagram, Facebook y YouTube, gratis",
+      "seoTitle": "Descarga videos de todas tus redes sociales, gratis",
       "seoParagraphs": [
         "Guarda cualquier publicación pública de TikTok, Twitter/X, Instagram, Facebook o YouTube en un par de clics. Pega el enlace, previsualiza el contenido y descarga el video en calidad completa, la banda sonora original en MP3 o todas las imágenes de un carrusel de fotos.",
         "Todo ocurre en tu navegador: sin app, sin registro y sin límite de lo que puedes guardar. Solo se puede acceder a publicaciones visibles públicamente, y eres responsable de tener los derechos de lo que descargues."
@@ -1038,7 +1038,7 @@
         },
         {
           "title": "🔁 GIF y publicaciones cruzadas",
-          "body": "Los GIF alojados en Reddit se guardan como MP4, y una publicación cruzada se resuelve al vídeo alojado original."
+          "body": "Los GIF alojados en Reddit se guardan como MP4, y una publicación cruzada se resuelve al vídeo alojado original. Las fotos y galerías se guardan como imágenes."
         }
       ],
       "faqs": [

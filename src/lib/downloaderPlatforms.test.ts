@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, THREADS_POST_HAS_NO_MEDIA } from './downloader'
+import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, THREADS_POST_HAS_NO_MEDIA, REDDIT_POST_HAS_NO_MEDIA, redditPostPath } from './downloader'
 import { failureCode } from './analyticsErrors'
 import { detectPlatform, unwrapLoginWall } from './validator'
 
@@ -393,6 +393,58 @@ describe('the reddit embed extractor', () => {
           'https://www.reddit.com/r/aww/comments/abc123/t/',
         ),
       ).resolves.toBeNull()
+    })
+
+    // The mirror's real markup for each post type, read 2026-12-26 on public posts.
+    const card = (kind: string, ...tags: string[]) =>
+      `<html><head><meta property="og:url" content="https://www.reddit.com/comments/hrrh23" /><meta property="og:title" content="A post" /><meta name="twitter:card" content="${kind}" />${tags.join('')}</head></html>`
+    const image = (url: string) => `<meta property="og:image" content="${url}" />`
+    const embed = (url: string) => priv(new Downloader()).tryRedditEmbed(url)
+
+    it('gives every photo of an image or gallery post', async () => {
+      stubReddit(card('summary_large_image', image('https://i.redd.it/a.png'), image('https://preview.redd.it/b.gif?width=9&amp;s=1')))
+      const result = await embed('https://www.reddit.com/r/aww/comments/hrrh23/t/')
+      expect(result).toMatchObject({ downloadUrl: '', isPhotoCarousel: true, title: 'A post' })
+      expect(result?.images?.map((i) => i.url)).toEqual([
+        'https://i.redd.it/a.png',
+        'https://preview.redd.it/b.gif?width=9&s=1',
+      ])
+    })
+
+    it('hands out no photo hosted anywhere but reddit', async () => {
+      stubReddit(card('summary_large_image', image('https://evil.example/i.redd.it/x.png')))
+      expect(await embed('https://www.reddit.com/r/aww/comments/hrrh23/t/')).toBeNull()
+    })
+
+    it('takes a silent video, which the mirror links straight to reddit', async () => {
+      const silent = 'https://v.redd.it/gyh95hiqc0b11/DASH_9_6_M?source=fallback'
+      stubReddit(card('player', `<meta property="og:video" content="${silent}" />`))
+      expect((await embed('https://www.reddit.com/r/aww/comments/90bu6w/t/'))?.downloadUrl).toBe(silent)
+    })
+
+    it('says a text or link post has nothing to download', async () => {
+      stubReddit(card('summary'))
+      await expect(
+        new Downloader().downloadVideo('https://www.reddit.com/r/IAmA/comments/z1c9z/t/'),
+      ).rejects.toThrow(REDDIT_POST_HAS_NO_MEDIA)
+      expect(failureCode(REDDIT_POST_HAS_NO_MEDIA)).toBe('unsupported')
+    })
+
+    it('lets the mirror open a share link reddit will not open for us', async () => {
+      const spy = stubReddit(mirrorPage)
+      const d = priv(new Downloader())
+      d.resolveRedirect = async (url) => url
+      const result = await d.tryRedditEmbed('https://www.reddit.com/r/aww/s/AbCdEfGhIj?utm=1')
+      expect(result?.downloadUrl).toBe(mirrorUrl)
+      expect(spy.mock.calls.map((c) => String(c[0]))).toEqual(['https://vxreddit.com/r/aww/s/AbCdEfGhIj'])
+    })
+
+    it('knows a post by every link reddit gives it', () => {
+      expect(redditPostPath('https://old.reddit.com/r/a.b/comments/1abc/t/?x=1')).toBe('r/a.b/comments/1abc')
+      expect(redditPostPath('https://www.reddit.com/comments/1abc')).toBe('comments/1abc')
+      expect(redditPostPath('https://www.reddit.com/gallery/1abc')).toBe('comments/1abc')
+      expect(redditPostPath('https://www.reddit.com/r/aww/s/AbCdEfGhIj')).toBe('')
+      expect(redditPostPath('https://www.reddit.com/r/aww/')).toBe('')
     })
 
     it('returns null when the mirror is down', async () => {

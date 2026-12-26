@@ -237,10 +237,10 @@ export const platforms: Platform[] = [
     slug: 'twitter-video-downloader',
     name: 'Twitter / X',
     brandLabel: 'Twitter/X video downloader',
-    metaTitle: 'Twitter / X Video Downloader — Save HD Videos & GIFs',
+    metaTitle: 'Twitter Video Downloader — Save X Videos & GIFs in HD MP4',
     metaDescription:
       'Save any Twitter or X video in HD, including GIF videos and longer posts. Paste a twitter.com or x.com status URL and download the MP4 instantly — no login.',
-    h1: 'Twitter / X Video Downloader — HD MP4 & GIF',
+    h1: 'Twitter Video Downloader — X Videos & GIFs as HD MP4',
     tagline:
       'Save Twitter videos, X clips, and GIF tweets as MP4 in their original quality.',
     intro:
@@ -524,10 +524,10 @@ export const platforms: Platform[] = [
     slug: 'facebook-downloader',
     name: 'Facebook',
     brandLabel: 'Facebook video & reels downloader',
-    metaTitle: 'Facebook Video & Reels Downloader — HD, No Login',
+    metaTitle: 'Facebook Reels Downloader — HD Reels & Videos, No App',
     metaDescription:
-      'Save any public Facebook video, watch clip, or reel in HD. Paste a facebook.com/.../videos/, fb.watch, or /reel/ URL — no login or extension required.',
-    h1: 'Facebook Video & Reels Downloader — HD, No Login',
+      'Download Facebook reels and videos in HD. Copy the link from the Share menu, paste it here and save the MP4 on any phone or computer: no app, no login.',
+    h1: 'Facebook Reels & Video Downloader — HD, No App',
     tagline:
       'Download Facebook videos, watch clips, and reels in HD straight to your device.',
     intro:
@@ -785,7 +785,7 @@ export const platforms: Platform[] = [
       },
       {
         title: '🔁 GIFs and crossposts',
-        body: 'Reddit-hosted GIFs come through as MP4, and a crosspost resolves to the original hosted video.',
+        body: 'Reddit-hosted GIFs come through as MP4, and a crosspost resolves to the original hosted video. Photo and gallery posts save as images.',
       },
     ],
     faqs: [
@@ -1108,7 +1108,7 @@ export const platforms: Platform[] = [
     slug: 'vimeo-downloader',
     name: 'Vimeo',
     brandLabel: 'Vimeo video downloader',
-    metaTitle: 'Vimeo to MP4 Downloader — Vimeo Link to HD MP4',
+    metaTitle: 'Vimeo to MP4 Converter & Downloader — Free, in HD',
     metaDescription:
       'Turn a public Vimeo link into an MP4 file. Paste the vimeo.com link, pick HD or Data saver and save the video — free, no login, nothing to install.',
     h1: 'Vimeo to MP4 Downloader — Download Vimeo Videos in HD',
