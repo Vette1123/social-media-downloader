@@ -1007,7 +1007,7 @@
     "reddit-video-downloader": {
       "brandLabel": "Baixar vídeo do Reddit",
       "metaTitle": "Baixar vídeo do Reddit — vídeos v.redd.it com áudio",
-      "metaDescription": "Baixe vídeos do Reddit em HD com som. O Reddit guarda vídeo e áudio separados — esta ferramenta os junta. Cole um link reddit.com ou v.redd.it, sem login.",
+      "metaDescription": "Baixe vídeos do Reddit em HD com som, além de fotos, galerias e GIFs. Cole um link reddit.com ou v.redd.it: o áudio já vem junto, sem login.",
       "h1": "Baixar vídeo do Reddit — HD, com som",
       "tagline": "Salve vídeos do Reddit com a faixa de áudio de volta — do jeito que deveriam baixar.",
       "intro": "O Reddit hospeda o vídeo de um post e o áudio como dois streams separados, e é por isso que um “salvar vídeo” comum pega um clipe mudo. Cole qualquer link reddit.com/r/…/comments/… ou v.redd.it/… e a ferramenta resolve os dois streams e os junta, para você receber o vídeo com som. Funciona online: sem login, sem extensão, nada para instalar.",
@@ -1037,8 +1037,8 @@
           "body": "HD salva a versão já unida de maior altura que o Reddit lista para a publicação. Economia de dados salva a menor, para um arquivo mais leve."
         },
         {
-          "title": "🔁 GIFs e crossposts",
-          "body": "GIFs hospedados no Reddit saem como MP4, e um crosspost resolve para o vídeo hospedado original. Fotos e galerias são salvas como imagens."
+          "title": "🖼️ Fotos, galerias e GIFs",
+          "body": "Publicações com fotos e galerias são salvas como imagens, uma a uma ou todas juntas. GIFs hospedados no Reddit saem como MP4, e um crosspost resolve para o vídeo hospedado original."
         }
       ],
       "faqs": [
@@ -1052,11 +1052,11 @@
         },
         {
           "q": "Quais formatos de link do Reddit funcionam?",
-          "a": "Links permanentes reddit.com/r/…/comments/… (também em old.reddit.com e m.reddit.com), publicações reddit.com/user/…/comments/…, links /s/ do app, links de vídeo v.redd.it/… e links curtos redd.it/…. Um link v.redd.it é seguido primeiro até a publicação. O link de um subreddit ou de um usuário vira uma fila para apoiadores."
+          "a": "Links permanentes reddit.com/r/…/comments/… (também em old.reddit.com e m.reddit.com), publicações reddit.com/user/…/comments/…, links reddit.com/gallery/…, links /s/ do app, links de vídeo v.redd.it/… e links curtos redd.it/…. Um link v.redd.it é seguido primeiro até a publicação. O link de um subreddit ou de um usuário vira uma fila para apoiadores."
         },
         {
-          "q": "Posso salvar vídeos do Reddit em HD?",
-          "a": "Sim. HD salva a versão de maior altura que o Reddit lista para a publicação, até 1080p em vídeos hospedados no v.redd.it, e Economia de dados salva a menor. Vídeo e áudio vêm unidos nos dois casos."
+          "q": "Posso baixar fotos, galerias e GIFs do Reddit?",
+          "a": "Sim. Cole o link da publicação: uma foto é salva como imagem e uma galeria abre inteira, para você salvar uma foto ou todas. Um GIF que o Reddit reproduz como vídeo é salvo como MP4, e um arquivo GIF comum continua sendo GIF."
         },
         {
           "q": "Quais publicações do Reddit não podem ser baixadas?",
@@ -1067,7 +1067,7 @@
         "Baixe vídeos do Reddit com o áudio já junto",
         "Salve clipes v.redd.it em HD",
         "Funciona com permalinks, links de compartilhamento /s/ e redd.it",
-        "GIFs hospedados no Reddit salvos como MP4",
+        "Também salva fotos, galerias e GIFs",
         "Sem login, sem app, sem extensão"
       ],
       "steps": [

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { metadata as notFoundMetadata } from '@/app/not-found'
 import { LOCALES } from '@/lib/i18n'
-import { contentFor } from '@/lib/localeContent'
+import { contentFor, platformFor } from '@/lib/localeContent'
 import { ogImageAlt } from '@/lib/pageMetadata'
 import { pageCopy } from '@/lib/pageCopy'
 import { platforms } from '@/lib/platforms'
@@ -99,6 +99,17 @@ describe('the phrase each page is searched by', () => {
 
   it('vimeo says both "to MP4" and "converter"', () => {
     expect(titled('vimeo-downloader')[0]).toMatch(/^Vimeo to MP4 Converter\b/)
+  })
+
+  // The extractor has saved these since 2026-12-26; a page that only says "video" is never
+  // shown to someone looking for a Reddit photo or GIF.
+  it.each(LOCALES)('%s: the Reddit description and one question name photos and GIFs', (locale) => {
+    const photo = /photo|foto|صور/i
+    const page = platformFor(locale, 'reddit-video-downloader')
+    const questions = page.faqs.map((f) => f.q).filter((q) => photo.test(q) && q.includes('GIF'))
+    expect(page.metaDescription).toMatch(photo)
+    expect(page.metaDescription).toContain('GIF')
+    expect(questions).toHaveLength(1)
   })
 
   it('the home heading names social media', () => {

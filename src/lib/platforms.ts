@@ -722,7 +722,7 @@ export const platforms: Platform[] = [
     brandLabel: 'Reddit video downloader',
     metaTitle: 'Reddit Video Downloader — Save v.redd.it Videos with Audio',
     metaDescription:
-      'Download Reddit videos in HD with sound. Reddit stores video and audio separately — this tool merges them. Paste a reddit.com or v.redd.it link, no login.',
+      'Download Reddit videos in HD with sound, plus photos, galleries and GIFs. Paste a reddit.com or v.redd.it link: the audio is merged in, no login.',
     h1: 'Reddit Video Downloader — HD, With Sound',
     tagline:
       'Save Reddit videos with the audio track merged back in — the way they should download.',
@@ -784,8 +784,8 @@ export const platforms: Platform[] = [
         body: 'HD saves the tallest merged rendition Reddit lists for the post. Data saver saves the smallest, for a lighter file.',
       },
       {
-        title: '🔁 GIFs and crossposts',
-        body: 'Reddit-hosted GIFs come through as MP4, and a crosspost resolves to the original hosted video. Photo and gallery posts save as images.',
+        title: '🖼️ Photos, galleries and GIFs',
+        body: 'Photo and gallery posts save as images, one at a time or all together. Reddit-hosted GIFs come through as MP4, and a crosspost resolves to the original hosted video.',
       },
     ],
     faqs: [
@@ -799,11 +799,11 @@ export const platforms: Platform[] = [
       },
       {
         q: 'What Reddit URL formats work?',
-        a: 'reddit.com/r/…/comments/… permalinks (also on old.reddit.com and m.reddit.com), reddit.com/user/…/comments/… posts, /s/ share links from the app, v.redd.it/… video links and redd.it/… short links. A v.redd.it link is followed to its post first. A subreddit or user page link expands into a queue for supporters.',
+        a: 'reddit.com/r/…/comments/… permalinks (also on old.reddit.com and m.reddit.com), reddit.com/user/…/comments/… posts, reddit.com/gallery/… links, /s/ share links from the app, v.redd.it/… video links and redd.it/… short links. A v.redd.it link is followed to its post first. A subreddit or user page link expands into a queue for supporters.',
       },
       {
-        q: 'Can I save Reddit videos in HD?',
-        a: 'Yes. HD saves the tallest rendition Reddit lists for the post, up to 1080p on hosted v.redd.it videos, and Data saver saves the smallest. The video and audio come merged either way.',
+        q: 'Can I download Reddit photos, galleries and GIFs?',
+        a: 'Yes. Paste the post link: a photo saves as an image, and a gallery opens in full so you can save one photo or all of them. A GIF that Reddit plays as a video saves as MP4, and a plain GIF file stays a GIF.',
       },
       {
         q: 'Which Reddit posts cannot be downloaded?',
@@ -814,7 +814,7 @@ export const platforms: Platform[] = [
       'Download Reddit videos with the audio merged in',
       'Save v.redd.it clips in HD',
       'Works with permalinks, /s/ share links and redd.it',
-      'Reddit-hosted GIFs saved as MP4',
+      'Photos, galleries and GIFs save too',
       'No login, no app, no extension',
     ],
   },

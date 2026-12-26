@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-27 | [Reddit: a post nobody can open, and a page that never said photo](2026-12-27-reddit-post-not-found-and-photo-words.md) | A failure count that spans a deploy is two counts. When an extractor saves a new kind of post, its page says so in the same commit. Re-check Reddit 2027-01-15 |
 | 2026-12-26 | [The build that drew every share card twice](2026-12-26-every-share-card-drawn-twice.md) | Read where a slow step spends its time before caching it: half the share images were a copy of the other half. |
 | 2026-12-26 | [The phrase each page is searched by, and Reddit photos](2026-12-26-search-words-and-reddit-photos.md) | Lead a title with the phrase its page is shown for, unsplit: `pnpm seo:gaps` lists what a page never says. Search `lessons/` for a dated re-check before writing copy. An extractor that returns null logs why. Re-check from 2027-01-14 with `seo:gsc --split 2026-12-26` |
 | 2026-12-25 | [TikTok posts closed to visitors, and the words people type](2026-12-25-tiktok-closed-posts-and-the-words-people-type.md) | The refusal reason was already in the logs, in fields nothing printed: `pnpm cf:logs --at`. A check piped into `tail` reports the exit code of `tail`. Re-check `/facebook-downloader` and "online" queries from 2027-01-14. |

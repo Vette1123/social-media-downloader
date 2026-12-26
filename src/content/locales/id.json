@@ -1007,7 +1007,7 @@
     "reddit-video-downloader": {
       "brandLabel": "Unduh video Reddit",
       "metaTitle": "Unduh Video Reddit — Simpan Video v.redd.it dengan Suara",
-      "metaDescription": "Unduh video Reddit dalam HD lengkap dengan suara. Reddit menyimpan video dan audio terpisah — alat ini menggabungkannya. Tempel link reddit.com atau v.redd.it.",
+      "metaDescription": "Unduh video Reddit dalam HD dengan suara, juga foto, galeri, dan GIF. Tempel link reddit.com atau v.redd.it: audionya sudah digabung, tanpa login.",
       "h1": "Unduh Video Reddit — HD, dengan Suara",
       "tagline": "Simpan video Reddit dengan trek audio yang sudah digabung kembali — seperti seharusnya.",
       "intro": "Reddit menyimpan video dan audio sebuah postingan sebagai dua stream terpisah, itulah sebabnya \"simpan video\" biasa menghasilkan klip tanpa suara. Tempel link reddit.com/r/…/comments/… atau v.redd.it/… apa saja dan alat ini memproses kedua stream lalu menggabungkannya agar kamu mendapat video dengan suara. Bisa dipakai online: tanpa login, tanpa ekstensi, tidak ada yang dipasang.",
@@ -1037,8 +1037,8 @@
           "body": "HD menyimpan versi gabungan tertinggi yang didaftarkan Reddit untuk postingan. Hemat data menyimpan yang terkecil, untuk file lebih ringan."
         },
         {
-          "title": "🔁 GIF dan crosspost",
-          "body": "GIF yang di-host Reddit tersimpan sebagai MP4, dan crosspost mengarah ke video asli yang di-host. Postingan foto dan galeri tersimpan sebagai gambar."
+          "title": "🖼️ Foto, galeri, dan GIF",
+          "body": "Postingan foto dan galeri tersimpan sebagai gambar, satu per satu atau sekaligus. GIF yang di-host Reddit tersimpan sebagai MP4, dan crosspost mengarah ke video asli yang di-host."
         }
       ],
       "faqs": [
@@ -1052,11 +1052,11 @@
         },
         {
           "q": "Format tautan Reddit apa yang berfungsi?",
-          "a": "Tautan permanen reddit.com/r/…/comments/… (juga di old.reddit.com dan m.reddit.com), postingan reddit.com/user/…/comments/…, tautan /s/ dari aplikasi, tautan video v.redd.it/… dan tautan pendek redd.it/…. Tautan v.redd.it diikuti dulu ke postingannya. Tautan subreddit atau pengguna diperluas menjadi antrean untuk pendukung."
+          "a": "Tautan permanen reddit.com/r/…/comments/… (juga di old.reddit.com dan m.reddit.com), postingan reddit.com/user/…/comments/…, tautan reddit.com/gallery/…, tautan /s/ dari aplikasi, tautan video v.redd.it/… dan tautan pendek redd.it/…. Tautan v.redd.it diikuti dulu ke postingannya. Tautan subreddit atau pengguna diperluas menjadi antrean untuk pendukung."
         },
         {
-          "q": "Bisakah saya menyimpan video Reddit dalam HD?",
-          "a": "Bisa. HD menyimpan versi tertinggi yang didaftarkan Reddit untuk postingan, hingga 1080p pada video v.redd.it, dan Hemat data menyimpan yang terkecil. Video dan audio tergabung dalam kedua pilihan."
+          "q": "Bisakah saya mengunduh foto, galeri, dan GIF Reddit?",
+          "a": "Bisa. Tempel tautan postingannya: foto tersimpan sebagai gambar, dan galeri terbuka lengkap sehingga Anda bisa menyimpan satu foto atau semuanya. GIF yang diputar Reddit sebagai video tersimpan sebagai MP4, sedangkan file GIF biasa tetap GIF."
         },
         {
           "q": "Postingan Reddit mana yang tidak bisa diunduh?",
@@ -1067,7 +1067,7 @@
         "Unduh video Reddit dengan audio yang sudah digabung",
         "Simpan klip v.redd.it dalam HD",
         "Bisa dipakai dengan permalink, link berbagi /s/, dan redd.it",
-        "GIF yang di-host Reddit disimpan sebagai MP4",
+        "Foto, galeri, dan GIF juga bisa disimpan",
         "Tanpa login, tanpa aplikasi, tanpa ekstensi"
       ],
       "steps": [
