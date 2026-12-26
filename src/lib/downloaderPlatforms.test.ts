@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, THREADS_POST_HAS_NO_MEDIA, REDDIT_POST_HAS_NO_MEDIA, redditPostPath } from './downloader'
+import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, THREADS_POST_HAS_NO_MEDIA, REDDIT_POST_HAS_NO_MEDIA, REDDIT_POST_NOT_FOUND, redditPostPath } from './downloader'
 import { failureCode } from './analyticsErrors'
 import { detectPlatform, unwrapLoginWall } from './validator'
 
@@ -428,6 +428,19 @@ describe('the reddit embed extractor', () => {
         new Downloader().downloadVideo('https://www.reddit.com/r/IAmA/comments/z1c9z/t/'),
       ).rejects.toThrow(REDDIT_POST_HAS_NO_MEDIA)
       expect(failureCode(REDDIT_POST_HAS_NO_MEDIA)).toBe('unsupported')
+    })
+
+    // The mirror's answer for a post reddit gives nobody, read 2026-12-27: 200, no card.
+    const noPost = '<html><head><meta property="og:title" content="vxReddit" /><meta property="og:description" content="Failed to get data from Reddit" /></head></html>'
+    const gone = 'https://www.reddit.com/r/aww/comments/zzzzzz9/t/'
+
+    it('says a post reddit gives nobody was not found, once no later source has it', async () => {
+      stubReddit(noPost)
+      const d = new Downloader()
+      const later = vi.spyOn(priv(d) as never, 'tryPageScrape' as never)
+      await expect(d.downloadVideo(gone)).rejects.toThrow(REDDIT_POST_NOT_FOUND)
+      expect(later).toHaveBeenCalled()
+      expect(failureCode(REDDIT_POST_NOT_FOUND)).toBe('unavailable')
     })
 
     it('lets the mirror open a share link reddit will not open for us', async () => {

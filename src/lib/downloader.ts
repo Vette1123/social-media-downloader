@@ -1651,6 +1651,15 @@ export const THREADS_POST_HAS_NO_MEDIA =
 export const REDDIT_POST_HAS_NO_MEDIA =
   "This Reddit post has no video or image of its own. It is text, it links to another site, or its media was removed.";
 
+/** Reddit gave the mirror nothing for this link. The mirror having a bad minute reads the same. */
+export const REDDIT_POST_NOT_FOUND =
+  "Reddit has no public post at this link. It was deleted or removed, or its community is closed to visitors. If it opens for you while you are logged out, try again in a few minutes.";
+
+/** A strong hint, not proof: every later source is asked, and this is said only if none has the post. */
+class PostNotFound extends Error {
+  name = "PostNotFound";
+}
+
 /** A post the API read in full and found no media on. Maps to `unavailable`. */
 export const TWEET_HAS_NO_MEDIA =
   "This X post has no video or image to download. It is text only, or its media was removed.";
@@ -2457,6 +2466,7 @@ export class Downloader {
     // remaining method still runs, and it only surfaces if nothing resolves —
     // which keeps today's message exactly as it is wherever nothing new works.
     let blocked: OriginBlockedError | SiteNotAnsweringError | null = null;
+    let notFound = "";
 
     for (const method of methods) {
       try {
@@ -2483,9 +2493,15 @@ export class Downloader {
         }
         // The post's own page said why there is nothing: no other method can do better.
         if (e instanceof EmptyPost) throw new Error(e.message);
+        if (e instanceof PostNotFound) {
+          notFound = e.message;
+          continue;
+        }
         console.warn(`${platform} method failed, trying next...`, e);
       }
     }
+    // The platform's own answer about the post outranks a page we could not open.
+    if (notFound) throw new Error(notFound);
     if (blocked) throw blocked;
     // Where the generic sentence would be false, say the truth instead:
     // "may be private" implies a login the reader could make, and for these
@@ -3071,6 +3087,8 @@ export class Downloader {
         : [];
     if (!isRedditVideo && photos.length === 0) {
       if (card === "summary" && !video) throw new EmptyPost(REDDIT_POST_HAS_NO_MEDIA);
+      if (meta("og:description") === "Failed to get data from Reddit")
+        throw new PostNotFound(REDDIT_POST_NOT_FOUND);
       console.warn(
         `reddit mirror: 200 without media, card ${card || "none"}, ${html.length} chars, asked ${linkShape(permalink) ?? "?"}`,
       );
