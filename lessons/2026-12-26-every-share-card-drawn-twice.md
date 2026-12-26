@@ -13,6 +13,9 @@ one per core, and the three layout-shift checks run side by side instead of in a
   the whole test that calls it on every page and language. The route list named the real cause.
 - In a `--filter=blob:none` clone those same tests took 140 s and failed on time: blame fetches
   each old version over the network. That is the clone, not the code. CI checks out in full.
+- The first side-by-side run failed one of 30 layout measurements, 0.0013 over a limit of
+  0.001. A limit that tight was set for a machine doing one thing, so a failure is now measured
+  again alone before it stops a deploy.
 
 ## What worked
 Counting the generated routes by kind, then asking which kinds hold the same bytes.

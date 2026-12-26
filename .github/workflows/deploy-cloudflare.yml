@@ -136,19 +136,32 @@ jobs:
       # --max catches that class while the flow stays at 0.001-0.01.
       #
       # The three run side by side, each with its own server and Chrome: they mostly wait
-      # for a page to settle, and in a row they took 4.5 of the deploy's 8 minutes.
+      # for a page to settle, and in a row they took 4.5 of the deploy's 8 minutes. Three
+      # browsers on one runner can also delay a frame, so a check that fails here runs
+      # again alone, and only that answer counts.
       - name: Layout shift check (build)
         if: steps.layout.outputs.run == 'true'
         run: |
+          declare -A check=(
+            [home]="scripts/cls-audit.mjs --routes / --settle 3000"
+            [arabic]="scripts/cls-audit.mjs --routes /ar --settle 3000"
+            [flow]="scripts/cls-flow.mjs --routes / --history 1 --max 0.03"
+          )
+          declare -A pid
           logs="$RUNNER_TEMP/cls"; mkdir "$logs"
-          node scripts/cls-audit.mjs --routes / --settle 3000 > "$logs/home" 2>&1 & home=$!
-          node scripts/cls-audit.mjs --routes /ar --settle 3000 > "$logs/arabic" 2>&1 & arabic=$!
-          node scripts/cls-flow.mjs --routes / --history 1 --max 0.03 > "$logs/flow" 2>&1 & flow=$!
-          failed=0
-          wait "$home" || failed=1
-          wait "$arabic" || failed=1
-          wait "$flow" || failed=1
+          for name in "${!check[@]}"; do
+            node ${check[$name]} > "$logs/$name" 2>&1 & pid[$name]=$!
+          done
+          again=()
+          for name in "${!check[@]}"; do
+            wait "${pid[$name]}" || again+=("$name")
+          done
           tail -n +1 "$logs"/*
+          failed=0
+          for name in "${again[@]}"; do
+            echo "== $name failed beside the others; alone:"
+            node ${check[$name]} || failed=1
+          done
           exit "$failed"
 
       # Compares each built page with the one live now, before the deploy replaces it,
