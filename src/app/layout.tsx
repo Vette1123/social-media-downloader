@@ -99,7 +99,7 @@ export const metadata: Metadata = {
     site: siteConfig.twitterTag,
     images: [
       {
-        url: '/twitter-image',
+        url: '/opengraph-image',
         alt: siteConfig.ogImageAlt,
         width: 1200,
         height: 630,

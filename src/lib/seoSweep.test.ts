@@ -35,9 +35,9 @@ describe('share-card alt text', () => {
   // A file's `alt` export would be a second, English tag beside the localized one.
   it('no home or platform card file exports a fixed alt', () => {
     const files = walk(join(root, 'src/app')).filter(
-      (f) => /(opengraph|twitter)-image\.tsx$/.test(f) && !/[\\/]pro[\\/]/.test(f),
+      (f) => f.endsWith('opengraph-image.tsx') && !/[\\/]pro[\\/]/.test(f),
     )
-    expect(files.length).toBeGreaterThan(30)
+    expect(files.length).toBeGreaterThan(15)
     expect(files.filter((f) => /^export const alt\b/m.test(readFileSync(f, 'utf8')))).toEqual([])
   })
 })

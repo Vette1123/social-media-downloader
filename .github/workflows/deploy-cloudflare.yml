@@ -21,7 +21,7 @@ concurrency:
   # One deploy at a time. Queued pushes supersede each other rather than racing
   # two `wrangler deploy` calls at the same Worker.
   group: cloudflare-deploy-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Read-only by default. The release job below raises its own scope to
 # contents:write, so the deploy job — which runs build scripts off the
@@ -128,18 +128,41 @@ jobs:
       # Reloads the built home page (LTR and RTL) as a free, a returning and a
       # supporter visitor on a throttled phone and fails on any layout shift.
       # The full sweep is `pnpm cls --routes ...`; this is the slice that runs
-      # on a push that can affect layout (about 2.5 min).
-      - name: Layout shift check (build)
-        if: steps.layout.outputs.run == 'true'
-        run: node scripts/cls-audit.mjs --routes /,/ar --settle 3000
-
-      # A returning visitor already has Recent on screen; resolving a link must
+      # on a push that can affect layout.
+      #
+      # `flow`: a returning visitor already has Recent on screen; resolving a link must
       # not grow that list under the result. Measured 0.09 CLS with one saved
       # link when the row was added after the thumbnail snapshot; the tighter
       # --max catches that class while the flow stays at 0.001-0.01.
-      - name: Layout shift check (returning visitor flow)
+      #
+      # The three run side by side, each with its own server and Chrome: they mostly wait
+      # for a page to settle, and in a row they took 4.5 of the deploy's 8 minutes. Three
+      # browsers on one runner can also delay a frame, so a check that fails here runs
+      # again alone, and only that answer counts.
+      - name: Layout shift check (build)
         if: steps.layout.outputs.run == 'true'
-        run: node scripts/cls-flow.mjs --routes / --history 1 --max 0.03
+        run: |
+          declare -A check=(
+            [home]="scripts/cls-audit.mjs --routes / --settle 3000"
+            [arabic]="scripts/cls-audit.mjs --routes /ar --settle 3000"
+            [flow]="scripts/cls-flow.mjs --routes / --history 1 --max 0.03"
+          )
+          declare -A pid
+          logs="$RUNNER_TEMP/cls"; mkdir "$logs"
+          for name in "${!check[@]}"; do
+            node ${check[$name]} > "$logs/$name" 2>&1 & pid[$name]=$!
+          done
+          again=()
+          for name in "${!check[@]}"; do
+            wait "${pid[$name]}" || again+=("$name")
+          done
+          tail -n +1 "$logs"/*
+          failed=0
+          for name in "${again[@]}"; do
+            echo "== $name failed beside the others; alone:"
+            node ${check[$name]} || failed=1
+          done
+          exit "$failed"
 
       # Compares each built page with the one live now, before the deploy replaces it,
       # so the ping below sends only the pages whose content changed.
