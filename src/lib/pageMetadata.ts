@@ -42,7 +42,7 @@ function pageMetadata({
   path,
   title,
   description,
-  images,
+  image,
 }: {
   locale: Locale
   path: string
@@ -51,9 +51,9 @@ function pageMetadata({
   /**
    * Only for a card that is not the page's own opengraph-image file. The home
    * and platform pages in every language have one (src/app/[lang]), which Next
-   * wires in itself, so they pass nothing.
+   * wires in itself (and uses for X too), so they pass nothing.
    */
-  images?: { og: string; twitter: string }
+  image?: string
 }): Metadata {
   const canonical = localePath(locale, path)
   return {
@@ -73,8 +73,8 @@ function pageMetadata({
         (other) => OG_LOCALES[other],
       ),
       type: 'website',
-      ...(images && {
-        images: [{ url: images.og, ...OG_SIZE, type: 'image/png', alt: title }],
+      ...(image && {
+        images: [{ url: image, ...OG_SIZE, type: 'image/png', alt: title }],
       }),
     },
     twitter: {
@@ -83,7 +83,7 @@ function pageMetadata({
       description,
       creator: siteConfig.twitterTag,
       site: siteConfig.twitterTag,
-      ...(images && { images: [{ url: images.twitter, ...OG_SIZE, alt: title }] }),
+      ...(image && { images: [{ url: image, ...OG_SIZE, alt: title }] }),
     },
   }
 }
@@ -101,10 +101,7 @@ export function infoMetadata(
     path,
     title: doc.metaTitle,
     description: fill(doc.metaDescription, { site: siteConfig.name }),
-    images:
-      locale === 'en' && page === 'pro'
-        ? undefined
-        : { og: `${root}/opengraph-image`, twitter: `${root}/twitter-image` },
+    image: locale === 'en' && page === 'pro' ? undefined : `${root}/opengraph-image`,
   })
 }
 

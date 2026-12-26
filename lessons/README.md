@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-26 | [The build that drew every share card twice](2026-12-26-every-share-card-drawn-twice.md) | Read where a slow step spends its time before caching it: half the pages were a copy of the other half. |
 | 2026-12-25 | [TikTok posts closed to visitors, and the words people type](2026-12-25-tiktok-closed-posts-and-the-words-people-type.md) | The refusal reason was already in the logs, in fields nothing printed: `pnpm cf:logs --at`. A check piped into `tail` reports the exit code of `tail`. Re-check `/facebook-downloader` and "online" queries from 2027-01-14. |
 | 2026-12-25 | [Smoke bursts and throttled share links](2026-12-25-smoke-bursts-and-throttled-share-links.md) | Pace a client evenly: two bursts under the limit can be counted together. An upstream 429 is not news about the post. |
 | 2026-12-25 | [The age-restricted reel](2026-12-25-instagram-age-restricted-reels.md) | Instagram sends the page of a limited post without its video and says why in `gating_ruling`. Log the field names around a post before guessing at a cause |

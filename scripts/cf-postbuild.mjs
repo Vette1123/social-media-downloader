@@ -24,8 +24,10 @@
 
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { join, posix, relative, sep } from 'node:path'
 import { imageHeaderRules, longLivedImageRules } from './headerRules.mjs'
+import { copyTwitterCards } from './twitterCards.mjs'
 
 const OUT_DIR = 'out'
 
@@ -351,7 +353,7 @@ async function optimizeImages(files) {
 
   let before = 0
   let after = 0
-  for (const file of targets) {
+  const encode = async (file) => {
     const original = readFileSync(file)
     const encoded = await sharp(original)
       .png({ palette: true, quality: 100, effort: 10 })
@@ -367,6 +369,11 @@ async function optimizeImages(files) {
       after += original.length
     }
   }
+  // Quantising one PNG keeps one core busy, so one file per core.
+  const queue = targets.values()
+  await Promise.all(Array.from({ length: availableParallelism() }, async () => {
+    for (const file of queue) await encode(file)
+  }))
 
   return { count: targets.length, before, after }
 }
@@ -377,9 +384,10 @@ const files = walk(OUT_DIR)
 localizeHtml(files)
 const routes = verifySitemapRoutes(files)
 const manifestAssets = verifyManifest(files)
-const images = buildHeaders(files)
 // Before checkLimits, so the reported total reflects what actually ships.
 const optimized = await optimizeImages(files)
+files.push(...copyTwitterCards(files))
+const images = buildHeaders(files)
 const total = checkLimits(files)
 
 // A stable fingerprint of the deployable output, handy when checking whether a
