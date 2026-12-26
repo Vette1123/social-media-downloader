@@ -1837,16 +1837,24 @@ export function threadsEmbedUrl(url: string): string {
 
 /**
  * The photos of a Threads embed, in post order. Post images are `t51.*-15`
- * files; the author's avatar is `-19`. Repeats (a carousel can list a photo
+ * files, or `t39.*-6` when the post came over from Facebook; avatars are `-19`
+ * and `-1`. Either of Meta's two image hosts can serve them. Repeats (a carousel can list a photo
  * twice) are dropped. Empty for a text-only post.
  */
 export function threadsEmbedImages(html: string): string[] {
   const urls = [
     ...html.matchAll(
-      /<img[^>]+src="(https:\/\/[^"]*cdninstagram\.com\/v\/t51\.[\d.]+-15\/[^"]+)"/g,
+      /<img[^>]+src="(https:\/\/[^"/]*\.(?:cdninstagram\.com|fbcdn\.net)\/v\/(?:t51\.[\d.]+-15|t39\.[\d.]+-6)\/[^"]+)"/g,
     ),
   ].map((m) => m[1].replace(/&amp;/g, "&"));
   return [...new Set(urls)];
+}
+
+/** What an empty Threads embed did hold, for the log: text or not, and its kinds of picture. */
+function threadsEmbedContents(html: string): string {
+  const text = html.includes('class="BodyTextContainer"') ? "text" : "no text";
+  const kinds = new Set([...html.matchAll(/\/(t\d+\.[\d.]+-\d+)\//g)].map((m) => m[1]));
+  return `${text}, pictures ${[...kinds].slice(0, 6).join(" ") || "none"}`;
 }
 
 export class Downloader {
@@ -3147,13 +3155,12 @@ export class Downloader {
       /threads\.(?:net|com)\/(?:@|%40)([\w.]+)/i.exec(url)?.[1] ?? "threads";
     const media = extractMediaFromHtml(html, embedUrl);
     if (!media || media.isStream) {
-      const photos = this.threadsPhotos(html, url, author);
-      if (!photos) {
+      if (threadsEmbedImages(html).length === 0) {
         console.warn(
-          `threads embed: 200 without media, ${html.length} chars, asked ${linkShape(url) ?? "?"}, landed on ${linkShape(answer.landed) ?? "?"}`,
+          `threads embed: 200 without media, ${html.length} chars, ${threadsEmbedContents(html)}, asked ${linkShape(url) ?? "?"}, landed on ${linkShape(answer.landed) ?? "?"}`,
         );
       }
-      return photos;
+      return this.threadsPhotos(html, url, author);
     }
 
     return {

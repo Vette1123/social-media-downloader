@@ -645,7 +645,7 @@ describe('the Threads embed extractor', () => {
   })
 
   it('logs an embed that answered 200 with only the app shell', async () => {
-    stubFetch('<html><body>app shell</body></html>')
+    stubFetch('<html><body>app shell<img src="https://scontent.cdninstagram.com/v/t99.1-7/a.jpg" /></body></html>')
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     try {
       const result = await priv(new Downloader()).tryThreadsEmbed(
@@ -653,6 +653,7 @@ describe('the Threads embed extractor', () => {
       )
       expect(result).toBeNull()
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('200 without media'))
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('no text, pictures t99.1-7'))
     } finally {
       warn.mockRestore()
     }
@@ -1124,6 +1125,16 @@ describe('threadsEmbedImages', () => {
       'https://scontent.cdninstagram.com/v/t51.82787-15/one.jpg?a=1&b=2',
       'https://scontent.cdninstagram.com/v/t51.82787-15/two.jpg?c=3',
     ])
+  })
+
+  // Both kinds reach the Worker (26 Dec 2026 logs); a post made of them read as empty.
+  it('reads a photo from the other Meta host, and one that came over from Facebook', () => {
+    const other = 'https://scontent.fcai19-1.fna.fbcdn.net/v/t51.82787-15/one.jpg?a=1'
+    const facebook = 'https://scontent.cdninstagram.com/v/t39.30808-6/two.jpg?a=1'
+    const avatar = 'https://scontent.cdninstagram.com/v/t39.30808-1/face.jpg?a=1'
+    const html = [avatar, other, facebook].map((src) => `<img class="img" src="${src}" />`).join('')
+    expect(threadsEmbedImages(html)).toEqual([other, facebook])
+    expect(threadsEmbedImages('<img src="https://notfbcdn.net/v/t51.82787-15/a.jpg" />')).toEqual([])
   })
 
   it('finds nothing on a text post', () => {

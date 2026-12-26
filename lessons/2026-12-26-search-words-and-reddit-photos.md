@@ -30,6 +30,10 @@
   blames nobody.
 - **Threads "200 without media"** logs the size and the shape of the address asked and landed on, and a failed
   Threads share link carries where it landed. No message changed: the cause is not known yet.
+- **Threads photos on Meta's other host, or brought over from Facebook,** are read now. The reader accepted only
+  `cdninstagram.com` and `t51.*-15`; the Worker is also handed `fbcdn.net` and `t39.*-6`. With a caption such a
+  post was called text only. Whether this is all of the 29 vague Threads failures in 14 days is not proven: the
+  log now also names the kinds of picture and whether there was text.
 - **"Failed to send the request"** (PostHog 01a2b035) is filtered: Edge on iOS, nine in one millisecond, no stack,
   and the text is in no file we ship.
 
@@ -52,6 +56,8 @@
 - The first test for the text post expected `unavailable`; X and Threads file the same case as `unsupported`.
 - I watched "the latest deploy run" and got another branch's pull request. Pick the run by commit:
   `gh run list --commit <sha>`.
+- I left Threads as "cause unknown, wait for the log" while the picture paths of three days were already in the
+  Worker log. Count what the Worker is really handed before waiting for new evidence.
 
 ## What worked
 
