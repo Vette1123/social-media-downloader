@@ -42,6 +42,8 @@ describe('links that are not a post', () => {
     ['TikTok file address, by region', 'https://v16-webapp-prime.us.tiktok.com/video/tos/useast5/abc/def/?a=1988', 'other'],
     ['Maps short link', 'https://maps.app.goo.gl/AbCdEf123456?g_st=ac', 'other'],
     ['Maps place', 'https://www.google.com/maps/place/Cairo', 'other'],
+    ['our own front page', 'https://www.socialdownloader.space/', 'home'],
+    ['our own page for a platform', 'https://www.socialdownloader.space/ar/tiktok-downloader?utm_source=x', 'home'],
     ['a profile behind a Google redirect', 'https://www.google.com/url?q=https://www.instagram.com/nasa/', 'profile'],
   ])('%s', (_label, url, kind) => {
     expect(linkAdvice(url)?.kind).toBe(kind)
@@ -92,6 +94,7 @@ describe('links it must leave alone', () => {
     ['reddit permalink', 'https://www.reddit.com/r/oddlysatisfying/comments/1vhp8n5/x/'],
     ['Twitch clip', 'https://clips.twitch.tv/IncredulousAbstemiousFennelImGlitch'],
     ['a long-tail site', 'https://example.com/videos/12345'],
+    ['our own link with a post in it', 'https://www.socialdownloader.space/?url=https%3A%2F%2Fwww.instagram.com%2Fp%2FCmUv48DLvxd%2F'],
     ['a post inside a Google search', 'https://www.google.com/search?q=https://www.instagram.com/p/CmUv48DLvxd/'],
     ['a picture opened from Google Images', 'https://www.google.com/imgres?q=nasa&imgurl=https%3A%2F%2Fexample.com%2Fa.jpg&imgrefurl=https%3A%2F%2Fexample.com%2F'],
     ['another Google short link', 'https://photos.app.goo.gl/AbCdEf123456'],

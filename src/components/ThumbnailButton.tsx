@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { buildDownloadFilename } from '@/lib/filename'
 import { useFilenameTemplate } from '@/lib/entitlements'
 import { saveBlob } from '@/lib/blobSaver'
+import { fetchPicture } from '@/lib/fetchPicture'
 import { useT } from '@/lib/i18nStore'
 
 /**
@@ -21,7 +22,7 @@ function extensionFor(contentType: string): string {
 /**
  * Save the resolved result's cover image. The URL is whatever metadata
  * carried — same-origin proxy for Instagram's hotlink-gated CDN, direct CDN
- * for everyone else — so a plain fetch works everywhere this runs.
+ * for everyone else — and `fetchPicture` covers a CDN that only lets it be shown.
  */
 export function ThumbnailButton({
   url,
@@ -41,7 +42,7 @@ export function ThumbnailButton({
     setFailed(false)
     const transfer = beginDownload('thumbnail', { content_title: title })
     try {
-      const response = await fetch(url)
+      const response = await fetchPicture(url)
       if (!response.ok) {
         setFailed(true)
         transfer.failed(`HTTP ${response.status}`)
@@ -74,13 +75,26 @@ export function ThumbnailButton({
   }
 
   return (
-    <button
-      type='button'
-      onClick={() => void handleSave()}
-      disabled={busy}
-      className='rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-white/70 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-50'
-    >
-      {label()}
-    </button>
+    <>
+      {/* aria-disabled, not disabled: a disabled button drops keyboard focus to the
+          top of the page, and `handleSave` already ignores a second press. */}
+      <button
+        type='button'
+        onClick={() => void handleSave()}
+        aria-disabled={busy}
+        className='rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-white/70 transition-colors hover:text-white aria-disabled:cursor-not-allowed aria-disabled:opacity-50'
+      >
+        <span className='grid place-items-center text-center'>
+          {/* Holds the resting width, so "Saving…" does not pull the row in and out. */}
+          <span aria-hidden className='invisible [grid-area:1/1]'>
+            {t('thumbnailBtn')}
+          </span>
+          <span className='[grid-area:1/1]'>{label()}</span>
+        </span>
+      </button>
+      <span role='status' className='sr-only'>
+        {failed && t('thumbnailUnavailable')}
+      </span>
+    </>
   )
 }

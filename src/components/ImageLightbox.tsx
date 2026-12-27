@@ -15,6 +15,7 @@ import {
   ChevronRightIcon,
 } from './icons'
 import { buildDownloadFilename } from '@/lib/filename'
+import { fetchPicture } from '@/lib/fetchPicture'
 import { useHydrated } from '@/lib/clientEnv'
 import { slideSign, stepForKey, stepForSwipe } from '@/lib/lightboxDirection'
 import { closesLightbox } from '@/lib/lightboxBackdrop'
@@ -208,7 +209,8 @@ export function ImageLightbox({
   }
 
   const [downloading, setDownloading] = useState(false)
-  const [downloadError, setDownloadError] = useState('')
+  // Per slide, like the one below: a failure stayed on screen under the next picture.
+  const [failedIndex, setFailedIndex] = useState<number | null>(null)
   // A clip whose codec this browser cannot decode (Firefox and HEVC) fails with
   // a black box and no word. Kept per slide so the next one starts clean.
   const [unplayableIndex, setUnplayableIndex] = useState<number | null>(null)
@@ -216,14 +218,14 @@ export function ImageLightbox({
   const handleDownloadOne = async () => {
     if (downloading) return
     setDownloading(true)
-    setDownloadError('')
+    setFailedIndex(null)
     const transfer = beginDownload('lightbox_image', {
       platform,
       content_title: title,
       content_author: author,
     })
     try {
-      const res = await fetch(current.url)
+      const res = isVideo ? await fetch(current.url) : await fetchPicture(current.url)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const blob = await res.blob()
       const blobUrl = URL.createObjectURL(blob)
@@ -248,7 +250,7 @@ export function ImageLightbox({
     } catch (err) {
       console.error('Single slide download failed:', err)
       transfer.failed(err)
-      setDownloadError(d('That file would not download. Try again.'))
+      setFailedIndex(activeIndex)
     } finally {
       setDownloading(false)
     }
@@ -390,8 +392,8 @@ export function ImageLightbox({
         )}
         <button
           onClick={handleDownloadOne}
-          disabled={downloading}
-          className='btn-grad flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-[box-shadow,transform] hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60'
+          aria-disabled={downloading}
+          className='btn-grad flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-[box-shadow,transform] hover:-translate-y-0.5 aria-disabled:translate-y-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-60'
         >
           <DownloadIcon className='h-4 w-4' />
           {downloading
@@ -400,9 +402,9 @@ export function ImageLightbox({
               ? d('Download video')
               : d('Download image')}
         </button>
-        {downloadError && (
-          <p role='status' className='text-xs text-rose-300'>
-            {downloadError}
+        {failedIndex === activeIndex && (
+          <p role='alert' className='text-center text-xs text-rose-300'>
+            {d('That file would not download. Try again.')}
           </p>
         )}
       </div>

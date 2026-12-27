@@ -171,6 +171,14 @@ function otherAdvice(u: URL): LinkAdvice | null {
   const h = host(u)
   const [first, second] = segments(u.pathname)
 
+  // 27 people in the 45 days to 2026-12-27, each handed our own share image as the result.
+  if (isHostOf(h, 'socialdownloader.space')) {
+    return {
+      kind: 'home',
+      title: dn('That is the site itself, not a post'),
+      hint: dn('Paste the link to the video, reel or photo you want, copied from the app or site it is on.'),
+    }
+  }
   if (RESULT_PAGES.some(([site, path]) => site.test(h) && path.test(u.pathname))) {
     return { kind: 'other', title: dn('That is a list of results, not a post'), hint: OPEN_THE_POST }
   }
