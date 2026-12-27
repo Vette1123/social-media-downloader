@@ -53,7 +53,32 @@ describe('a Threads share link that names no post', () => {
   })
 
   it('does not blame the post on an error status', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     threads(() => at(DEAD, 429), () => at(POST))
     expect(await failure()).toBe('reached the chain')
+    expect(warn).toHaveBeenCalledWith('threads share: no redirect, status 429')
+  })
+
+  // 25 and 26 Dec 2026: the redirect did not come, and the chain asked for the embed of the
+  // share link itself, which is a 404 every time. The post was one more ask away.
+  it('asks a share link again when its redirect did not come', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    let asked = 0
+    threads(() => (++asked === 1 ? at(DEAD, 429) : at(POST)), () => at(POST))
+    const d = new Downloader()
+    const chain = vi
+      .spyOn(d as unknown as { downloadGeneric(url: string): Promise<never> }, 'downloadGeneric')
+      .mockRejectedValue(new Error('reached the chain'))
+    await d.downloadVideo(DEAD).catch(() => {})
+    expect(asked).toBe(2)
+    expect(chain.mock.calls[0][0]).toBe(POST)
+  })
+
+  it('never asks for the embed of a share link', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(at(DEAD, 404))
+    const d = new Downloader() as unknown as { tryThreadsEmbed(url: string): Promise<unknown> }
+    expect(await d.tryThreadsEmbed(DEAD)).toBeNull()
+    expect(spy).not.toHaveBeenCalled()
   })
 })

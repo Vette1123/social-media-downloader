@@ -92,14 +92,14 @@ Sponsor cards show after the result, two on every download, with no popups or re
 - **YouTube:** `youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`, `/embed/…`
 - **Pinterest:** `pinterest.com/pin/…`, `pin.it/…`
 - **Reddit:** `reddit.com/r/…/comments/…`, `/s/…`
-- **Threads:** `threads.com/@user/post/…`, `threads.net/@user/post/…`
+- **Threads:** `threads.com/@user/post/…`, `threads.net/@user/post/…`, `threads.com/share/…`
 - **Snapchat:** `snapchat.com/spotlight/…`, `snapchat.com/@name/spotlight/…`, `snapchat.com/t/…`, `story.snapchat.com/…`
 - **Twitch:** `twitch.tv/…/clip/…`, `clips.twitch.tv/…`
 - **Vimeo:** `vimeo.com/…`, `player.vimeo.com/video/…`
 - **Dailymotion:** `dailymotion.com/video/…`, `dai.ly/…`
 - **LinkedIn:** `linkedin.com/posts/…`, `linkedin.com/feed/update/…`, `lnkd.in/…`
 - **Telegram:** `t.me/<channel>/<id>`, `t.me/s/<channel>/<id>`
-- **Public App:** `public.app/video/…`
+- **Public App:** `public.app/video/…`, `link.publicapp.co.in/…`
 
 </details>
 

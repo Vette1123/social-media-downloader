@@ -819,6 +819,11 @@ const PLATFORM_PROBES = [
     url: 'https://public.app/video/sp_9kskh571yztvl',
     expectVideo: true,
   },
+  // What the app's Share button copies. Its own host redirects to the post, so it can fail alone.
+  {
+    platform: 'generic',
+    url: 'https://link.publicapp.co.in/04ninv5sxb?utm_medium=android&utm_source=share',
+  },
 ]
 
 /**

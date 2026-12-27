@@ -1649,7 +1649,7 @@
         },
         {
           "q": "¿Qué enlaces de Public funcionan?",
-          "a": "Los enlaces de una sola publicación, con la forma public.app/video/sp_… El enlace de un perfil, de una ciudad o de la portada de Public no indica ningún video concreto, así que no hay nada que guardar."
+          "a": "Los enlaces de una sola publicación: el corto que copia la app al tocar Compartir (link.publicapp.co.in) y la dirección de la web (public.app/video). El enlace de un perfil, de una ciudad o de la portada de Public no indica ningún video concreto, así que no hay nada que guardar."
         },
         {
           "q": "¿Necesito una cuenta de Public?",
@@ -1667,14 +1667,14 @@
       "featureList": [
         "Descarga videos de Public App como un solo MP4 con sonido",
         "Guarda la foto de una publicación con foto",
-        "Funciona con enlaces public.app/video",
+        "Funciona con enlaces public.app/video y con los enlaces cortos que comparte la app",
         "Sin login de Public, sin extensión y sin instalar nada",
         "Mensaje claro cuando una publicación fue borrada"
       ],
       "steps": [
         {
           "name": "Copia el enlace del video",
-          "text": "En Public App, abre el video, toca Compartir y copia el enlace. En la web, copia la dirección de la página del video. Se parece a public.app/video/sp_ seguido de letras y números."
+          "text": "En Public App, abre el video, toca Compartir y copia el enlace: empieza por link.publicapp.co.in y termina en un código corto. En la web, copia la dirección de la página del video, que empieza por public.app/video/sp_ y termina en letras y números."
         },
         {
           "name": "Pégalo en la caja",

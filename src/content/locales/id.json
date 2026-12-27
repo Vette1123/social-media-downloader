@@ -1649,7 +1649,7 @@
         },
         {
           "q": "Link Public apa yang bisa dipakai?",
-          "a": "Link ke satu postingan, dengan bentuk public.app/video/sp_… Link ke profil, halaman kota, atau beranda Public tidak menunjuk satu video tertentu, jadi tidak ada yang bisa disimpan."
+          "a": "Link ke satu postingan: link pendek yang disalin aplikasi saat Anda mengetuk Bagikan (link.publicapp.co.in) dan alamat di situs web (public.app/video). Link ke profil, halaman kota, atau beranda Public tidak menunjuk satu video tertentu, jadi tidak ada yang bisa disimpan."
         },
         {
           "q": "Apakah saya perlu akun Public?",
@@ -1667,14 +1667,14 @@
       "featureList": [
         "Unduh video Public App sebagai satu MP4 dengan suara",
         "Simpan foto dari postingan foto",
-        "Bekerja dengan link public.app/video",
+        "Bekerja dengan link public.app/video dan link pendek yang dibagikan aplikasi",
         "Tanpa login Public, tanpa ekstensi, tanpa instalasi",
         "Pesan yang jelas jika postingan sudah dihapus"
       ],
       "steps": [
         {
           "name": "Salin link video",
-          "text": "Di Public App, buka videonya, ketuk Bagikan, lalu salin link. Di situs web, salin alamat halaman videonya. Bentuknya public.app/video/sp_ diikuti huruf dan angka."
+          "text": "Di Public App, buka videonya, ketuk Bagikan, lalu salin link: awalnya link.publicapp.co.in dan diakhiri kode pendek. Di situs web, salin alamat halaman videonya, yang diawali public.app/video/sp_ dan diakhiri huruf dan angka."
         },
         {
           "name": "Tempel di kotak",

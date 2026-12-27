@@ -28,5 +28,6 @@ describe('trailing-slash redirects', () => {
       const path = new URL(url).pathname
       if (path !== '/') expect(covered, path).toContain(depth(path))
     }
-  })
+    // The sitemap dates its pages through git blame: 1 to 3 s alone, 7 s in a full run (see build.test.ts).
+  }, 30_000)
 })

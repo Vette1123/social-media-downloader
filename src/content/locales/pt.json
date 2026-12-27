@@ -1649,7 +1649,7 @@
         },
         {
           "q": "Quais links do Public funcionam?",
-          "a": "Links de um único post, no formato public.app/video/sp_… O link de um perfil, de uma cidade ou da página inicial do Public não aponta para um vídeo específico, então não há o que salvar."
+          "a": "Links de um único post: o curto que o app copia quando você toca em Compartilhar (link.publicapp.co.in) e o endereço do site (public.app/video). O link de um perfil, de uma cidade ou da página inicial do Public não aponta para um vídeo específico, então não há o que salvar."
         },
         {
           "q": "Preciso de uma conta no Public?",
@@ -1667,14 +1667,14 @@
       "featureList": [
         "Baixe vídeos do Public App como um único MP4 com som",
         "Salve a foto de um post com foto",
-        "Funciona com links public.app/video",
+        "Funciona com links public.app/video e com os links curtos que o app compartilha",
         "Sem login no Public, sem extensão, sem instalar nada",
         "Aviso claro quando um post foi apagado"
       ],
       "steps": [
         {
           "name": "Copie o link do vídeo",
-          "text": "No Public App, abra o vídeo, toque em Compartilhar e copie o link. No site, copie o endereço da página do vídeo. Ele se parece com public.app/video/sp_ seguido de letras e números."
+          "text": "No Public App, abra o vídeo, toque em Compartilhar e copie o link: ele começa com link.publicapp.co.in e termina em um código curto. No site, copie o endereço da página do vídeo, que começa com public.app/video/sp_ e termina em letras e números."
         },
         {
           "name": "Cole na caixa",

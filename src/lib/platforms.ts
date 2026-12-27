@@ -1480,7 +1480,7 @@ export const platforms: Platform[] = [
     steps: [
       {
         name: 'Copy the video link',
-        text: 'In the Public App, open the video, tap Share and copy the link. On the website, copy the address of the video page. It looks like public.app/video/sp_ followed by letters and numbers.',
+        text: 'In the Public App, open the video, tap Share and copy the link: it starts with link.publicapp.co.in and ends in a short code. On the website, copy the address of the video page, which starts with public.app/video/sp_ and ends in letters and numbers.',
       },
       {
         name: 'Paste it into the box',
@@ -1501,7 +1501,7 @@ export const platforms: Platform[] = [
       ring: 'ring-emerald-500/30',
       glow: 'shadow-emerald-500/30',
     },
-    urlExamples: ['public.app/video/sp_…', 'www.public.app/video/sp_…'],
+    urlExamples: ['public.app/video/sp_…', 'link.publicapp.co.in/…'],
     cards: [
       {
         title: '🎬 One MP4, with sound',
@@ -1523,7 +1523,7 @@ export const platforms: Platform[] = [
       },
       {
         q: 'Which Public links work?',
-        a: 'Links to a single post, in the form public.app/video/sp_… A link to a profile, a city page or the home page of Public names no single video, so there is nothing to save from it.',
+        a: 'Links to a single post: the short one the app copies when you tap Share (link.publicapp.co.in) and the address on the website (public.app/video). A link to a profile, a city page or the home page of Public names no single video, so there is nothing to save from it.',
       },
       {
         q: 'Do I need a Public account?',
@@ -1541,7 +1541,7 @@ export const platforms: Platform[] = [
     featureList: [
       'Download Public App videos as one MP4 with sound',
       'Save the photo from a photo post',
-      'Works with public.app/video links',
+      'Works with public.app/video links and the short links the app shares',
       'No Public login, no extension, no install',
       'Clear message when a post was deleted',
     ],

@@ -1666,6 +1666,10 @@ class EmptyPost extends Error {
 export const THREADS_POST_HAS_NO_MEDIA =
   "This Threads post has no video or image to download. It is text only, or its media was removed.";
 
+/** Threads answered with its own error card in place of the post. Which of the two it is, it does not say. */
+export const THREADS_POST_NOT_SHOWN =
+  "Threads does not show this post outside the app. It was deleted, or its author limits who can see it.";
+
 /** A Reddit post the mirror read in full and typed as text or a link. */
 export const REDDIT_POST_HAS_NO_MEDIA =
   "This Reddit post has no video or image of its own. It is text, it links to another site, or its media was removed.";
@@ -1876,6 +1880,13 @@ export function threadsEmbedImages(html: string): string[] {
     ),
   ].map((m) => m[1].replace(/&amp;/g, "&"));
   return [...new Set(urls)];
+}
+
+/** The words on Threads' error card, or null when the embed is not one. They are Threads' own, never the post's. */
+function threadsErrorCard(html: string): string | null {
+  if (!html.includes('class="EmbedError"')) return null;
+  const words = /class="ErrorText"[^>]*>([\s\S]{0,600}?)<\/div>/.exec(html)?.[1] ?? "";
+  return decodeEntities(words.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 160) || "no words";
 }
 
 /** What an empty Threads embed did hold, for the log: text or not, and its kinds of picture. */
@@ -2124,7 +2135,14 @@ export class Downloader {
     // extractor needs a /status/ id), so nothing below can read it: follow it
     // once and start over on where it lands.
     if (!expanded && isShortLink(url)) {
-      const hop = await this.followRedirect(url);
+      // A Threads code that got no redirect names no post, and nothing below can read it:
+      // a throttle or a dropped request gets one more ask.
+      const hop = await askTwice(
+        () => this.followRedirect(url),
+        (h) => isThreadsShareLink(h.url) && (h.status === undefined || isPassingStatus(h.status)),
+      );
+      if (isThreadsShareLink(hop.url) && !hop.answered)
+        console.warn(`threads share: no redirect, status ${hop.status ?? "none"}`);
       if (await this.threadsShareGone(hop)) throw new Error(THREADS_SHARE_GONE);
       // A code Snapchat answers 404 with no redirect is dead: say so.
       if (isSnapchatShortCode(url) && hop.url === url && hop.status === 404)
@@ -3166,6 +3184,8 @@ export class Downloader {
    * ask.
    */
   private async tryThreadsEmbed(url: string): Promise<VideoData | null> {
+    // Only a post has an embed: `/share/<code>/embed` is a 404 every time.
+    if (isThreadsShareLink(url)) return null;
     const embedUrl = threadsEmbedUrl(url);
     const askOnce = async (): Promise<{ status?: number; html?: string; landed?: string }> => {
       try {
@@ -3199,6 +3219,11 @@ export class Downloader {
     if (answer.status !== 200) return null;
 
     const html = answer.html ?? "";
+    const refusal = threadsErrorCard(html);
+    if (refusal) {
+      console.warn(`threads embed: error card, "${refusal}"`);
+      throw new EmptyPost(THREADS_POST_NOT_SHOWN);
+    }
     const author =
       /threads\.(?:net|com)\/(?:@|%40)([\w.]+)/i.exec(url)?.[1] ?? "threads";
     const media = extractMediaFromHtml(html, embedUrl);

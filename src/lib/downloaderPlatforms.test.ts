@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, THREADS_POST_HAS_NO_MEDIA, REDDIT_POST_HAS_NO_MEDIA, REDDIT_POST_NOT_FOUND, redditPostPath } from './downloader'
+import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, THREADS_POST_NOT_SHOWN, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, THREADS_POST_HAS_NO_MEDIA, REDDIT_POST_HAS_NO_MEDIA, REDDIT_POST_NOT_FOUND, redditPostPath } from './downloader'
 import { failureCode } from './analyticsErrors'
 import { detectPlatform, unwrapLoginWall } from './validator'
 
@@ -685,6 +685,29 @@ describe('the Threads embed extractor', () => {
       .catch((e: Error) => e)
     expect((error as Error).message).toBe(THREADS_POST_HAS_NO_MEDIA)
     expect(failureCode((error as Error).message)).toBe('unsupported')
+  })
+
+  // 27 Dec 2026: 25 of 30 Threads failures in 14 days ended in a guess. Threads answers 200 with its
+  // own error card, and the same link never opened on a retry, while the visitor's other
+  // Threads links saved in under a second before and after it.
+  it('says Threads does not show the post when the embed is its error card', async () => {
+    const spy = stubFetch(
+      `<html><body><div class="EmbedError"><div class="OuterErrorContainer">` +
+        `<div class="ErrorText"><span>Post isn&#039;t available</span></div></div></div></body></html>`,
+    )
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const error = await new Downloader()
+        .downloadVideo('https://www.threads.com/@someone/post/DdCbtnaAQ3N')
+        .catch((e: Error) => e)
+      expect((error as Error).message).toBe(THREADS_POST_NOT_SHOWN)
+      expect(failureCode((error as Error).message)).toBe('unavailable')
+      // No other method is asked: none of them can open what Threads refuses.
+      expect(spy).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("Post isn't available"))
+    } finally {
+      warn.mockRestore()
+    }
   })
 })
 
