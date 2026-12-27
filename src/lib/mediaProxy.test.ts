@@ -228,3 +228,20 @@ it('a picture is never saved under the video name it was asked for', async () =>
   )
   expect(response.headers.get('Content-Disposition')).toMatch(/^attachment; filename="social-image-.*\.jpe?g"/)
 })
+
+describe('what the audio proxy calls an MP4', () => {
+  // The browser's own download manager saves this answer, so no page can rename it.
+  it.each([
+    ['video/mp4', 'song.m4a', 'audio/mp4'],
+    ['audio/mp4; codecs="mp4a.40.2"', 'song.m4a', 'audio/mp4'],
+    ['audio/mpeg', 'song.mp3', 'audio/mpeg'],
+    ['application/octet-stream', 'song.mp3', 'audio/mpeg'],
+  ])('%s saves as %s', async (upstream, name, type) => {
+    vi.stubGlobal('fetch', async () => new Response('bytes', { headers: { 'content-type': upstream } }))
+    const response = await handleAudioProxy(
+      new Request('https://app.test/api/audio?url=https%3A%2F%2Fcdn.test%2Fa&dl=song.mp3'),
+    )
+    expect(response.headers.get('content-disposition')).toContain(`filename="${name}"`)
+    expect(response.headers.get('content-type')).toBe(type)
+  })
+})

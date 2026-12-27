@@ -133,7 +133,7 @@ import {
   worthHandingOff,
 } from '@/lib/downloadProgress'
 import { handoffUrl, isOutOfMemory, memoryHandoffUrl } from '@/lib/directSave'
-import { fetchMedia, fetchOk, isPlaylistUrl } from '@/lib/mediaFetch'
+import { fetchMedia, fetchOk, isPlaylistUrl, soundOf } from '@/lib/mediaFetch'
 import { guardClean } from '@/lib/cleanGuard'
 import { arrivalQuestion, dropSent, noteDelivered, useSent } from '@/lib/batchDelivery'
 import { startBrowserDownload } from '@/lib/browserDownload'
@@ -2165,7 +2165,8 @@ export function DownloaderApp() {
    * really an MP3 (the YouTube fallback re-serves an AAC track) or there is
    * nothing worth writing.
    */
-  const deliverAudio = async (blob: Blob, filename: string) => {
+  const deliverAudio = async (source: Blob, filename: string) => {
+    const blob = await soundOf(source)
     if (!tagAudio) {
       await deliver(blob, filename)
       return

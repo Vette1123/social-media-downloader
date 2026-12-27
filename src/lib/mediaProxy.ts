@@ -397,6 +397,8 @@ export async function handleVideoProxy(request: Request): Promise<Response> {
   }
 }
 
+const MP4_TYPE = /^(?:audio|video)\/(?:mp4|m4a|x-m4a|quicktime)$/
+
 /**
  * Streams audio bytes. Works both for real MP3 sources (slideshow music) and
  * for MP4 streams, where browsers extract the audio track themselves.
@@ -445,10 +447,14 @@ export async function handleAudioProxy(request: Request): Promise<Response> {
       fetchUpstream(audioUrl, { ...headers, Range: retry }),
     )
 
+    // A source with one MP4 for both buttons is that MP4 here too, picture and all: the
+    // page takes the picture out (soundOf), a Worker cannot. A save the browser's download
+    // manager took over keeps it, so at least the name says what the file is.
+    const isMp4 = MP4_TYPE.test(upstreamType)
     const responseHeaders = streamingHeaders(
-      'audio/mpeg',
-      timestampedName('social-audio', 'mp3'),
-      params.get('dl'),
+      isMp4 ? 'audio/mp4' : 'audio/mpeg',
+      timestampedName('social-audio', isMp4 ? 'm4a' : 'mp3'),
+      isMp4 ? params.get('dl')?.replace(/\.mp3$/i, '.m4a') : params.get('dl'),
     )
     if (ranged.contentLength) responseHeaders['Content-Length'] = ranged.contentLength
     if (ranged.contentRange) responseHeaders['Content-Range'] = ranged.contentRange

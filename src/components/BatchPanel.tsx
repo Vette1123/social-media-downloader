@@ -55,7 +55,7 @@ import { onTouch, promptWatch, startBrowserDownload } from '@/lib/browserDownloa
 import { useIsIOSLike } from '@/lib/clientEnv'
 import { getHeld, holdFiles, releaseHeld, roomToHold, useHeld } from '@/lib/batchHeld'
 import { correctExtension } from '@/lib/mediaFormat'
-import { fetchMedia } from '@/lib/mediaFetch'
+import { fetchMedia, soundOf } from '@/lib/mediaFetch'
 import { fileFromBlob, shareFiles } from '@/lib/shareFile'
 import { addSent, arrivalAnswers, arrivalQuestion, dropSent, getAnswer, missingAdvice, savedNote, setAnswer, useSent } from '@/lib/batchDelivery'
 import { queueHintKey, recordFreeRun } from '@/lib/proSignals'
@@ -203,7 +203,8 @@ async function fetchParts(item: BatchItem, template?: string, signal?: AbortSign
         template,
         ...name,
       })
-      files.push(await namedFile(await response.blob(), filename))
+      const blob = await response.blob()
+      files.push(await namedFile(name.ext === 'mp3' ? await soundOf(blob) : blob, filename))
     }
     return files
   } catch {

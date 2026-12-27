@@ -14,6 +14,7 @@
  * fetched one segment at a time: 16 s for a clip that takes 1 s this way).
  */
 
+import type { Input } from 'mediabunny'
 import { contentLines, fetchOk, pickVariant } from './mediaFetch'
 
 /** Every segment of a finished MPEG-TS playlist, in order. Throws for a kind this cannot join. */
@@ -63,9 +64,8 @@ async function fetchSegments(
 }
 
 /** `soundOnly` leaves the picture out: the MP3 button's file, 2 MB instead of 38. */
-async function toMp4(segments: ArrayBuffer[], soundOnly: boolean): Promise<ArrayBuffer> {
-  const { BlobSource, BufferTarget, Conversion, Input, MPEG_TS, Mp4OutputFormat, Output } = await import('mediabunny')
-  const input = new Input({ formats: [MPEG_TS], source: new BlobSource(new Blob(segments)) })
+async function toMp4(input: Input, soundOnly: boolean): Promise<ArrayBuffer> {
+  const { BufferTarget, Conversion, Mp4OutputFormat, Output } = await import('mediabunny')
   const target = new BufferTarget()
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target })
   const conversion = await Conversion.init({ input, output, video: { discard: soundOnly } })
@@ -75,6 +75,14 @@ async function toMp4(segments: ArrayBuffer[], soundOnly: boolean): Promise<Array
   await conversion.execute()
   if (!target.buffer) throw new Error('Empty file')
   return target.buffer
+}
+
+/** An MP4 without its picture, nothing re-encoded. The same blob when it holds none. */
+export async function dropPicture(file: Blob): Promise<Blob> {
+  const { BlobSource, Input, MP4, QTFF } = await import('mediabunny')
+  const input = new Input({ formats: [MP4, QTFF], source: new BlobSource(file) })
+  if (!(await input.getPrimaryVideoTrack())) return file
+  return new Blob([await toMp4(input, true)], { type: 'audio/mp4' })
 }
 
 export async function joinPlaylist(
@@ -87,7 +95,9 @@ export async function joinPlaylist(
   const variant = pickVariant(first, url)
   const list = variant ? await (await fetchOk(variant, init)).text() : first
   const segments = await fetchSegments(segmentUrls(list, variant ?? url), init, onProgress)
-  const file = await toMp4(segments, soundOnly)
+  const { BlobSource, Input, MPEG_TS } = await import('mediabunny')
+  const input = new Input({ formats: [MPEG_TS], source: new BlobSource(new Blob(segments)) })
+  const file = await toMp4(input, soundOnly)
   return new Response(file, {
     headers: { 'content-type': soundOnly ? 'audio/mp4' : 'video/mp4', 'content-length': String(file.byteLength) },
   })

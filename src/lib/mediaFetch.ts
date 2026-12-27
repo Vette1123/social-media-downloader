@@ -1,3 +1,5 @@
+import { sniffContainer } from './mediaFormat'
+
 /** An HLS playlist: a list of short segments, not a file anyone can keep. */
 export function isPlaylistUrl(url: string | undefined): boolean {
   return !!url && !url.startsWith('/') && /\.m3u8(?:\?|#|$)/i.test(url)
@@ -59,4 +61,22 @@ export async function fetchMedia(
   if (!isPlaylistUrl(url)) return fetch(url, init)
   const { joinPlaylist } = await import('./hlsClip')
   return joinPlaylist(url, init, onProgress, soundOnly)
+}
+
+/**
+ * The MP3 button's file when the source only had a video: its sound, without the
+ * picture. Most sites hand over one MP4 for both buttons, and renaming that to `.m4a`
+ * saved the whole video under an audio name. Sound that arrived as sound, and a file
+ * the muxer cannot read, come back as they are: a bigger file beats a lost one.
+ */
+export async function soundOf(blob: Blob): Promise<Blob> {
+  const head = new Uint8Array(await blob.slice(0, 16).arrayBuffer())
+  if (sniffContainer(head) !== 'iso') return blob
+  try {
+    const { dropPicture } = await import('./hlsClip')
+    return await dropPicture(blob)
+  } catch (error) {
+    console.warn('Could not take the sound out of this video:', error)
+    return blob
+  }
 }
