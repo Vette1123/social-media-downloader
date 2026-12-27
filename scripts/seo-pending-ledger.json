@@ -51,6 +51,11 @@
       "indexed": true,
       "state": "Submitted and indexed"
     },
+    "https://www.socialdownloader.space/ar/public-app-video-downloader": {
+      "date": "2026-12-27",
+      "indexed": false,
+      "state": "URL is unknown to Google"
+    },
     "https://www.socialdownloader.space/ar/reddit-video-downloader": {
       "date": "2026-12-23",
       "indexed": true,
@@ -151,6 +156,11 @@
       "indexed": true,
       "state": "Submitted and indexed"
     },
+    "https://www.socialdownloader.space/es/public-app-video-downloader": {
+      "date": "2026-12-27",
+      "indexed": false,
+      "state": "Discovered - currently not indexed"
+    },
     "https://www.socialdownloader.space/es/reddit-video-downloader": {
       "date": "2026-12-23",
       "indexed": true,
@@ -250,6 +260,11 @@
       "date": "2026-12-23",
       "indexed": true,
       "state": "Submitted and indexed"
+    },
+    "https://www.socialdownloader.space/id/public-app-video-downloader": {
+      "date": "2026-12-27",
+      "indexed": false,
+      "state": "URL is unknown to Google"
     },
     "https://www.socialdownloader.space/id/reddit-video-downloader": {
       "date": "2026-12-23",
@@ -371,6 +386,11 @@
       "indexed": true,
       "state": "Submitted and indexed"
     },
+    "https://www.socialdownloader.space/pt/public-app-video-downloader": {
+      "date": "2026-12-27",
+      "indexed": false,
+      "state": "URL is unknown to Google"
+    },
     "https://www.socialdownloader.space/pt/reddit-video-downloader": {
       "date": "2026-12-23",
       "indexed": true,
@@ -425,6 +445,11 @@
       "date": "2026-12-23",
       "indexed": true,
       "state": "Submitted and indexed"
+    },
+    "https://www.socialdownloader.space/public-app-video-downloader": {
+      "date": "2026-12-27",
+      "indexed": false,
+      "state": "URL is unknown to Google"
     },
     "https://www.socialdownloader.space/reddit-video-downloader": {
       "date": "2026-12-23",
