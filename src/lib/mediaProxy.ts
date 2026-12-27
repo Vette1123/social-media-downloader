@@ -16,6 +16,7 @@
  * and there is exactly one implementation to maintain.
  */
 
+import { soundStream } from './mp4Sound'
 import { getMediaReferer, pageOriginReferer, resolveRangeResponse } from './proxyHeaders'
 import { isTransientError, withRetry } from './retry'
 import { fetchWithNodeFallback } from './upstreamFetch'
@@ -447,10 +448,14 @@ export async function handleAudioProxy(request: Request): Promise<Response> {
       fetchUpstream(audioUrl, { ...headers, Range: retry }),
     )
 
-    // A source with one MP4 for both buttons is that MP4 here too, picture and all: the
-    // page takes the picture out (soundOf), a Worker cannot. A save the browser's download
-    // manager took over keeps it, so at least the name says what the file is.
+    // A source with one MP4 for both buttons is that MP4 here too, picture and all, and the
+    // page takes the picture out (soundOf). A save the browser's download manager took over
+    // (`dl`) has no page left to do that, so it goes out as the sound alone.
     const isMp4 = MP4_TYPE.test(upstreamType)
+    const sound =
+      isMp4 && ranged.body && ranged.status === 200 && params.has('dl')
+        ? await soundStream(ranged.body as ReadableStream<Uint8Array<ArrayBuffer>>)
+        : null
     const responseHeaders = streamingHeaders(
       isMp4 ? 'audio/mp4' : 'audio/mpeg',
       timestampedName('social-audio', isMp4 ? 'm4a' : 'mp3'),
@@ -458,9 +463,14 @@ export async function handleAudioProxy(request: Request): Promise<Response> {
     )
     if (ranged.contentLength) responseHeaders['Content-Length'] = ranged.contentLength
     if (ranged.contentRange) responseHeaders['Content-Range'] = ranged.contentRange
+    if (sound?.length) {
+      responseHeaders['Content-Length'] = String(sound.length)
+      // A resume would ask for a place in the upstream file, which this is not.
+      responseHeaders['Accept-Ranges'] = 'none'
+    }
     attachEstimatedLength(responseHeaders, response)
 
-    return new Response(ranged.body, {
+    return new Response(sound?.body ?? ranged.body, {
       status: ranged.status,
       headers: responseHeaders,
     })

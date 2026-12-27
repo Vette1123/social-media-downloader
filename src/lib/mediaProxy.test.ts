@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { handleAudioProxy, handleImageProxy, handleVideoProxy } from './mediaProxy'
+import { tinyClip } from './tinyClip.fixture'
 
 const ask = (handler: (r: Request) => Promise<Response>) =>
   handler(new Request('https://x.space/api/x?url=' + encodeURIComponent('https://cdn.test/f')))
@@ -243,5 +244,34 @@ describe('what the audio proxy calls an MP4', () => {
     )
     expect(response.headers.get('content-disposition')).toContain(`filename="${name}"`)
     expect(response.headers.get('content-type')).toBe(type)
+  })
+})
+
+describe('audio proxy with one MP4 for both buttons', () => {
+  const save = async (query: string, init?: RequestInit) => {
+    const clip = tinyClip()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(clip, {
+      headers: { 'content-type': 'video/mp4', 'content-length': String(clip.size) },
+    })))
+    const url = 'https://x.space/api/audio?url=' + encodeURIComponent('https://cdn.test/f.mp4')
+    const res = await handleAudioProxy(new Request(url + query, init))
+    return { res, saved: Buffer.from(await res.arrayBuffer()), clip }
+  }
+
+  it('gives the download manager the sound alone, which no page is left to do', async () => {
+    const { res, saved, clip } = await save('&dl=song.mp3')
+    expect(saved.includes('soun')).toBe(true)
+    expect(saved.includes('vide')).toBe(false)
+    expect(saved.byteLength).toBeLessThan(clip.size)
+    expect(res.headers.get('content-length')).toBe(String(saved.byteLength))
+    expect(res.headers.get('content-disposition')).toContain('song.m4a')
+    // The offsets are ours, not the upstream file's: a resume must start over.
+    expect(res.headers.get('accept-ranges')).toBe('none')
+  })
+
+  it('gives the page the file as it is', async () => {
+    const { res, saved, clip } = await save('')
+    expect(saved.byteLength).toBe(clip.size)
+    expect(res.headers.get('accept-ranges')).toBe('bytes')
   })
 })

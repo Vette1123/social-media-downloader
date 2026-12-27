@@ -10,8 +10,10 @@
   Nothing is re-encoded, 30 to 100 ms on real files. Checked live on Douyin, Instagram, Facebook and Telegram.
 - The batch ZIP fetched its tracks with a plain `fetch`: whole videos again, and for a Public app link the text of the playlist
   saved as `.mp3` and marked as done. `fetchPart` is now the one door for the ZIP and for the iPhone hold.
-- A save handed to the browser's download manager never passes through the page. The proxy now names that file `.m4a`
-  with `audio/mp4` when the source says it is an MP4. It still holds the picture: a Worker has no CPU for a remux.
+- A save handed to the browser's download manager never passes through the page, so `/api/audio?…&dl=` takes the picture out
+  itself: `soundStream` (`src/lib/mp4Sound.ts`) rewrites the index at the front of the MP4 to the sound track alone and lets only
+  those byte ranges through. Same packets as `ffmpeg -c copy` on 11 of 11 whole files; 4.1 MB leaves as 142 KB.
+  A file with its index last, or a fragmented one, still goes out as it came, named `.m4a`.
 
 ## Mistakes
 
@@ -21,6 +23,10 @@
   not what the button offers.
 - The first push fixed the single save and one of two batch paths, and its message said "the batch queue". `fetchParts` and
   `partsOf` were two copies of one list, and only the copy in the component was read. The live batch run showed a 7 MB ZIP.
+- "A Worker has no CPU for a remux" was written here, in the code and in two reports without a measurement. Nothing is remuxed:
+  copying the sound's byte ranges out of a stream is an index read and some slicing.
+- The first draft of `soundStream` looped forever on a file whose second box states size 0. Found by reading it for "what if this
+  number is 0", and the test run hung on it before the fix.
 - Every earlier MP3 proof checked that the file saved and opened. None listed its tracks.
 
 ## What worked
@@ -30,6 +36,8 @@
 
 ## Rules
 
+- "The platform can't" is a claim to test before it is written down as a limit.
+- Parsing bytes from a stranger: every loop that steps by a size from the file needs a test with that size at 0 and at the maximum.
 - Before calling a save fixed, run every way out of the page: single, batch ZIP, iPhone hold, browser hand-off.
 - A save is proven by the tracks in the file, not by its name or by a player opening it.
 - A file the muxer cannot read is saved as it came. Losing the picture is an improvement; losing the download is not.
