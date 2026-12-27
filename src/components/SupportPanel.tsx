@@ -73,7 +73,7 @@ export function SupportPanel({
       className='animate-section-in grid grid-cols-1 items-center gap-8 p-6 sm:p-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12'
     >
       <div>
-        <h2 className='text-2xl font-bold tracking-tight text-balance text-white sm:text-3xl'>
+        <h2 className='text-2xl font-bold tracking-tight text-balance text-white max-sm:text-[min(1.5rem,9.5vw)] sm:text-3xl'>
           {support.title}
         </h2>
         <p className='mt-3 text-sm text-white/70 md:text-base'>

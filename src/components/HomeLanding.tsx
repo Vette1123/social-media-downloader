@@ -128,7 +128,7 @@ function PointCheck() {
 function SectionHead({ title, sub }: { title: string; sub: string }) {
   return (
     <div className='mx-auto mb-9 max-w-2xl text-center'>
-      <h2 className='text-2xl font-bold tracking-tight text-white text-balance sm:text-3xl'>
+      <h2 className='text-2xl font-bold tracking-tight text-white text-balance max-sm:text-[min(1.5rem,9.5vw)] sm:text-3xl'>
         {title}
       </h2>
       <p className='mt-3 text-sm text-white/60 md:text-base'>{sub}</p>
@@ -282,7 +282,7 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
               title={home.stepsTitle}
               sub={home.stepsSub}
             />
-            <ol className='grid gap-3 md:grid-cols-3 md:gap-4'>
+            <ol className='grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4'>
               {home.steps.map((s, i) => (
                 <Surface
                   key={s.title}
@@ -329,7 +329,7 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
                     className='inline-flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-white/80 hover:text-white sm:w-auto'
                   >
                     <span
-                      className={`inline-flex h-6 w-6 items-center justify-center rounded-md ${
+                      className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
                         useBrandTile ? tile : ''
                       }`}
                     >
@@ -366,13 +366,13 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
           ---------------------------------------------------------------- */}
           <section
             aria-labelledby='seo-heading'
-            className='mt-16 grid gap-10 sm:mt-24 lg:grid-cols-2 lg:gap-14'
+            className='mt-16 grid grid-cols-1 gap-10 sm:mt-24 lg:grid-cols-2 lg:gap-14'
           >
             <div>
               <Eyebrow>{home.whyEyebrow}</Eyebrow>
               <h2
                 id='seo-heading'
-                className='mb-4 text-2xl font-bold tracking-tight text-white text-balance md:text-3xl'
+                className='mb-4 text-2xl font-bold tracking-tight text-white text-balance max-sm:text-[min(1.5rem,9.5vw)] md:text-3xl'
               >
                 {home.seoTitle}
               </h2>
@@ -409,7 +409,7 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
             </div>
 
             <div>
-              <h2 className='mb-5 text-2xl font-bold tracking-tight text-white md:text-3xl'>
+              <h2 className='mb-5 text-2xl font-bold tracking-tight text-white max-sm:text-[min(1.5rem,9.5vw)] md:text-3xl'>
                 {home.faqTitle}
               </h2>
               <LazyFAQ items={homeFaqs} />
@@ -427,17 +427,18 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
                 title={home.whatsNewTitle}
                 sub={home.whatsNewSub}
               />
-              <ol className='mx-auto grid max-w-3xl gap-2.5'>
+              <ol className='mx-auto grid max-w-3xl grid-cols-1 gap-2.5'>
                 {home.whatsNew.map((item) => (
                   // <li> rather than the Surface directly: an <ol> may only
                   // contain list items, and a dated changelog is exactly the
                   // ordered list a screen reader should announce as one.
                   <li key={item.title}>
-                    <Surface className='flex items-start gap-3 p-4'>
+                    {/* The words go under the date once large text leaves them under 8rem beside it. */}
+                    <Surface className='flex flex-wrap items-start gap-x-3 gap-y-2 p-[min(1rem,5vw)]'>
                       <span className='shrink-0 rounded-md border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 text-[11px] font-medium text-cyan-300'>
                         {item.date}
                       </span>
-                      <span className='min-w-0 text-sm text-white/70'>
+                      <span className='min-w-0 flex-1 basis-32 text-sm break-words text-white/70'>
                         <strong className='font-semibold text-white'>{item.title}.</strong>{' '}
                         {item.detail}
                       </span>

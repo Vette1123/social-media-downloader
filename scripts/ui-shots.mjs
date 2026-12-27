@@ -77,7 +77,30 @@ const OVERFLOW = `(() => {
     const r = el.getBoundingClientRect()
     return el.tagName.toLowerCase() + ' "' + (el.innerText || el.ariaLabel || el.textContent).trim().slice(0, 30) + '" cut ' + Math.round(Math.max(-r.left, r.right - vw)) + 'px'
   })
-  return JSON.stringify({ scroll: document.documentElement.scrollWidth - vw, items: out.slice(0, 8), cut: cut.slice(0, 8) })
+  // Words the edge cuts through. An ellipsis, a scrolling strip and hidden text are meant to be.
+  const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  while (words.nextNode()) {
+    const text = words.currentNode.textContent.trim(), el = words.currentNode.parentElement
+    if (!text || !el.checkVisibility() || el.closest('.sr-only, [aria-hidden=true], script, style, noscript')) continue
+    const range = document.createRange()
+    range.selectNodeContents(words.currentNode)
+    const over = Math.max(0, ...[...range.getClientRects()].filter((r) => r.right > 0 && r.left < vw).map((r) => Math.max(-r.left, r.right - vw)))
+    if (over <= 1) continue
+    let meant = false
+    for (let p = el; p && p !== document.body && !meant; p = p.parentElement) {
+      const s = getComputedStyle(p)
+      meant = s.textOverflow === 'ellipsis' || /auto|scroll/.test(s.overflowX)
+    }
+    if (!meant) cut.push('text "' + text.slice(0, 30) + '" cut ' + Math.round(over) + 'px')
+  }
+  // A box written square (h-6 w-6) that a full row squeezed into an oval.
+  for (const el of document.querySelectorAll('[class*="h-"][class*="w-"]')) {
+    const cls = el.getAttribute('class')
+    const side = cls.match(/(?:^|\\s)h-([\\d.]+)(?=\\s|$)/)?.[1]
+    if (!side || !cls.split(/\\s+/).includes('w-' + side) || !el.checkVisibility()) continue
+    if (el.offsetHeight - el.offsetWidth > 1) cut.push('box "' + (el.parentElement.innerText || '').trim().slice(0, 30) + '" squeezed to ' + el.offsetWidth + 'x' + el.offsetHeight)
+  }
+  return JSON.stringify({ scroll: document.documentElement.scrollWidth - vw, items: out.slice(0, 8), cut: cut.slice(0, 30) })
 })()`
 
 if (!LIVE && !existsSync(join(OUT_DIR, 'index.html'))) {

@@ -132,7 +132,7 @@ const platformIcons: Record<PlatformSlug, { Icon: React.ComponentType<{ classNam
 function SectionHead({ title, sub }: { title: string; sub?: string }) {
   return (
     <div className='mx-auto mb-9 max-w-2xl text-center'>
-      <h2 className='text-2xl font-bold tracking-tight text-white text-balance sm:text-3xl'>
+      <h2 className='text-2xl font-bold tracking-tight text-white text-balance max-sm:text-[min(1.5rem,9.5vw)] sm:text-3xl'>
         {title}
       </h2>
       {sub && <p className='mt-3 text-sm text-white/60 md:text-base'>{sub}</p>}
@@ -245,7 +245,7 @@ function CrossLinkNav({
             className='inline-flex items-center gap-2.5 px-4 py-2.5 text-sm text-white/80 hover:text-white'
           >
             <span
-              className={`inline-flex h-6 w-6 items-center justify-center rounded-md ${useBrandTile ? tile : ''}`}
+              className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${useBrandTile ? tile : ''}`}
             >
               {useBrandTile ? (
                 <Icon className='h-3.5 w-3.5 text-white' />
@@ -356,7 +356,7 @@ export function PlatformLanding({
                 key={chip}
                 className='inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-xs text-white/70 md:text-sm'
               >
-                <span className='h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.6)]' />
+                <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.6)]' />
                 {chip}
               </span>
             ))}
@@ -369,7 +369,8 @@ export function PlatformLanding({
         {/* WHAT YOU CAN DO — platform feature list */}
         <section className='defer-render mt-16 sm:mt-24'>
           <SectionHead title={fill(landing.featuresTitle, { name: platform.name })} />
-          <ul className='mx-auto grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2'>
+          {/* break-words here and below: this copy quotes links, one word each and wider than a phone. */}
+          <ul className='mx-auto grid max-w-3xl grid-cols-1 gap-3 break-words sm:grid-cols-2'>
             {platform.featureList.map((f) => (
               <Surface
                 key={f}
@@ -377,7 +378,7 @@ export function PlatformLanding({
                 className='flex items-start gap-3 p-4 text-sm text-white/80'
               >
                 <CheckMark className='mt-0.5 h-4 w-4 shrink-0 text-cyan-300' />
-                <span>{f}</span>
+                <span className='min-w-0'>{f}</span>
               </Surface>
             ))}
           </ul>
@@ -393,12 +394,12 @@ export function PlatformLanding({
                 key={step.name}
                 as='li'
                 id={`step-${i + 1}`}
-                className='flex items-start gap-4 p-4 text-sm text-white/80'
+                className='flex flex-wrap items-start gap-x-4 gap-y-2 p-[min(1rem,5vw)] text-sm text-white/80'
               >
                 <span className='flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-400/15 text-xs font-bold text-cyan-300'>
                   {i + 1}
                 </span>
-                <div>
+                <div className='min-w-0 flex-1 basis-40 break-words'>
                   <h3 className='mb-1 font-semibold text-white'>{step.name}</h3>
                   <p>{step.text}</p>
                 </div>
@@ -421,7 +422,7 @@ export function PlatformLanding({
                 className='p-5 md:w-[calc((100%-2rem)/3)]'
               >
                 <h3 className='mb-2 font-semibold text-white'>{card.title}</h3>
-                <p className='text-sm text-white/75'>{card.body}</p>
+                <p className='text-sm break-words text-white/75'>{card.body}</p>
               </Surface>
             ))}
           </div>
@@ -459,13 +460,13 @@ export function PlatformLanding({
         {/* SEO PROSE + FAQ */}
         <section
           aria-labelledby='seo-heading'
-          className='mt-16 grid gap-10 sm:mt-24 lg:grid-cols-2 lg:gap-14'
+          className='mt-16 grid grid-cols-1 gap-10 break-words sm:mt-24 lg:grid-cols-2 lg:gap-14'
         >
           <div>
             <Eyebrow>{landing.whyEyebrow}</Eyebrow>
             <h2
               id='seo-heading'
-              className='mb-4 text-2xl font-bold tracking-tight text-white text-balance md:text-3xl'
+              className='mb-4 text-2xl font-bold tracking-tight text-white text-balance max-sm:text-[min(1.5rem,9.5vw)] md:text-3xl'
             >
               {fill(landing.seoTitle, {
                 brand: platform.brandLabel,
@@ -487,7 +488,7 @@ export function PlatformLanding({
           </div>
 
           <div>
-            <h2 className='mb-5 text-2xl font-bold tracking-tight text-white md:text-3xl'>
+            <h2 className='mb-5 text-2xl font-bold tracking-tight text-white max-sm:text-[min(1.5rem,9.5vw)] md:text-3xl'>
               {fill(landing.faqTitle, { name: platform.name })}
             </h2>
             <LazyFAQ items={platform.faqs} />
