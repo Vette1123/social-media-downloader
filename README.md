@@ -100,6 +100,7 @@ Sponsor cards show after the result, two on every download, with no popups or re
 - **LinkedIn:** `linkedin.com/posts/…`, `linkedin.com/feed/update/…`, `lnkd.in/…`
 - **Telegram:** `t.me/<channel>/<id>`, `t.me/s/<channel>/<id>`
 - **Public App:** `public.app/video/…`, `link.publicapp.co.in/…`
+- **Douyin:** `v.douyin.com/…`, `douyin.com/video/…`, `douyin.com/note/…`
 
 </details>
 

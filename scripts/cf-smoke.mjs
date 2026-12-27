@@ -824,6 +824,12 @@ const PLATFORM_PROBES = [
     platform: 'generic',
     url: 'https://link.publicapp.co.in/04ninv5sxb?utm_medium=android&utm_source=share',
   },
+  // Douyin, from the page its Share button leads to (lib/douyinPost). A school's post from 2021.
+  {
+    platform: 'generic',
+    url: 'https://www.douyin.com/video/7034120510220799262',
+    expectVideo: true,
+  },
 ]
 
 /**

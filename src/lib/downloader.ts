@@ -17,6 +17,19 @@ import {
   publicPostRef,
   type PublicPostRef,
 } from "./publicPost";
+import {
+  DOUYIN_AGENT,
+  DOUYIN_NOT_A_POST,
+  DOUYIN_POST_NOT_FOUND,
+  type DouyinPost,
+  douyinPlayUrl,
+  douyinPostId,
+  douyinSharePage,
+  isDouyinHome,
+  isDouyinLink,
+  isDouyinShareLink,
+  parseDouyinShare,
+} from "./douyinPost";
 import { pageRelayUrl } from "./pageRelay";
 import {
   decodeEntities,
@@ -2486,6 +2499,11 @@ export class Downloader {
     if (publicPost) methods.push(() => this.tryPublicPost(url, publicPost));
     else if (platform === "generic" && isPublicShareLink(url))
       methods.push(() => this.tryPublicShareLink(url));
+    if (platform === "generic" && isDouyinLink(url))
+      methods.push(() => this.tryDouyin(url));
+    // Its Cloudflare rule answers our Worker 403 on every post (2026-12-27).
+    if (platform === "generic" && /^https?:\/\/(?:www\.)?truthsocial\.com\//i.test(url))
+      throw new OriginBlockedError("truthsocial.com");
     if (platform === "generic" && isImageLink(url))
       methods.push(() => this.tryImageLink(url));
     methods.push(() => this.tryStreamingCobalt(url));
@@ -3443,6 +3461,65 @@ export class Downloader {
     if (ref) return this.tryPublicPost(url, ref);
     if (response.status === 404) throw new EmptyPost(PUBLIC_POST_NOT_FOUND);
     return null;
+  }
+
+  /** A Douyin post, from the page its Share button leads to (see lib/douyinPost). */
+  private async tryDouyin(url: string): Promise<VideoData | null> {
+    const id = douyinPostId(url);
+    if (!id && !isDouyinShareLink(url)) throw new EmptyPost(DOUYIN_NOT_A_POST);
+    const response = await http.get(id ? douyinSharePage(id) : url, {
+      headers: { "User-Agent": DOUYIN_AGENT, Accept: "text/html" },
+      timeout: 15000,
+      validateStatus: () => true,
+    });
+    const landed = response.request?.res?.responseUrl || url;
+    if (isDouyinHome(landed)) throw new EmptyPost(DOUYIN_POST_NOT_FOUND);
+    if (!id && landed !== url && !douyinPostId(landed))
+      throw new EmptyPost(DOUYIN_NOT_A_POST);
+    const html = typeof response.data === "string" ? response.data : "";
+    const post = parseDouyinShare(html);
+    if (post === "gone") throw new EmptyPost(DOUYIN_POST_NOT_FOUND);
+    if (!post) {
+      console.warn(`douyin: no post in the page, status ${response.status}, ${html.length} bytes`);
+      return null;
+    }
+    const key = `douyin_${post.id}`;
+    return {
+      id: key,
+      title: post.title.slice(0, 100),
+      url,
+      thumbnail: post.cover,
+      duration: post.duration,
+      author: post.author,
+      description: post.title,
+      downloadUrl: await this.douyinFile(post),
+      isPhotoCarousel: post.photos.length > 0,
+      images: post.videoId
+        ? undefined
+        : post.photos.map((photo, i) => ({ id: `${key}_${i}`, url: photo, thumbnail: photo })),
+    };
+  }
+
+  /**
+   * The signed file behind the play address. The page can read that file itself, but
+   * not follow the redirect to it: the 302 carries no CORS header. When the redirect
+   * cannot be read, the play address still works through our proxy.
+   */
+  private async douyinFile(post: DouyinPost): Promise<string> {
+    if (!post.videoId) return "";
+    const play = douyinPlayUrl(post.videoId, this.videoQuality === "sd" ? "540p" : "1080p");
+    try {
+      const response = await http.get(play, {
+        headers: { "User-Agent": DOUYIN_AGENT },
+        timeout: 8000,
+        redirect: "manual",
+        validateStatus: () => true,
+      });
+      const file = String(response.headers.location ?? "");
+      return file.startsWith("https://") ? file : play;
+    } catch {
+      return play;
+    }
   }
 
   /**

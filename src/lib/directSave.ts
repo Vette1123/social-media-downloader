@@ -48,6 +48,10 @@ const CORS_CDN_HOSTS = [
   /\.tiktokcdn-us\.com$/,
   // The Public app's older MP4 posts: `*` CORS on ranged reads, 2026-12-27.
   /^media-public\.pix\.in$/,
+  // Douyin's two file hosts: `*` CORS on ranged reads, 8 of 8 files, from an address
+  // other than the one that resolved them, 2026-12-27. They refuse our Referer (403).
+  /\.douyinvod\.com$/,
+  /\.zjcdn\.com$/,
 ]
 
 function isCorsCdn(url: string | undefined): boolean {
