@@ -2,6 +2,7 @@ import JSZip from 'jszip'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { BatchItem } from './batchQueue'
 import { freeEntryName, zipBatch } from './batchZip'
+import { tinyClip } from './tinyClip.fixture'
 
 const photo = (url: string, images: string[], title = 'cat'): BatchItem => ({
   url,
@@ -97,5 +98,34 @@ describe('freeEntryName', () => {
   it('numbers a repeat before the extension', () => {
     expect(freeEntryName(new Set(['a.jpg', 'a (2).jpg']), 'a.jpg')).toBe('a (3).jpg')
     expect(freeEntryName(new Set(), 'a.jpg')).toBe('a.jpg')
+  })
+})
+
+const track = (audioUrl: string): BatchItem => ({
+  url: audioUrl,
+  status: 'done',
+  result: { success: true, audioUrl, metadata: { platform: 'generic', author: 'ana', title: 'song' } } as unknown as BatchItem['result'],
+})
+
+describe('a track in the archive', () => {
+  it('is the sound alone when the source is one MP4', async () => {
+    const clip = tinyClip()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(clip)))
+    let entries: [string, string][] = []
+    await zipBatch([track('https://a/1')], async (blob) => {
+      const zip = await JSZip.loadAsync(await blob.arrayBuffer())
+      entries = await Promise.all(Object.values(zip.files).map(async (f) => [f.name, await f.async('binarystring')] as [string, string]))
+    })
+    expect(entries.map(([name]) => name)).toEqual([expect.stringMatching(/\.m4a$/)])
+    expect(entries[0][1]).toContain('mp4a')
+    expect(entries[0][1]).not.toContain('avc1')
+  })
+
+  // It went in as an `.mp3` holding the playlist's text, and the link was marked saved.
+  it('is never the text of a playlist', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('#EXTM3U\n#EXT-X-TARGETDURATION:6\n')))
+    const { archives, complete } = await run([track('https://cdn.test/hls/master.m3u8')])
+    expect(archives).toEqual([])
+    expect(complete).toEqual([])
   })
 })

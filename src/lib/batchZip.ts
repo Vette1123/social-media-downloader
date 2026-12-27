@@ -1,6 +1,7 @@
 import type { BatchItem } from './batchQueue'
 import { categorizeResult } from './batchPresentation'
 import { buildDownloadFilename } from './filename'
+import { fetchPart } from './mediaFetch'
 import { correctExtension } from './mediaFormat'
 
 /**
@@ -20,7 +21,7 @@ export function freeEntryName(taken: ReadonlySet<string>, name: string): string 
 }
 
 /** The files of one photo or audio item; anything else has none. */
-function partsOf(item: BatchItem) {
+export function partsOf(item: BatchItem) {
   const { result } = item
   const kind = categorizeResult(result)
   if (kind === 'image') {
@@ -77,9 +78,7 @@ export async function zipBatch(
     let added = 0
     for (const { url, ...shape } of parts) {
       try {
-        const response = await fetch(url)
-        if (!response.ok) continue
-        const data = await response.arrayBuffer()
+        const data = await (await fetchPart(url, shape.ext)).arrayBuffer()
         const name = freeEntryName(
           names,
           correctExtension(

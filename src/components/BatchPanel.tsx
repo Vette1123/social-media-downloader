@@ -49,13 +49,13 @@ import {
 } from '@/lib/entitlements'
 import { CheckIcon, SpinnerIcon } from '@/components/icons'
 import { batchSaveSources } from '@/lib/batchSave'
-import { zipBatch } from '@/lib/batchZip'
+import { partsOf, zipBatch } from '@/lib/batchZip'
 import { linksToRun, takeBatchLinks, withLink, withoutLink } from '@/lib/batchHandoff'
 import { onTouch, promptWatch, startBrowserDownload } from '@/lib/browserDownload'
 import { useIsIOSLike } from '@/lib/clientEnv'
 import { getHeld, holdFiles, releaseHeld, roomToHold, useHeld } from '@/lib/batchHeld'
 import { correctExtension } from '@/lib/mediaFormat'
-import { fetchMedia, soundOf } from '@/lib/mediaFetch'
+import { fetchMedia, fetchPart } from '@/lib/mediaFetch'
 import { fileFromBlob, shareFiles } from '@/lib/shareFile'
 import { addSent, arrivalAnswers, arrivalQuestion, dropSent, getAnswer, missingAdvice, savedNote, setAnswer, useSent } from '@/lib/batchDelivery'
 import { queueHintKey, recordFreeRun } from '@/lib/proSignals'
@@ -181,21 +181,11 @@ async function namedFile(blob: Blob, filename: string): Promise<File> {
  */
 async function fetchParts(item: BatchItem, template?: string, signal?: AbortSignal): Promise<File[] | null> {
   const meta = item.result?.metadata
-  const images = meta?.images ?? []
-  const parts =
-    images.length > 0
-      ? images.map((img, i) => ({
-          url: img.url,
-          ext: img.kind === 'video' ? 'mp4' : 'jpg',
-          index: i + 1,
-          total: images.length,
-        }))
-      : [{ url: item.result?.audioUrl ?? '', ext: 'mp3' }]
+  const parts = partsOf(item)
+  if (parts.length === 0) return null
   const files: File[] = []
   try {
     for (const { url, ...name } of parts) {
-      const response = await fetchMedia(url, { signal }, undefined, name.ext === 'mp3')
-      if (!response.ok) return null
       const filename = buildDownloadFilename({
         platform: meta?.platform,
         author: meta?.author,
@@ -203,8 +193,7 @@ async function fetchParts(item: BatchItem, template?: string, signal?: AbortSign
         template,
         ...name,
       })
-      const blob = await response.blob()
-      files.push(await namedFile(name.ext === 'mp3' ? await soundOf(blob) : blob, filename))
+      files.push(await namedFile(await fetchPart(url, name.ext, { signal }), filename))
     }
     return files
   } catch {

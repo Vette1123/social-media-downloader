@@ -80,3 +80,15 @@ export async function soundOf(blob: Blob): Promise<Blob> {
     return blob
   }
 }
+
+/**
+ * One photo or track of a batch, as the file to keep; a track is its sound alone.
+ * The ZIP and the iPhone hold both come through here. Throws when the host refuses it.
+ */
+export async function fetchPart(url: string, ext: string, init: RequestInit = {}): Promise<Blob> {
+  const isTrack = ext === 'mp3'
+  const response = await fetchMedia(url, init, undefined, isTrack)
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  const blob = await response.blob()
+  return isTrack ? soundOf(blob) : blob
+}
