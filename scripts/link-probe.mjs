@@ -13,7 +13,9 @@
 // block from a dead link. One request every 2 s: a handful of links, never a sweep.
 //
 // --save <file> also writes the first link's media, only ever through our own proxy, so
-// `pnpm watermark:flow --clip <file>` can time a save a visitor reported.
+// `pnpm watermark:flow --clip <file>` can time a save a visitor reported. A <file> ending in
+// .mp3 or .m4a gets the audio button's file as the browser's download manager receives it;
+// `ffprobe` on it must list one track.
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -91,7 +93,10 @@ try {
       console.log(
         `ok   ${detectPlatform(url)}  ${url}\n     ${items ? `${items} items` : file}  "${String(data.title).slice(0, 60)}"  ${Date.now() - started}ms`,
       );
-      if (saveTo && raw === urls[0]) await save(media, saveTo);
+      if (saveTo && raw === urls[0]) {
+        const isSound = /\.(mp3|m4a)$/i.test(saveTo);
+        await save(isSound ? `${data.musicUrl}&dl=probe.mp3` : media, saveTo);
+      }
     } catch (e) {
       failed++;
       console.log(
