@@ -451,11 +451,12 @@ export async function handleAudioProxy(request: Request): Promise<Response> {
     // A source with one MP4 for both buttons is that MP4 here too, picture and all, and the
     // page takes the picture out (soundOf). A save the browser's download manager took over
     // (`dl`) has no page left to do that, so it goes out as the sound alone.
-    const isMp4 = MP4_TYPE.test(upstreamType)
+    // Judged by its bytes: a relay (Dailymotion's) sends its MP4 with no type to go by.
     const sound =
-      isMp4 && ranged.body && ranged.status === 200 && params.has('dl')
+      upstreamType !== 'audio/mpeg' && ranged.body && ranged.status === 200 && params.has('dl')
         ? await soundStream(ranged.body as ReadableStream<Uint8Array<ArrayBuffer>>)
         : null
+    const isMp4 = sound?.isMp4 || MP4_TYPE.test(upstreamType)
     const responseHeaders = streamingHeaders(
       isMp4 ? 'audio/mp4' : 'audio/mpeg',
       timestampedName('social-audio', isMp4 ? 'm4a' : 'mp3'),
@@ -463,12 +464,14 @@ export async function handleAudioProxy(request: Request): Promise<Response> {
     )
     if (ranged.contentLength) responseHeaders['Content-Length'] = ranged.contentLength
     if (ranged.contentRange) responseHeaders['Content-Range'] = ranged.contentRange
-    if (sound?.length) {
-      responseHeaders['Content-Length'] = String(sound.length)
-      // A resume would ask for a place in the upstream file, which this is not.
+    if (sound?.isSound) {
+      // The upstream file's size does not hold here, nor a place in it to resume from.
+      delete responseHeaders['Content-Length']
+      if (sound.length) responseHeaders['Content-Length'] = String(sound.length)
       responseHeaders['Accept-Ranges'] = 'none'
+    } else {
+      attachEstimatedLength(responseHeaders, response)
     }
-    attachEstimatedLength(responseHeaders, response)
 
     return new Response(sound?.body ?? ranged.body, {
       status: ranged.status,

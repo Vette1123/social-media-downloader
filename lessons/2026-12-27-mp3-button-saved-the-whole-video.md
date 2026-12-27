@@ -12,8 +12,10 @@
   saved as `.mp3` and marked as done. `fetchPart` is now the one door for the ZIP and for the iPhone hold.
 - A save handed to the browser's download manager never passes through the page, so `/api/audio?…&dl=` takes the picture out
   itself: `soundStream` (`src/lib/mp4Sound.ts`) rewrites the index at the front of the MP4 to the sound track alone and lets only
-  those byte ranges through. Same packets as `ffmpeg -c copy` on 11 of 11 whole files; 4.1 MB leaves as 142 KB.
-  A file with its index last, or a fragmented one, still goes out as it came, named `.m4a`.
+  those byte ranges through. Same packets as `ffmpeg -c copy` on 12 of 12 whole files; 4.1 MB leaves as 142 KB.
+  A file with its index last still goes out as it came, named `.m4a`.
+- A relay's MP4 (Cobalt, seen on Dailymotion) is fragmented and has no content type. Each fragment's index is rewritten as it
+  passes, and the bytes decide what the file is, not its type.
 
 ## Mistakes
 
@@ -25,6 +27,8 @@
   `partsOf` were two copies of one list, and only the copy in the component was read. The live batch run showed a 7 MB ZIP.
 - "A Worker has no CPU for a remux" was written here, in the code and in two reports without a measurement. Nothing is remuxed:
   copying the sound's byte ranges out of a stream is an index read and some slicing.
+- Fragmented files were left out as "add when seen", and the first deploy went out before one live save per platform was run.
+  Dailymotion, the second biggest source of these saves, was exactly that file: 20 MB, `h264`, named `.mp3`.
 - The first draft of `soundStream` looped forever on a file whose second box states size 0. Found by reading it for "what if this
   number is 0", and the test run hung on it before the fix.
 - Every earlier MP3 proof checked that the file saved and opened. None listed its tracks.
