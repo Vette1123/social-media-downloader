@@ -5,7 +5,8 @@
 - **Threads: 30 of 75 links failed in 14 days, 25 of them with a guess ("may be private"). The log shows two causes.**
   1. The embed answers 200 with Threads' own error card (`class="EmbedError"`, about 34.6 KB, no text, no picture). The
      chain read that as "nothing found", asked two more methods and told the visitor the post "may be private". It now
-     stops there and says Threads does not show the post outside the app.
+     stops there and says Threads does not show the post outside the app. The card itself says "Thread not available"
+     (read live after the deploy); the answer now takes 0.6 s, not 3.6 s.
   2. A `/share/<code>` whose redirect did not come (a 429 or a dropped request) went on as if it were a post. We asked for
      `/share/<code>/embed`, a 404 every time. The redirect is now asked for twice, and a share link never gets an embed ask.
 - **Public app short links (`link.publicapp.co.in/<code>`) work**, proven with three real ones: two videos and a photo. An
