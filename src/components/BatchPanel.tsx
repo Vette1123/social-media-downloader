@@ -89,12 +89,12 @@ type BatchFormat = 'video' | 'audio'
 // Between two hand-offs: browsers drop downloads started in the same instant.
 const HANDOFF_GAP_MS = 600
 
-const ANSWER_BUTTON = 'btn-ghost btn-press min-h-11 flex-1 basis-32 rounded-xl px-4 py-2 text-sm font-medium sm:flex-none sm:basis-auto'
+const ANSWER_BUTTON = 'btn-ghost btn-press min-h-11 flex-1 basis-32 rounded-xl px-[min(1rem,5vw)] py-2 text-sm font-medium sm:flex-none sm:basis-auto'
 
 const noSubscribe = () => () => {}
 
 const GHOST =
-  'btn-ghost btn-press min-h-9 rounded-xl px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+  'btn-ghost btn-press min-h-9 rounded-xl px-[min(1rem,5vw)] py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
 
 /**
  * Save one finished video. `onLateFail` fires if the browser's download manager
@@ -936,9 +936,9 @@ export function BatchPanel() {
       ref={panelRef}
       id='batch'
       elevation='raised'
-      className='animate-section-in mt-4 scroll-mt-24 p-4'
+      className='animate-section-in mt-4 scroll-mt-24 p-[min(1rem,5vw)]'
     >
-      <div className='flex items-center justify-between gap-2'>
+      <div className='flex flex-wrap items-center justify-between gap-x-2'>
         <h2 className='text-sm font-semibold text-white/85'>{t('batchTitle')}</h2>
         <span className='text-xs text-white/50'>
           {d('{count}/{max} links', { count: parsedUrls.length, max: MAX_BATCH_URLS })}
@@ -972,7 +972,7 @@ export function BatchPanel() {
         radius='xl'
         className='mt-2 transition-colors duration-200 focus-within:[--surface-line:rgba(34,211,238,0.55)]'
       >
-        <div className='flex items-center gap-2 p-1.5'>
+        <div className='flex flex-wrap items-center gap-2 p-1.5'>
           <input
             value={playlistUrl}
             onChange={(e) => setPlaylistUrl(e.target.value)}
@@ -985,13 +985,13 @@ export function BatchPanel() {
             placeholder={d('Playlist, subreddit, board, or channel link — expand into the queue')}
             aria-label={d('Collection link')}
             disabled={isRunning || isImporting}
-            className='min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1.5 text-xs text-white caret-cyan-300 outline-none placeholder:text-ellipsis placeholder:text-white/50 disabled:opacity-60'
+            className='min-w-0 flex-1 basis-20 rounded-lg bg-transparent px-2 py-1.5 text-xs text-white caret-cyan-300 outline-none placeholder:text-ellipsis placeholder:text-white/50 disabled:opacity-60'
           />
           <button
             type='button'
             onClick={() => void handleImportPlaylist()}
             disabled={isRunning || isImporting || !playlistUrl.trim()}
-            className='shrink-0 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-white/70 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-50'
+            className='max-w-full shrink-0 truncate rounded-lg border border-white/10 bg-white/[0.03] px-[min(0.75rem,3vw)] py-1.5 text-xs font-medium text-white/70 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-50'
           >
             {isImporting ? d('Importing…') : d('Import')}
           </button>
@@ -1001,7 +1001,7 @@ export function BatchPanel() {
       {/* Resolve lanes — the one knob that trades speed against extractor
           rate limits, so it lives beside the format choice and explains
           itself on hover rather than in a paragraph. */}
-      <div className='mt-2 flex items-center gap-2 text-xs'>
+      <div className='mt-2 flex flex-wrap items-center gap-2 text-xs'>
         <span
           className='text-white/50'
           title={d('Parallel downloads. More is faster until an extractor starts refusing the extra traffic from your IP.')}
@@ -1011,7 +1011,7 @@ export function BatchPanel() {
         <div
           role='group'
           aria-label={d('Parallel resolve lanes')}
-          className='inline-flex rounded-full border border-white/10 bg-white/[0.03] p-0.5'
+          className='inline-flex flex-wrap justify-center rounded-3xl border border-white/10 bg-white/[0.03] p-0.5'
         >
           {LANE_CHOICES.map((n) => (
             <button
@@ -1024,7 +1024,7 @@ export function BatchPanel() {
               disabled={isRunning}
               aria-pressed={lanes === n}
               title={`${n} lane${n === 1 ? '' : 's'}`}
-              className={`rounded-full px-3 py-1 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`rounded-full px-[min(0.75rem,2.5vw)] py-1 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                 lanes === n ? 'bg-cyan-400/90 text-[#04171b]' : 'text-white/55 hover:text-white'
               }`}
             >
@@ -1036,12 +1036,12 @@ export function BatchPanel() {
 
       {/* One format for the whole batch — see the BatchFormat comment above
           for why this isn't per-item. */}
-      <div className='mt-2 flex items-center gap-2 text-xs'>
+      <div className='mt-2 flex flex-wrap items-center gap-2 text-xs'>
         <span className='text-white/50'>{d('Format')}</span>
         <div
           role='group'
           aria-label={d('Batch download format')}
-          className='inline-flex rounded-full border border-white/10 bg-white/[0.03] p-0.5'
+          className='inline-flex flex-wrap justify-center rounded-3xl border border-white/10 bg-white/[0.03] p-0.5'
         >
           {(['video', 'audio'] as const).map((f) => (
             <button
@@ -1053,7 +1053,7 @@ export function BatchPanel() {
               }}
               disabled={isRunning}
               aria-pressed={format === f}
-              className={`rounded-full px-3 py-1 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`rounded-full px-[min(0.75rem,2.5vw)] py-1 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                 format === f ? 'bg-cyan-400/90 text-[#04171b]' : 'text-white/55 hover:text-white'
               }`}
             >
@@ -1069,7 +1069,7 @@ export function BatchPanel() {
             type='button'
             onClick={() => void handleStart()}
             disabled={isRunning || newUrls.length === 0}
-            className='btn-grad btn-press min-h-9 rounded-xl px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50'
+            className='btn-grad btn-press min-h-9 rounded-xl px-[min(1rem,5vw)] py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50'
           >
             {isRunning ? d('Saving…') : d('Start batch')}
           </button>

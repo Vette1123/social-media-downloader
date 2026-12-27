@@ -10,6 +10,8 @@ tablet as well, and takes `--text 200` to double the text size. What it found, a
 - **320 px phone, doubled text, all five languages:** Format and Quality, the platform icons, the
   Support chip, the support panel, the app cards, the feature cards, the headlines, the batch bar,
   the plan buttons and the email on `/pro`.
+- **Same phone, a returning visitor:** "Clear" and "Download them all" in Recent, and the opened
+  batch panel's speed and format buttons. `--used` now draws that visitor.
 
 ## Mistakes
 
@@ -25,6 +27,9 @@ tablet as well, and takes `--text 200` to double the text size. What it found, a
 - **The green check still missed five cuts.** It measures controls against the screen, so it cannot
   see a headline, card text or a button cut by its own card. Those came from looking at pictures of
   each section. A pass from `pnpm shots --text 200` means "every control is reachable", nothing more.
+- **The test browser was always a first visit.** A clean profile has no Recent list and a closed
+  queue, so every view passed and shipped while seven buttons were cut there. It showed only on the
+  live site, in a Chrome that had been used. Check the state people come back to, not only the first.
 - **`overflow-wrap: break-word` on the page was the wrong cure.** It broke headlines into "Desca /
   rgar" and Arabic words into single letters. Give the words room instead: cap the size by screen
   width, or let the row wrap.

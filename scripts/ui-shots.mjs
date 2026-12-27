@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pnpm shots [--url https://live.site] [--routes /,/ar] [--out dir] [--phone-width 320] [--text 200]`
+ * `pnpm shots [--url https://live.site] [--routes /,/ar] [--out dir] [--phone-width 320] [--text 200] [--used]`
  *
  * Phone, tablet and desktop screenshots of each route, first screen and full page, plus
  * the layout checks a screenshot can hide: nothing may be wider than the
@@ -8,6 +8,8 @@
  * scroll sideways is a broken page even when every card looks fine in the first
  * screen; a page that clips instead never scrolls, so the second check finds it.
  * `--text 200` doubles the text size, as WCAG 1.4.4 asks a page to survive.
+ * `--used` is a returning visitor with the batch queue open: a clean profile never
+ * draws the Recent list, so its buttons were cut for months with every view passing.
  *
  * Exits 1 naming each element that overflows, with how far. Serves the static
  * export (`pnpm cf:build` first), as `pnpm cls` does: the live site answers
@@ -29,6 +31,14 @@ const LIVE = arg('url', null)
 const ROUTES = arg('routes', '/,/ar,/tiktok-downloader,/pro').split(',')
 const OUT = resolve(arg('out', '.ui-shots'))
 const TEXT = arg('text', null)
+const USED = process.argv.includes('--used')
+const HISTORY = Array.from({ length: 12 }, (_, i) => ({
+  url: `https://www.tiktok.com/@example/video/${7300000000000000000n + BigInt(i)}`,
+  title: 'A clip with a title long enough to need the whole row',
+  author: 'example',
+  platform: 'tiktok',
+  ts: Date.now() - i * 60_000,
+}))
 const VIEWPORTS = [
   // --phone-width 320 is the narrowest phone still sold (iPhone SE 1st gen).
   { name: 'phone', width: Number(arg('phone-width', 390)), height: 844, mobile: true },
@@ -97,8 +107,18 @@ try {
         mobile: vp.mobile,
       })
       if (vp.mobile) await s('Emulation.setTouchEmulationEnabled', { enabled: true })
+      if (USED) {
+        await s('Page.enable')
+        await s('Page.addScriptToEvaluateOnNewDocument', {
+          source: `localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(HISTORY))})`,
+        })
+      }
       await s('Page.navigate', { url: ORIGIN + route })
       await wait(6000)
+      if (USED) {
+        await s('Runtime.evaluate', { expression: `document.querySelector('button#batch')?.click()` })
+        await wait(1500)
+      }
       if (TEXT) {
         await s('Runtime.evaluate', { expression: `document.documentElement.style.fontSize = '${Number(TEXT)}%'` })
         await wait(500)

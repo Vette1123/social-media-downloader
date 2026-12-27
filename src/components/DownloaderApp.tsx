@@ -491,7 +491,7 @@ function UnsavedRow({ urls }: { urls: string[] }) {
             trackFeatureUsed('send_to_queue', { action: 'links', count: urls.length })
             requestBatchLinks(urls)
           }}
-          className='btn-ghost btn-press ms-auto flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap'
+          className='btn-ghost btn-press ms-auto flex min-h-9 flex-wrap items-center justify-center gap-1.5 rounded-lg px-[min(0.75rem,3vw)] py-1.5 text-center text-xs font-semibold sm:shrink-0 sm:flex-nowrap sm:whitespace-nowrap'
         >
           <DownloadIcon className='h-3.5 w-3.5 shrink-0' aria-hidden />
           {t('unsavedGetAll')}
@@ -3474,12 +3474,12 @@ export function DownloaderApp() {
           inert={state.loading}
           className={`ph-no-capture ${recentFadesIn ? 'animate-section-in' : ''} mt-4 transition-opacity duration-200 ${state.loading ? 'opacity-50' : ''}`}
         >
-          <div className='mb-2 flex items-center justify-between'>
+          <div className='mb-2 flex flex-wrap items-center justify-between'>
             <span className='flex items-center gap-1.5 text-xs font-medium text-white/50'>
               <ClockIcon className='h-3.5 w-3.5' />
               {t('recent')}
             </span>
-            <div className='flex items-center gap-1'>
+            <div className='flex flex-wrap items-center gap-1'>
               {/* Portability for a local-only list: export writes the stored
                   JSON, import merges a file back in. Text-only buttons, same
                   weight as Clear, so they read as plumbing rather than CTA. */}
@@ -3549,7 +3549,7 @@ export function DownloaderApp() {
                     trackFeatureUsed('history_reopen')
                     void handleProcess(h.url, 'history')
                   }}
-                  className='card-hover group flex w-full items-center gap-2.5 rounded-lg border border-white/[0.06] bg-white/[0.03] py-1.5 pe-9 ps-2 text-start'
+                  className='card-hover group flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-white/[0.06] bg-white/[0.03] py-1.5 pe-9 ps-2 text-start'
                 >
                   {/* Branded tile sits underneath; the snapshot (a self-contained
                       data URL) overlays it. If a legacy remote thumb ever fails,
@@ -3571,8 +3571,10 @@ export function DownloaderApp() {
                       />
                     )}
                   </span>
-                  <span className='min-w-0 flex-1'>
-                    <span className='block truncate text-xs text-white/80'>
+                  {/* Under 4rem the title goes below the thumbnail: beside it, large text left it no width at all. */}
+                  <span className='min-w-0 flex-1 basis-16'>
+                    {/* A title reads in its own language's direction, so the cut falls at its end. */}
+                    <span dir='auto' className='block truncate text-xs text-white/80 rtl:text-right'>
                       {h.title}
                     </span>
                     <span className='block truncate text-[11px] text-white/60'>
