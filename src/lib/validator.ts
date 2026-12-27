@@ -394,6 +394,7 @@ export function parseYouTubeId(url: string): string | null {
 // in one query parameter. host -> [path, param]. Google carries it on any path
 // (/url, /imgres, /amp/s/…, /search), so its path matches everything.
 const REDIRECT_WRAPPERS: Array<[RegExp, RegExp, string]> = [
+  [/^(?:www\.)?google\.[a-z.]+$/, /^\/imgres$/, 'imgurl'],
   [/^(?:www\.)?google\.[a-z.]+$/, /^\//, 'url'],
   [/^(?:www\.)?google\.[a-z.]+$/, /^\//, 'q'],
   [/^lm?\.facebook\.com$/, /^\/l\.php$/, 'u'],

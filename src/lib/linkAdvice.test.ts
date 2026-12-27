@@ -28,6 +28,21 @@ describe('links that are not a post', () => {
     ['Instagram sound', 'https://www.instagram.com/reels/audio/1234567890123456/', 'sound'],
     ['Instagram home', 'https://www.instagram.com/', 'home'],
     ['TikTok home', 'https://www.tiktok.com', 'home'],
+    // Everything below failed for real visitors in the 30 days to 2026-12-27.
+    ['Facebook Reels tab', 'https://www.facebook.com/NASA/reels/', 'profile'],
+    ['Facebook numeric profile', 'https://www.facebook.com/profile.php?id=100064000000000&sk=reels_tab', 'profile'],
+    ['YouTube Mix', 'https://youtube.com/playlist?list=RDdQw4w9WgXcQ&playnext=1&si=abc', 'other'],
+    ['YouTube search', 'https://www.youtube.com/results?search_query=nasa', 'other'],
+    ['Google search', 'https://www.google.com/search?q=nasa+video&oq=nasa', 'other'],
+    ['X search', 'https://x.com/search?q=nasa&src=typed_query', 'other'],
+    ['X broadcast', 'https://x.com/i/broadcasts/1YqKDqDXVAbKV', 'post'],
+    ['TikTok topic', 'https://www.tiktok.com/discover/nasa-launch', 'other'],
+    ['TikTok sound', 'https://www.tiktok.com/music/original-sound-7000000000000000000', 'sound'],
+    ['TikTok file address', 'https://v19-webapp-prime.tiktok.com/video/tos/alisg/abc/def/?a=1988&bti=x&bt=1', 'other'],
+    ['TikTok file address, by region', 'https://v16-webapp-prime.us.tiktok.com/video/tos/useast5/abc/def/?a=1988', 'other'],
+    ['Maps short link', 'https://maps.app.goo.gl/AbCdEf123456?g_st=ac', 'other'],
+    ['Maps place', 'https://www.google.com/maps/place/Cairo', 'other'],
+    ['a profile behind a Google redirect', 'https://www.google.com/url?q=https://www.instagram.com/nasa/', 'profile'],
   ])('%s', (_label, url, kind) => {
     expect(linkAdvice(url)?.kind).toBe(kind)
   })
@@ -77,6 +92,13 @@ describe('links it must leave alone', () => {
     ['reddit permalink', 'https://www.reddit.com/r/oddlysatisfying/comments/1vhp8n5/x/'],
     ['Twitch clip', 'https://clips.twitch.tv/IncredulousAbstemiousFennelImGlitch'],
     ['a long-tail site', 'https://example.com/videos/12345'],
+    ['a post inside a Google search', 'https://www.google.com/search?q=https://www.instagram.com/p/CmUv48DLvxd/'],
+    ['a picture opened from Google Images', 'https://www.google.com/imgres?q=nasa&imgurl=https%3A%2F%2Fexample.com%2Fa.jpg&imgrefurl=https%3A%2F%2Fexample.com%2F'],
+    ['another Google short link', 'https://photos.app.goo.gl/AbCdEf123456'],
+    ['Facebook video by a page', 'https://www.facebook.com/NASA/videos/1536569814605331/'],
+    ['TikTok video', 'https://www.tiktok.com/@nasa/video/7000000000000000000?is_from_webapp=1'],
+    ['TikTok short link', 'https://vt.tiktok.com/ZSabc1234/'],
+    ['a video inside a YouTube Mix', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ'],
   ])('%s resolves normally', (_label, url) => {
     expect(linkAdvice(url)).toBeNull()
   })

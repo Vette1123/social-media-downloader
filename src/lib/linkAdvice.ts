@@ -20,6 +20,7 @@ import { dn } from '@/lib/i18nDeep'
 
 import { detectImportSource } from './importSources'
 import { isTelegramChannelLink } from './telegramPost'
+import { unwrapRedirect } from './validator'
 
 export type AdviceKind =
   /** A playlist, board, subreddit or channel the queue importer can expand. */
@@ -32,6 +33,8 @@ export type AdviceKind =
   | 'sound'
   /** The site itself, with no path at all. */
   | 'home'
+  /** Never a post: search results, a map, a file address that has run out. */
+  | 'other'
 
 export interface LinkAdvice {
   kind: AdviceKind
@@ -117,6 +120,9 @@ function profileTitle(u: URL): string | null {
     // /watch/?v=<id> and /photo/?fbid=<id> are posts whose id sits in the query.
     if (u.searchParams.has('v') || u.searchParams.has('fbid')) return null
     if (segs.length === 1 && !segs[0].includes('.php')) return dn('That is a Facebook profile, not a post')
+    // The same page on its Reels, Videos or Photos tab, or under a numeric id.
+    if (segs.length === 2 && /^(?:reels|videos|photos)$/.test(segs[1])) return dn('That is a Facebook profile, not a post')
+    if (segs[0] === 'profile.php' && u.searchParams.has('id')) return dn('That is a Facebook profile, not a post')
     return null
   }
   if (isHostOf(h, 'pinterest.com') || /(^|\.)pinterest\.[a-z.]+$/.test(h)) {
@@ -146,6 +152,60 @@ function profileTitle(u: URL): string | null {
   return null
 }
 
+const OPEN_THE_POST = dn('Open the post you want on that site and paste the link from its address bar.')
+
+/** Pages that only list posts, each by its own path. */
+const RESULT_PAGES: Array<[RegExp, RegExp]> = [
+  [/^google\.[a-z.]+$/, /^\/search\/?$/],
+  [/(?:^|\.)youtube\.com$/, /^\/results\/?$/],
+  [/(?:^|\.)(?:x|twitter)\.com$/, /^\/search\/?$/],
+  [/(?:^|\.)tiktok\.com$/, /^\/(?:search|discover|tag)(?:\/|$)/],
+  [/(?:^|\.)facebook\.com$/, /^\/search(?:\/|$)/],
+]
+
+/**
+ * The rest of what people paste that no site publishes a file for, each seen failing as
+ * "no video was found, the site may be unsupported" in the 30 days to 2026-12-27.
+ */
+function otherAdvice(u: URL): LinkAdvice | null {
+  const h = host(u)
+  const [first, second] = segments(u.pathname)
+
+  if (RESULT_PAGES.some(([site, path]) => site.test(h) && path.test(u.pathname))) {
+    return { kind: 'other', title: dn('That is a list of results, not a post'), hint: OPEN_THE_POST }
+  }
+  // A Mix (list=RD…) is made up for each viewer, so the importer leaves it alone.
+  if (isHostOf(h, 'youtube.com') && first === 'playlist') {
+    return { kind: 'other', title: COLLECTION_TITLE.youtube, hint: OPEN_THE_POST }
+  }
+  if (
+    h === 'maps.app.goo.gl' ||
+    h.startsWith('maps.google.') ||
+    (/^(?:goo\.gl|google\.[a-z.]+)$/.test(h) && first === 'maps')
+  ) {
+    return {
+      kind: 'other',
+      title: dn('That is a Google Maps link, not a post'),
+      hint: dn('Nothing on a map can be saved here. Paste the link to a video, reel or photo post.'),
+    }
+  }
+  // v19-webapp-prime.tiktok.com/video/…: signed for one browser's cookie, for a few hours.
+  if (/^v\d+[\w-]*\.(?:\w+\.)?tiktok\.com$/.test(h)) {
+    return {
+      kind: 'other',
+      title: dn('That is a temporary TikTok file address, not a post'),
+      hint: dn('It works only in the browser that opened it. Open the video on TikTok, tap Share, then Copy link, and paste that.'),
+    }
+  }
+  if (isHostOf(h, 'tiktok.com') && first === 'music') {
+    return { kind: 'sound', title: dn('That is a TikTok sound, not a post'), hint: OPEN_THE_POST }
+  }
+  if ((isHostOf(h, 'x.com') || isHostOf(h, 'twitter.com')) && first === 'i' && second === 'broadcasts') {
+    return { kind: 'post', title: dn('That is an X live broadcast, which has no file to save'), hint: OPEN_THE_POST }
+  }
+  return null
+}
+
 /** Every platform whose front page someone might paste. */
 const KNOWN_HOSTS = [
   'instagram.com',
@@ -171,7 +231,8 @@ const KNOWN_HOSTS = [
  * be a far worse trade than occasionally letting a profile through.
  */
 export function linkAdvice(raw: string): LinkAdvice | null {
-  const text = raw.trim()
+  // A search or a redirect can carry a real post, and then the post is what counts.
+  const text = unwrapRedirect(raw.trim())
   if (!text) return null
 
   let u: URL
@@ -225,7 +286,7 @@ export function linkAdvice(raw: string): LinkAdvice | null {
     return {
       kind: 'sound',
       title: 'That is an Instagram sound, not a post',
-      hint: 'Open the post you want on that site and paste the link from its address bar.',
+      hint: OPEN_THE_POST,
     }
   }
 
@@ -233,11 +294,11 @@ export function linkAdvice(raw: string): LinkAdvice | null {
     return {
       kind: 'home',
       title: 'That is the site itself, not a post',
-      hint: 'Open the post you want on that site and paste the link from its address bar.',
+      hint: OPEN_THE_POST,
     }
   }
 
-  return null
+  return otherAdvice(u)
 }
 
 const COLLECTION_TITLE: Record<string, string> = {
