@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pnpm shots [--url https://live.site] [--routes /,/ar] [--out dir] [--phone-width 320] [--text 200] [--used]`
+ * `pnpm shots [--url https://live.site] [--routes /,/ar] [--out dir] [--phone-width 320] [--text 200] [--used] [--result|--gallery]`
  *
  * Phone, tablet and desktop screenshots of each route, first screen and full page, plus
  * the layout checks a screenshot can hide: nothing may be wider than the
@@ -11,13 +11,16 @@
  * `--used` is a returning visitor with the batch queue open: a clean profile never
  * draws the Recent list, so its buttons were cut for months with every view passing.
  *
+ * `--result` pastes a link the page answers from scripts/fixtures/resolve-proxied.json, so
+ * the result card is drawn: its buttons printed their labels over each other unseen.
+ * `--gallery` does the same with a three-photo post.
+ *
  * Exits 1 naming each element that overflows, with how far. Serves the static
  * export (`pnpm cf:build` first), as `pnpm cls` does: the live site answers
  * headless Chrome with a Cloudflare challenge, and the script refuses to grade
- * that page. Limits: Chrome only; layout after interaction (a result card, an
- * error) is not covered.
+ * that page. Limits: Chrome only; an error card is not covered.
  */
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { closeChrome, connect, launchChrome, wait } from './lib/cdp.mjs'
 import { OUT_DIR, serve } from './lib/static-serve.mjs'
@@ -32,6 +35,12 @@ const ROUTES = arg('routes', '/,/ar,/tiktok-downloader,/pro').split(',')
 const OUT = resolve(arg('out', '.ui-shots'))
 const TEXT = arg('text', null)
 const USED = process.argv.includes('--used')
+const GALLERY = process.argv.includes('--gallery')
+const RESULT = GALLERY || process.argv.includes('--result')
+const PHOTOS = [1, 2, 3].map((id) => ({ id: String(id), url: '/icons/512', kind: 'image', selected: false }))
+const ANSWER = GALLERY
+  ? JSON.stringify({ success: true, metadata: { title: 'Three photos', author: 'example', platform: 'instagram', isPhotoCarousel: true, thumbnail: '/icons/512', images: PHOTOS } })
+  : readFileSync(new URL('./fixtures/resolve-proxied.json', import.meta.url), 'utf8')
 const HISTORY = Array.from({ length: 12 }, (_, i) => ({
   url: `https://www.tiktok.com/@example/video/${7300000000000000000n + BigInt(i)}`,
   title: 'A clip with a title long enough to need the whole row',
@@ -93,6 +102,19 @@ const OVERFLOW = `(() => {
     }
     if (!meant) cut.push('text "' + text.slice(0, 30) + '" cut ' + Math.round(over) + 'px')
   }
+  // A button whose words run out of it, over whatever is beside it.
+  for (const el of document.querySelectorAll('button, a')) {
+    const over = el.scrollWidth - el.clientWidth, s = getComputedStyle(el)
+    if (over <= 1 || !el.checkVisibility() || el.closest('.sr-only') || s.display === 'inline' || s.overflowX !== 'visible') continue
+    cut.push('label "' + (el.innerText.trim() || el.ariaLabel || el.className).slice(0, 40) + '" ' + over + 'px wider than its button')
+  }
+  // A button that grew wider than the row it stands in, across the card's own edge.
+  for (const el of document.querySelectorAll('button')) {
+    const row = el.parentElement, r = el.getBoundingClientRect(), p = row.getBoundingClientRect()
+    if (!el.checkVisibility() || el.closest('.sr-only') || /absolute|fixed/.test(getComputedStyle(el).position) || getComputedStyle(row).display === 'inline') continue
+    const past = Math.round(Math.max(r.right - p.right, p.left - r.left))
+    if (past > 1) cut.push('button "' + (el.innerText.trim() || el.ariaLabel || el.className).slice(0, 40) + '" ' + past + 'px past its row')
+  }
   // A box written square (h-6 w-6) that a full row squeezed into an oval.
   for (const el of document.querySelectorAll('[class*="h-"][class*="w-"]')) {
     const cls = el.getAttribute('class')
@@ -136,8 +158,29 @@ try {
           source: `localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(HISTORY))})`,
         })
       }
+      if (RESULT) {
+        await s('Page.addScriptToEvaluateOnNewDocument', {
+          source: `{ const real = window.fetch; window.fetch = (input, init) => String(input?.url ?? input).includes('/api/download')
+            ? Promise.resolve(new Response(${JSON.stringify(ANSWER)}, { headers: { 'content-type': 'application/json' } })) : real(input, init) }`,
+        })
+      }
       await s('Page.navigate', { url: ORIGIN + route })
       await wait(6000)
+      if (RESULT) {
+        await s('Runtime.evaluate', { expression: `document.querySelector('input[type=url]').focus()` })
+        await s('Input.insertText', { text: 'https://www.instagram.com/reel/DExample123/' })
+        const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }
+        await s('Input.dispatchKeyEvent', { type: 'keyDown', text: '\r', ...enter })
+        await s('Input.dispatchKeyEvent', { type: 'keyUp', ...enter })
+        await wait(2500)
+        const { result: drawn } = await s('Runtime.evaluate', { expression: `!!document.querySelector('[data-extras]')` })
+        if (!drawn.value) throw new Error(`${route} ${vp.name}: the stubbed link drew no result card`)
+        if (GALLERY) {
+          // A photo post opens its own gallery; clicking the toggle closed it and passed an empty card.
+          const { result } = await s('Runtime.evaluate', { expression: `document.querySelectorAll('.animate-card-enter button.aspect-square').length` })
+          if (result.value !== PHOTOS.length) throw new Error(`${route}: the gallery drew ${result.value} of ${PHOTOS.length} photos`)
+        }
+      }
       if (USED) {
         await s('Runtime.evaluate', { expression: `document.querySelector('button#batch')?.click()` })
         await wait(1500)

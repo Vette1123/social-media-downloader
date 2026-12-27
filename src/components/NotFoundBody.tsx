@@ -47,7 +47,7 @@ export function NotFoundBody({
 
       <Link
         href={to('/')}
-        className='btn-grad inline-flex items-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition-[box-shadow,transform] hover:-translate-y-0.5'
+        className='btn-grad inline-flex items-center gap-2 rounded-xl px-[min(1.25rem,5vw)] py-2.5 text-center font-semibold transition-[box-shadow,transform] hover:-translate-y-0.5'
       >
         {d('← Back to the downloader')}
       </Link>

@@ -96,7 +96,7 @@ function OfferCard({
             alt={offer.headline}
             width={56}
             height={56}
-            className='h-14 w-14 shrink-0 rounded-2xl object-cover'
+            className='aspect-square w-14 shrink-0 rounded-2xl object-cover'
           />
         )}
         <div className='min-w-0 flex-1 basis-32'>

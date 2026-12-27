@@ -322,13 +322,13 @@ export function PlatformLanding({
         <InteractiveBackground />
       </div>
 
-      <div className='relative z-10 mx-auto max-w-6xl px-4 py-10 sm:py-16'>
+      <div className='relative z-10 mx-auto max-w-6xl px-[min(1rem,5vw)] py-10 sm:py-16'>
         <main>
         {/* HERO — brand row, breadcrumb, headline, and the paste-bar. */}
         <Surface
           glow
           radius='3xl'
-          className='mx-auto w-full max-w-3xl p-5 shadow-2xl sm:p-8 md:p-10'
+          className='mx-auto w-full max-w-3xl px-[min(1.25rem,6.25vw)] py-5 shadow-2xl sm:p-8 md:p-10'
         >
           <div className='text-center'>
             <PlatformIconRow

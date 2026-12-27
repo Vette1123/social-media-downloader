@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main className='app-bg relative flex min-h-[100dvh] items-center justify-center overflow-clip px-4 py-6'>
+    <main className='app-bg relative flex min-h-[100dvh] items-center justify-center overflow-clip px-[min(1rem,5vw)] py-6'>
       <NotFoundTracker />
       <div
         aria-hidden
@@ -33,7 +33,7 @@ export default function NotFound() {
       <Surface
         glow
         radius='3xl'
-        className='relative z-10 w-full max-w-xl p-6 md:p-8 text-center shadow-2xl'
+        className='relative z-10 w-full max-w-xl px-[min(1.5rem,6vw)] py-6 md:p-8 text-center shadow-2xl'
       >
         <p className='text-grad text-sm md:text-base font-semibold tracking-wider uppercase'>
           404

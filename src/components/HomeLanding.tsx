@@ -166,7 +166,7 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
           <InteractiveBackground />
         </div>
 
-        <div className='relative z-10 mx-auto max-w-6xl px-4 py-10 sm:py-16'>
+        <div className='relative z-10 mx-auto max-w-6xl px-[min(1rem,5vw)] py-10 sm:py-16'>
           <main>
           {/* ---------------------------------------------------------------
               HERO — brand tiles, headline, and the paste-bar (the product).
@@ -175,7 +175,7 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
           <Surface
             glow
             radius='3xl'
-            className='mx-auto w-full max-w-3xl p-5 shadow-2xl sm:p-8 md:p-10'
+            className='mx-auto w-full max-w-3xl px-[min(1.25rem,6.25vw)] py-5 shadow-2xl sm:p-8 md:p-10'
           >
             <div className='text-center'>
               <div className='mb-6 flex justify-center'>
@@ -326,7 +326,7 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
                     href={localePath(locale, `/${p.slug}`)}
                     interaction='lift'
                     radius='xl'
-                    className='inline-flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-white/80 hover:text-white sm:w-auto'
+                    className='inline-flex w-full items-center gap-2.5 px-[min(1rem,4vw)] py-2.5 text-sm text-white/80 hover:text-white sm:w-auto'
                   >
                     <span
                       className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${

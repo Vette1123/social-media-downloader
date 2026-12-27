@@ -937,7 +937,7 @@ function AfterPaint({ now, children }: { now: boolean; children: React.ReactNode
 // looks the same, and a phone draws one layer instead of thirteen.
 function ResultsSkeleton() {
   return (
-    <Surface aria-hidden elevation='raised' className='animate-fade-in-up p-4'>
+    <Surface aria-hidden elevation='raised' className='animate-fade-in-up p-[min(1rem,5vw)]'>
       <div className='animate-pulse space-y-4 motion-reduce:animate-none'>
         <div className='flex items-start gap-3'>
           <div className='h-16 w-16 shrink-0 rounded-lg bg-white/[0.07] md:h-20 md:w-20' />
@@ -3809,7 +3809,7 @@ export function DownloaderApp() {
             // rAF animation-start and leaves the card stuck at opacity:0 for
             // seconds. animate-card-enter runs on the compositor and never
             // drops below 0.6 opacity, so the card is always visible.
-            <Surface elevation='raised' className='animate-card-enter p-4 space-y-4'>
+            <Surface elevation='raised' className='animate-card-enter p-[min(1rem,5vw)] space-y-4'>
               <div className='flex items-start space-x-3'>
                 {state.videoMetadata.thumbnail && (
                   <img
@@ -3967,13 +3967,15 @@ export function DownloaderApp() {
                 ]
                 return (
                   // Wraps as a whole: in Arabic at 360px the label and "Data
-                  // saver" each broke onto two lines inside the row.
+                  // saver" each broke onto two lines inside the row. The choices wrap
+                  // inside their pill only when it has a line of its own and is still
+                  // too wide: doubled text cut HD and MP3 off a 320 px phone.
                   <div className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-xs'>
                     <span className='whitespace-nowrap text-white/65'>{t('getItAs')}</span>
                     <div
                       role='group'
                       aria-label={t('getItAsAria')}
-                      className='inline-flex rounded-full border border-white/10 bg-white/[0.03] p-0.5'
+                      className='inline-flex flex-wrap justify-center rounded-[1.25rem] border border-white/10 bg-white/[0.03] p-0.5'
                     >
                       {options.map((o) => {
                         const isActive = active === o.key
@@ -3985,7 +3987,7 @@ export function DownloaderApp() {
                             onClick={o.onPick}
                             disabled={repicking !== null}
                             aria-pressed={isActive}
-                            className={`flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium transition-colors disabled:cursor-not-allowed md:px-3 md:py-1 ${
+                            className={`flex items-center gap-1 rounded-full px-[min(0.875rem,4.5vw)] py-1.5 text-center font-medium transition-colors disabled:cursor-not-allowed md:px-3 md:py-1 ${
                               isActive
                                 ? 'bg-cyan-400/90 text-[#04171b]'
                                 : 'text-white/55 hover:text-white disabled:opacity-50'
@@ -4179,7 +4181,7 @@ export function DownloaderApp() {
                     })
                     togglePreview()
                   }}
-                  className='btn-ghost btn-press w-full py-2.5 px-4 font-semibold rounded-xl flex items-center justify-center text-sm md:text-base'
+                  className='btn-ghost btn-press w-full py-2.5 px-[min(1rem,5vw)] font-semibold rounded-xl flex items-center justify-center text-sm md:text-base'
                 >
                   <span className='relative'>
                     {state.showPreview ? t('hidePreview') : t('showPreview')}
@@ -4294,7 +4296,8 @@ export function DownloaderApp() {
                         })
                         toggleImageGallery()
                       }}
-                      className='btn-ghost btn-press w-full py-2.5 px-4 font-semibold rounded-xl flex items-center justify-center text-sm md:text-base'
+                      aria-expanded={state.showImageGallery}
+                      className='btn-ghost btn-press w-full py-2.5 px-[min(1rem,5vw)] font-semibold rounded-xl flex items-center justify-center text-sm md:text-base'
                     >
                       <span className='relative'>
                         {state.showImageGallery
@@ -4310,11 +4313,11 @@ export function DownloaderApp() {
                       // only, and can't be stalled. px-1 gives the selected
                       // tiles' inset cyan ring breathing room from the edge.
                       <div className='animate-section-in space-y-3 px-1'>
-                        <div className='flex items-center justify-between bg-white/[0.03] border border-white/[0.08] rounded-lg p-3'>
-                          <span className='text-white text-sm'>
+                        <div className='flex flex-wrap items-center justify-between gap-2 bg-white/[0.03] border border-white/[0.08] rounded-lg p-3'>
+                          <span className='min-w-0 text-white text-sm'>
                             {t('selectToDownload', { noun: galleryNoun })}
                           </span>
-                          <div className='flex space-x-2'>
+                          <div className='flex flex-wrap gap-2'>
                             <button
                               onClick={() => {
                                 trackFeatureUsed('gallery_select_all', { action: 'all' })
@@ -4336,7 +4339,9 @@ export function DownloaderApp() {
                           </div>
                         </div>
 
-                        <div className='grid grid-cols-2 sm:grid-cols-3 gap-3'>
+                        {/* Two across on a phone; one when large text makes the tick
+                            and the number, which grow with it, cover a half-width tile. */}
+                        <div className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,max(5.5rem,calc(50%-0.5rem))),1fr))] sm:grid-cols-3 gap-3'>
                           {state.videoMetadata.images.map((image, index) => (
                             // Wrapper is positioning-only (no ring/overflow) so
                             // badges can overlay; the ring lives on the image
@@ -4456,7 +4461,7 @@ export function DownloaderApp() {
                                     payload: e.target.checked,
                                   })
                                 }}
-                                className='w-4 h-4 accent-cyan-400 bg-white/10 border-white/30 rounded focus:ring-cyan-400 focus:ring-2'
+                                className='w-4 h-4 flex-shrink-0 accent-cyan-400 bg-white/10 border-white/30 rounded focus:ring-cyan-400 focus:ring-2'
                               />
                               <label
                                 htmlFor='downloadAsZip'
@@ -4483,7 +4488,7 @@ export function DownloaderApp() {
                               (img) => img.selected,
                             )
                           }
-                          className='btn-grad w-full py-3 px-4 disabled:opacity-50 disabled:cursor-not-allowed font-semibold rounded-xl transition-[box-shadow,transform] duration-200 flex items-center justify-center text-sm md:text-base gap-2'
+                          className='btn-grad w-full py-3 px-[min(1rem,5vw)] disabled:opacity-50 disabled:cursor-not-allowed font-semibold rounded-xl transition-[box-shadow,transform] duration-200 flex items-center justify-center text-sm md:text-base gap-2'
                         >
                           <DownloadIcon className='flex-shrink-0 h-5 w-5' />
                           <span>
@@ -4505,11 +4510,12 @@ export function DownloaderApp() {
                   long-tail link that resolves without a cover image. The two
                   conditional members (cover image, caption picker) each render
                   nothing when they do not apply, so the common path gains no
-                  noise. On a phone it is a two-column grid (an odd last member
-                  spans the row): wrapped pills left one stranded on a line of its
-                  own, and "Copy link" → "Copied" re-flowed the row. */}
+                  noise. On a phone they share lines two by two and an odd last one
+                  fills its own; "Copy link" → "Copied" re-flows nothing. The 6rem
+                  floor follows the text size: two fixed columns printed the labels
+                  over each other on a 320 px phone with doubled text. */}
               {state.originalUrl && (
-                <div className='grid grid-cols-2 gap-2 [&>*:last-child:nth-child(odd)]:col-span-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center'>
+                <div data-extras className='flex flex-wrap gap-2 max-sm:[&>*]:grow max-sm:[&>*]:basis-[max(6rem,calc(50%-0.5rem))] sm:items-center sm:justify-center'>
                   {state.videoMetadata?.thumbnail && (
                     <ThumbnailButton
                       url={state.videoMetadata.thumbnail}

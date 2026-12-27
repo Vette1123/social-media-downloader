@@ -44,7 +44,7 @@ body {
    them (the account controls, every toggle, the whole account page). One rule
    instead. `summary` is here for the same reason: the FAQ's native fallback
    is a disclosure, and a UA gives it a text cursor. */
-button:not(:disabled),
+button:not(:disabled, [aria-disabled='true']),
 [role='button']:not([aria-disabled='true']),
 summary {
   cursor: pointer;

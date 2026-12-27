@@ -702,7 +702,7 @@ function FlagRow({
           id={id}
           checked={on}
           onChange={(event) => onChange(event.target.checked)}
-          className='h-4 w-4 rounded border-white/30 bg-white/10 accent-cyan-400 focus:ring-2 focus:ring-cyan-400'
+          className='h-4 w-4 shrink-0 rounded border-white/30 bg-white/10 accent-cyan-400 focus:ring-2 focus:ring-cyan-400'
         />
         <label htmlFor={id} className='text-sm text-white'>
           {label}

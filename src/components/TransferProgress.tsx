@@ -194,7 +194,7 @@ export function TransferStatus({
 }
 
 const STATUS_BUTTON =
-  'flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 font-semibold sm:h-9 sm:flex-none'
+  'flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-[min(0.75rem,4vw)] font-semibold sm:h-9 sm:flex-none'
 
 /** Size first and brightest. Of three figures the speed is the one a phone drops. */
 function readoutPartClass(index: number, count: number): string {
@@ -225,7 +225,7 @@ function IdleFace({
   if (!note) {
     return (
       <div data-on={on} className='xfer-layer flex h-full min-w-0 items-center justify-center'>
-        {button ?? <p className='truncate text-white/50'>{hint}</p>}
+        {button ?? <p className='line-clamp-2 text-center leading-4 text-white/50'>{hint}</p>}
       </div>
     )
   }
