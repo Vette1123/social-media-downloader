@@ -23,7 +23,7 @@ const platformPatterns: Record<
   RegExp[]
 > = {
   tiktok: [
-    /^(https?:\/\/)?(www\.)?tiktok\.com\/@[\w.-]+\/video\/\d+/,
+    /^(https?:\/\/)?(www\.)?tiktok\.com\/@[\w.-]*\/video\/\d+/,
     // Photo carousels: same id space, and tikwm/Cobalt resolve them like videos
     /^(https?:\/\/)?(www\.)?tiktok\.com\/@[\w.-]*\/photo\/\d+/,
     /^(https?:\/\/)?(www\.)?tiktok\.com\/[\w.-]+\/video\/\d+/,

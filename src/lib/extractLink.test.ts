@@ -106,6 +106,8 @@ describe('author-less TikTok photo links', () => {
   it('is TikTok, as a /t/ short link lands on it', () => {
     expect(detectPlatform('https://www.tiktok.com/@/photo/7584709238878915858?_r=1')).toBe('tiktok')
     expect(parseVideoId('https://www.tiktok.com/@/photo/7584709238878915858')).toBe('7584709238878915858')
+    // A short link can land on a video with no author too; that one was read as "any other site".
+    expect(detectPlatform('https://www.tiktok.com/@/video/6718335390845095173')).toBe('tiktok')
   })
 })
 

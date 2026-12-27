@@ -30,7 +30,7 @@
 const VIDEO_LINK_SHAPES: readonly RegExp[] = [
   // Instagram's video routes. A photo is never served under one.
   /instagram\.com\/(?:[\w.-]+\/)?(?:reel|reels|tv)\//i,
-  /tiktok\.com\/@[\w.-]+\/video\//i,
+  /tiktok\.com\/@[\w.-]*\/video\//i,
   /facebook\.com\/(?:reel\/|watch\/?\?|[\w.-]+\/videos\/)/i,
   /(?:youtube\.com\/(?:watch\?|shorts\/|live\/)|youtu\.be\/)/i,
   /clips\.twitch\.tv\/|twitch\.tv\/[\w.-]+\/clip\//i,

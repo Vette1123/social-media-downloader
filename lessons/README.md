@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-27 | [TikTok short links that landed on a video with no author](2026-12-27-tiktok-video-with-no-author.md) | A named platform that fails with "the site may be unsupported" is a detector bug: check where its short link landed, and compare sibling patterns. |
 | 2026-12-27 | [The thumbnail button that never saved for Pinterest](2026-12-27-thumbnail-button-never-saved.md) | Judge a button by its successes per platform: zero with any failures is broken. Read a picture with `fetchPicture`, never a bare `fetch` of its host. |
 | 2026-12-27 | [Links that are not posts](2026-12-27-links-that-are-not-posts.md) | An empty query result is checked for an error before it means zero. A site we support showing up as `generic` is a gap: seven kinds of link now get a true answer before any request. |
 | 2026-12-27 | [Controls cut off at large text](2026-12-27-controls-cut-at-large-text.md) | "Does not scroll sideways" is not "fits": the page clips, so a footer cut on every 1024 px tablet passed for months. `pnpm shots` now fails on a cut control, and `--text 200` doubles the text |

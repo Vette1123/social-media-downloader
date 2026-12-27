@@ -10,6 +10,7 @@ describe('links that can only be a video', () => {
     'https://www.instagram.com/reels/DKcalTzoftf/',
     'https://www.instagram.com/nasa/tv/ABC123/',
     'https://www.tiktok.com/@scout2015/video/6718335390845095173',
+    'https://www.tiktok.com/@/video/6718335390845095173',
     'https://www.facebook.com/reel/1536569814605331/',
     'https://www.facebook.com/nasa/videos/123456/',
     'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
