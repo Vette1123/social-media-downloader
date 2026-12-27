@@ -64,6 +64,7 @@ const PLATFORM_SLUGS = [
   'dailymotion-downloader',
   'linkedin-video-downloader',
   'telegram-downloader',
+  'public-app-video-downloader',
 ]
 
 const PNG_MAGIC = '89504e470d0a1a0a'
@@ -809,6 +810,13 @@ const PLATFORM_PROBES = [
   {
     platform: 'generic',
     url: 'https://t.me/telegram/300',
+    expectVideo: true,
+  },
+  // The Public app (public.app). An older post, whose video is one MP4: the newer
+  // ones are playlists the page joins itself, with no bytes here to check.
+  {
+    platform: 'generic',
+    url: 'https://public.app/video/sp_9kskh571yztvl',
     expectVideo: true,
   },
 ]

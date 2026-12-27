@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterEach, vi } from 'vitest'
 import {
   directSaveUrl,
   handleDownload,
@@ -80,6 +80,13 @@ describe('directSaveUrl', () => {
     }
   })
 
+  it('never offers a playlist as a file, on a host whose files the page may read', () => {
+    const file = 'https://media-public.pix.in/public/videos/v1/a.mp4'
+    const playlist = 'https://media-public.pix.in/public/hls/2026/12/25/a/master_h264.m3u8'
+    expect(directFetch({ ...base, downloadUrl: file })).toEqual({ url: file, isAttachment: false })
+    expect(directFetch({ ...base, downloadUrl: playlist })).toEqual({ isAttachment: false })
+  })
+
   it('keeps other hosts, look-alikes and plain http on the proxy', () => {
     for (const downloadUrl of [
       base.downloadUrl,
@@ -142,6 +149,30 @@ describe('handleDownload failure statuses', () => {
     // network call. Anything that does reach an extractor is covered by the
     // resolveFailure cases below instead.
     expect(await statusFor('not a url at all')).toBe(400)
+  })
+})
+
+describe('a video published only as a playlist', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('goes to the page raw, picture and sound, with no proxy around it', async () => {
+    const playlist = 'https://media-public.pix.in/public/hls/2026/12/25/a/master_h264.m3u8'
+    vi.stubGlobal('fetch', async () =>
+      new Response(`<meta property="og:title" content="Clip"/><meta property="og:video:url" content="${playlist}"/>`, {
+        headers: { 'Content-Type': 'text/html' },
+      }),
+    )
+    const response = await handleDownload(
+      new Request('https://example.com/api/download', {
+        method: 'POST',
+        body: JSON.stringify({ url: 'https://public.app/video/sp_playlist1' }),
+      }),
+    )
+    const body = await response.json()
+    expect(body.downloadUrl).toBe(playlist)
+    // Through /api/audio the MP3 button saved the playlist's own text: 256 bytes, 2026-12-27.
+    expect(body.audioUrl).toBe(playlist)
+    expect(body.metadata.directVideoUrl).toBeUndefined()
   })
 })
 

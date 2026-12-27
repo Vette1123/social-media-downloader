@@ -66,6 +66,13 @@ export const TelegramIcon = ({ className = 'w-4 h-4', ...props }: IconProps) => 
   </svg>
 )
 
+/** A phone with a play mark: the Public app's page (its own logo is not ours to draw). */
+export const PhonePlayIcon = ({ className = 'w-4 h-4', ...props }: IconProps) => (
+  <svg className={className} fill='currentColor' viewBox='0 0 24 24' aria-hidden='true' {...props}>
+    <path d='M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 6.5v7l5.5-3.5z' />
+  </svg>
+)
+
 export const SpinnerIcon = ({ className = 'w-4 h-4', ...props }: IconProps) => (
   <svg
     className={`animate-spin ${className}`}

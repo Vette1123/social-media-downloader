@@ -271,5 +271,7 @@
   "Telegram keeps this one in its app": "Telegram hanya menampilkan file ini di aplikasinya",
   "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "Telegram tidak membagikan file ini ke situs lain: ukurannya terlalu besar, atau channel membatasi penyimpanan. Mencoba lagi tidak akan mengubahnya.",
   "{count} links today, one at a time. Paste up to {max} together instead, free once a day.": "{count} link hari ini, satu per satu. Tempel hingga {max} sekaligus, gratis sekali sehari.",
-  "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "Jatah gratis hari ini sudah dipakai. Jatah berikutnya tersedia besok, dan pendukung memakai antrean kapan saja."
+  "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "Jatah gratis hari ini sudah dipakai. Jatah berikutnya tersedia besok, dan pendukung memakai antrean kapan saja.",
+  "That is a full Twitch stream, not a clip": "Itu siaran Twitch lengkap, bukan klip",
+  "Only Twitch clips can be saved here. Open the clip you want, or make one from the stream, and paste the link to that.": "Hanya klip Twitch yang bisa disimpan di sini. Buka klip yang Anda mau, atau buat klip dari siaran itu, lalu tempel linknya."
 }

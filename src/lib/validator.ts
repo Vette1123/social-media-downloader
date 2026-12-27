@@ -317,6 +317,14 @@ export function unwrapLoginWall(finalUrl: string): string {
   }
 }
 
+function decodeBase64Url(code: string): string {
+  try {
+    return atob(code.replace(/-/g, '+').replace(/_/g, '/'))
+  } catch {
+    return ''
+  }
+}
+
 /**
  * Recognise an Instagram story or highlight URL and pull out what we need to
  * fetch it. Returns null for ordinary post/reel URLs.
@@ -336,6 +344,14 @@ export function parseInstagramStory(
 ): { username?: string; storyPk?: string; highlightId?: string } | null {
   const hi = url.match(/instagram\.com\/stories\/highlights\/(\d+)/)
   if (hi) return { highlightId: hi[1] }
+  // The app's share link for a highlight, /s/<code>?story_media_id=…: the code is
+  // base64 of "highlight:<id>". Its redirect ends at the login wall from here, so
+  // reading the code is the only way to know what the link is.
+  const share = /instagram\.com\/s\/([\w-]+)/.exec(url)?.[1]
+  if (share) {
+    const id = /^highlight:(\d+)/.exec(decodeBase64Url(share))?.[1]
+    if (id) return { highlightId: id }
+  }
   const st = url.match(/instagram\.com\/stories\/([\w.-]+)\/(\d+)/)
   if (st) return { username: st[1], storyPk: st[2] }
   // `highlights` is a path segment, not an account, so it must not fall through
@@ -383,6 +399,8 @@ const REDIRECT_WRAPPERS: Array<[RegExp, RegExp, string]> = [
   [/^lm?\.facebook\.com$/, /^\/l\.php$/, 'u'],
   [/^l\.instagram\.com$/, /^\/?$/, 'u'],
   [/^(?:www\.|m\.)?youtube\.com$/, /^\/redirect$/, 'q'],
+  // The page Reddit opens around a picture: its address is what people copy.
+  [/^(?:www\.)?reddit\.com$/, /^\/media\/?$/, 'url'],
 ]
 
 // A copied address bar drops the scheme on the wrapper or on the link inside it.
@@ -422,7 +440,10 @@ function decodedTarget(raw: string): string | null {
     }
   }
   const inner = withScheme(value)
-  return /^https?:\/\//i.test(inner) && isHttpUrl(inner) ? inner : null
+  if (/^https?:\/\//i.test(inner) && isHttpUrl(inner)) return inner
+  // Shared text around the link ("Look at this https://…"), which is not a URL as a whole.
+  const quoted = /https?:\/\/[^\s"'<>]+/i.exec(value)?.[0]
+  return quoted && isHttpUrl(quoted) ? quoted : null
 }
 
 export function unwrapRedirect(link: string): string {

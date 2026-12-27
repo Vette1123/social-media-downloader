@@ -55,6 +55,7 @@ import { onTouch, promptWatch, startBrowserDownload } from '@/lib/browserDownloa
 import { useIsIOSLike } from '@/lib/clientEnv'
 import { getHeld, holdFiles, releaseHeld, roomToHold, useHeld } from '@/lib/batchHeld'
 import { correctExtension } from '@/lib/mediaFormat'
+import { fetchMedia } from '@/lib/mediaFetch'
 import { fileFromBlob, shareFiles } from '@/lib/shareFile'
 import { addSent, arrivalAnswers, arrivalQuestion, dropSent, getAnswer, missingAdvice, savedNote, setAnswer, useSent } from '@/lib/batchDelivery'
 import { queueHintKey, recordFreeRun } from '@/lib/proSignals'
@@ -140,7 +141,7 @@ async function saveVideoResult(
         const viaProxy = source === result.downloadUrl
         // A third-party CDN gets the single download's referrer rule; our own
         // proxy keeps the referrer the zone's rules expect.
-        const response = await fetch(source, {
+        const response = await fetchMedia(source, {
           signal: options.signal,
           ...(viaProxy ? {} : { referrerPolicy: 'no-referrer' as const }),
         })
@@ -193,7 +194,7 @@ async function fetchParts(item: BatchItem, template?: string, signal?: AbortSign
   const files: File[] = []
   try {
     for (const { url, ...name } of parts) {
-      const response = await fetch(url, { signal })
+      const response = await fetchMedia(url, { signal }, undefined, name.ext === 'mp3')
       if (!response.ok) return null
       const filename = buildDownloadFilename({
         platform: meta?.platform,

@@ -14,7 +14,9 @@ vi.mock('./downloader', () => ({
         duration: 0,
         author: 'someone',
         description: '',
-        downloadUrl: 'https://cdn.example/kinetic.mp4',
+        downloadUrl: url.includes('public.app')
+          ? 'https://cdn.example/master.m3u8'
+          : 'https://cdn.example/kinetic.mp4',
         isPhotoCarousel: false,
       }
     }
@@ -96,6 +98,16 @@ describe('the telegram webhook', () => {
     )
     expect(response.status).toBe(401)
     expect(sent).toHaveLength(0)
+  })
+
+  it('sends a playlist-only video to the page that can join it', async () => {
+    process.env.TELEGRAM_BOT_TOKEN = 'token-1'
+    vi.stubGlobal('fetch', stubFetch())
+    await handleTelegram(update('https://public.app/video/sp_a1'))
+    const message = sent.find((s) => s.url.includes('/sendMessage'))
+    const reply = JSON.stringify(message?.body)
+    expect(reply).toContain('https://www.socialdownloader.space/?url=https%3A%2F%2Fpublic.app%2Fvideo%2Fsp_a1')
+    expect(reply).not.toContain('/api/video')
   })
 
   it('replies with a save button resolved through the same chain as the site', async () => {

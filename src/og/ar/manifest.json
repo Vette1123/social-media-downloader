@@ -10,9 +10,10 @@
   "reddit-video-downloader": "19a01ad4237d1c4b",
   "threads-video-downloader": "4660ef3ca2fcf245",
   "snapchat-downloader": "2f01294dd0e29ff2",
-  "twitch-clip-downloader": "d55116e10bf0d058",
+  "twitch-clip-downloader": "607c15d5c90bdc78",
   "vimeo-downloader": "033f6124c90154ca",
   "dailymotion-downloader": "14a04ea85ab9e831",
   "linkedin-video-downloader": "c2c187f3e8d280cd",
-  "telegram-downloader": "6c83eedb98d19678"
+  "telegram-downloader": "6c83eedb98d19678",
+  "public-app-video-downloader": "0ad47e7db6f9170c"
 }

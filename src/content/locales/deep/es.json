@@ -271,5 +271,7 @@
   "Telegram keeps this one in its app": "Telegram solo muestra este archivo en su app",
   "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "Telegram no comparte este archivo con otros sitios: es demasiado grande o el canal restringe guardarlo. Reintentar no lo cambiará.",
   "{count} links today, one at a time. Paste up to {max} together instead, free once a day.": "{count} enlaces hoy, uno por uno. Pega hasta {max} juntos, gratis una vez al día.",
-  "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "Ya usaste la tanda gratis de hoy. La próxima estará lista mañana, y quienes apoyan usan la cola cuando quieran."
+  "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "Ya usaste la tanda gratis de hoy. La próxima estará lista mañana, y quienes apoyan usan la cola cuando quieran.",
+  "That is a full Twitch stream, not a clip": "Eso es una transmisión completa de Twitch, no un clip",
+  "Only Twitch clips can be saved here. Open the clip you want, or make one from the stream, and paste the link to that.": "Aquí solo se pueden guardar clips de Twitch. Abre el clip que quieres, o crea uno desde la transmisión, y pega su enlace."
 }

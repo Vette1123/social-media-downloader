@@ -165,6 +165,17 @@ describe('extractLink — redirect wrappers', () => {
     expect(extractLink(`https://www.google.com/url?url=${encodeURIComponent(inner)}&gsessionid=x`)).toBe(ig)
   })
 
+  // 2026-12: the `url` value was words around a link, which is no URL as a whole.
+  it('takes the link out of a wrapper that holds shared text', () => {
+    const text = encodeURIComponent('Look at this https://www.instagram.com/reel/ABC/ so good')
+    expect(extractLink(`https://www.google.nl/?url=${text}&gsessionid=x`)).toBe('https://www.instagram.com/reel/ABC/')
+  })
+
+  it('opens the page Reddit puts around a picture', () => {
+    const pic = 'https://i.redd.it/abc123.jpg'
+    expect(extractLink(`https://www.reddit.com/media?url=${encodeURIComponent(pic)}`)).toBe(pic)
+  })
+
   it('names what a Google wrapper held when it could not be unwrapped', () => {
     expect(wrapperMiss('https://www.google.com/url?url=%2Fsearch%3Fq%3Dx&gsessionid=x')).toBe('relative')
     expect(wrapperMiss('https://www.google.com/url?url=intent%3A%2F%2Fx&gsessionid=x')).toBe('scheme:intent')

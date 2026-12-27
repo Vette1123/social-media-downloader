@@ -79,6 +79,7 @@ Sponsor cards show after the result, two on every download, with no popups or re
 | [Dailymotion](https://www.socialdownloader.space/dailymotion-downloader) | Videos |
 | [LinkedIn](https://www.socialdownloader.space/linkedin-video-downloader) | Videos in public posts |
 | [Telegram](https://www.socialdownloader.space/telegram-downloader) | Videos and photos from public channels |
+| [Public App](https://www.socialdownloader.space/public-app-video-downloader) | Videos and photo posts |
 
 <details>
 <summary><b>Which links work</b></summary>
@@ -98,6 +99,7 @@ Sponsor cards show after the result, two on every download, with no popups or re
 - **Dailymotion:** `dailymotion.com/video/…`, `dai.ly/…`
 - **LinkedIn:** `linkedin.com/posts/…`, `linkedin.com/feed/update/…`, `lnkd.in/…`
 - **Telegram:** `t.me/<channel>/<id>`, `t.me/s/<channel>/<id>`
+- **Public App:** `public.app/video/…`
 
 </details>
 

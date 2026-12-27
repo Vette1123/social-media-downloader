@@ -271,5 +271,7 @@
   "Telegram keeps this one in its app": "يعرض تيليجرام هذا الملف داخل تطبيقه فقط",
   "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "لا يشارك تيليجرام هذا الملف مع المواقع الأخرى: إما أن حجمه كبير جدًا أو أن القناة تقيّد الحفظ. لن تغيّر إعادة المحاولة ذلك.",
   "{count} links today, one at a time. Paste up to {max} together instead, free once a day.": "عدد الروابط اليوم: {count}، واحدًا تلو الآخر. ألصق حتى {max} رابطًا معًا، مجانًا مرة كل يوم.",
-  "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "استخدمت الدفعة المجانية لليوم. الدفعة التالية جاهزة غدًا، والداعمون يشغّلون الطابور في أي وقت."
+  "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "استخدمت الدفعة المجانية لليوم. الدفعة التالية جاهزة غدًا، والداعمون يشغّلون الطابور في أي وقت.",
+  "That is a full Twitch stream, not a clip": "هذا بث كامل على Twitch وليس مقطعًا",
+  "Only Twitch clips can be saved here. Open the clip you want, or make one from the stream, and paste the link to that.": "يمكن هنا حفظ مقاطع Twitch القصيرة فقط. افتح المقطع الذي تريده، أو أنشئ مقطعًا من البث، ثم ألصق رابطه."
 }

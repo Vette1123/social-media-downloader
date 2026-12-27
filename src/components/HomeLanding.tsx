@@ -23,6 +23,7 @@ import {
   DailymotionIcon,
   LinkedInIcon,
   TelegramIcon,
+  PhonePlayIcon,
   YouTubeIcon,
 } from '@/components/icons'
 import { DevAppLinks } from '@/components/DevAppLinks'
@@ -98,6 +99,7 @@ const platformLinkTiles: Record<
   'dailymotion-downloader': { tile: 'bg-[#0D0D0D]', Icon: DailymotionIcon },
   'linkedin-video-downloader': { tile: 'bg-[#0A66C2]', Icon: LinkedInIcon },
   'telegram-downloader': { tile: 'bg-[#26A5E4]', Icon: TelegramIcon },
+  'public-app-video-downloader': { tile: 'bg-[#0B7A44]', Icon: PhonePlayIcon },
 }
 
 // The 5 brand tiles that sit above the headline — each links to its dedicated

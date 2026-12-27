@@ -1248,20 +1248,20 @@
       ]
     },
     "twitch-clip-downloader": {
-      "brandLabel": "Descargador de clips y VOD de Twitch",
-      "metaTitle": "Descargar clips de Twitch y VOD en HD",
-      "metaDescription": "Descarga clips y VOD de Twitch en HD como MP4. Pega un enlace clips.twitch.tv, twitch.tv/…/clip/ o twitch.tv/videos/ y guarda al instante: gratis, sin login.",
-      "h1": "Descargar clips y VOD de Twitch: MP4 HD",
-      "tagline": "Guarda clips de Twitch y transmisiones pasadas (VOD) como MP4 en su calidad original.",
-      "intro": "Pega el enlace de un clip o VOD de Twitch (clips.twitch.tv/…, twitch.tv/<channel>/clip/… o twitch.tv/videos/…) y la herramienta resuelve el flujo para que lo previsualices y descargues el MP4. Sin iniciar sesión en Twitch, sin extensión y sin instalar nada. Los VOD solo para suscriptores y el contenido tras un muro de pago no se pueden descargar.",
+      "brandLabel": "Descargador de clips de Twitch",
+      "metaTitle": "Descargar clips de Twitch en HD: MP4 gratis y sin login",
+      "metaDescription": "Descarga un clip de Twitch en MP4 y HD. Pega el enlace clips.twitch.tv o twitch.tv/…/clip/, mira la vista previa y guárdalo: gratis y sin marca de agua.",
+      "h1": "Descargar clips de Twitch en MP4 HD",
+      "tagline": "Guarda cualquier clip público de Twitch como MP4 en su calidad original.",
+      "intro": "Pega el enlace de un clip de Twitch (clips.twitch.tv/… o twitch.tv/<channel>/clip/…) y la herramienta busca el archivo del clip para que lo previsualices y descargues el MP4. Sin iniciar sesión en Twitch, sin extensión y sin instalar nada. Las transmisiones completas (VOD) no son un archivo, así que aquí no se pueden guardar: crea un clip de la parte que quieres.",
       "cards": [
         {
           "title": "🎬 Clips en HD",
           "body": "Los clips de Twitch se guardan en su resolución de origen como un MP4 limpio, perfecto para recopilaciones, reacciones o volver a compartirlos fuera de la plataforma."
         },
         {
-          "title": "📼 Descargas de VOD",
-          "body": "Las transmisiones pasadas (twitch.tv/videos/…) se resuelven igual, así puedes archivar un directo antes de que caduque en el canal."
+          "title": "📼 ¿Y las transmisiones completas?",
+          "body": "Una transmisión pasada (twitch.tv/videos/…) son horas de vídeo repartidas en miles de trozos, no un archivo, y aquí no se puede guardar. Ábrela en Twitch, pulsa el botón Clip en el momento que quieres y pega aquí el enlace de ese clip."
         },
         {
           "title": "🔗 Enlaces de clips y de canal",
@@ -1269,7 +1269,7 @@
         },
         {
           "title": "🎞️ Clip, VOD o directo",
-          "body": "Un clip es un archivo MP4 corto que Twitch conserva. Una transmisión pasada funciona con su enlace twitch.tv/videos/…, y una muy larga tarda más. Un directo no tiene archivo hasta que termina. El botón Clip de Twitch corta solo la parte que quieres."
+          "body": "Un clip es un archivo MP4 corto, de hasta 60 segundos, que Twitch conserva: es lo que se guarda aquí. Un VOD y un directo no tienen un archivo que descargar. El botón Clip de Twitch corta solo la parte que quieres de cualquiera de los dos."
         },
         {
           "title": "🎚️ HD o Ahorro de datos",
@@ -1283,11 +1283,11 @@
         },
         {
           "q": "¿Qué enlaces de Twitch funcionan?",
-          "a": "clips.twitch.tv/<slug> y twitch.tv/<canal>/clip/<slug>. En Twitch, abre el clip, pulsa Compartir y luego Copiar enlace. El enlace de un canal como twitch.tv/nombre, o de un directo que sigue en marcha, aún no tiene un clip ni una transmisión terminada que guardar."
+          "a": "clips.twitch.tv/<slug> y twitch.tv/<canal>/clip/<slug>. En Twitch, abre el clip, pulsa Compartir y luego Copiar enlace. El enlace de un canal como twitch.tv/nombre, de un directo o de una transmisión pasada (twitch.tv/videos/…) no contiene un clip que guardar."
         },
         {
           "q": "¿Puedo descargar un VOD completo de Twitch?",
-          "a": "Sí, se pueden descargar las transmisiones pasadas públicas (twitch.tv/videos/…). Los VOD muy largos tardan más en procesarse."
+          "a": "Aquí no. Un VOD se publica como miles de trozos y no como un archivo, así que esta herramienta solo guarda clips. Crea un clip de la parte que quieres y pega su enlace. Si la transmisión es tuya, puedes descargarla en Twitch desde el Panel de control del creador, en Productor de vídeos."
         },
         {
           "q": "¿Qué calidad tienen los clips descargados?",
@@ -1295,12 +1295,12 @@
         },
         {
           "q": "¿Por qué falla mi enlace de Twitch?",
-          "a": "El clip puede haberse eliminado o estar restringido por región, o el enlace puede ser de un canal o de un directo en lugar de un clip o un VOD. Los VOD solo para suscriptores y lo que requiera inicio de sesión no se pueden obtener, y la herramienta nunca pide tu contraseña de Twitch."
+          "a": "El clip puede haberse eliminado o estar restringido por región, o el enlace puede ser de un canal, un directo o una transmisión completa en lugar de un clip. Lo que requiera inicio de sesión no se puede obtener, y la herramienta nunca pide tu contraseña de Twitch."
         }
       ],
       "featureList": [
         "Descarga clips de Twitch en MP4 HD",
-        "Guarda VOD públicos (transmisiones pasadas)",
+        "Elige HD o un archivo más ligero",
         "Funciona con clips.twitch.tv y con enlaces de clips de canal",
         "Sin iniciar sesión en Twitch, sin extensión y sin instalar nada",
         "Previsualiza el clip antes de descargar"
@@ -1618,6 +1618,75 @@
         {
           "name": "Guarda el archivo",
           "text": "Guarda el MP4 o las imágenes en tu móvil u ordenador. No hace falta iniciar sesión ni instalar nada."
+        }
+      ]
+    },
+    "public-app-video-downloader": {
+      "brandLabel": "Descargador de videos de Public App",
+      "metaTitle": "Descargar videos de Public App con el enlace",
+      "metaDescription": "Descarga un video o una foto de Public App. Pega un enlace de public.app y guarda el MP4 en el móvil o el ordenador: gratis, sin login ni instalar nada.",
+      "h1": "Descargar videos de Public App: pega el enlace, guarda el MP4",
+      "tagline": "Guarda un video o una foto de Public, la app india de noticias y videos locales, como un archivo que puedes conservar.",
+      "intro": "Pega el enlace de una publicación de Public App (public.app/video/sp_…) y la herramienta la lee, muestra su portada y su título y guarda el video como un solo MP4. Una publicación con foto te da la foto. Sin cuenta de Public, sin extensión y sin instalar nada. Funciona en el navegador de un Android, un iPhone o un ordenador.",
+      "cards": [
+        {
+          "title": "🎬 Un solo MP4, con sonido",
+          "body": "Los trozos del video se unen en un único archivo con su imagen y su sonido originales. Nada se vuelve a comprimir."
+        },
+        {
+          "title": "🖼️ También las fotos",
+          "body": "Muchas publicaciones de Public son una foto con un titular. Pega el enlace y guarda la foto en el tamaño en que se publicó."
+        },
+        {
+          "title": "📱 Pensado para el móvil",
+          "body": "Sin app y sin iniciar sesión. El video va de Public directo a tu teléfono y se une allí."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "¿Cómo descargo un video de Public App con el enlace?",
+          "a": "Abre el video en Public App, toca Compartir y copia el enlace. Pégalo en la caja de la parte superior de esta página y pulsa descargar. El video se guarda como MP4 en tus descargas."
+        },
+        {
+          "q": "¿Qué enlaces de Public funcionan?",
+          "a": "Los enlaces de una sola publicación, con la forma public.app/video/sp_… El enlace de un perfil, de una ciudad o de la portada de Public no indica ningún video concreto, así que no hay nada que guardar."
+        },
+        {
+          "q": "¿Necesito una cuenta de Public?",
+          "a": "No. La herramienta nunca te pide tu número de teléfono ni tu login de Public. Solo lee lo que la publicación muestra a cualquiera que abra el enlace."
+        },
+        {
+          "q": "¿Qué calidad tiene el video?",
+          "a": "La versión más nítida que Public publica de esa publicación. Muchos clips se graban con el móvil y se publican en pequeño, y la herramienta no puede añadir detalle que no existe."
+        },
+        {
+          "q": "¿Por qué falla mi enlace de Public?",
+          "a": "Puede que el autor haya borrado la publicación o que la app la haya retirado; la herramienta lo dice cuando ocurre. Si el enlace se abre bien en tu navegador, comprueba que lo copiaste entero e inténtalo de nuevo."
+        }
+      ],
+      "featureList": [
+        "Descarga videos de Public App como un solo MP4 con sonido",
+        "Guarda la foto de una publicación con foto",
+        "Funciona con enlaces public.app/video",
+        "Sin login de Public, sin extensión y sin instalar nada",
+        "Mensaje claro cuando una publicación fue borrada"
+      ],
+      "steps": [
+        {
+          "name": "Copia el enlace del video",
+          "text": "En Public App, abre el video, toca Compartir y copia el enlace. En la web, copia la dirección de la página del video. Se parece a public.app/video/sp_ seguido de letras y números."
+        },
+        {
+          "name": "Pégalo en la caja",
+          "text": "Pega el enlace en la caja de la parte superior de esta página. La herramienta lee la publicación y muestra su título y su portada."
+        },
+        {
+          "name": "Pulsa descargar",
+          "text": "Public publica cada video en trozos cortos. Tu navegador los descarga, los une y te muestra el progreso mientras lo hace."
+        },
+        {
+          "name": "Guarda el MP4",
+          "text": "El video terminado llega a tus descargas como un solo MP4, listo para verlo sin conexión o enviarlo por WhatsApp."
         }
       ]
     }

@@ -7,6 +7,16 @@ import {
   telegramPostRef,
   type TelegramPostRef,
 } from "./telegramPost";
+import { isPlaylistUrl, pickVariant } from "./mediaFetch";
+import {
+  isPublicShareLink,
+  parsePublicEmbed,
+  PUBLIC_POST_HAS_NO_MEDIA,
+  PUBLIC_POST_NOT_FOUND,
+  publicPostBehindShare,
+  publicPostRef,
+  type PublicPostRef,
+} from "./publicPost";
 import { pageRelayUrl } from "./pageRelay";
 import {
   decodeEntities,
@@ -1059,6 +1069,15 @@ function redditPackagedDuration(html: string): number {
   return redditPackagedJson(html)?.duration ?? 0;
 }
 
+/** The address of a picture, judged by its file name: `…/abc.jpg?width=640&s=…`. */
+export function isImageLink(url: string): boolean {
+  try {
+    return /\.(?:jpe?g|png|gif|webp|avif)$/i.test(new URL(url).pathname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The slug of a Twitch *clip*, from either shape Twitch hands out. Everything
  * else on the domain — VODs, channels, collections — returns null: their media
@@ -1863,7 +1882,11 @@ export function threadsEmbedImages(html: string): string[] {
 function threadsEmbedContents(html: string): string {
   const text = html.includes('class="BodyTextContainer"') ? "text" : "no text";
   const kinds = new Set([...html.matchAll(/\/(t\d+\.[\d.]+-\d+)\//g)].map((m) => m[1]));
-  return `${text}, pictures ${[...kinds].slice(0, 6).join(" ") || "none"}`;
+  // A post picture the reader above did not take: which tag holds it says why.
+  const holder = /<(\w+)[^<>]*\/(?:t51\.[\d.]+-15|t39\.[\d.]+-6)\//.exec(html)?.[1] ?? "no tag";
+  // Meta's own block names (MediaContainer, LinkPreview…), never the post's words.
+  const blocks = new Set([...html.matchAll(/class="([A-Z][A-Za-z]{3,40})"/g)].map((m) => m[1]));
+  return `${text}, pictures ${[...kinds].slice(0, 6).join(" ") || "none"} in ${holder}, blocks ${[...blocks].slice(0, 12).join(" ") || "none"}`;
 }
 
 export class Downloader {
@@ -2440,6 +2463,13 @@ export class Downloader {
         throw new EmptyPost(TELEGRAM_PRIVATE_CHANNEL);
       });
     }
+    // The Public app, keyed on the link the same way.
+    const publicPost = platform === "generic" ? publicPostRef(url) : null;
+    if (publicPost) methods.push(() => this.tryPublicPost(url, publicPost));
+    else if (platform === "generic" && isPublicShareLink(url))
+      methods.push(() => this.tryPublicShareLink(url));
+    if (platform === "generic" && isImageLink(url))
+      methods.push(() => this.tryImageLink(url));
     methods.push(() => this.tryStreamingCobalt(url));
     // Behind Cobalt, not in front: Cobalt tunnels a real file when it can, and
     // Dailymotion's own media is HLS only. For the videos Cobalt tunnels empty
@@ -3290,6 +3320,107 @@ export class Downloader {
   }
 
   /**
+   * A link that is the picture itself (i.redd.it, preview.redd.it, a CDN). Asked for
+   * as an image on purpose: Reddit answers a page request for the same address with
+   * an HTML viewer, which is why these used to read as a post with no media.
+   */
+  private async tryImageLink(url: string): Promise<VideoData | null> {
+    const response = await fetchWithNodeFallback(url, {
+      headers: { "User-Agent": this.userAgent, Accept: "image/*" },
+      redirect: "follow",
+      signal: AbortSignal.timeout(10000),
+    }).catch(() => null);
+    await response?.body?.cancel().catch(() => {});
+    const type = response?.headers.get("content-type") ?? "";
+    if (!response?.ok || !type.startsWith("image/")) return null;
+    const title = filenameTitle(url);
+    return {
+      id: url.slice(-32),
+      title,
+      url,
+      thumbnail: url,
+      duration: 0,
+      author: new URL(url).hostname.replace(/^www\./, ""),
+      description: "",
+      downloadUrl: "",
+      isPhotoCarousel: true,
+      images: [{ id: "0", url, thumbnail: url }],
+    };
+  }
+
+  /** A post of the Public app, from its embed page (see lib/publicPost). */
+  private async tryPublicPost(
+    url: string,
+    ref: PublicPostRef,
+  ): Promise<VideoData | null> {
+    const response = await http.get(ref.embedUrl, {
+      headers: { "User-Agent": this.userAgent, Accept: "text/html" },
+      timeout: 15000,
+      validateStatus: () => true,
+    });
+    if (response.status === 404 || response.status === 410)
+      throw new EmptyPost(PUBLIC_POST_NOT_FOUND);
+    if (response.status !== 200 || typeof response.data !== "string")
+      return null;
+    const media = parsePublicEmbed(response.data);
+    if (!media.video && !media.image)
+      throw new EmptyPost(PUBLIC_POST_HAS_NO_MEDIA);
+    const id = `public_${ref.id}`;
+    const image = media.image ?? "";
+    const video = media.video ? await this.oneVariant(media.video) : "";
+    return {
+      id,
+      title: media.title.slice(0, 100),
+      url,
+      thumbnail: image,
+      duration: 0,
+      author: media.author ?? "Public",
+      description: media.title,
+      downloadUrl: video,
+      isPhotoCarousel: !media.video,
+      images: media.video
+        ? undefined
+        : [{ id: `${id}_0`, url: image, thumbnail: image }],
+    };
+  }
+
+  /**
+   * One quality of an HLS master, so the preview has nothing to switch between:
+   * Chrome's player stopped with a decode error four seconds in, at the first
+   * switch, while each variant alone played on (2026-12-27). The master itself
+   * when it cannot be read; the page can still join that.
+   */
+  private async oneVariant(url: string): Promise<string> {
+    if (!isPlaylistUrl(url)) return url;
+    try {
+      const response = await http.get(url, {
+        headers: { "User-Agent": this.userAgent },
+        timeout: 8000,
+      });
+      const lightest = this.videoQuality === "sd";
+      return pickVariant(String(response.data), url, lightest) ?? url;
+    } catch {
+      return url;
+    }
+  }
+
+  /** The app's Share button copies a short link; the post is where it leads. */
+  private async tryPublicShareLink(url: string): Promise<VideoData | null> {
+    const response = await http.get(url, {
+      headers: { "User-Agent": this.userAgent, Accept: "text/html" },
+      timeout: 12000,
+      validateStatus: () => true,
+    });
+    const ref = publicPostBehindShare(
+      response.request?.res?.responseUrl || url,
+      typeof response.data === "string" ? response.data : "",
+    );
+    if (ref) return this.tryPublicPost(url, ref);
+    if (response.status === 404) throw new EmptyPost(PUBLIC_POST_NOT_FOUND);
+    return null;
+  }
+
+  /**
    * LinkedIn, via the same surface the link-preview crawlers read.
    *
    * A public post serves its media in the anonymous HTML's og: tags — the
@@ -3716,12 +3847,11 @@ export class Downloader {
     // Stories & highlights use a different (login-gated) endpoint than shortcode
     // posts — detect and route them out first. `/s/…` share links redirect to a
     // canonical /stories/highlights/… URL, so resolve those before parsing.
-    let storyCandidate = url;
-    if (url.includes("/s/")) {
-      storyCandidate = await this.resolveRedirect(url);
+    // The code itself names the highlight, so most need no request at all.
+    let story = parseInstagramStory(url);
+    if (!story && url.includes("/s/")) {
+      story = parseInstagramStory(await this.resolveRedirect(url));
     }
-    const story =
-      parseInstagramStory(storyCandidate) || parseInstagramStory(url);
     if (story) return this.downloadInstagramStory(story, url);
 
     let resolvedUrl = url;

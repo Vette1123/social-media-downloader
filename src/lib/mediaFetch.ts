@@ -1,0 +1,62 @@
+/** An HLS playlist: a list of short segments, not a file anyone can keep. */
+export function isPlaylistUrl(url: string | undefined): boolean {
+  return !!url && !url.startsWith('/') && /\.m3u8(?:\?|#|$)/i.test(url)
+}
+
+export function contentLines(text: string): string[] {
+  return text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+}
+
+/**
+ * The playlist's sharpest variant, or its lightest for Data saver. Null when the text
+ * is itself a segment list.
+ */
+export function pickVariant(master: string, baseUrl: string, lightest = false): string | null {
+  const lines = contentLines(master)
+  let best: string | null = null
+  let bestScore = -Infinity
+  for (const [i, line] of lines.entries()) {
+    if (!line.startsWith('#EXT-X-STREAM-INF:')) continue
+    const uri = lines.slice(i + 1).find((l) => !l.startsWith('#'))
+    if (!uri) continue
+    const size = /RESOLUTION=(\d+)x(\d+)/i.exec(line)
+    const bandwidth = Number(/[:,]BANDWIDTH=(\d+)/i.exec(line)?.[1] ?? 0)
+    // Pixels decide; bandwidth only separates two variants of one size.
+    const weight = (size ? Number(size[1]) * Number(size[2]) : 0) + bandwidth / 1e12
+    const score = lightest ? -weight : weight
+    if (score <= bestScore) continue
+    bestScore = score
+    best = new URL(uri, baseUrl).href
+  }
+  return best
+}
+
+/**
+ * A GET that throws on a refusal, with the status where `isTransientError` and
+ * `isStaleLinkError` (retry.ts) look for it.
+ */
+export async function fetchOk(url: string, init: RequestInit = {}): Promise<Response> {
+  const response = await fetch(url, init)
+  if (response.ok) return response
+  await response.body?.cancel().catch(() => {})
+  throw Object.assign(new Error(`HTTP ${response.status}`), {
+    response: { status: response.status },
+  })
+}
+
+/**
+ * `fetch` for a media URL: a file as it is, a playlist as the finished MP4. A
+ * `Response` either way, so the single save, the batch queue and the folder save
+ * hold no HLS code of their own. The joiner loads only when a playlist shows up.
+ * `soundOnly` asks a playlist for its audio track alone; a file is what it is.
+ */
+export async function fetchMedia(
+  url: string,
+  init: RequestInit = {},
+  onProgress?: (pct: number) => void,
+  soundOnly = false,
+): Promise<Response> {
+  if (!isPlaylistUrl(url)) return fetch(url, init)
+  const { joinPlaylist } = await import('./hlsClip')
+  return joinPlaylist(url, init, onProgress, soundOnly)
+}

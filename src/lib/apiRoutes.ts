@@ -51,6 +51,7 @@ import {
   handleLogout,
   handleRefresh,
 } from './auth/routes'
+import { isPlaylistUrl } from './mediaFetch'
 import { handleTelegram, telegramHealth } from './telegram'
 import { asDirectTunnel, directFetch, directSaveUrl } from './directSave'
 
@@ -349,15 +350,21 @@ export async function handleDownload(
     // Only a generic site's page origin is passed on: every named platform's
     // CDN already has its Referer in getMediaReferer.
     const pageUrl = platform === 'generic' ? url : undefined
-    const videoProxyUrl = videoData.downloadUrl
-      ? toMediaUrl(videoData.downloadUrl, '/api/video', pageUrl)
-      : undefined
+    // A playlist goes out as it is: the page joins the segments itself (mediaFetch.ts),
+    // and our proxies would only re-serve the list of them.
+    const isPlaylist = isPlaylistUrl(videoData.downloadUrl)
+    const videoProxyUrl =
+      videoData.downloadUrl && !isPlaylist
+        ? toMediaUrl(videoData.downloadUrl, '/api/video', pageUrl)
+        : videoData.downloadUrl || undefined
 
     // Prefer a dedicated music track (photo carousels), else re-serve the video.
+    // A playlist goes out raw here too: the page keeps its audio track alone.
     const audioSourceUrl = videoData.musicUrl || videoData.downloadUrl
-    const audioProxyUrl = audioSourceUrl
-      ? toMediaUrl(audioSourceUrl, '/api/audio', pageUrl)
-      : undefined
+    const audioProxyUrl =
+      audioSourceUrl && !isPlaylistUrl(audioSourceUrl)
+        ? toMediaUrl(audioSourceUrl, '/api/audio', pageUrl)
+        : audioSourceUrl || undefined
 
     // Instagram's CDN only serves to instagram.com, so its image URLs must go
     // through our same-origin proxy for both display and download. TikTok and

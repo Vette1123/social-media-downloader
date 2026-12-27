@@ -18,6 +18,7 @@
 import { Downloader } from './downloader'
 import type { VideoData } from './types'
 import { directSaveUrl } from './directSave'
+import { isPlaylistUrl } from './mediaFetch'
 import { botCopyFor } from './telegramCopy'
 import { siteConfig } from '@/config/site'
 
@@ -36,8 +37,11 @@ function webhookAuthorized(request: Request): boolean {
 }
 
 /** A link whose bytes the bot can hand over: direct when it saves as an
- * attachment from any client, else the same-origin video proxy. */
-function botFileUrl(origin: string, videoData: VideoData): string | null {
+ * attachment from any client, else the same-origin video proxy. A playlist is no
+ * file until a page joins it, so that one opens the site with the post filled in. */
+function botFileUrl(origin: string, videoData: VideoData, link: string): string | null {
+  if (isPlaylistUrl(videoData.downloadUrl))
+    return new URL(`/?url=${encodeURIComponent(link)}`, origin).toString()
   const direct = directSaveUrl(videoData)
   if (direct) return new URL(direct, origin).toString()
   if (videoData.downloadUrl)
@@ -130,7 +134,7 @@ export async function handleTelegram(request: Request): Promise<Response> {
 
   try {
     const videoData = await new Downloader().downloadVideo(link)
-    const fileUrl = botFileUrl(new URL(request.url).origin, videoData)
+    const fileUrl = botFileUrl(new URL(request.url).origin, videoData, link)
     if (!fileUrl) {
       await sendMessage(
         chatId,

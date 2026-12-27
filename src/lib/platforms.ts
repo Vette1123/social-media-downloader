@@ -1013,15 +1013,15 @@ export const platforms: Platform[] = [
   {
     slug: 'twitch-clip-downloader',
     name: 'Twitch',
-    brandLabel: 'Twitch clip & VOD downloader',
-    metaTitle: 'Twitch Clip Downloader — Save Clips & VODs in HD',
+    brandLabel: 'Twitch clip downloader',
+    metaTitle: 'Twitch Clip Downloader: Download Twitch Clips in HD MP4',
     metaDescription:
-      'Download Twitch clips and VODs in HD as MP4. Paste a clips.twitch.tv, twitch.tv/…/clip/, or twitch.tv/videos/ link and save instantly — free, no login.',
-    h1: 'Twitch Clip & VOD Downloader — HD MP4',
+      'Download Twitch clips as HD MP4. Paste a clips.twitch.tv or twitch.tv/…/clip/ link, check the preview and save the clip: free, no login, no watermark.',
+    h1: 'Twitch Clip Downloader: Save Clips as HD MP4',
     tagline:
-      'Save Twitch clips and past broadcasts (VODs) as MP4 in their original quality.',
+      'Download any public Twitch clip as an MP4 in its original quality.',
     intro:
-      'Paste a Twitch clip or VOD link — clips.twitch.tv/…, twitch.tv/<channel>/clip/…, or twitch.tv/videos/… — and the tool resolves the stream so you can preview and download the MP4. No Twitch login, no extension, nothing installed. Sub-only VODs and content behind a paywall can’t be fetched.',
+      'Paste a Twitch clip link (clips.twitch.tv/… or twitch.tv/<channel>/clip/…) and the tool finds the clip’s own file, so you can preview it and download the MP4. No Twitch login, no extension, nothing installed. Full streams (VODs) are not a file, so they can’t be saved here: make a clip of the part you want.',
     steps: [
       {
         name: 'Copy the Twitch link',
@@ -1049,7 +1049,6 @@ export const platforms: Platform[] = [
     urlExamples: [
       'clips.twitch.tv/…',
       'twitch.tv/channel/clip/…',
-      'twitch.tv/videos/…',
       'm.twitch.tv/clip/…',
     ],
     cards: [
@@ -1058,8 +1057,8 @@ export const platforms: Platform[] = [
         body: 'Twitch clips are saved at their source resolution as a clean MP4 — perfect for compilations, reactions, or re-sharing off-platform.',
       },
       {
-        title: '📼 VOD downloads',
-        body: 'Past broadcasts (twitch.tv/videos/…) resolve the same way, so you can archive a stream before it expires from the channel.',
+        title: '📼 What about full streams?',
+        body: 'A past broadcast (twitch.tv/videos/…) is hours of video cut into thousands of pieces, not a file, and it can’t be saved here. Open it on Twitch, press the Clip button at the moment you want, and paste the link to that clip.',
       },
       {
         title: '🔗 Clip & channel links',
@@ -1067,7 +1066,7 @@ export const platforms: Platform[] = [
       },
       {
         title: '🎞️ Clip, VOD or live stream',
-        body: 'A clip is a short MP4 file Twitch keeps. A past broadcast works through its twitch.tv/videos/… link, and a very long one takes longer. A live stream has no file until it ends. The Clip button on Twitch cuts just the part you want.',
+        body: 'A clip is a short MP4 file, up to 60 seconds, that Twitch keeps: that is what gets saved here. A VOD and a live stream have no file to download. The Clip button on Twitch cuts just the part you want out of either one.',
       },
       {
         title: '🎚️ HD or Data saver',
@@ -1081,11 +1080,11 @@ export const platforms: Platform[] = [
       },
       {
         q: 'Which Twitch links work?',
-        a: 'clips.twitch.tv/<slug> and twitch.tv/<channel>/clip/<slug> links. On Twitch, open the clip, click Share, then Copy link. A channel link such as twitch.tv/name, or a stream that is still live, has no clip or finished broadcast to save yet.',
+        a: 'clips.twitch.tv/<slug> and twitch.tv/<channel>/clip/<slug> links. On Twitch, open the clip, click Share, then Copy link. A channel link such as twitch.tv/name, a live stream, or a past broadcast (twitch.tv/videos/…) holds no clip to save.',
       },
       {
         q: 'Can I download a full Twitch VOD?',
-        a: 'Yes, public past broadcasts (twitch.tv/videos/…) can be downloaded. Very long VODs take longer to process.',
+        a: 'Not here. Twitch publishes a VOD as thousands of pieces and not as one file, so this tool saves clips only. Make a clip of the part you want and paste its link. If the stream is yours, Twitch lets you download it from your Creator Dashboard, under Video Producer.',
       },
       {
         q: 'What quality are downloaded clips?',
@@ -1093,12 +1092,12 @@ export const platforms: Platform[] = [
       },
       {
         q: 'Why does my Twitch link fail?',
-        a: 'The clip may be deleted or region restricted, or the link may be a channel or live stream page instead of a clip or VOD. Subscriber-only VODs and anything behind a login cannot be fetched, and the tool never asks for your Twitch password.',
+        a: 'The clip may be deleted or region restricted, or the link may be a channel, a live stream or a full broadcast instead of a clip. Anything behind a login cannot be fetched, and the tool never asks for your Twitch password.',
       },
     ],
     featureList: [
       'Download Twitch clips in HD MP4',
-      'Save public VODs (past broadcasts)',
+      'Pick HD or a lighter file',
       'Works with clips.twitch.tv and channel clip links',
       'No Twitch login, no extension, no install',
       'Preview the clip before downloading',
@@ -1300,7 +1299,7 @@ export const platforms: Platform[] = [
     slug: 'linkedin-video-downloader',
     name: 'LinkedIn',
     brandLabel: 'LinkedIn video downloader',
-    metaTitle: 'LinkedIn Video Downloader — Save Public Post Videos',
+    metaTitle: 'Free LinkedIn Video Downloader: Save Videos from Posts',
     metaDescription:
       'Download videos from public LinkedIn posts. Paste a linkedin.com/posts or feed/update link and save the video file — free, no login, no app install.',
     h1: 'LinkedIn Video Downloader — Public Posts, No Login',
@@ -1464,6 +1463,87 @@ export const platforms: Platform[] = [
       'No Telegram login, no extension, no install',
       'Clear message when a post is not public',
       'Preview the media before downloading',
+    ],
+  },
+  {
+    slug: 'public-app-video-downloader',
+    name: 'Public App',
+    brandLabel: 'Public App video downloader',
+    metaTitle: 'Public Video Downloader — Save Public App Videos by Link',
+    metaDescription:
+      'Download a video or photo from the Public App. Paste a public.app link and save the MP4 to your phone or computer: free, no login, nothing to install.',
+    h1: 'Public App Video Downloader — Paste a Link, Save the MP4',
+    tagline:
+      'Save a video or photo from Public, the Indian local news and video app, as a file you can keep.',
+    intro:
+      'Paste the link of a post on the Public App — public.app/video/sp_… — and the tool reads the post, shows its cover and title, and saves the video as one MP4. A photo post gives you the photo. No Public account, no extension, nothing installed. It works in the browser of an Android phone, an iPhone or a computer.',
+    steps: [
+      {
+        name: 'Copy the video link',
+        text: 'In the Public App, open the video, tap Share and copy the link. On the website, copy the address of the video page. It looks like public.app/video/sp_ followed by letters and numbers.',
+      },
+      {
+        name: 'Paste it into the box',
+        text: 'Paste the link into the box at the top of this page. The tool reads the post and shows its title and cover.',
+      },
+      {
+        name: 'Press download',
+        text: 'Public publishes a video as short pieces. Your browser fetches them, joins them and shows the progress while it does.',
+      },
+      {
+        name: 'Save the MP4',
+        text: 'The finished video lands in your downloads as one MP4, ready to play offline or send on WhatsApp.',
+      },
+    ],
+    accent: {
+      chip: 'bg-[#0B7A44] text-white',
+      grad: 'from-emerald-400 via-emerald-500 to-teal-600',
+      ring: 'ring-emerald-500/30',
+      glow: 'shadow-emerald-500/30',
+    },
+    urlExamples: ['public.app/video/sp_…', 'www.public.app/video/sp_…'],
+    cards: [
+      {
+        title: '🎬 One MP4, with sound',
+        body: 'The pieces of the video are joined into a single file with its original picture and sound. Nothing is compressed again.',
+      },
+      {
+        title: '🖼️ Photo posts too',
+        body: 'Many posts on Public are a photo with a headline. Paste the link and save the photo in the size it was published.',
+      },
+      {
+        title: '📱 Made for a phone browser',
+        body: 'No app and no sign-in. The video goes from Public straight to your phone and is joined there.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'How do I download a Public App video by link?',
+        a: 'Open the video in the Public App, tap Share and copy the link. Paste it into the box at the top of this page and press download. The video is saved as an MP4 in your downloads.',
+      },
+      {
+        q: 'Which Public links work?',
+        a: 'Links to a single post, in the form public.app/video/sp_… A link to a profile, a city page or the home page of Public names no single video, so there is nothing to save from it.',
+      },
+      {
+        q: 'Do I need a Public account?',
+        a: 'No. The tool never asks for your phone number or your Public login. It reads only what the post shows to anyone who opens the link.',
+      },
+      {
+        q: 'What quality does the video have?',
+        a: 'The sharpest version Public publishes for that post. Many clips are recorded on a phone and published small, and the tool can’t add detail that isn’t there.',
+      },
+      {
+        q: 'Why does my Public link fail?',
+        a: 'The author may have deleted the post, or the app removed it; the tool says so when that happens. If the link opens normally in your browser, check that you copied all of it and try again.',
+      },
+    ],
+    featureList: [
+      'Download Public App videos as one MP4 with sound',
+      'Save the photo from a photo post',
+      'Works with public.app/video links',
+      'No Public login, no extension, no install',
+      'Clear message when a post was deleted',
     ],
   },
 ]

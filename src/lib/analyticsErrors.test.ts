@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { errorMessage, failureCode, isExpectedFailure } from './analyticsErrors'
+import { PUBLIC_POST_HAS_NO_MEDIA, PUBLIC_POST_NOT_FOUND } from './publicPost'
 import {
   TELEGRAM_MEDIA_NOT_EMBEDDED,
   TELEGRAM_POST_NOT_FOUND,
@@ -77,6 +78,15 @@ describe('errorMessage on a plain-object rejection', () => {
     expect(errorMessage({ message: 'quota exceeded', code: 22 })).toBe('quota exceeded')
     expect(errorMessage({ type: 'abort', token: 'secret-value' })).toBe('[Object] keys: type, token')
     expect(errorMessage({})).toBe('[Object] (no keys)')
+  })
+})
+
+describe('Public app explanations', () => {
+  it.each([
+    [PUBLIC_POST_NOT_FOUND, 'unavailable'],
+    [PUBLIC_POST_HAS_NO_MEDIA, 'unsupported'],
+  ] as const)('%s → %s', (message, code) => {
+    expect(failureCode(message)).toBe(code)
   })
 })
 

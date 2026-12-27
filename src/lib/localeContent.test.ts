@@ -123,6 +123,8 @@ describe('the Arabic pages name the platform the way it is searched', () => {
     'dailymotion-downloader': /ديلي موشن/g,
     'linkedin-video-downloader': /لينكد إن/g,
     'telegram-downloader': /تيليجرام/g,
+    // An Indian app with no Arabic spelling in use.
+    'public-app-video-downloader': /Public/g,
   }
 
   it.each(PLATFORM_SLUGS.filter((slug) => slug !== 'video-downloader'))('%s', (slug) => {
@@ -169,7 +171,7 @@ describe('Arabic text with Latin words in it reads in order', () => {
   })
 
   it('keeps the end of a link example on the link', () => {
-    expect(texts.filter((text) => /[/=](?:…|\.\.\.)(?![\w/\u200e])/.test(text))).toEqual([])
+    expect(texts.filter((text) => /[/=_](?:…|\.\.\.)(?![\w/\u200e])|\w\.[a-z]+\/[\w./]*[/_](?=\s)/.test(text))).toEqual([])
   })
 })
 

@@ -1248,20 +1248,20 @@
       ]
     },
     "twitch-clip-downloader": {
-      "brandLabel": "Unduh klip & VOD Twitch",
-      "metaTitle": "Unduh Klip Twitch — Simpan Klip & VOD dalam HD",
-      "metaDescription": "Unduh klip dan VOD Twitch dalam HD sebagai MP4. Tempel link clips.twitch.tv, twitch.tv/…/clip/, atau twitch.tv/videos/ dan simpan — gratis, tanpa login.",
-      "h1": "Unduh Klip & VOD Twitch — MP4 HD",
-      "tagline": "Simpan klip Twitch dan siaran lampau (VOD) sebagai MP4 dalam kualitas aslinya.",
-      "intro": "Tempel link klip atau VOD Twitch — clips.twitch.tv/…, twitch.tv/<channel>/clip/…, atau twitch.tv/videos/… — dan alat ini memproses streamnya agar kamu bisa melihat pratinjau dan mengunduh MP4-nya. Tanpa login Twitch, tanpa ekstensi, tidak ada yang dipasang. VOD khusus subscriber dan konten di balik paywall tidak bisa diambil.",
+      "brandLabel": "Unduh klip Twitch",
+      "metaTitle": "Unduh Klip Twitch HD: Simpan sebagai MP4, Gratis",
+      "metaDescription": "Unduh klip Twitch sebagai MP4 HD. Tempel link clips.twitch.tv atau twitch.tv/…/clip/, lihat pratinjau, lalu simpan: gratis, tanpa login, tanpa watermark.",
+      "h1": "Unduh Klip Twitch sebagai MP4 HD",
+      "tagline": "Simpan klip Twitch publik mana pun sebagai MP4 dalam kualitas aslinya.",
+      "intro": "Tempel link klip Twitch (clips.twitch.tv/… atau twitch.tv/<channel>/clip/…) dan alat ini menemukan file klipnya agar kamu bisa melihat pratinjau dan mengunduh MP4-nya. Tanpa login Twitch, tanpa ekstensi, tidak ada yang dipasang. Siaran lengkap (VOD) bukan satu file, jadi tidak bisa disimpan di sini: buat klip dari bagian yang kamu mau.",
       "cards": [
         {
           "title": "🎬 Klip dalam HD",
           "body": "Klip Twitch disimpan dalam resolusi sumber sebagai MP4 bersih — pas untuk kompilasi, reaksi, atau dibagikan ulang di luar platform."
         },
         {
-          "title": "📼 Unduh VOD",
-          "body": "Siaran lampau (twitch.tv/videos/…) diproses dengan cara yang sama, jadi kamu bisa mengarsipkan sebuah siaran sebelum kedaluwarsa dari channel."
+          "title": "📼 Bagaimana dengan siaran lengkap?",
+          "body": "Siaran lampau (twitch.tv/videos/…) adalah video berjam-jam yang dipecah menjadi ribuan potongan, bukan satu file, dan tidak bisa disimpan di sini. Buka di Twitch, klik tombol Clip pada momen yang kamu mau, lalu tempel link klip itu di sini."
         },
         {
           "title": "🔗 Link klip & channel",
@@ -1269,7 +1269,7 @@
         },
         {
           "title": "🎞️ Klip, VOD, atau siaran langsung",
-          "body": "Klip adalah file MP4 pendek yang disimpan Twitch. Siaran lampau berfungsi lewat tautan twitch.tv/videos/…, dan yang sangat panjang butuh waktu lebih lama. Siaran langsung belum punya file sampai selesai. Tombol Clip di Twitch memotong hanya bagian yang Anda mau."
+          "body": "Klip adalah file MP4 pendek, paling lama 60 detik, yang disimpan Twitch: itulah yang disimpan di sini. VOD dan siaran langsung tidak punya file untuk diunduh. Tombol Clip di Twitch memotong hanya bagian yang kamu mau dari keduanya."
         },
         {
           "title": "🎚️ HD atau Hemat data",
@@ -1283,11 +1283,11 @@
         },
         {
           "q": "Tautan Twitch mana yang berfungsi?",
-          "a": "clips.twitch.tv/<slug> dan twitch.tv/<kanal>/clip/<slug>. Di Twitch, buka klip, klik Bagikan, lalu Salin tautan. Tautan kanal seperti twitch.tv/nama, atau siaran yang masih berlangsung, belum punya klip atau siaran selesai untuk disimpan."
+          "a": "clips.twitch.tv/<slug> dan twitch.tv/<kanal>/clip/<slug>. Di Twitch, buka klip, klik Bagikan, lalu Salin tautan. Tautan kanal seperti twitch.tv/nama, siaran langsung, atau siaran lampau (twitch.tv/videos/…) tidak berisi klip untuk disimpan."
         },
         {
           "q": "Bisakah saya mengunduh VOD Twitch utuh?",
-          "a": "Bisa, siaran lampau yang publik (twitch.tv/videos/…) bisa diunduh. VOD yang sangat panjang butuh waktu lebih lama untuk diproses."
+          "a": "Tidak di sini. VOD diterbitkan sebagai ribuan potongan, bukan satu file, jadi alat ini hanya menyimpan klip. Buat klip dari bagian yang kamu mau lalu tempel tautannya. Kalau siaran itu milikmu, kamu bisa mengunduhnya di Twitch lewat Dasbor Kreator, bagian Produser Video."
         },
         {
           "q": "Apa kualitas klip yang diunduh?",
@@ -1295,12 +1295,12 @@
         },
         {
           "q": "Mengapa tautan Twitch saya gagal?",
-          "a": "Klip mungkin sudah dihapus atau dibatasi wilayah, atau tautannya halaman kanal atau siaran langsung, bukan klip atau VOD. VOD khusus pelanggan dan apa pun di balik login tidak bisa diambil, dan alat ini tidak pernah meminta kata sandi Twitch Anda."
+          "a": "Klip mungkin sudah dihapus atau dibatasi wilayah, atau tautannya adalah kanal, siaran langsung, atau siaran lengkap, bukan klip. Apa pun di balik login tidak bisa diambil, dan alat ini tidak pernah meminta kata sandi Twitch."
         }
       ],
       "featureList": [
         "Unduh klip Twitch dalam MP4 HD",
-        "Simpan VOD publik (siaran lampau)",
+        "Pilih HD atau file yang lebih ringan",
         "Bisa dipakai dengan clips.twitch.tv dan link klip channel",
         "Tanpa login Twitch, tanpa ekstensi, tanpa instal",
         "Lihat pratinjau klip sebelum mengunduh"
@@ -1618,6 +1618,75 @@
         {
           "name": "Simpan file",
           "text": "Simpan MP4 atau gambar ke ponsel atau komputer. Tanpa login dan tanpa aplikasi."
+        }
+      ]
+    },
+    "public-app-video-downloader": {
+      "brandLabel": "Pengunduh video Public App",
+      "metaTitle": "Unduh Video Public App Lewat Link",
+      "metaDescription": "Unduh video atau foto dari Public App. Tempel link public.app dan simpan MP4 ke ponsel atau komputer: gratis, tanpa login, tanpa instal apa pun.",
+      "h1": "Unduh Video Public App: Tempel Link, Simpan MP4",
+      "tagline": "Simpan video atau foto dari Public, aplikasi berita dan video lokal India, sebagai file yang bisa Anda simpan.",
+      "intro": "Tempel link postingan di Public App (public.app/video/sp_…) dan alat ini membaca postingannya, menampilkan sampul dan judul, lalu menyimpan video sebagai satu MP4. Postingan foto memberi Anda fotonya. Tanpa akun Public, tanpa ekstensi, tanpa instalasi. Bisa dipakai di browser Android, iPhone, atau komputer.",
+      "cards": [
+        {
+          "title": "🎬 Satu MP4, lengkap dengan suara",
+          "body": "Potongan video digabung menjadi satu file dengan gambar dan suara aslinya. Tidak ada yang dikompres ulang."
+        },
+        {
+          "title": "🖼️ Postingan foto juga",
+          "body": "Banyak postingan di Public berupa foto dengan judul berita. Tempel link dan simpan fotonya dalam ukuran saat diterbitkan."
+        },
+        {
+          "title": "📱 Dibuat untuk browser ponsel",
+          "body": "Tanpa aplikasi dan tanpa login. Video langsung dari Public ke ponsel Anda dan digabung di sana."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Bagaimana cara mengunduh video Public App lewat link?",
+          "a": "Buka video di Public App, ketuk Bagikan, lalu salin link. Tempel di kotak pada bagian atas halaman ini dan tekan unduh. Video tersimpan sebagai MP4 di folder unduhan Anda."
+        },
+        {
+          "q": "Link Public apa yang bisa dipakai?",
+          "a": "Link ke satu postingan, dengan bentuk public.app/video/sp_… Link ke profil, halaman kota, atau beranda Public tidak menunjuk satu video tertentu, jadi tidak ada yang bisa disimpan."
+        },
+        {
+          "q": "Apakah saya perlu akun Public?",
+          "a": "Tidak. Alat ini tidak pernah meminta nomor telepon atau login Public Anda. Alat ini hanya membaca apa yang ditampilkan postingan kepada siapa pun yang membuka linknya."
+        },
+        {
+          "q": "Seperti apa kualitas videonya?",
+          "a": "Versi paling tajam yang diterbitkan Public untuk postingan itu. Banyak klip direkam dengan ponsel dan diterbitkan dalam ukuran kecil, dan alat ini tidak bisa menambah detail yang memang tidak ada."
+        },
+        {
+          "q": "Mengapa link Public saya gagal?",
+          "a": "Pembuatnya mungkin sudah menghapus postingan itu, atau aplikasinya yang menghapus; alat ini memberi tahu jika itu terjadi. Jika link terbuka normal di browser Anda, pastikan link tersalin utuh lalu coba lagi."
+        }
+      ],
+      "featureList": [
+        "Unduh video Public App sebagai satu MP4 dengan suara",
+        "Simpan foto dari postingan foto",
+        "Bekerja dengan link public.app/video",
+        "Tanpa login Public, tanpa ekstensi, tanpa instalasi",
+        "Pesan yang jelas jika postingan sudah dihapus"
+      ],
+      "steps": [
+        {
+          "name": "Salin link video",
+          "text": "Di Public App, buka videonya, ketuk Bagikan, lalu salin link. Di situs web, salin alamat halaman videonya. Bentuknya public.app/video/sp_ diikuti huruf dan angka."
+        },
+        {
+          "name": "Tempel di kotak",
+          "text": "Tempel link di kotak pada bagian atas halaman ini. Alat ini membaca postingan dan menampilkan judul serta sampulnya."
+        },
+        {
+          "name": "Tekan unduh",
+          "text": "Public menerbitkan video dalam potongan pendek. Browser Anda mengambil semua potongan, menggabungkannya, dan menampilkan progresnya."
+        },
+        {
+          "name": "Simpan MP4",
+          "text": "Video yang sudah jadi masuk ke folder unduhan sebagai satu MP4, siap diputar tanpa internet atau dikirim lewat WhatsApp."
         }
       ]
     }

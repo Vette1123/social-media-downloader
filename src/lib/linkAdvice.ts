@@ -212,6 +212,15 @@ export function linkAdvice(raw: string): LinkAdvice | null {
     }
   }
 
+  // Hours of stream, published only as thousands of segments. Clips are files and work.
+  if (isHostOf(h, 'twitch.tv') && /^\/(?:videos|\w+\/v(?:ideo)?)\/\d+/.test(u.pathname)) {
+    return {
+      kind: 'post',
+      title: 'That is a full Twitch stream, not a clip',
+      hint: 'Only Twitch clips can be saved here. Open the clip you want, or make one from the stream, and paste the link to that.',
+    }
+  }
+
   if (isHostOf(h, 'instagram.com') && /^\/reels?\/audio\//.test(u.pathname)) {
     return {
       kind: 'sound',

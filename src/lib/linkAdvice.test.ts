@@ -21,6 +21,9 @@ describe('links that are not a post', () => {
     ['Snapchat profile', 'https://www.snapchat.com/u/djkhaled305', 'profile'],
     ['Snapchat @ profile', 'https://www.snapchat.com/@djkhaled305', 'profile'],
     ['Dailymotion channel', 'https://www.dailymotion.com/user/nasa', 'profile'],
+    // 15 failures by 9 people in 45 days to 2026-12-27, told only "could not download".
+    ['Twitch stream', 'https://www.twitch.tv/videos/1234567890', 'post'],
+    ['Twitch stream, app link', 'https://www.twitch.tv/nasa/v/1234567890?sr=a', 'post'],
     // Read as a reel whose code was "audio", 3 times on 2026-12-25.
     ['Instagram sound', 'https://www.instagram.com/reels/audio/1234567890123456/', 'sound'],
     ['Instagram home', 'https://www.instagram.com/', 'home'],

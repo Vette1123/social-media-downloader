@@ -18,6 +18,7 @@ import {
   DailymotionIcon,
   LinkedInIcon,
   TelegramIcon,
+  PhonePlayIcon,
   YouTubeIcon,
 } from '@/components/icons'
 import { SupportPanel } from '@/components/SupportPanel'
@@ -57,6 +58,7 @@ const OFFER_PLATFORM_BY_SLUG: Record<PlatformSlug, SupportedPlatform> = {
   'dailymotion-downloader': 'dailymotion',
   'linkedin-video-downloader': 'linkedin',
   'telegram-downloader': 'generic',
+  'public-app-video-downloader': 'generic',
 }
 
 const platformIcons: Record<PlatformSlug, { Icon: React.ComponentType<{ className?: string }>; tile: string }> = {
@@ -119,6 +121,10 @@ const platformIcons: Record<PlatformSlug, { Icon: React.ComponentType<{ classNam
   'telegram-downloader': {
     Icon: TelegramIcon,
     tile: 'bg-[#26A5E4]',
+  },
+  'public-app-video-downloader': {
+    Icon: PhonePlayIcon,
+    tile: 'bg-[#0B7A44]',
   },
 }
 

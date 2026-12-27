@@ -10,6 +10,7 @@
  * browser with a placeholder clip and open CORS, which saves as a success.
  */
 
+import { isPlaylistUrl } from './mediaFetch'
 import type { VideoData } from './types'
 
 /**
@@ -45,6 +46,8 @@ const CORS_CDN_HOSTS = [
   /^video\.twimg\.com$/,
   // tikwm's TikTok URLs (v16-notes, v19): `*` CORS and full reads, 2026-11-19.
   /\.tiktokcdn-us\.com$/,
+  // The Public app's older MP4 posts: `*` CORS on ranged reads, 2026-12-27.
+  /^media-public\.pix\.in$/,
 ]
 
 function isCorsCdn(url: string | undefined): boolean {
@@ -69,7 +72,7 @@ export function directFetch(
 ): { url?: string; isAttachment: boolean } {
   const attachment = directSaveUrl(videoData)
   if (attachment) return { url: attachment, isAttachment: true }
-  if (isCorsCdn(videoData.downloadUrl)) return { url: videoData.downloadUrl, isAttachment: false }
+  if (!isPlaylistUrl(videoData.downloadUrl) && isCorsCdn(videoData.downloadUrl)) return { url: videoData.downloadUrl, isAttachment: false }
   return { isAttachment: false }
 }
 

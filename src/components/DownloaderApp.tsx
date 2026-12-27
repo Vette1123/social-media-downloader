@@ -134,6 +134,7 @@ import {
   worthHandingOff,
 } from '@/lib/downloadProgress'
 import { handoffUrl, isOutOfMemory, memoryHandoffUrl } from '@/lib/directSave'
+import { fetchMedia, fetchOk, isPlaylistUrl } from '@/lib/mediaFetch'
 import { guardClean } from '@/lib/cleanGuard'
 import { arrivalQuestion, dropSent, noteDelivered, useSent } from '@/lib/batchDelivery'
 import { startBrowserDownload } from '@/lib/browserDownload'
@@ -322,19 +323,13 @@ async function fetchMediaBlob(
   url: string,
   onProgress: (pct: number | null) => void,
   signal?: AbortSignal,
+  soundOnly = false,
 ): Promise<Blob> {
   return withRetry(
     async () => {
-      const response = await fetch(url, { signal })
-      if (!response.ok) {
-        await response.body?.cancel().catch(() => {})
-        const err = new Error(`HTTP ${response.status}`) as Error & {
-          response?: { status?: number }
-        }
-        err.response = { status: response.status }
-        throw err
-      }
-      return streamToBlob(response, onProgress)
+      // A playlist is read and joined piece by piece and reports its own progress.
+      if (isPlaylistUrl(url)) return (await fetchMedia(url, { signal }, onProgress, soundOnly)).blob()
+      return streamToBlob(await fetchOk(url, { signal }), onProgress)
     },
     {
       retries: 2,
@@ -1276,14 +1271,14 @@ export function DownloaderApp() {
     const onProgress = (p: number | null) =>
       dispatch({ type: 'SET_PROGRESS', payload: p })
     try {
-      return await fetchMediaBlob(url, onProgress, signal)
+      return await fetchMediaBlob(url, onProgress, signal, kind === 'audio')
     } catch (error) {
       const target = state.originalUrl
       if (isAbortError(error) || !isStaleLinkError(error) || !target) throw error
       const data = await resolveOne(target, { source: 'refresh' })
       const fresh = kind === 'audio' ? data.audioUrl : data.downloadUrl
       if (!data.success || !fresh || fresh === url) throw error
-      return fetchMediaBlob(fresh, onProgress, signal)
+      return fetchMediaBlob(fresh, onProgress, signal, kind === 'audio')
     }
   }
 
