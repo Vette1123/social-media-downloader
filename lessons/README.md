@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-27 | [Watermark removal leaves Pro](2026-12-27-watermark-removal-leaves-pro.md) | Read the payment provider's banned list before writing the pitch: the first perk on the paid page was the one most likely to get us refused. It is free for everyone now, and a test keeps it out of the paid copy in five languages |
 | 2026-12-27 | [Threads' error card, and the Public app's short link](2026-12-27-threads-error-card-and-the-short-link.md) | "Cause unknown" is not a finding until a made-up link went through production and was read in the log: one invented post id named the page Threads sends for a post it will not show. The Internet Archive lists real links on a short-link host. WebKit is on this PC for iPhone saves |
 | 2026-12-27 | [Public app videos, and a promise nobody got](2026-12-27-public-app-and-a-promise-nobody-got.md) | A page promises only what PostHog has seen succeed: 14 of 14 full Twitch streams failed under a page that offered them. A new kind of media gets every button on the card pressed once: MP3 saved 256 bytes with all tests green. Re-check 2027-01-17 |
 | 2026-12-27 | [Reddit: a post nobody can open, and a page that never said photo](2026-12-27-reddit-post-not-found-and-photo-words.md) | A failure count that spans a deploy is two counts. When an extractor saves a new kind of post, its page says so in the same commit. Re-check Reddit 2027-01-15 |

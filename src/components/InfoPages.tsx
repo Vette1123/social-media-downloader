@@ -248,8 +248,8 @@ function PlanButtons({ pro, place = '' }: { pro: ProCopy; place?: '' | '_files' 
   )
 }
 
-/** Perks named under the first plan buttons, by position in PRO_BENEFITS: watermarks, ZIP, auto-save. */
-const ALSO = [0, 6, 7]
+/** Perks named under the first plan buttons, by position in PRO_BENEFITS: ZIP, auto-save, file names. */
+const ALSO = [5, 6, 10]
 const sectionOf = (perk: number) => PRO_GROUPS.find((group) => group.perks.some((index) => index === perk))?.id
 
 /** Shapes of links, not somebody's posts: a made-up title would be English on every page. */
@@ -261,7 +261,7 @@ const QUEUE_ROWS = [
 ] as const
 
 /**
- * The queue as it looks mid-run, because 13 paragraphs never showed anyone what
+ * The queue as it looks mid-run, because a list of perks never showed anyone what
  * it is. Each row goes from queued to its state once (.queue-was / .queue-now in
  * globals.css). Decoration: the perks below say the same in words.
  */
@@ -337,7 +337,7 @@ export function ProPage({ locale = 'en' }: { locale?: Locale }) {
       </div>
 
       <Surface glow radius='3xl' className='mt-8 p-5 shadow-2xl sm:p-8'>
-        <QueuePicture title={benefits[1].title} pro={pro} />
+        <QueuePicture title={benefits[0].title} pro={pro} />
         <PlanButtons pro={pro} />
         <p className='mt-4 text-center text-sm'>
           <Link href={`${localePath(locale, '/')}#batch`} className={`${LINK} inline-flex min-h-9 items-center`}>
@@ -398,7 +398,7 @@ export function ProPage({ locale = 'en' }: { locale?: Locale }) {
               </li>
             ))}
           </ul>
-          {/* The watermark and file-name asks land here, past the first pair. */}
+          {/* The file-name ask lands here, past the first pair. */}
           {id === 'files' && (
             <div className='mt-6 sm:col-start-2'>
               <PlanButtons pro={pro} place='_files' />

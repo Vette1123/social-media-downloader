@@ -85,9 +85,8 @@ describe('the free batch run', () => {
   })
 
   it('is what a habit is offered first; supporting is offered once it is used', () => {
-    expect(attachedNudgeKind(3, true, false)).toBe('free-run')
-    expect(attachedNudgeKind(3, true, true)).toBe('links-today')
-    expect(attachedNudgeKind(1, true, false)).toBe('watermark-video')
+    expect(attachedNudgeKind(3, false)).toBe('free-run')
+    expect(attachedNudgeKind(3, true)).toBe('links-today')
   })
 })
 
@@ -113,13 +112,13 @@ describe('storage that refuses access', () => {
 })
 
 describe('attachedNudgeKind', () => {
-  it('names the habit once there is one, whatever the media', () => {
-    expect(attachedNudgeKind(3, true, true)).toBe('links-today')
-    expect(attachedNudgeKind(6, false, true)).toBe('links-today')
+  it('names the habit once there is one', () => {
+    expect(attachedNudgeKind(3, true)).toBe('links-today')
+    expect(attachedNudgeKind(6, true)).toBe('links-today')
   })
 
-  it('names the video or the saved tap before that', () => {
-    expect(attachedNudgeKind(1, true, true)).toBe('watermark-video')
-    expect(attachedNudgeKind(1, false, false)).toBe('auto-save')
+  it('names the saved tap before that', () => {
+    expect(attachedNudgeKind(1, true)).toBe('auto-save')
+    expect(attachedNudgeKind(1, false)).toBe('auto-save')
   })
 })

@@ -106,10 +106,10 @@ export function useClipboardWatch(): boolean {
 }
 
 /**
- * Whether saved videos are checked for a watermark and cleaned.
- *
- * On for supporters until they untick it. The work runs in their own browser
- * on a file anyone can download, so it adds no reach.
+ * Whether a supporter's saved videos are checked for a watermark and cleaned:
+ * on until they untick it. Not something Pro sells. Free visitors get the same
+ * checkbox unticked (`cleanThisVisit` in DownloaderApp), because the check adds
+ * seconds to every save.
  */
 export function useWatermarkRemoval(): boolean {
   const tier = useTier()

@@ -65,8 +65,8 @@ describe('panelBenefits', () => {
   // Positions, not titles: adding a perk in the middle once swapped one silently.
   it('names the four perks it means to', () => {
     expect(panelBenefits(PRO_BENEFITS).map((b) => b.title)).toEqual([
-      'Watermarks come off',
       'The batch queue',
+      'One-tap ZIP bundles',
       'Saves without asking',
       'Watches your clipboard',
     ])
@@ -89,9 +89,20 @@ describe('/pro sections', () => {
     expect(listed).toEqual(PRO_BENEFITS.map((_, index) => index))
   })
 
-  it('keep watermarks and file names under #files, where those asks link', () => {
+  // A paid perk that takes a mark off somebody's video is what a payment
+  // provider refuses. The checkbox is free, so no plan may list it.
+  it('sell no watermark removal, in any language', async () => {
+    const { LOCALES } = await import('@/lib/i18n')
+    const { contentFor } = await import('@/lib/localeContent')
+    for (const locale of LOCALES) {
+      const { support, legal } = contentFor(locale).copy
+      expect(JSON.stringify([support, legal.pro]), locale).not.toMatch(/watermark|marcas? d[e’']|علام/i)
+    }
+  })
+
+  it('keep file names under #files, where that ask links', () => {
     const files = PRO_GROUPS.find((group) => group.id === 'files')?.perks.map((index) => PRO_BENEFITS[index].title)
-    expect(files).toEqual(expect.arrayContaining(['Watermarks come off', 'File names your way']))
+    expect(files).toEqual(expect.arrayContaining(['File names your way']))
   })
 
   it('name the real queue size in every language', async () => {
@@ -100,7 +111,7 @@ describe('/pro sections', () => {
     const { MAX_BATCH_URLS } = await import('@/lib/batchQueue')
     for (const locale of LOCALES) {
       const { support, legal } = contentFor(locale).copy
-      expect(support.benefits[1].body, locale).toContain(String(MAX_BATCH_URLS))
+      expect(support.benefits[0].body, locale).toContain(String(MAX_BATCH_URLS))
       expect(legal.pro.h1Lead, locale).toContain(String(MAX_BATCH_URLS))
       expect(legal.pro.queueCount, locale).toContain(`${MAX_BATCH_URLS}/${MAX_BATCH_URLS}`)
     }

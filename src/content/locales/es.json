@@ -122,10 +122,6 @@
       "allBenefits": "Ver las {count} funciones",
       "benefits": [
         {
-          "title": "Fuera marcas de agua",
-          "body": "Cada video guardado se revisa en tu navegador y se quita el logo de una esquina o el que salta de un lugar a otro. Los videos sin marca se guardan intactos."
-        },
-        {
           "title": "La cola por lotes",
           "body": "Pega hasta 50 enlaces y deja que se resuelvan uno tras otro: los videos se guardan solos a medida que terminan. Todos tienen una tanda al día, y quienes apoyan la usan cuando quieran."
         },

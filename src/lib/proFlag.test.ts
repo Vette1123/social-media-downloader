@@ -87,9 +87,16 @@ describe('wiring', () => {
 
   it('has the watermark checkbox in the static HTML, so it pushes nothing at hydration', () => {
     const app = src('components/DownloaderApp.tsx')
-    expect(app).toMatch(/\{format === 'video' && \(\s*<label\s+data-pro-only/)
-    expect(app).not.toMatch(/tier === 'pro' && format === 'video' && \(\s*<label/)
+    expect(app).toMatch(/\{format === 'video' && \(\s*<>\s*<WatermarkToggle\s+data-pro-only/)
+    expect(app).not.toMatch(/tier [!=]== 'pro' && format === 'video' && \(/)
     // Unticked before hydration, it told a supporter their watermarks would stay.
     expect(app).toMatch(/checked=\{tier !== 'pro' \|\| removeWatermarks\}/)
+  })
+
+  it('gives free visitors the same checkbox, unticked, and never as an upsell', () => {
+    const app = src('components/DownloaderApp.tsx')
+    expect(app).toMatch(/<WatermarkToggle\s+data-free-only\s+checked=\{tier !== 'pro' && cleanThisVisit\}/)
+    expect(app).toMatch(/\[cleanThisVisit, setCleanThisVisit\] = useState\(false\)/)
+    expect(app).not.toMatch(/watermark_row|watermark-video/)
   })
 })

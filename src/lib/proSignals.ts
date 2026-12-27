@@ -189,18 +189,17 @@ export function attachedNudgeDue(resolvesToday: number): boolean {
  * Which ask the finished download carries. The generic one ("Saved you some
  * time?", a list of six perks and a price) was shown to 1,979 people in 28 days
  * for one click, while the ask that names what the visitor is doing ("you pasted
- * N links") got 17 clicks from 146. So a habit names the habit, a video names its
- * watermark, and everything else gets one short line.
+ * N links") got 17 clicks from 146. So a habit names the habit, and everything
+ * else gets one short line.
  */
-export type AttachedNudge = 'free-run' | 'links-today' | 'watermark-video' | 'auto-save'
+export type AttachedNudge = 'free-run' | 'links-today' | 'auto-save'
 
 export function attachedNudgeKind(
   resolvesToday: number,
-  offersWatermark: boolean,
   freeRunUsed: boolean,
 ): AttachedNudge {
   if (resolvesToday >= HABIT_THRESHOLD) return freeRunUsed ? 'links-today' : 'free-run'
-  return offersWatermark ? 'watermark-video' : 'auto-save'
+  return 'auto-save'
 }
 
 /** What the empty queue box says. A spent run is never invited to paste. */

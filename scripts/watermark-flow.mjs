@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pnpm watermark:flow [--shots dir] [--lang ar] [--phone] [--clean | --free | --off | --cancel] [--gpu] [--cpu 4] [--clip file] [--width 320]`
+ * `pnpm watermark:flow [--shots dir] [--lang ar] [--phone] [--clean | --free | --free-on | --off | --cancel] [--gpu] [--cpu 4] [--clip file] [--width 320]`
  *
  * One press of Download, as a supporter, through the built page in real Chrome. The generated
  * clip (hard-edged scenes that keep changing, a sine tone, a half-transparent
@@ -13,6 +13,7 @@
  * `--clean` serves the clip without marks: the saved file must be the same bytes.
  * `--free` (no supporter account) and `--off` (box unticked) serve the marked
  * clip, which must save as the same bytes; free must not even load the cleaner.
+ * `--free-on` is a free visitor who ticks the box: the marks must come off.
  * `--cancel` presses Cancel while it looks for a mark: the press must land and nothing may save.
  * `--clip file` serves a real video and only prints how long the save took.
  * `--gpu` uses the graphics card, as a real browser does; time with it. Keep clips
@@ -38,7 +39,8 @@ const SHOTS = arg('shots')
 const LANG = arg('lang')
 const PHONE = process.argv.includes('--phone')
 const CLEAN = process.argv.includes('--clean')
-const FREE = process.argv.includes('--free')
+const FREE_ON = process.argv.includes('--free-on')
+const FREE = process.argv.includes('--free') || FREE_ON
 const OFF = process.argv.includes('--off')
 const CANCEL = process.argv.includes('--cancel')
 const GPU = process.argv.includes('--gpu')
@@ -244,23 +246,15 @@ try {
   await run(`${button}.scrollIntoView({ block: 'center' })`)
   await wait(500)
   await shot('1-result')
-  const toggle = "document.querySelector('[data-watermark-toggle]')"
-  await run(`document.querySelector('[data-watermark-toggle], [data-pro-cta=watermark_row]')?.scrollIntoView({ block: 'center' })`)
+  // Both tiers' boxes are in the page and the supporter mark hides one.
+  const toggle = "[...document.querySelectorAll('[data-watermark-toggle]')].find((box) => box.checkVisibility())"
+  await run(`${toggle}?.scrollIntoView({ block: 'center' })`)
   await wait(300)
   await shot('1-checkbox')
-  // Always in the page, hidden by the supporter mark: ask what shows, not what exists.
-  check((await run(`!!${toggle}?.checkVisibility()`)) === !FREE, `the checkbox is ${FREE ? 'hidden from free users' : 'shown to supporters'}`)
-  const offer = "document.querySelector('[data-pro-cta=watermark_row]')"
-  check((await run(`!!${offer}`)) === FREE, `the Pro row is ${FREE ? 'shown to free users' : 'hidden from supporters'}`)
-  if (FREE) {
-    const card = "document.querySelector('[data-pro-cta=nudge_watermark-video]')"
-    check(await run(`!!${card}`), 'the card under the result offers it')
-    await run(`${card}?.scrollIntoView({ block: 'center' })`)
-    await wait(600)
-    await shot('1-card')
-  }
-  if (!FREE) check(await run(`${toggle}.checked`), 'it is ticked by default')
-  if (OFF) await run(`${toggle}.click()`)
+  check(await run(`!!${toggle}`), 'the checkbox is shown')
+  check((await run(`${toggle}?.checked`)) === !FREE, `it starts ${FREE ? 'unticked for free visitors' : 'ticked for supporters'}`)
+  check(!(await run("!!document.querySelector('[data-pro-cta*=watermark]')")), 'nothing offers it as a paid extra')
+  if (OFF || FREE_ON) await run(`${toggle}.click()`)
   const saved = "window.__blobs.filter((b) => b.type.startsWith('video/')).at(-1)"
   await s('Emulation.setCPUThrottlingRate', { rate: CPU })
   const started = Date.now()
@@ -293,7 +287,7 @@ try {
   }
   console.log(`     saved ${((await run(`${saved}.size`)) / 1e6).toFixed(1)} MB in ${((Date.now() - started) / 1000).toFixed(1)} s`)
   console.log(`     progress said: ${JSON.stringify(await run('window.__labels.slice(0, 12)'))}`)
-  if (!FREE && !OFF) {
+  if ((!FREE || FREE_ON) && !OFF) {
     check((await run('window.__labels.map(([, label]) => label)')).includes(CHECKING), `it says "${CHECKING}" while it looks`)
   }
   await wait(500)
@@ -303,9 +297,9 @@ try {
     r.readAsDataURL(${saved}) })`)
   writeFileSync(CLIP && SHOTS ? join(SHOTS, 'saved.mp4') : resultPath, Buffer.from(base64, 'base64'))
 
-  const untouched = CLEAN || FREE || OFF
+  const untouched = CLEAN || (FREE && !FREE_ON) || OFF
   if (untouched) check(readFileSync(resultPath).equals(clip), 'saved as the same bytes')
-  if (FREE) {
+  if (FREE && !FREE_ON) {
     const big = await run("performance.getEntriesByType('resource').filter((e) => e.name.endsWith('.js') && e.decodedBodySize > 4e5).length")
     check(big === 0, 'the cleaner was never loaded')
   }

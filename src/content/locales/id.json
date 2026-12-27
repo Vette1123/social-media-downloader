@@ -122,10 +122,6 @@
       "allBenefits": "Lihat semua {count} fitur",
       "benefits": [
         {
-          "title": "Watermark dihapus",
-          "body": "Setiap video yang disimpan diperiksa di browser Anda, dan logo di sudut atau yang berpindah-pindah dihapus. Video tanpa watermark disimpan apa adanya."
-        },
-        {
           "title": "Antrean batch",
           "body": "Tempel hingga 50 link dan biarkan diproses bergantian — video tersimpan sendiri begitu masing-masing selesai. Semua orang dapat satu kali sehari, pendukung bisa kapan saja."
         },

@@ -267,7 +267,6 @@
   "Allow downloads for this site in your browser’s settings, reload the page, then try again.": "اسمح بالتنزيلات لهذا الموقع من إعدادات متصفحك، ثم أعد تحميل الصفحة وحاول مرة أخرى.",
   "Checking for a watermark…": "جارٍ البحث عن علامة مائية…",
   "Removing watermark…": "جارٍ إزالة العلامة المائية…",
-  "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "هل على هذا الفيديو علامة مائية؟ للداعمين، يُزال الشعار الموجود في الزاوية أو المتنقّل أثناء حفظ الفيديو، داخل المتصفح نفسه.",
   "Telegram keeps this one in its app": "يعرض تيليجرام هذا الملف داخل تطبيقه فقط",
   "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "لا يشارك تيليجرام هذا الملف مع المواقع الأخرى: إما أن حجمه كبير جدًا أو أن القناة تقيّد الحفظ. لن تغيّر إعادة المحاولة ذلك.",
   "{count} links today, one at a time. Paste up to {max} together instead, free once a day.": "عدد الروابط اليوم: {count}، واحدًا تلو الآخر. ألصق حتى {max} رابطًا معًا، مجانًا مرة كل يوم.",

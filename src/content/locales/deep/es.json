@@ -267,7 +267,6 @@
   "Allow downloads for this site in your browser’s settings, reload the page, then try again.": "Permite las descargas de este sitio en los ajustes del navegador, recarga la página e inténtalo de nuevo.",
   "Checking for a watermark…": "Buscando marca de agua…",
   "Removing watermark…": "Quitando marca de agua…",
-  "Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.": "¿Este video tiene marca de agua? A quienes apoyan se les quita al guardar el video, en el propio navegador, si es un logo en una esquina o uno que va saltando.",
   "Telegram keeps this one in its app": "Telegram solo muestra este archivo en su app",
   "Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.": "Telegram no comparte este archivo con otros sitios: es demasiado grande o el canal restringe guardarlo. Reintentar no lo cambiará.",
   "{count} links today, one at a time. Paste up to {max} together instead, free once a day.": "{count} enlaces hoy, uno por uno. Pega hasta {max} juntos, gratis una vez al día.",

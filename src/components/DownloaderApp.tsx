@@ -54,7 +54,6 @@ import {
   attachedNudgeKind,
   recordResolve,
   useProSignals,
-  type AttachedNudge,
 } from '@/lib/proSignals'
 import {
   afterPaint,
@@ -573,10 +572,34 @@ function pasteBarAccent(hasError: boolean, dragging: boolean): string {
   return 'focus-within:[--surface-line:rgba(34,211,238,0.6)]'
 }
 
-/** Where the ask on a finished card goes; undefined is the pitch page's top. */
-function attachedNudgeHref(kind: AttachedNudge, pro: string): string | undefined {
-  if (kind === 'free-run') return '#batch'
-  return kind === 'watermark-video' ? `${pro}#files` : undefined
+/** One checkbox for both tiers: the marker attribute decides which copy shows before hydration. */
+function WatermarkToggle({
+  checked,
+  onToggle,
+  label,
+  ...marker
+}: {
+  checked: boolean
+  onToggle: (on: boolean) => void
+  label: string
+  'data-pro-only'?: boolean
+  'data-free-only'?: boolean
+}) {
+  return (
+    <label
+      {...marker}
+      className='mx-auto mt-2 flex min-h-9 w-fit cursor-pointer items-center gap-2 text-xs text-white/65 transition-colors hover:text-white'
+    >
+      <input
+        type='checkbox'
+        data-watermark-toggle
+        checked={checked}
+        onChange={(event) => onToggle(event.target.checked)}
+        className='h-4 w-4 shrink-0 accent-cyan-400'
+      />
+      {label}
+    </label>
+  )
 }
 
 /** Whatever a rejected promise turned out to be carrying. */
@@ -1158,7 +1181,10 @@ export function DownloaderApp() {
   // Whether a resolved link starts saving without a second tap.
   const tier = useTier()
   const autoSave = useAutoSave()
-  const removeWatermarks = useWatermarkRemoval()
+  // Free visitors tick it for the video in front of them; a supporter's choice is remembered.
+  const [cleanThisVisit, setCleanThisVisit] = useState(false)
+  const supporterCleans = useWatermarkRemoval()
+  const removeWatermarks = tier === 'pro' ? supporterCleans : cleanThisVisit
   const cleaningLabel = cleaning
     ? d(cleaning === 'checking' ? 'Checking for a watermark…' : 'Removing watermark…')
     : undefined
@@ -1174,7 +1200,6 @@ export function DownloaderApp() {
   // counter for the same behaviour.
   const { today: resolvesToday, freeRunUsed } = useProSignals()
   const canRunQueue = useCanRunQueue()
-  const to = useLocalePath()
   // The same choice as a tag, for the Intl formatters that do their own wording.
   const locale = useLocale()
   // Bumped when a per-platform quality override changes, so the hint under
@@ -2068,7 +2093,7 @@ export function DownloaderApp() {
   }
 
   /**
-   * Deliver a video, without its watermark for supporters who left that on. A
+   * Deliver a video, without its watermark when the checkbox is ticked. A
    * video without one, or one this browser cannot process, is saved as the
    * original bytes.
    */
@@ -2891,12 +2916,7 @@ export function DownloaderApp() {
     !state.videoMetadata?.isPhotoCarousel &&
     (state.videoMetadata?.images?.length ?? 0) === 0
 
-  /** Photos and audio-only posts have no watermark to take off. */
-  const offersWatermark =
-    !!state.downloadUrl &&
-    !state.videoMetadata?.isPhotoCarousel &&
-    (state.videoMetadata?.images?.length ?? 0) === 0
-  const attachedNudge = attachedNudgeKind(resolvesToday, offersWatermark, freeRunUsed)
+  const attachedNudge = attachedNudgeKind(resolvesToday, freeRunUsed)
 
   /**
    * Save the video, then the MP3.
@@ -3409,35 +3429,21 @@ export function DownloaderApp() {
       {/* In the static HTML under the supporter mark, like the batch bar below: rendered
           on `tier`, it arrived at hydration and pushed that bar and Recent down 44 px. */}
       {format === 'video' && (
-        <label
-          data-pro-only
-          className='mx-auto mt-2 flex min-h-9 w-fit cursor-pointer items-center gap-2 text-xs text-white/65 transition-colors hover:text-white'
-        >
-          <input
-            type='checkbox'
-            data-watermark-toggle
+        <>
+          <WatermarkToggle
+            data-pro-only
             /* Ticked in the static HTML, as it is by default: it shows before the tier is known. */
             checked={tier !== 'pro' || removeWatermarks}
-            onChange={(event) => toggleWatermarks(event.target.checked)}
-            className='h-4 w-4 shrink-0 accent-cyan-400'
+            onToggle={toggleWatermarks}
+            label={t('removeWatermarks')}
           />
-          {t('removeWatermarks')}
-        </label>
-      )}
-      {/* The same row for everyone else, where the checkbox would be. A link,
-          not a dead checkbox: it must never look like a switch that is stuck. */}
-      {tier !== 'pro' && format === 'video' && (
-        <Link
-          href={`${to('/pro')}#files`}
-          data-free-only
-          data-pro-cta='watermark_row'
-          className='mx-auto mt-2 flex min-h-9 w-fit items-center gap-2 text-xs text-white/65 underline-offset-4 transition-colors hover:text-white hover:underline'
-        >
-          {t('removeWatermarks')}
-          <span className='btn-grad shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide'>
-            PRO
-          </span>
-        </Link>
+          <WatermarkToggle
+            data-free-only
+            checked={tier !== 'pro' && cleanThisVisit}
+            onToggle={setCleanThisVisit}
+            label={t('removeWatermarks')}
+          />
+        </>
       )}
 
       {/* Pro-only batch queue: a bar until opened; hidden for everyone else. */}
@@ -4541,15 +4547,13 @@ export function DownloaderApp() {
             id={attachedNudge}
             tone='attached'
             action={t('seeHow')}
-            href={attachedNudgeHref(attachedNudge, to('/pro'))}
+            href={attachedNudge === 'free-run' ? '#batch' : undefined}
             lede={
               <>
                 {attachedNudge === 'free-run' &&
                   d('{count} links today, one at a time. Paste up to {max} together instead, free once a day.', { count: resolvesToday, max: MAX_BATCH_URLS })}
                 {attachedNudge === 'links-today' &&
                   d('{count} links today, one at a time. Supporters paste up to {max} at once, and each video saves itself.', { count: resolvesToday, max: MAX_BATCH_URLS })}
-                {attachedNudge === 'watermark-video' &&
-                  d('Has this video got a watermark? For supporters, a logo in a corner or one that jumps around is removed as the video saves, right in the browser.')}
                 {attachedNudge === 'auto-save' &&
                   d('Downloads here stay free. Supporters skip the second tap: a link saves itself as soon as it resolves.')}
               </>

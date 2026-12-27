@@ -39,12 +39,11 @@ export interface ProBenefit {
  * reason to support thinks about it. Two rules survive from the store days:
  * every line describes less standing over it (never more reach), and nothing
  * here may be readable as "paywalled downloads".
+ *
+ * Watermark removal is free for everyone and must stay off this list: payment
+ * providers refuse a paid product that takes a mark off somebody's video.
  */
 export const PRO_BENEFITS: ProBenefit[] = [
-  {
-    title: 'Watermarks come off',
-    body: 'A saved video is checked in your browser, and a logo in a corner or one that jumps around is removed. Videos without one are saved untouched.',
-  },
   {
     title: 'The batch queue',
     body: 'Paste up to 50 links and let them resolve in turn — videos save themselves as each finishes. Everyone gets one run a day, and supporters run it any time.',
@@ -110,10 +109,10 @@ export const PRO_BENEFITS: ProBenefit[] = [
 
 /**
  * The sections of /pro: which perks, by position above, answer which wish. The
- * id is the anchor an ask links to, so a watermark ask lands on watermarks.
+ * id is the anchor an ask links to, so a file-name ask lands on file names.
  */
 export const PRO_GROUPS = [
-  { id: 'links', perks: [1, 2, 3, 5] },
-  { id: 'files', perks: [0, 6, 8, 4, 11] },
-  { id: 'tap', perks: [7, 10, 9, 12] },
+  { id: 'links', perks: [0, 1, 2, 4] },
+  { id: 'files', perks: [5, 7, 3, 10] },
+  { id: 'tap', perks: [6, 9, 8, 11] },
 ] as const
