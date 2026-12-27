@@ -338,7 +338,7 @@ export function PlatformLanding({
               currentPage={nav.currentPage}
             />
             <Breadcrumb platform={platform} locale={locale} nav={nav} />
-            <h1 className='mb-3 text-2xl font-extrabold tracking-tight text-white text-balance sm:text-3xl md:text-4xl'>
+            <h1 className='mb-3 text-2xl font-extrabold tracking-tight text-white text-balance max-sm:text-[min(1.5rem,9.5vw)] sm:text-3xl md:text-4xl'>
               {platform.h1}
             </h1>
             <p className='mx-auto mb-7 max-w-xl text-sm text-white/70 md:text-base'>

@@ -179,7 +179,7 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
           >
             <div className='text-center'>
               <div className='mb-6 flex justify-center'>
-                <div className='flex items-center gap-2 md:gap-2.5'>
+                <div className='-mx-1 flex flex-wrap items-center justify-center gap-2 md:gap-2.5'>
                   {heroPlatforms.map((p, index) => (
                     <Link
                       key={p.slug}
@@ -204,7 +204,7 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
                 </div>
               </div>
 
-              <h1 className='mb-3 text-3xl font-extrabold tracking-tight text-white text-balance sm:text-4xl md:text-5xl'>
+              <h1 className='mb-3 text-3xl font-extrabold tracking-tight text-white text-balance max-sm:text-[min(1.875rem,9.5vw)] max-sm:leading-[1.2] sm:text-4xl md:text-5xl'>
                 {home.h1Lead}{' '}
                 <span className='text-grad'>{home.h1Accent}</span>
               </h1>
@@ -250,7 +250,8 @@ export function HomeLanding({ locale = 'en' }: { locale?: Locale }) {
               title={home.featuresTitle}
               sub={home.featuresSub}
             />
-            <div className='grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4'>
+            {/* Two across on every phone; one when large text leaves a card under 8.5rem. */}
+            <div className='grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-3 min-[464px]:grid-cols-2 md:gap-4 lg:grid-cols-4'>
               {(['video', 'audio', 'gallery', 'zip'] as const).map((id) => {
                 const Icon = featureIcons[id]
                 const t = home.features[id]

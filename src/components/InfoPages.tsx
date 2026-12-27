@@ -26,7 +26,7 @@ const LINK = 'text-cyan-300 underline underline-offset-2 hover:text-cyan-200'
 
 const EmailLink = ({ subject }: { subject?: string }) => (
   <a
-    className={LINK}
+    className={`${LINK} wrap-anywhere`}
     href={`mailto:${siteConfig.supportEmail}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`}
   >
     {siteConfig.supportEmail}
@@ -218,9 +218,9 @@ type ProCopy = ReturnType<typeof contentFor>['copy']['legal']['pro']
 
 /** The two ways to support: at the top of /pro, after the files section and under the last perk. */
 function PlanButtons({ pro, place = '' }: { pro: ProCopy; place?: '' | '_files' | '_end' }) {
-  const button = 'btn-press flex flex-col items-center justify-center gap-0.5 rounded-xl px-4 py-3.5 text-center'
+  const button = 'btn-press flex flex-col items-center justify-center gap-0.5 rounded-xl px-[min(1rem,2.5vw)] py-3.5 text-center'
   return (
-    <div className='grid gap-3 sm:grid-cols-2'>
+    <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
       <a
         href={proMailto('Monthly or yearly')}
         data-pro-cta={`pro_membership${place}`}
@@ -274,12 +274,12 @@ function QueuePicture({ title, pro }: { title: string; pro: ProCopy }) {
       </div>
       <div className='mt-2 divide-y divide-white/[0.08] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]'>
         {QUEUE_ROWS.map(({ Icon, link, becomes, at }) => (
-          <div key={link} className='flex items-center gap-3 py-2.5 text-sm'>
+          <div key={link} className='flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm'>
             <Icon className='h-4 w-4 shrink-0 text-white' />
-            <span dir='ltr' className='min-w-0 flex-1 truncate text-start text-white/70 rtl:text-end'>
+            <span dir='ltr' className='min-w-0 flex-1 basis-14 truncate text-start text-white/70 rtl:text-end'>
               {link}
             </span>
-            <span className='grid shrink-0 justify-items-end font-medium' style={{ '--queue-at': at } as CSSProperties}>
+            <span className='ms-auto grid shrink-0 justify-items-end font-medium' style={{ '--queue-at': at } as CSSProperties}>
               <span className={`col-start-1 row-start-1 text-white/50 ${becomes ? 'queue-was' : ''}`}>
                 {pro.queueWaiting}
               </span>

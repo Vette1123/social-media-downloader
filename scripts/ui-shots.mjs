@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * `pnpm shots [--url https://live.site] [--routes /,/ar] [--out dir] [--phone-width 320]`
+ * `pnpm shots [--url https://live.site] [--routes /,/ar] [--out dir] [--phone-width 320] [--text 200]`
  *
- * Phone and desktop screenshots of each route, first screen and full page, plus
- * the one layout check a screenshot can hide: nothing may be wider than the
- * viewport. A phone that can scroll sideways is a broken page even when every
- * card looks fine in the first screen.
+ * Phone, tablet and desktop screenshots of each route, first screen and full page, plus
+ * the layout checks a screenshot can hide: nothing may be wider than the
+ * viewport, and no button, link or field may be cut by its edge. A phone that can
+ * scroll sideways is a broken page even when every card looks fine in the first
+ * screen; a page that clips instead never scrolls, so the second check finds it.
+ * `--text 200` doubles the text size, as WCAG 1.4.4 asks a page to survive.
  *
  * Exits 1 naming each element that overflows, with how far. Serves the static
  * export (`pnpm cf:build` first), as `pnpm cls` does: the live site answers
@@ -26,9 +28,12 @@ function arg(name, fallback) {
 const LIVE = arg('url', null)
 const ROUTES = arg('routes', '/,/ar,/tiktok-downloader,/pro').split(',')
 const OUT = resolve(arg('out', '.ui-shots'))
+const TEXT = arg('text', null)
 const VIEWPORTS = [
   // --phone-width 320 is the narrowest phone still sold (iPhone SE 1st gen).
   { name: 'phone', width: Number(arg('phone-width', 390)), height: 844, mobile: true },
+  // A tablet held sideways: the page is exactly as wide as the screen, so a negative margin shows.
+  { name: 'tablet', width: 1024, height: 768, mobile: false },
   { name: 'desktop', width: 1440, height: 900, mobile: false },
 ]
 
@@ -49,7 +54,20 @@ const OVERFLOW = `(() => {
     const cls = (el.getAttribute('class') || '').split(/\\s+/).slice(0, 3).join('.')
     out.push(el.tagName.toLowerCase() + (cls ? '.' + cls : '') + ' +' + Math.round(r.right - vw) + 'px')
   }
-  return JSON.stringify({ scroll: document.documentElement.scrollWidth - vw, items: out.slice(0, 8) })
+  // Controls the edge cuts through. Wholly off-screen ones (skip links) and scrolling strips are meant to be.
+  const cut = [...document.querySelectorAll('a, button, input, select, textarea, label')].filter((el) => {
+    const r = el.getBoundingClientRect()
+    if (!el.checkVisibility() || r.width === 0 || r.right <= 0 || r.left >= vw) return false
+    if (r.left >= -1 && r.right <= vw + 1) return false
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(p).overflowX)) return false
+    }
+    return true
+  }).map((el) => {
+    const r = el.getBoundingClientRect()
+    return el.tagName.toLowerCase() + ' "' + (el.innerText || el.ariaLabel || el.textContent).trim().slice(0, 30) + '" cut ' + Math.round(Math.max(-r.left, r.right - vw)) + 'px'
+  })
+  return JSON.stringify({ scroll: document.documentElement.scrollWidth - vw, items: out.slice(0, 8), cut: cut.slice(0, 8) })
 })()`
 
 if (!LIVE && !existsSync(join(OUT_DIR, 'index.html'))) {
@@ -65,7 +83,8 @@ const cdp = await connect(chrome.ws)
 const failures = []
 try {
   for (const route of ROUTES) {
-    for (const vp of VIEWPORTS) {
+    // The three widths load side by side: nothing here is timed, only laid out.
+    await Promise.all(VIEWPORTS.map(async (vp) => {
       const { browserContextId } = await cdp.send('Target.createBrowserContext')
       const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId })
       const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true })
@@ -80,6 +99,10 @@ try {
       if (vp.mobile) await s('Emulation.setTouchEmulationEnabled', { enabled: true })
       await s('Page.navigate', { url: ORIGIN + route })
       await wait(6000)
+      if (TEXT) {
+        await s('Runtime.evaluate', { expression: `document.documentElement.style.fontSize = '${Number(TEXT)}%'` })
+        await wait(500)
+      }
       const slug = `${route.replace(/\W+/g, '_') || '_'}-${vp.name}`
       const shot = async (file, full) => {
         const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: full })
@@ -107,15 +130,15 @@ try {
         throw new Error(`${route}: got a bot challenge, not the page; serve the build instead of --url`)
       }
       const { result } = await s('Runtime.evaluate', { expression: OVERFLOW })
-      const { scroll, items } = JSON.parse(result.value)
-      const verdict = scroll > 0 ? `OVERFLOW ${scroll}px` : 'fits'
-      console.log(`${route.padEnd(22)} ${vp.name.padEnd(8)} ${verdict}`)
-      if (scroll > 0) {
+      const { scroll, items, cut } = JSON.parse(result.value)
+      const problems = [scroll > 0 && `OVERFLOW ${scroll}px`, cut.length > 0 && `${cut.length} CUT OFF`].filter(Boolean)
+      console.log(`${route.padEnd(22)} ${vp.name.padEnd(8)} ${problems.join(', ') || 'fits'}`)
+      if (problems.length) {
         failures.push(`${route} ${vp.name}`)
-        for (const item of items) console.log(`    ${item}`)
+        for (const item of [...(scroll > 0 ? items : []), ...cut]) console.log(`    ${item}`)
       }
       await cdp.send('Target.disposeBrowserContext', { browserContextId })
-    }
+    }))
   }
 } finally {
   cdp.close()
@@ -124,6 +147,6 @@ try {
 }
 console.log(`shots: ${OUT}`)
 if (failures.length) {
-  console.error(`::error::${failures.length} view(s) scroll sideways: ${failures.join(', ')}`)
+  console.error(`::error::${failures.length} view(s) scroll sideways or cut a control: ${failures.join(', ')}`)
   process.exit(1)
 }

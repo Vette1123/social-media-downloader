@@ -114,7 +114,7 @@ export function AccountControl() {
     // on one line. Taller on phones so the tap target is a thumb, not a cursor.
     <div
       ref={slot}
-      className='corner-slot corner-slot--right pointer-events-none fixed z-50 flex h-10 items-center justify-end gap-1.5 sm:h-9'
+      className='corner-slot corner-slot--right pointer-events-none fixed z-50 flex h-10 max-w-[calc(100vw-1.5rem)] items-center justify-end gap-1.5 sm:h-9'
     >
       {hydrated && (
         <>
@@ -182,10 +182,10 @@ function ProPill({
       href={to('/pro')}
       data-pro-cta='account_control'
       title={t('supportProject')}
-      className='icon-lift pointer-events-auto flex items-center gap-1.5 rounded-full border border-cyan-300/35 bg-cyan-400/10 py-1.5 pe-3 ps-2.5 text-xs font-semibold whitespace-nowrap text-cyan-200 backdrop-blur'
+      className='icon-lift pointer-events-auto flex min-w-0 items-center gap-1.5 rounded-full border border-cyan-300/35 bg-cyan-400/10 py-1.5 pe-[min(0.75rem,4vw)] ps-[min(0.625rem,4vw)] text-xs font-semibold whitespace-nowrap text-cyan-200 backdrop-blur'
     >
-      <MailIcon className='h-3.5 w-3.5' />
-      <span>{t('supportShort')}</span>
+      <MailIcon className='h-3.5 w-3.5 shrink-0' />
+      <span className='truncate'>{t('supportShort')}</span>
       {earned && (
         <span className='hidden font-medium text-cyan-100/80 sm:inline'>
           · {t('supportEarned', { n: today, price: SUPPORT_PRICES.monthly })}
@@ -261,7 +261,7 @@ function Control({
           link.onClick(event)
           trackFeatureUsed('sign_in_link')
         }}
-        className='btn-grad btn-press pointer-events-auto rounded-full px-4 py-2 text-xs font-semibold sm:py-1.5'
+        className='btn-grad btn-press pointer-events-auto shrink-0 rounded-full px-4 py-2 text-xs font-semibold sm:py-1.5'
       >
         {t('signIn')}
       </a>

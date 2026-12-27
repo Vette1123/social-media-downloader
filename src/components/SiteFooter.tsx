@@ -34,20 +34,21 @@ export function SiteFooter({
   const { footer } = contentFor(locale).copy
   const languagesPath = isLocalizedPath(path) ? path : '/'
   return (
-    <footer className='mt-16 border-t border-white/[0.08] pt-8 text-sm text-white/60 sm:mt-24 lg:-mx-16'>
+    <footer className='mt-16 border-t border-white/[0.08] pt-8 text-sm text-white/60 sm:mt-24 lg:mx-[max(-4rem,(100%-100vw)/2+1rem)]'>
       {/* Two groups, not one nine-item dot-separated row. At the 3xl page width
           that row ran out of space and broke mid-name ("Mohamed / Gado"); split
           across the full width it breathes, and the negative margin at lg lets
-          the footer run wider than the reading column it sits in. */}
+          the footer run wider than the reading column it sits in, up to 1rem
+          from the edge of the screen and never past it. */}
       <div className='flex flex-col items-center gap-x-8 gap-y-4 sm:flex-row sm:justify-between'>
         <div className='flex flex-wrap items-center justify-center gap-x-5 gap-y-2'>
-          <span className='whitespace-nowrap'>
+          <span className='text-center sm:text-start sm:whitespace-nowrap'>
             {footer.builtBy}{' '}
             <a
               href={siteConfig.author.url}
               target='_blank'
               rel='noopener noreferrer'
-              className='font-medium text-cyan-300 underline underline-offset-2 transition-colors hover:text-cyan-200'
+              className='font-medium whitespace-nowrap text-cyan-300 underline underline-offset-2 transition-colors hover:text-cyan-200'
             >
               {siteConfig.author.name}
             </a>

@@ -88,7 +88,8 @@ function OfferCard({
 
   return (
     <Surface ref={ref} className='animate-section-in group flex min-w-0 flex-col gap-4 overflow-hidden p-4 sm:p-5'>
-      <div className='flex min-w-0 items-start gap-3.5'>
+      {/* Under 8rem beside the icon, the words go below it: the card clips what does not fit. */}
+      <div className='flex min-w-0 flex-wrap items-start gap-3.5'>
         {offer.image && (
           <img
             src={offer.image}
@@ -98,7 +99,7 @@ function OfferCard({
             className='h-14 w-14 shrink-0 rounded-2xl object-cover'
           />
         )}
-        <div className='min-w-0'>
+        <div className='min-w-0 flex-1 basis-32'>
           <p className='text-base font-semibold leading-snug text-white'>
             <span dir={copyDir}>{copy ? t(copy.headline) : offer.headline}</span>
           </p>
@@ -108,8 +109,9 @@ function OfferCard({
         </div>
       </div>
 
-      <div className='mt-auto flex items-center justify-between gap-3'>
-        <span className='text-xs text-white/50'>
+      {/* The label gives way first; the button drops under it only when large text leaves no room beside it. */}
+      <div className='mt-auto flex flex-wrap items-center gap-3'>
+        <span className='flex-1 basis-16 text-xs text-white/50'>
           {copy ? t('offerMasareefLabel') : (offer.label ?? 'Sponsored')}
         </span>
         <a
@@ -117,7 +119,7 @@ function OfferCard({
           onClick={() => trackFeatureUsed('promo_click', { action: offer.id, outcome: placement })}
           target='_blank'
           rel={offerRel(offer)}
-          className='btn-grad btn-press whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold'
+          className='btn-grad btn-press rounded-xl px-4 py-2.5 text-center text-sm font-semibold sm:whitespace-nowrap'
         >
           {copy ? t(copy.cta) : offer.cta}
         </a>

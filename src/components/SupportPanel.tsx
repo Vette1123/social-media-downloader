@@ -54,9 +54,9 @@ export function SupportPanel({
         <Link
           href={localePath(locale, '/pro')}
           data-pro-cta='support_panel'
-          className='btn-grad inline-flex shrink-0 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold whitespace-nowrap'
+          className='btn-grad btn-press inline-flex shrink-0 flex-wrap items-center justify-center gap-2 rounded-xl px-[min(1.25rem,6.25vw)] py-2.5 text-center text-sm font-semibold sm:flex-nowrap sm:whitespace-nowrap'
         >
-          <MailIcon className='h-4 w-4' />
+          <MailIcon className='h-4 w-4 shrink-0' />
           {support.coffee}
         </Link>
       </Surface>
@@ -70,9 +70,9 @@ export function SupportPanel({
       data-free-only
       tone='accent'
       radius='3xl'
-      className='animate-section-in grid items-center gap-8 p-6 sm:p-9 lg:grid-cols-12 lg:gap-12'
+      className='animate-section-in grid grid-cols-1 items-center gap-8 p-6 sm:p-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12'
     >
-      <div className='lg:col-span-7'>
+      <div>
         <h2 className='text-2xl font-bold tracking-tight text-balance text-white sm:text-3xl'>
           {support.title}
         </h2>
@@ -84,9 +84,9 @@ export function SupportPanel({
           <Link
             href={localePath(locale, '/pro')}
             data-pro-cta='support_monthly'
-            className='btn-grad inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold whitespace-nowrap'
+            className='btn-grad btn-press inline-flex flex-wrap items-center justify-center gap-2 rounded-xl px-[min(1.5rem,7.5vw)] py-3 text-center text-sm font-semibold sm:flex-nowrap sm:whitespace-nowrap'
           >
-            <MailIcon className='h-4 w-4' />
+            <MailIcon className='h-4 w-4 shrink-0' />
             {fill(support.monthly, { monthly: SUPPORT_PRICES.monthly })}
           </Link>
           <Link
@@ -103,7 +103,7 @@ export function SupportPanel({
         </p>
       </div>
 
-      <div className='lg:col-span-5'>
+      <div>
       <ul className='space-y-3'>
         {panelBenefits(support.benefits).map((benefit) => (
           <li key={benefit.title} className='flex items-start gap-3'>

@@ -153,7 +153,8 @@ export function ProHeroLine() {
   const { today, freeRunUsed } = useProSignals()
   if (tier === 'pro') return null
   const habit = today >= HABIT_THRESHOLD
-  const link = 'font-medium whitespace-nowrap text-cyan-300 underline-offset-4 transition-colors hover:text-cyan-200 hover:underline'
+  // inline-block moves down whole, and breaks inside only when wider than the line.
+  const link = 'inline-block font-medium text-cyan-300 underline-offset-4 transition-colors hover:text-cyan-200 hover:underline'
 
   return (
     <p data-free-only className='mb-7 text-xs text-white/50 md:text-sm'>

@@ -842,9 +842,9 @@ function BatchSlot() {
       id='batch'
       onClick={() => setOpen(true)}
       aria-expanded={false}
-      className='card-hover btn-press mt-4 flex min-h-12 w-full scroll-mt-24 items-center gap-x-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-start'
+      className='card-hover btn-press mt-4 flex min-h-12 w-full scroll-mt-24 flex-wrap items-center gap-x-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-[min(1rem,5vw)] py-2.5 text-start'
     >
-      <span className='flex min-w-0 flex-1 flex-col gap-x-3 sm:flex-row sm:items-center'>
+      <span className='flex min-w-0 flex-1 basis-28 flex-col gap-x-3 sm:flex-row sm:items-center'>
         <span className='shrink-0 text-sm font-semibold text-white/85'>{t('batchTitle')}</span>
         <span className='min-w-0 flex-1 text-xs text-balance text-white/50'>
           {/* The same slot asks about files sent on an earlier visit. */}
@@ -865,7 +865,7 @@ function BatchSlot() {
           )}
         </span>
       </span>
-      <ChevronDownIcon className='h-4 w-4 shrink-0 text-white/50' aria-hidden />
+      <ChevronDownIcon className='ms-auto h-4 w-4 shrink-0 text-white/50' aria-hidden />
     </button>
   )
 }
@@ -3324,12 +3324,15 @@ export function DownloaderApp() {
           quality knob (most videos) and is irrelevant for audio, so it's hidden
           in audio mode. */}
       <div className='mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs'>
-        <div className='flex items-center gap-2'>
+        {/* Large text on a narrow phone wraps the label off its buttons, then the
+            buttons themselves. rounded-3xl draws the same pill on one line and
+            still holds its shape on two. */}
+        <div className='flex flex-wrap items-center justify-center gap-2'>
           <span className='text-white/65'>{t('format')}</span>
           <div
             role='group'
             aria-label={t('formatAria')}
-            className='inline-flex rounded-full border border-white/10 bg-white/[0.03] p-0.5'
+            className='inline-flex flex-wrap justify-center rounded-3xl border border-white/10 bg-white/[0.03] p-0.5'
           >
             {(['video', 'audio'] as const).map((f) => (
               <button
@@ -3351,12 +3354,12 @@ export function DownloaderApp() {
 
         {format === 'video' && (
           <div className='flex flex-col gap-1'>
-            <div className='flex items-center gap-2'>
+            <div className='flex flex-wrap items-center justify-center gap-2'>
               <span className='text-white/65'>{t('quality')}</span>
               <div
                 role='group'
                 aria-label={t('qualityAria')}
-                className='inline-flex rounded-full border border-white/10 bg-white/[0.03] p-0.5'
+                className='inline-flex flex-wrap justify-center rounded-3xl border border-white/10 bg-white/[0.03] p-0.5'
               >
                 {(['hd', 'sd'] as const).map((q) => (
                   <button
