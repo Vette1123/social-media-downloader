@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-28 | [The smoke test waits for the release](2026-12-28-smoke-waits-for-the-release.md) | For ~45 s after a deploy the old version still answers some requests: wait for several good rounds. Read a run's own conclusion, never the exit code of a piped watcher. |
 | 2026-12-28 | [A Douyin page, and players with no file](2026-12-28-douyin-page-and-players-with-no-file.md) | Zero impressions for a word the site never says is no evidence against a page: look at what people paste. Split results by `content_type` before naming a cause: Dailymotion gives most people a player, Vimeo almost nobody. Re-check 2027-01-18 |
 | 2026-12-27 | [TikTok short links that landed on a video with no author](2026-12-27-tiktok-video-with-no-author.md) | A named platform that fails with "the site may be unsupported" is a detector bug: check where its short link landed, and compare sibling patterns. |
 | 2026-12-27 | [The thumbnail button that never saved for Pinterest](2026-12-27-thumbnail-button-never-saved.md) | Judge a button by its successes per platform: zero with any failures is broken. Read a picture with `fetchPicture`, never a bare `fetch` of its host. |

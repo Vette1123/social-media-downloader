@@ -28,12 +28,14 @@
  *
  * Two passes by default: the first can hit a cold isolate; the second confirms
  * the warm path. A failure on pass 1 only is still a failure — real users hit
- * cold isolates too.
+ * cold isolates too. In CI it first waits for the release to settle
+ * (lib/rollout.mjs), on static pages only, so the Worker stays cold.
  *
  * Exits non-zero if any check fails, so it can gate a deploy.
  */
 
 import { createPacer, EXTRACTOR_PACE } from './lib/request-pacer.mjs'
+import { waitForRollout } from './lib/rollout.mjs'
 
 /**
  * The canonical origin, because it is the only one that serves the whole app.
@@ -68,6 +70,7 @@ const PLATFORM_SLUGS = [
   'douyin-downloader',
 ]
 
+const SITEMAP_CHECK = 'sitemap lists every platform'
 const PNG_MAGIC = '89504e470d0a1a0a'
 // A 1x1 transparent GIF on a host that is always reachable, used to exercise
 // the media proxies without depending on a social platform staying up.
@@ -263,7 +266,7 @@ function buildChecks() {
     {
       // Guards against a silent drift between platforms.ts and this file, and
       // proves the sitemap is generated rather than stale.
-      name: 'sitemap lists every platform',
+      name: SITEMAP_CHECK,
       request: { pathname: '/sitemap.xml' },
       check: async (response, body) => {
         const text = new TextDecoder().decode(body)
@@ -923,7 +926,7 @@ function platformProbeCheck(probe) {
   return {
     name: `platform ${probe.platform} resolves a live public ${
       probe.expectVideo ? 'video' : 'post'
-    }`,
+    } (${new URL(probe.url).hostname})`,
     thirdParty: true,
     request: {
       pathname: '/api/download',
@@ -1053,6 +1056,19 @@ async function main() {
   console.log(`${C.bold('Target')}  ${BASE}`)
   if (ONLY) console.log(`${C.bold('Filter')}  name contains ${JSON.stringify(ONLY)}`)
   console.log(`${C.bold('Checks')}  ${checks.length} x ${PASSES} pass(es)\n`)
+
+  if (process.env.CI) {
+    const pages = all.filter((c) => c.name.startsWith('page ') || c.name === SITEMAP_CHECK)
+    const { settled, waitedMs } = await waitForRollout(async () =>
+      (await runAll(pages)).every((result) => result.ok),
+    )
+    const seconds = Math.round(waitedMs / 1000)
+    console.log(
+      settled
+        ? C.dim(`Release settled on ${pages.length} static routes after ${seconds} s\n`)
+        : C.yellow(`Release not settled after ${seconds} s; checking anyway\n`),
+    )
+  }
 
   const failures = []
   const advisories = []
