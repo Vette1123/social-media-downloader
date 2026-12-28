@@ -1407,7 +1407,7 @@
       "metaDescription": "Unduh video publik Dailymotion sebagai MP4. Tempel link dailymotion.com atau dai.ly lalu simpan filenya seketika: gratis, tanpa login, tanpa pasang aplikasi.",
       "h1": "Unduh Video Dailymotion: MP4, Tanpa Login",
       "tagline": "Simpan video publik Dailymotion sebagai file MP4 di ponsel atau komputer Anda.",
-      "intro": "Tempel link publik dailymotion.com/video/… atau dai.ly/… dan alat ini memproses videonya, menampilkan pratinjau, lalu membiarkan Anda menyimpannya sebagai file. Tanpa akun Dailymotion, tanpa ekstensi, tanpa pemasangan apa pun. Video yang memerlukan login atau dibatasi untuk penonton tertentu tidak bisa diambil.",
+      "intro": "Tempel link publik dailymotion.com/video/… atau dai.ly/… dan alat ini memproses videonya, menampilkan pratinjau, lalu membiarkan Anda menyimpannya sebagai file. Tanpa akun Dailymotion, tanpa ekstensi, tanpa pemasangan apa pun. Sebagian video, terutama unggahan baru, hanya bisa diputar: video itu terbuka di pemutar di sini, tanpa file untuk disimpan. Video yang memerlukan login atau dibatasi untuk penonton tertentu tidak bisa diambil.",
       "cards": [
         {
           "title": "🎬 Video disimpan sebagai MP4",
@@ -1433,7 +1433,7 @@
       "faqs": [
         {
           "q": "Bisakah saya mengunduh video Dailymotion apa pun?",
-          "a": "Video publik bisa disimpan. Video yang memerlukan login, atau yang dibatasi pengunggah untuk penonton atau wilayah tertentu, tidak bisa diambil."
+          "a": "Tidak semuanya. Video publik bisa disimpan jika Dailymotion memberikannya sebagai file. Banyak unggahan baru hanya bisa diputar, jadi di sini kamu mendapat pemutar dan catatan bahwa tidak ada file. Video yang memerlukan login, atau yang dibatasi pengunggah untuk penonton atau wilayah tertentu, tidak bisa diambil."
         },
         {
           "q": "Link Dailymotion mana yang berfungsi?",
@@ -1449,7 +1449,7 @@
         },
         {
           "q": "Bisakah saya menyimpan audionya saja dari video Dailymotion?",
-          "a": "Bisa. Ubah format di samping kotak tempel ke MP3, lalu tempel link-nya, dan kamu mendapatkan suaranya sebagai file MP3. Pilih MP3 lagi pada hasil Dailymotion, dan situs ini mengingatnya untuk link Dailymotion berikutnya di perangkat ini."
+          "a": "Bisa, kalau videonya sendiri bisa disimpan. Ubah format di samping kotak tempel ke MP3, lalu tempel link-nya, dan kamu mendapatkan suaranya sebagai file MP3. Pilih MP3 lagi pada hasil Dailymotion, dan situs ini mengingatnya untuk link Dailymotion berikutnya di perangkat ini."
         }
       ],
       "featureList": [
@@ -1683,6 +1683,79 @@
         {
           "name": "Simpan MP4",
           "text": "Video yang sudah jadi masuk ke folder unduhan sebagai satu MP4, siap diputar tanpa internet atau dikirim lewat WhatsApp."
+        }
+      ]
+    },
+    "douyin-downloader": {
+      "brandLabel": "Pengunduh video Douyin",
+      "metaTitle": "Unduh Video Douyin (抖音) HD: MP4, Foto & Audio",
+      "metaDescription": "Unduh video Douyin HD, semua foto dari satu postingan, atau suaranya saja. Tempel link v.douyin.com: gratis, tanpa akun Douyin, tanpa instal aplikasi.",
+      "h1": "Unduh Video Douyin: MP4 HD, Foto & Audio",
+      "tagline": "Simpan video dan foto dari Douyin, TikTok versi Tiongkok, cukup dengan link dan tanpa akun Douyin.",
+      "intro": "Tempel link Douyin (抖音), baik v.douyin.com/… dari tombol Bagikan maupun alamat video di douyin.com. Alat ini menemukan postingannya dan menyimpan videonya sebagai MP4, hingga 1080p. Postingan foto memberi Anda semua fotonya. Tidak perlu akun Douyin, nomor telepon Tiongkok, atau aplikasinya.",
+      "cards": [
+        {
+          "title": "🎬 Hingga 1080p, satu file MP4",
+          "body": "Anda mendapat file video yang disimpan Douyin untuk postingan itu, lengkap dengan suaranya, dalam format yang bisa dibuka semua ponsel dan komputer. Tidak ada kompresi ulang."
+        },
+        {
+          "title": "🖼️ Postingan foto, semuanya",
+          "body": "Banyak postingan Douyin berupa rangkaian foto dengan musik. Tempel link untuk melihat semuanya, lalu simpan yang Anda mau atau seluruhnya dalam satu ZIP."
+        },
+        {
+          "title": "📋 Tempel teksnya apa adanya",
+          "body": "Tombol Bagikan menyalin kode, satu baris tulisan Mandarin, dan link sekaligus. Tidak ada yang perlu dirapikan: tempel saja apa adanya."
+        },
+        {
+          "title": "🌏 Tanpa tombol berbahasa Mandarin",
+          "body": "Anda tidak perlu mencari jalan di menu Douyin yang berbahasa Mandarin untuk menyimpan video. Halaman ini memakai bahasa Anda dan hanya meminta link."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Bagaimana cara mengunduh video Douyin dari link?",
+          "a": "Ketuk Bagikan (分享) pada video di Douyin, lalu pilih Salin link (复制链接). Tempel di kotak di bagian atas halaman ini dan tekan unduh. Video tersimpan sebagai MP4 di perangkat Anda."
+        },
+        {
+          "q": "Apakah saya perlu akun Douyin atau nomor telepon Tiongkok?",
+          "a": "Tidak. Alat ini tidak pernah meminta login. Yang dibaca hanya apa yang ditampilkan postingan publik kepada siapa pun yang membuka link-nya."
+        },
+        {
+          "q": "Bisakah mengunduh video Douyin tanpa watermark?",
+          "a": "Bisa, tanpa watermark: Anda menyimpan file video yang diunggah pembuatnya, dan alat ini tidak menambahkan logo apa pun. Teks atau logo yang diedit pembuatnya ke dalam video tetap ada."
+        },
+        {
+          "q": "Apakah Douyin sama dengan TikTok?",
+          "a": "Tidak. Keduanya milik ByteDance, tetapi aplikasinya terpisah dengan video yang berbeda, dan link Douyin tidak terbuka di TikTok. Untuk link tiktok.com, gunakan halaman TikTok di situs ini."
+        },
+        {
+          "q": "Kenapa link Douyin saya gagal?",
+          "a": "Mungkin pembuatnya menghapus postingan itu atau membatasi siapa yang bisa melihatnya; alat ini memberi tahu bila itu terjadi. Link ke profil, suara, atau LIVE tidak menunjuk ke satu video: buka satu video, ketuk Bagikan, lalu salin link itu."
+        }
+      ],
+      "featureList": [
+        "Unduh video Douyin sebagai MP4, hingga 1080p",
+        "Simpan semua foto dari postingan Douyin, satu per satu atau dalam satu ZIP",
+        "Simpan suara dari video Douyin saja",
+        "Bisa dengan link pendek v.douyin.com maupun teks bagikan yang lengkap",
+        "Tanpa akun Douyin, tanpa nomor Tiongkok, tanpa instalasi"
+      ],
+      "steps": [
+        {
+          "name": "Salin link Douyin",
+          "text": "Di Douyin, buka videonya, ketuk panah Bagikan (分享), lalu pilih Salin link (复制链接). Di komputer, salin alamat halaman video di douyin.com."
+        },
+        {
+          "name": "Tempel di kotak",
+          "text": "Tempel yang Anda salin di kotak di bagian atas halaman ini. Douyin menaruh link di dalam satu baris tulisan Mandarin: tempel semuanya, link-nya dikenali sendiri."
+        },
+        {
+          "name": "Periksa pratinjau",
+          "text": "Alat ini menampilkan judul, pembuat, dan sampulnya, jadi Anda bisa memastikan postingannya benar sebelum menyimpan."
+        },
+        {
+          "name": "Simpan filenya",
+          "text": "Simpan videonya, fotonya, atau suaranya saja ke ponsel atau komputer Anda."
         }
       ]
     }

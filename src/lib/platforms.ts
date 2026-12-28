@@ -1212,7 +1212,7 @@ export const platforms: Platform[] = [
     tagline:
       'Save public Dailymotion videos as MP4 files you can keep on your phone or computer.',
     intro:
-      'Paste any public dailymotion.com/video/… or dai.ly/… link and the tool resolves the video, shows a preview, and lets you save it as a file. No Dailymotion account, no extension, nothing installed. Videos that need a login or are restricted to certain viewers can’t be fetched.',
+      'Paste any public dailymotion.com/video/… or dai.ly/… link and the tool resolves the video, shows a preview, and lets you save it as a file. No Dailymotion account, no extension, nothing installed. Some videos, mostly newer uploads, only stream: those open in a player here, with no file to save. Videos that need a login or are restricted to certain viewers can’t be fetched.',
     steps: [
       {
         name: 'Copy the Dailymotion link',
@@ -1267,7 +1267,7 @@ export const platforms: Platform[] = [
     faqs: [
       {
         q: 'Can I download any Dailymotion video?',
-        a: 'Public videos can be saved. Videos that need a login, or that the uploader restricts to certain viewers or regions, can’t be fetched.',
+        a: 'Not every one. A public video can be saved when Dailymotion gives it out as a file. Many newer uploads only stream, so you get a player here and a note that there is no file. Videos that need a login, or that the uploader restricts to certain viewers or regions, can’t be fetched.',
       },
       {
         q: 'Which Dailymotion links work?',
@@ -1283,7 +1283,7 @@ export const platforms: Platform[] = [
       },
       {
         q: 'Can I save only the audio from a Dailymotion video?',
-        a: 'Yes. Switch the format next to the paste box to MP3, then paste the link, and you get the soundtrack as an MP3 file. Pick MP3 again on a Dailymotion result and the site remembers it for your next Dailymotion links on this device.',
+        a: 'Yes, when the video itself can be saved. Switch the format next to the paste box to MP3, then paste the link, and you get the soundtrack as an MP3 file. Pick MP3 again on a Dailymotion result and the site remembers it for your next Dailymotion links on this device.',
       },
     ],
     featureList: [
@@ -1544,6 +1544,91 @@ export const platforms: Platform[] = [
       'Works with public.app/video links and the short links the app shares',
       'No Public login, no extension, no install',
       'Clear message when a post was deleted',
+    ],
+  },
+  {
+    slug: 'douyin-downloader',
+    name: 'Douyin',
+    brandLabel: 'Douyin video downloader',
+    metaTitle: 'Douyin Video Downloader — Save 抖音 Videos in HD MP4',
+    metaDescription:
+      'Download Douyin (抖音) videos in HD, every photo of a photo post, or only the sound. Paste a v.douyin.com link: free, no Douyin account, no app to install.',
+    h1: 'Douyin Video Downloader — MP4, Photos & Audio',
+    tagline:
+      'Save videos and photo posts from Douyin, the Chinese TikTok, with a link and no Douyin account.',
+    intro:
+      'Paste a link from Douyin (抖音) — v.douyin.com/… from the Share button, or the address of the video on douyin.com — and the tool finds the post and saves the video as an MP4 at up to 1080p. A photo post gives you every photo. You need no Douyin account, no Chinese phone number and no app.',
+    steps: [
+      {
+        name: 'Copy the Douyin link',
+        text: 'In Douyin, open the video, tap the Share arrow (分享) and choose Copy link (复制链接). On a computer, copy the address of the video page on douyin.com.',
+      },
+      {
+        name: 'Paste it into the box',
+        text: 'Paste what you copied into the box at the top of this page. Douyin wraps the link in a line of Chinese text: paste all of it, the link is picked out for you.',
+      },
+      {
+        name: 'Check the preview',
+        text: 'The tool shows the title, the author and the cover, so you can see it found the right post before you save it.',
+      },
+      {
+        name: 'Save the file',
+        text: 'Save the video, the photos or only the sound to your phone or computer.',
+      },
+    ],
+    accent: {
+      chip: 'bg-[#FE2C55] text-white',
+      grad: 'from-rose-500 via-pink-500 to-cyan-400',
+      ring: 'ring-rose-500/30',
+      glow: 'shadow-rose-500/30',
+    },
+    urlExamples: ['v.douyin.com/…', 'douyin.com/video/…', 'douyin.com/note/…'],
+    cards: [
+      {
+        title: '🎬 Up to 1080p, one MP4',
+        body: 'You get the video file Douyin holds for the post, with its sound, in a format every phone and computer plays. Nothing is compressed again.',
+      },
+      {
+        title: '🖼️ Photo posts, every picture',
+        body: 'Many Douyin posts are a set of photos with music. Paste the link to see all of them, then save the ones you want or the whole set as a ZIP.',
+      },
+      {
+        title: '📋 Paste the whole share text',
+        body: 'The Share button copies a code, a line of Chinese and the link together. There is nothing to clean up: paste it as it is.',
+      },
+      {
+        title: '🌏 Nothing in Chinese to click',
+        body: 'You don’t have to find your way around Douyin’s Chinese menus to save a video. This page is in your language and asks for the link only.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'How do I download a Douyin video by link?',
+        a: 'Tap Share (分享) on the video in Douyin and choose Copy link (复制链接). Paste it into the box at the top of this page and press download. The video is saved as an MP4 on your device.',
+      },
+      {
+        q: 'Do I need a Douyin account or a Chinese phone number?',
+        a: 'No. The tool never asks for a login. It reads only what a public post shows to anyone who opens its share link.',
+      },
+      {
+        q: 'Can I download a Douyin video without a watermark?',
+        a: 'Yes, without a watermark: you save the video file the author uploaded, and the tool adds no logo to it. Text or a logo the author edited into the video stays there.',
+      },
+      {
+        q: 'Is Douyin the same as TikTok?',
+        a: 'No. Both belong to ByteDance, but they are separate apps with separate videos, and a Douyin link does not open in TikTok. For tiktok.com links, use the TikTok page of this site.',
+      },
+      {
+        q: 'Why does my Douyin link fail?',
+        a: 'The author may have deleted the post or limited who can see it; the tool says so when that happens. A link to a profile, a sound or a LIVE names no single video: open one video, tap Share and copy that link.',
+      },
+    ],
+    featureList: [
+      'Download Douyin videos as MP4 at up to 1080p',
+      'Save every photo of a Douyin photo post, one by one or as a ZIP',
+      'Save only the sound of a Douyin video',
+      'Works with v.douyin.com short links and the full share text',
+      'No Douyin account, no Chinese phone number, no install',
     ],
   },
 ]

@@ -2474,7 +2474,7 @@ export class Downloader {
     const ownEndpoint: Partial<
       Record<SupportedPlatform, () => Promise<VideoData | null>>
     > = {
-      vimeo: () => this.tryVimeo(url),
+      vimeo: () => this.tryVimeoFile(url),
       twitch: () => this.tryTwitchClip(url),
       threads: () => this.tryThreadsEmbed(url),
       pinterest: () => this.tryPinterestPin(url),
@@ -2827,6 +2827,20 @@ export class Downloader {
       sizeBytes = probe.sizeBytes;
     }
     return { media, sizeBytes };
+  }
+
+  /**
+   * Vimeo's own file, else Cobalt's, else the player. A plain CDN link is read
+   * before it replaces a player that works: Cobalt's one for 76979871 was a 403.
+   */
+  private async tryVimeoFile(url: string): Promise<VideoData | null> {
+    const own = await this.tryVimeo(url);
+    if (!own || own.downloadUrl) return own;
+    const file = await this.tryStreamingCobalt(url).catch(() => null);
+    if (!file?.downloadUrl) return own;
+    if (file.tunnel) return file;
+    const probe = await this.probeStream(file.downloadUrl, { expect: "video" });
+    return probe.verdict === "ok" ? file : own;
   }
 
   /**

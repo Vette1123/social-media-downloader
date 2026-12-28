@@ -49,9 +49,12 @@ export function splitHeadline(text: string): [string, string] {
   return [match[1].trim(), match[2].trim()]
 }
 
-/** Headline size that keeps the longest translated statement inside three lines of the text column. */
-export function ogHeadlineSize(text: string): number {
-  if (text.length <= 24) return 68
+/**
+ * Headline size that keeps the longest translated statement inside three lines of the text column.
+ * At 68 px a line holds about 17 characters, so a longer promise takes the next size down.
+ */
+export function ogHeadlineSize(text: string, promise = ''): number {
+  if (text.length <= 24 && promise.length <= 17) return 68
   if (text.length <= 40) return 58
   return 48
 }
@@ -210,7 +213,7 @@ export function OgChips({ labels }: { labels: string[] }) {
 /** The headline: the statement in white, the promise in the brand gradient on its own line. */
 export function OgHeadline({ text, parts, size }: { text?: string; parts?: [string, string]; size?: number }) {
   const [statement, promise] = parts ?? splitHeadline(text ?? '')
-  const fontSize = size ?? ogHeadlineSize(statement)
+  const fontSize = size ?? ogHeadlineSize(statement, promise)
   const line = { display: 'flex', fontSize, fontWeight: 800, letterSpacing: -fontSize * 0.035, lineHeight: 1.04 }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

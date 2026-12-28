@@ -80,6 +80,7 @@ Sponsor cards show after the result, two on every download, with no popups or re
 | [LinkedIn](https://www.socialdownloader.space/linkedin-video-downloader) | Videos in public posts |
 | [Telegram](https://www.socialdownloader.space/telegram-downloader) | Videos and photos from public channels |
 | [Public App](https://www.socialdownloader.space/public-app-video-downloader) | Videos and photo posts |
+| [Douyin](https://www.socialdownloader.space/douyin-downloader) | Videos, photo posts, sound |
 
 <details>
 <summary><b>Which links work</b></summary>

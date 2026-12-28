@@ -65,6 +65,7 @@ const PLATFORM_SLUGS = [
   'linkedin-video-downloader',
   'telegram-downloader',
   'public-app-video-downloader',
+  'douyin-downloader',
 ]
 
 const PNG_MAGIC = '89504e470d0a1a0a'

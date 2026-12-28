@@ -94,6 +94,7 @@
   "Plan": "Plano",
   "Play video {n}": "Reproduzir o vídeo {n}",
   "Playing via YouTube — direct download isn’t available for this video.": "Reproduzindo pelo YouTube — o download direto não está disponível para este vídeo.",
+  "{site} only streams this video, so there is no file to save. You can watch it here.": "O {site} só transmite este vídeo, então não há arquivo para salvar. Você pode assistir aqui.",
   "Playing via YouTube. The video itself can’t be saved from here, but the audio can — grab the MP3 below.": "Reproduzindo pelo YouTube. O vídeo em si não pode ser salvo daqui, mas o áudio pode — pegue o MP3 abaixo.",
   "Playlist, subreddit, board, or channel link — expand into the queue": "Link de playlist, subreddit, quadro ou canal — expande na fila",
   "Post unavailable": "Post indisponível",

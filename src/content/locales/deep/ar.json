@@ -94,6 +94,7 @@
   "Plan": "الباقة",
   "Play video {n}": "تشغيل الفيديو {n}",
   "Playing via YouTube — direct download isn’t available for this video.": "يُشغَّل عبر YouTube. التحميل المباشر غير متاح لهذا الفيديو.",
+  "{site} only streams this video, so there is no file to save. You can watch it here.": "يتيح {site} هذا الفيديو للمشاهدة فقط، فلا يوجد ملف لحفظه. يمكنك مشاهدته هنا.",
   "Playing via YouTube. The video itself can’t be saved from here, but the audio can — grab the MP3 below.": "يُشغَّل عبر YouTube. لا يمكن حفظ الفيديو نفسه من هنا، لكن الصوت متاح: خذ ملف MP3 أدناه.",
   "Playlist, subreddit, board, or channel link — expand into the queue": "رابط قائمة تشغيل أو subreddit أو لوحة أو قناة، يُوسَّع إلى الطابور",
   "Post unavailable": "المنشور غير متاح",

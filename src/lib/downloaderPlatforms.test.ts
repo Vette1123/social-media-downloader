@@ -1134,6 +1134,47 @@ describe('the Vimeo extractor', () => {
   })
 })
 
+/** 2026-12-28: the player won before Cobalt was asked, so a video it could save was play-only. */
+describe('a Vimeo video with a player but no file of its own', () => {
+  const LINK = 'https://vimeo.com/76979871'
+  type Chain = {
+    downloadVideo(url: string): Promise<VideoDataLike>
+    tryVimeo(url: string): Promise<unknown>
+    tryStreamingCobalt(url: string): Promise<unknown>
+    probeStream(url: string): Promise<{ verdict: string }>
+  }
+  const chain = (cobalt: object | null, verdict = 'ok') => {
+    const d = new Downloader() as unknown as Chain
+    vi.spyOn(d, 'tryVimeo').mockResolvedValue({
+      title: 'Player only',
+      downloadUrl: '',
+      embedUrl: 'https://player.vimeo.com/video/76979871',
+    })
+    vi.spyOn(d, 'tryStreamingCobalt').mockResolvedValue(cobalt)
+    vi.spyOn(d, 'probeStream').mockResolvedValue({ verdict })
+    return d.downloadVideo(LINK)
+  }
+
+  it('takes the file when Cobalt has one that streams', async () => {
+    const result = await chain({ title: 'File', downloadUrl: 'https://c.example/f.mp4', tunnel: true })
+    expect(result.downloadUrl).toBe('https://c.example/f.mp4')
+    expect(result.embedUrl).toBeUndefined()
+  })
+
+  it('keeps the player when Cobalt’s plain link refuses us', async () => {
+    const result = await chain(
+      { title: 'File', downloadUrl: 'https://vod.example/403.mp4', tunnel: false },
+      'unreachable',
+    )
+    expect(result.downloadUrl).toBe('')
+    expect(result.embedUrl).toBe('https://player.vimeo.com/video/76979871')
+  })
+
+  it('keeps the player when Cobalt has nothing', async () => {
+    expect((await chain(null)).embedUrl).toBe('https://player.vimeo.com/video/76979871')
+  })
+})
+
 describe('the catch-all failure message', () => {
   it('does not blame the post for a site we have no extractor for', () => {
     const message = noMediaMessage('generic')

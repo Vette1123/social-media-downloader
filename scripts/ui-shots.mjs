@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pnpm shots [--url https://live.site] [--routes /,/ar] [--out dir] [--phone-width 320] [--text 200] [--used] [--result|--gallery]`
+ * `pnpm shots [--url https://live.site] [--routes /,/ar] [--out dir] [--phone-width 320] [--text 200] [--used] [--result|--gallery|--player]`
  *
  * Phone, tablet and desktop screenshots of each route, first screen and full page, plus
  * the layout checks a screenshot can hide: nothing may be wider than the
@@ -13,7 +13,8 @@
  *
  * `--result` pastes a link the page answers from scripts/fixtures/resolve-proxied.json, so
  * the result card is drawn: its buttons printed their labels over each other unseen.
- * `--gallery` does the same with a three-photo post.
+ * `--gallery` does the same with a three-photo post, and `--player` with a video that only
+ * plays: nothing to save, a very long title and a two-letter channel name.
  *
  * Exits 1 naming each element that overflows, with how far. Serves the static
  * export (`pnpm cf:build` first), as `pnpm cls` does: the live site answers
@@ -36,11 +37,19 @@ const OUT = resolve(arg('out', '.ui-shots'))
 const TEXT = arg('text', null)
 const USED = process.argv.includes('--used')
 const GALLERY = process.argv.includes('--gallery')
-const RESULT = GALLERY || process.argv.includes('--result')
+const PLAYER = process.argv.includes('--player')
+const RESULT = GALLERY || PLAYER || process.argv.includes('--result')
 const PHOTOS = [1, 2, 3].map((id) => ({ id: String(id), url: '/icons/512', kind: 'image', selected: false }))
-const ANSWER = GALLERY
-  ? JSON.stringify({ success: true, metadata: { title: 'Three photos', author: 'example', platform: 'instagram', isPhotoCarousel: true, thumbnail: '/icons/512', images: PHOTOS } })
-  : readFileSync(new URL('./fixtures/resolve-proxied.json', import.meta.url), 'utf8')
+const PLAY_ONLY = {
+  title: 'The 220-Pound Guy Her BFF Chose This Christmas EP1-30 - DRAMABOX Full Movie English Subtitles | Die Weihnachtsüberraschungsgeschichte: Donaudampfschifffahrtsgesellschaft 2026',
+  author: 'Jo', platform: 'dailymotion', duration: 5025, thumbnail: '/icons/512', embedUrl: 'https://www.dailymotion.com/embed/video/xc04nhi',
+}
+function stubbedAnswer() {
+  if (PLAYER) return JSON.stringify({ success: true, metadata: PLAY_ONLY })
+  if (GALLERY) return JSON.stringify({ success: true, metadata: { title: 'Three photos', author: 'example', platform: 'instagram', isPhotoCarousel: true, thumbnail: '/icons/512', images: PHOTOS } })
+  return readFileSync(new URL('./fixtures/resolve-proxied.json', import.meta.url), 'utf8')
+}
+const ANSWER = stubbedAnswer()
 const HISTORY = Array.from({ length: 12 }, (_, i) => ({
   url: `https://www.tiktok.com/@example/video/${7300000000000000000n + BigInt(i)}`,
   title: 'A clip with a title long enough to need the whole row',
@@ -168,13 +177,20 @@ try {
       await wait(6000)
       if (RESULT) {
         await s('Runtime.evaluate', { expression: `document.querySelector('input[type=url]').focus()` })
-        await s('Input.insertText', { text: 'https://www.instagram.com/reel/DExample123/' })
+        await s('Input.insertText', { text: PLAYER ? 'https://www.dailymotion.com/video/xc04nhi' : 'https://www.instagram.com/reel/DExample123/' })
         const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }
         await s('Input.dispatchKeyEvent', { type: 'keyDown', text: '\r', ...enter })
         await s('Input.dispatchKeyEvent', { type: 'keyUp', ...enter })
         await wait(2500)
         const { result: drawn } = await s('Runtime.evaluate', { expression: `!!document.querySelector('[data-extras]')` })
         if (!drawn.value) throw new Error(`${route} ${vp.name}: the stubbed link drew no result card`)
+        if (PLAYER) {
+          // On the Arabic card an English title put its "…" at the front, and Chrome drops the "…" from
+          // left-to-right text aligned right (2026-12-28).
+          const title = `[...document.querySelectorAll('h3')].find((h) => h.textContent.startsWith('The 220-Pound'))`
+          const { result } = await s('Runtime.evaluate', { expression: `(({ direction, textAlign }) => direction + ' ' + textAlign)(getComputedStyle(${title}))` })
+          if (result.value !== 'ltr start') throw new Error(`${route} ${vp.name}: the English title is set ${result.value}, not ltr start`)
+        }
         if (GALLERY) {
           // A photo post opens its own gallery; clicking the toggle closed it and passed an empty card.
           const { result } = await s('Runtime.evaluate', { expression: `document.querySelectorAll('.animate-card-enter button.aspect-square').length` })

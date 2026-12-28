@@ -35,6 +35,12 @@ describe('splitHeadline', () => {
 })
 
 describe('ogHeadlineSize', () => {
+  it('counts the promise: a long one on a second line pushed TikTok’s card into its logo', () => {
+    expect(ogHeadlineSize('Reddit Video Downloader', 'HD, With Sound')).toBe(68)
+    expect(ogHeadlineSize('TikTok Video Downloader', 'HD, MP3 & Slideshow')).toBe(58)
+    expect(ogHeadlineSize('Douyin Video Downloader', 'MP4, Photos & Audio')).toBe(58)
+  })
+
   it('shrinks as the statement grows so three lines still fit', () => {
     expect(ogHeadlineSize('Short')).toBeGreaterThan(ogHeadlineSize('A statement of thirty-odd chars'))
     expect(ogHeadlineSize('A statement of thirty-odd chars')).toBeGreaterThan(

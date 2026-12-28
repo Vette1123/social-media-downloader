@@ -82,7 +82,7 @@ import {
   shouldOfferAudioPreview,
 } from '@/lib/audioPreview'
 import { namedAuthor } from '@/lib/byline'
-import { embedNotice } from '@/lib/embedNotice'
+import { embedNotice, embedSite } from '@/lib/embedNotice'
 import Link from '@/components/IntentLink'
 import { CopyLinkButton } from '@/components/CopyLinkButton'
 import { d, dKnown, useDeepWords } from '@/lib/i18nDeep'
@@ -634,9 +634,10 @@ function explain(raw: string | undefined, url?: string, repeats = 1): AppMessage
 }
 
 /**
- * The line under the YouTube embed.
+ * The line under the player.
  *
- * Three outcomes, not two. The middle one is new and is the whole reason this
+ * Vimeo and Dailymotion only get here with nothing to save. For YouTube there
+ * are three outcomes, not two. The middle one is new and is the whole reason this
  * is a function rather than an inline ternary: YouTube now bot-blocks video
  * extraction from datacenter addresses for most videos, but its iPhone client
  * still hands over the audio track — so the common result is an embed you
@@ -644,7 +645,11 @@ function explain(raw: string | undefined, url?: string, repeats = 1): AppMessage
  * download isn't available" would be pointing away from the working button
  * sitting right underneath.
  */
-function embedCaption(hasVideo: boolean, hasAudio: boolean): string {
+function embedCaption(embedUrl: string | undefined, hasVideo: boolean, hasAudio: boolean): string {
+  const site = embedSite(embedUrl)
+  if (site !== 'YouTube') {
+    return d('{site} only streams this video, so there is no file to save. You can watch it here.', { site })
+  }
   if (hasVideo) return d('Preview via YouTube — use the buttons below to download.')
   if (hasAudio) {
     return d('Playing via YouTube. The video itself can’t be saved from here, but the audio can — grab the MP3 below.')
@@ -3832,8 +3837,10 @@ export function DownloaderApp() {
                       (base64, a Bangla hashtag run) that no space or hyphen
                       rescues — without it such a token escapes the card.
                       line-clamp-2 keeps any *breaking* worst case to two
-                      lines; both guards solve different halves. */}
-                  <h3 className='break-words text-white font-medium text-sm md:text-base line-clamp-2'>
+                      lines; both guards solve different halves. w-fit keeps a
+                      left-to-right title beside the picture on the Arabic page:
+                      aligning it right makes Chrome drop the "…". */}
+                  <h3 dir='auto' className='w-fit max-w-full break-words text-white font-medium text-sm md:text-base line-clamp-2'>
                     {state.videoMetadata.title}
                   </h3>
                   {resultAuthor && (
@@ -4008,7 +4015,7 @@ export function DownloaderApp() {
                   role='status'
                   className='rounded-xl bg-white/5 px-4 py-3 text-sm leading-relaxed text-white/75 ring-1 ring-inset ring-white/10'
                 >
-                  {embedCaption(false, limitNotice === 'audio_only')}
+                  {embedCaption(state.videoMetadata?.embedUrl, false, limitNotice === 'audio_only')}
                 </p>
               )}
 
@@ -4264,7 +4271,7 @@ export function DownloaderApp() {
                   </div>
                   {!limitNotice && (
                     <p className='text-white/50 text-xs text-center'>
-                      {embedCaption(!!state.downloadUrl, !!state.audioUrl)}
+                      {embedCaption(state.videoMetadata?.embedUrl, !!state.downloadUrl, !!state.audioUrl)}
                     </p>
                   )}
                 </div>

@@ -123,6 +123,7 @@ describe('the Arabic pages name the platform the way it is searched', () => {
     'dailymotion-downloader': /ديلي موشن/g,
     'linkedin-video-downloader': /لينكد إن/g,
     'telegram-downloader': /تيليجرام/g,
+    'douyin-downloader': /دوين/g,
     // An Indian app with no Arabic spelling in use.
     'public-app-video-downloader': /Public/g,
   }

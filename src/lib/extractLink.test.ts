@@ -25,6 +25,13 @@ describe('extractLink', () => {
     expect(extractLink('pin.it/abc123 nice')).toBe('https://pin.it/abc123')
   })
 
+  // What Douyin's Share button copies: the landing page tells people to paste all of it.
+  it('finds the link in the text Douyin copies', () => {
+    expect(
+      extractLink('7.43 复制打开抖音，看看【小明的作品】周末去爬山 # 风景 https://v.douyin.com/-4rLvX-_n9I/ q@R.kc 08/12 '),
+    ).toBe('https://v.douyin.com/-4rLvX-_n9I/')
+  })
+
   it('returns null for plain text', () => {
     expect(extractLink('hello world')).toBeNull()
     expect(extractLink('it works. really')).toBeNull()

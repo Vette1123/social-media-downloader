@@ -16,6 +16,7 @@ export const PLATFORM_SLUGS = [
   'linkedin-video-downloader',
   'telegram-downloader',
   'public-app-video-downloader',
+  'douyin-downloader',
 ] as const
 
 export type PlatformSlug = (typeof PLATFORM_SLUGS)[number]

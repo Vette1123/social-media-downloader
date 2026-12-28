@@ -20,3 +20,10 @@ export function embedNotice(subject: {
   if (!subject.hasEmbed || subject.hasVideo) return null
   return subject.hasAudio ? 'audio_only' : 'play_only'
 }
+
+/** Whose player it is: the caption said "Playing via YouTube" on Vimeo and Dailymotion too. */
+export function embedSite(embedUrl: string | undefined): 'YouTube' | 'Vimeo' | 'Dailymotion' {
+  if (embedUrl?.startsWith('https://player.vimeo.com/')) return 'Vimeo'
+  if (embedUrl?.startsWith('https://www.dailymotion.com/')) return 'Dailymotion'
+  return 'YouTube'
+}

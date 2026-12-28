@@ -1407,7 +1407,7 @@
       "metaDescription": "Baixe vídeos públicos do Dailymotion em MP4. Cole um link de dailymotion.com ou dai.ly e salve o arquivo na hora: grátis, sem login e sem instalar app.",
       "h1": "Baixar vídeos do Dailymotion: MP4, sem login",
       "tagline": "Salve vídeos públicos do Dailymotion como arquivos MP4 no celular ou no computador.",
-      "intro": "Cole qualquer link público de dailymotion.com/video/… ou dai.ly/… e a ferramenta resolve o vídeo, mostra uma prévia e deixa você salvá-lo como arquivo. Sem conta no Dailymotion, sem extensão e sem instalar nada. Vídeos que exigem login ou que são restritos a certos espectadores não podem ser obtidos.",
+      "intro": "Cole qualquer link público de dailymotion.com/video/… ou dai.ly/… e a ferramenta resolve o vídeo, mostra uma prévia e deixa você salvá-lo como arquivo. Sem conta no Dailymotion, sem extensão e sem instalar nada. Alguns vídeos, principalmente os mais novos, só são transmitidos: eles abrem aqui em um player, sem arquivo para salvar. Vídeos que exigem login ou que são restritos a certos espectadores não podem ser obtidos.",
       "cards": [
         {
           "title": "🎬 Vídeo salvo em MP4",
@@ -1433,7 +1433,7 @@
       "faqs": [
         {
           "q": "Posso baixar qualquer vídeo do Dailymotion?",
-          "a": "Vídeos públicos podem ser salvos. Os que exigem login, ou que o autor restringe a certos espectadores ou regiões, não podem ser obtidos."
+          "a": "Nem todos. Um vídeo público pode ser salvo quando o Dailymotion o entrega como arquivo. Muitos dos mais novos só são transmitidos, então aqui você vê um player e um aviso de que não há arquivo. Os que exigem login, ou que o autor restringe a certos espectadores ou regiões, não podem ser obtidos."
         },
         {
           "q": "Quais links do Dailymotion funcionam?",
@@ -1449,7 +1449,7 @@
         },
         {
           "q": "Posso salvar só o áudio de um vídeo do Dailymotion?",
-          "a": "Sim. Mude o formato ao lado da caixa de colar para MP3, cole o link e você recebe a trilha sonora como arquivo MP3. Escolha MP3 de novo em um resultado do Dailymotion e o site lembra disso para os seus próximos links do Dailymotion neste aparelho."
+          "a": "Sim, quando o próprio vídeo pode ser salvo. Mude o formato ao lado da caixa de colar para MP3, cole o link e você recebe a trilha sonora como arquivo MP3. Escolha MP3 de novo em um resultado do Dailymotion e o site lembra disso para os seus próximos links do Dailymotion neste aparelho."
         }
       ],
       "featureList": [
@@ -1683,6 +1683,79 @@
         {
           "name": "Salve o MP4",
           "text": "O vídeo pronto chega aos seus downloads como um único MP4, para ver sem internet ou enviar pelo WhatsApp."
+        }
+      ]
+    },
+    "douyin-downloader": {
+      "brandLabel": "Baixador de vídeos do Douyin",
+      "metaTitle": "Baixar vídeos do Douyin (抖音) em HD, MP4 e fotos",
+      "metaDescription": "Baixe vídeos do Douyin em HD, todas as fotos de uma publicação ou só o som. Cole o link de v.douyin.com: grátis, sem conta no Douyin e sem instalar nada.",
+      "h1": "Baixar vídeos do Douyin: MP4 em HD, fotos e áudio",
+      "tagline": "Salve vídeos e fotos do Douyin, o TikTok chinês, com um link e sem conta no Douyin.",
+      "intro": "Cole um link do Douyin (抖音), seja v.douyin.com/… do botão Compartilhar ou o endereço do vídeo em douyin.com. A ferramenta encontra a publicação e salva o vídeo em MP4, em até 1080p. Uma publicação de fotos dá todas as fotos. Você não precisa de conta no Douyin, nem de número de telefone chinês, nem do app.",
+      "cards": [
+        {
+          "title": "🎬 Até 1080p, um único MP4",
+          "body": "Você recebe o arquivo de vídeo que o Douyin guarda para a publicação, com o som, em um formato que qualquer celular ou computador abre. Nada é comprimido de novo."
+        },
+        {
+          "title": "🖼️ Publicações de fotos completas",
+          "body": "Muitas publicações do Douyin são uma série de fotos com música. Cole o link para ver todas e salve as que quiser, ou a série inteira em um ZIP."
+        },
+        {
+          "title": "📋 Cole o texto do jeito que veio",
+          "body": "O botão Compartilhar copia um código, uma frase em chinês e o link, tudo junto. Não precisa limpar nada: cole como está."
+        },
+        {
+          "title": "🌏 Nenhum botão em chinês",
+          "body": "Você não precisa se achar nos menus em chinês do Douyin para salvar um vídeo. Esta página está no seu idioma e pede só o link."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Como baixar um vídeo do Douyin pelo link?",
+          "a": "Toque em Compartilhar (分享) no vídeo dentro do Douyin e escolha Copiar link (复制链接). Cole na caixa no topo desta página e aperte baixar. O vídeo é salvo como MP4 no seu aparelho."
+        },
+        {
+          "q": "Preciso de conta no Douyin ou de um número de telefone chinês?",
+          "a": "Não. A ferramenta nunca pede login. Ela lê só o que uma publicação pública mostra a qualquer pessoa que abre o link."
+        },
+        {
+          "q": "Dá para baixar vídeo do Douyin sem marca d’água?",
+          "a": "Sim, sem marca d’água: você salva o arquivo de vídeo que o autor enviou, e a ferramenta não coloca nenhum logo nele. Texto ou logo que o autor editou dentro do vídeo continua lá."
+        },
+        {
+          "q": "O Douyin é a mesma coisa que o TikTok?",
+          "a": "Não. Os dois são da ByteDance, mas são apps separados, com vídeos separados, e um link do Douyin não abre no TikTok. Para links de tiktok.com, use a página do TikTok neste site."
+        },
+        {
+          "q": "Por que meu link do Douyin não funciona?",
+          "a": "O autor pode ter apagado a publicação ou limitado quem pode ver; a ferramenta avisa quando isso acontece. Um link de perfil, de som ou de LIVE não aponta para um vídeo específico: abra um vídeo, toque em Compartilhar e copie esse link."
+        }
+      ],
+      "featureList": [
+        "Baixe vídeos do Douyin em MP4, em até 1080p",
+        "Salve todas as fotos de uma publicação do Douyin, uma a uma ou em um ZIP",
+        "Salve só o som de um vídeo do Douyin",
+        "Funciona com links curtos de v.douyin.com e com o texto completo do compartilhamento",
+        "Sem conta no Douyin, sem número chinês e sem instalar nada"
+      ],
+      "steps": [
+        {
+          "name": "Copie o link do Douyin",
+          "text": "No Douyin, abra o vídeo, toque na seta de Compartilhar (分享) e escolha Copiar link (复制链接). No computador, copie o endereço da página do vídeo em douyin.com."
+        },
+        {
+          "name": "Cole na caixa",
+          "text": "Cole o que você copiou na caixa no topo desta página. O Douyin coloca o link dentro de uma frase em chinês: cole tudo, o link é reconhecido sozinho."
+        },
+        {
+          "name": "Confira a prévia",
+          "text": "A ferramenta mostra o título, o autor e a capa, para você ver que é a publicação certa antes de salvar."
+        },
+        {
+          "name": "Salve o arquivo",
+          "text": "Salve o vídeo, as fotos ou só o som no celular ou no computador."
         }
       ]
     }
