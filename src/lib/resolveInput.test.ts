@@ -8,6 +8,7 @@ vi.mock('./analytics', async (orig) => ({
 }))
 
 const { resolve } = await import('./resolve')
+const { failureRetry } = await import('./errorMessages')
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -29,6 +30,22 @@ describe('text that is not a link', () => {
     expect(result.success).toBe(false)
     expect(spy).not.toHaveBeenCalled()
     expect(trackRejected).toHaveBeenCalledWith(expect.objectContaining({ reason: 'not_a_url' }))
+  })
+})
+
+// posthog-watch #164: refused in the paste box, then sent from the batch queue.
+describe('a link that is not a post', () => {
+  it.each([
+    ['a YouTube Mix', 'https://youtube.com/playlist?list=RDabc123&playnext=1&si=x', 'That link is a whole playlist, not one post'],
+    ['a profile', 'https://www.tiktok.com/@nasa', 'That is a TikTok profile, not a post'],
+  ])('is refused with no request, whoever asks: %s', async (_name, url, error) => {
+    const spy = vi.fn()
+    vi.stubGlobal('fetch', spy)
+    expect(await resolve(url, { source: 'batch' })).toEqual({ success: false, error })
+    expect(spy).not.toHaveBeenCalled()
+    expect(trackRejected).toHaveBeenCalledWith(expect.objectContaining({ reason: 'not_a_post' }))
+    // "Retry failed" would only repeat the same red row.
+    expect(failureRetry(error, url)).toBe(false)
   })
 })
 

@@ -19,8 +19,8 @@ import { dn } from '@/lib/i18nDeep'
  */
 
 import { detectImportSource } from './importSources'
-import { isTelegramChannelLink } from './telegramPost'
-import { unwrapRedirect } from './validator'
+import { isTelegramChannelLink, isTelegramPrivateLink } from './telegramPost'
+import { parseYouTubeId, unwrapRedirect, wrapperMiss } from './validator'
 
 export type AdviceKind =
   /** A playlist, board, subreddit or channel the queue importer can expand. */
@@ -182,6 +182,20 @@ function otherAdvice(u: URL): LinkAdvice | null {
   if (RESULT_PAGES.some(([site, path]) => site.test(h) && path.test(u.pathname))) {
     return { kind: 'other', title: dn('That is a list of results, not a post'), hint: OPEN_THE_POST }
   }
+  if (h === 'drive.google.com') {
+    return {
+      kind: 'other',
+      title: dn('That is a Google Drive link, not a post'),
+      hint: dn('Open it in Google Drive and use the download button there. If there is no button, the owner turned downloads off.'),
+    }
+  }
+  if (isTelegramPrivateLink(u.href)) {
+    return {
+      kind: 'other',
+      title: dn('That is a link to a private Telegram channel or group'),
+      hint: dn('Only its members can open it, inside Telegram. Paste the link to a post in a public channel.'),
+    }
+  }
   // A Mix (list=RD…) is made up for each viewer, so the importer leaves it alone.
   if (isHostOf(h, 'youtube.com') && first === 'playlist') {
     return { kind: 'other', title: COLLECTION_TITLE.youtube, hint: OPEN_THE_POST }
@@ -196,6 +210,11 @@ function otherAdvice(u: URL): LinkAdvice | null {
       title: dn('That is a Google Maps link, not a post'),
       hint: dn('Nothing on a map can be saved here. Paste the link to a video, reel or photo post.'),
     }
+  }
+  // The Google app shares a page as google.com/url?url=…; 3 people in the 14 days to
+  // 2026-12-29 pasted one that held words and no address (issue #73).
+  if (/^google\.[a-z.]+$/.test(h) && wrapperMiss(u.href)) {
+    return { kind: 'other', title: dn('That is a Google link with no post in it'), hint: OPEN_THE_POST }
   }
   // v19-webapp-prime.tiktok.com/video/…: signed for one browser's cookie, for a few hours.
   if (/^v\d+[\w-]*\.(?:\w+\.)?tiktok\.com$/.test(h)) {
@@ -252,9 +271,10 @@ export function linkAdvice(raw: string): LinkAdvice | null {
 
   // A collection first: it is the one case with a real answer rather than a
   // redirect, and `detectImportSource` is the same function the importer uses,
-  // so the two can never disagree about what is expandable.
+  // so the two can never disagree about what is expandable. A video copied from inside
+  // a playlist (watch?v=…&list=…) names both, and the video is what was shared.
   const source = detectImportSource(text)
-  if (source) {
+  if (source && !(source.kind === 'youtube' && parseYouTubeId(text))) {
     return {
       kind: 'collection',
       title: COLLECTION_TITLE[source.kind],

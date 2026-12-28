@@ -4,6 +4,7 @@ import {
   isTelegramPrivateLink,
   parseTelegramEmbed,
   TELEGRAM_MEDIA_NOT_EMBEDDED,
+  TELEGRAM_VIDEO_TOO_BIG,
   TELEGRAM_POST_NOT_FOUND,
   TELEGRAM_POST_TEXT_ONLY,
   telegramEmptyReason,
@@ -130,6 +131,13 @@ describe("Telegram link shapes and empty-post reasons", () => {
     expect(
       telegramEmptyReason('<div class="message_media_not_supported">', none),
     ).toBe(TELEGRAM_MEDIA_NOT_EMBEDDED);
+    // Both labels, as t.me/kinopoisk/55370 prints them (2026-12-29).
+    expect(
+      telegramEmptyReason(
+        '<div class="message_media_not_supported_label">Media is too big</div><div class="message_media_not_supported_label">Please open Telegram to view this post</div>',
+        none,
+      ),
+    ).toBe(TELEGRAM_VIDEO_TOO_BIG);
     expect(
       telegramEmptyReason(
         '<div class="tgme_widget_message_bubble">text</div>',

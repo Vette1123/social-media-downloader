@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-29 | [A link refused in one place was still sent from another](2026-12-29-links-refused-in-one-place-only.md) | A refusal lives in `resolve`, which every caller goes through, never in the form. "The queue can expand it" does not mean "it is not a post": `watch?v=…&list=…` is a video |
 | 2026-12-28 | [The smoke test waits for the release](2026-12-28-smoke-waits-for-the-release.md) | For ~45 s after a deploy the old version still answers some requests: wait for several good rounds. Read a run's own conclusion, never the exit code of a piped watcher. |
 | 2026-12-28 | [A Douyin page, and players with no file](2026-12-28-douyin-page-and-players-with-no-file.md) | Zero impressions for a word the site never says is no evidence against a page: look at what people paste. Split results by `content_type` before naming a cause: Dailymotion gives most people a player, Vimeo almost nobody. Re-check 2027-01-18 |
 | 2026-12-27 | [TikTok short links that landed on a video with no author](2026-12-27-tiktok-video-with-no-author.md) | A named platform that fails with "the site may be unsupported" is a detector bug: check where its short link landed, and compare sibling patterns. |

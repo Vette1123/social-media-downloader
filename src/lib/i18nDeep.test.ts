@@ -27,6 +27,8 @@ describe('rare sentences', () => {
 
   it('never shows raw server text on a translated page', () => {
     expect(failureTitle('upstream exploded')).toBe('No se pudo procesar')
+    // A batch row refused on this page: its own sentence, not the general one.
+    expect(failureTitle('Known text')).toBe('Texto conocido')
     expect(failureLine('upstream exploded')).toBe('No se pudo procesar — Inténtalo de nuevo.')
     setActive('en')
     expect(failureTitle('upstream exploded')).toBe('upstream exploded')

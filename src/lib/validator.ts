@@ -446,7 +446,9 @@ function decodedTarget(raw: string): string | null {
   if (/^https?:\/\//i.test(inner) && isHttpUrl(inner)) return inner
   // Shared text around the link ("Look at this https://…"), which is not a URL as a whole.
   const quoted = /https?:\/\/[^\s"'<>]+/i.exec(value)?.[0]
-  return quoted && isHttpUrl(quoted) ? quoted : null
+  if (quoted) return isHttpUrl(quoted) ? quoted : null
+  // The same text with the scheme left off ("Look at this instagram.com/reel/…").
+  return findLink(value)
 }
 
 export function unwrapRedirect(link: string): string {

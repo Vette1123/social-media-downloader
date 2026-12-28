@@ -26,6 +26,11 @@ describe('links that are not a post', () => {
     ['Twitch stream, app link', 'https://www.twitch.tv/nasa/v/1234567890?sr=a', 'post'],
     // Read as a reel whose code was "audio", 3 times on 2026-12-25.
     ['Instagram sound', 'https://www.instagram.com/reels/audio/1234567890123456/', 'sound'],
+    // 26 people in 14 days to 2026-12-29 waited for a request that could only say no.
+    ['Telegram private channel', 'https://t.me/c/1234567890/55', 'other'],
+    // posthog-watch #73: the Google app's share link, holding words and no address.
+    ['Google link with no post', 'https://www.google.com/url?url=funny%20cats&gsessionid=x', 'other'],
+    ['Google Drive file', 'https://drive.google.com/file/d/1AbC/view?usp=sharing', 'other'],
     ['Instagram home', 'https://www.instagram.com/', 'home'],
     ['TikTok home', 'https://www.tiktok.com', 'home'],
     // Everything below failed for real visitors in the 30 days to 2026-12-27.
@@ -68,6 +73,8 @@ describe('links that are not a post', () => {
         'https://www.youtube.com/playlist?list=PLiuUQ9asub3TaJXKmZ0Y6h_2gtLGXcxUY',
       )?.title,
     ).toContain('playlist')
+    // Google keeps the place in the same `q` a wrapper keeps its link in.
+    expect(linkAdvice('https://www.google.com/maps?q=cairo')?.title).toContain('Google Maps')
   })
 })
 
@@ -101,6 +108,8 @@ describe('links it must leave alone', () => {
     ['Facebook video by a page', 'https://www.facebook.com/NASA/videos/1536569814605331/'],
     ['TikTok video', 'https://www.tiktok.com/@nasa/video/7000000000000000000?is_from_webapp=1'],
     ['TikTok short link', 'https://vt.tiktok.com/ZSabc1234/'],
+    ['a video inside a YouTube playlist', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLiuUQ9asub3TaJXKmZ0Y6h_2gtLGXcxUY&index=2'],
+    ['a short link to a video inside a playlist', 'https://youtu.be/dQw4w9WgXcQ?list=PLiuUQ9asub3TaJXKmZ0Y6h_2gtLGXcxUY'],
     ['a video inside a YouTube Mix', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ'],
   ])('%s resolves normally', (_label, url) => {
     expect(linkAdvice(url)).toBeNull()

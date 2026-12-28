@@ -4,6 +4,7 @@
 // voice and adds an actionable hint, without swallowing genuinely novel errors.
 
 import { dKnown, dn, speaksEnglish } from '@/lib/i18nDeep'
+import { linkAdvice } from '@/lib/linkAdvice'
 import { isUnsupportedHost } from '@/lib/validator'
 
 const GENERIC_HINT = dn('Something went wrong resolving the media. Try again in a moment.')
@@ -39,6 +40,8 @@ const NETWORK =
 const STORY = /story|stories|highlight/i
 const SUPPORTER = /supporter feature/i
 const TELEGRAM_ONLY = /telegram does not show this post's media outside the app/i
+const TELEGRAM_TOO_BIG = /telegram video is too big/i
+const NO_MEDIA = /has no video or image (to download|of its own)/i
 const INSTAGRAM_SOUND = /instagram link opens a sound/i
 const INSTAGRAM_GATED = /instagram shows this post only to people who are logged in/i
 // The extractors' last resort lists GUESSES: "may be private, age-restricted,
@@ -96,6 +99,10 @@ export function friendlyError(
     }
   }
 
+  // The link itself says what it is, so nothing the text guesses can be better.
+  const advice = url ? linkAdvice(url) : null
+  if (advice) return { title: advice.title, hint: advice.hint, retry: 'no' }
+
   // Before PRIVATE and friends: a refusal by design, not a fault in the post.
   if (SUPPORTER.test(text)) {
     return {
@@ -121,10 +128,24 @@ export function friendlyError(
       retry: 'no',
     }
   }
+  if (TELEGRAM_TOO_BIG.test(text)) {
+    return {
+      title: 'This Telegram video is too big to save here',
+      hint: 'Telegram doesn’t give its largest videos to other sites. Open the post in Telegram and save it there. Retrying won’t change this.',
+      retry: 'no',
+    }
+  }
+  if (NO_MEDIA.test(text)) {
+    return {
+      title: 'There is no video or photo in this post',
+      hint: 'It is only text or a link, or its media was removed. Open the post to check. Retrying won’t change this.',
+      retry: 'no',
+    }
+  }
   if (TELEGRAM_ONLY.test(text)) {
     return {
       title: 'Telegram keeps this one in its app',
-      hint: 'Telegram doesn’t share this file with other sites: it is too large, or the channel restricts saving. Retrying won’t change this.',
+      hint: 'Telegram doesn’t show this post to other sites. Open it in Telegram instead. Retrying won’t change this.',
       retry: 'no',
     }
   }
@@ -243,5 +264,8 @@ export function failureLine(
 
 /** For a short slot: the server's words in English, the headline elsewhere. */
 export function failureTitle(raw: string): string {
-  return speaksEnglish() ? raw : dKnown(friendlyError(raw).title)
+  if (speaksEnglish()) return raw
+  // A refusal made on this page is already a sentence with a translation.
+  const known = dKnown(raw)
+  return known === raw ? dKnown(friendlyError(raw).title) : known
 }

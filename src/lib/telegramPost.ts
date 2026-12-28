@@ -11,7 +11,7 @@
  * to single tags, per the Worker CPU budget (no DOM parser on the edge).
  * Limits: private chats (t.me/c/…), invite links and bot links have no public
  * embed and are refused up front; a video Telegram marks too large to embed
- * renders without `<video src>`, so it comes back as nothing found.
+ * renders without `<video src>`, so there is no file to hand over, only the reason.
  */
 
 export interface TelegramPostRef {
@@ -116,8 +116,13 @@ export const TELEGRAM_POST_NOT_FOUND =
   "This Telegram post was not found. It was deleted, or the channel is private, so Telegram shows it only inside the app.";
 export const TELEGRAM_POST_TEXT_ONLY =
   "This Telegram post has no video or image to download. It is text only, or a service message.";
+export const TELEGRAM_VIDEO_TOO_BIG =
+  "This Telegram video is too big for Telegram to show outside the app.";
 export const TELEGRAM_MEDIA_NOT_EMBEDDED =
-  "Telegram does not show this post's media outside the app (a video over its embed size limit, or a restricted channel).";
+  "Telegram does not show this post's media outside the app. Its page only says to open the post in Telegram.";
+
+/** Telegram's own label on a video over its size limit; any other hidden post gets only "Please open Telegram". */
+const TOO_BIG_LABEL = /message_media_not_supported_label"?[^>]*>\s*Media is too big/i;
 
 /**
  * Why an embed page with no media has none, in words the visitor can act on, or
@@ -130,6 +135,7 @@ export function telegramEmptyReason(
   if (media.videos.length > 0 || media.photos.length > 0) return null;
   if (html.includes("tgme_widget_message_error"))
     return TELEGRAM_POST_NOT_FOUND;
+  if (TOO_BIG_LABEL.test(html)) return TELEGRAM_VIDEO_TOO_BIG;
   if (
     html.includes("message_media_not_supported") ||
     /tgme_widget_message_(video|roundvideo)_wrap/.test(html)

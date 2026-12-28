@@ -19,6 +19,7 @@ import {
 } from './analytics'
 import { errorMessage, failureCode } from './analyticsErrors'
 import type { VideoMetadata } from './appReducer'
+import { linkAdvice } from './linkAdvice'
 import { readResolveAnswer } from './resolveAnswer'
 import { isTransientError, withRetry } from './retry'
 import { resolveTikTokInBrowser } from './tikwmClient'
@@ -92,6 +93,13 @@ export async function resolve(
   if (platform === 'unknown') {
     trackLinkRejected({ platform, reason: 'not_a_url' })
     return { success: false, error: 'That is not a valid URL.' }
+  }
+  // Likewise a profile, a playlist or a map: the paste box said so, and the batch
+  // queue still sent it (issue #164).
+  const advice = linkAdvice(url)
+  if (advice) {
+    trackLinkRejected({ platform, reason: 'not_a_post', link: url })
+    return { success: false, error: advice.title }
   }
   const startedAt = Date.now()
   const elapsed = () => Date.now() - startedAt

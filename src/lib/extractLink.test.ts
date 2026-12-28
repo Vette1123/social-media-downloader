@@ -162,6 +162,11 @@ describe('extractLink — redirect wrappers', () => {
     )
   })
 
+  it('finds a link with no scheme inside the shared text of a Google wrapper', () => {
+    const text = encodeURIComponent('Watch this www.instagram.com/reel/ABC/')
+    expect(extractLink(`https://www.google.com/url?url=${text}&gsessionid=x`)).toBe('https://www.instagram.com/reel/ABC/')
+  })
+
   // posthog-watch #73, 2026-12-07: `www|/*?url&gsessionid` (Google app on iOS)
   // still reached `generic` as google.com after the any-path fix, so its `url`
   // value is not a plain http(s) link once decoded: encoded twice, or a Google
