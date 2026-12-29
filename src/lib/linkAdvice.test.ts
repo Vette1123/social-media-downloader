@@ -30,6 +30,7 @@ describe('links that are not a post', () => {
     ['Telegram private channel', 'https://t.me/c/1234567890/55', 'other'],
     // posthog-watch #73: the Google app's share link, holding words and no address.
     ['Google link with no post', 'https://www.google.com/url?url=funny%20cats&gsessionid=x', 'other'],
+    ['Vimeo showcase', 'https://vimeo.com/showcase/3253534', 'other'],
     ['Google Drive file', 'https://drive.google.com/file/d/1AbC/view?usp=sharing', 'other'],
     ['Instagram home', 'https://www.instagram.com/', 'home'],
     ['TikTok home', 'https://www.tiktok.com', 'home'],
@@ -110,6 +111,9 @@ describe('links it must leave alone', () => {
     ['TikTok short link', 'https://vt.tiktok.com/ZSabc1234/'],
     ['a video inside a YouTube playlist', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLiuUQ9asub3TaJXKmZ0Y6h_2gtLGXcxUY&index=2'],
     ['a short link to a video inside a playlist', 'https://youtu.be/dQw4w9WgXcQ?list=PLiuUQ9asub3TaJXKmZ0Y6h_2gtLGXcxUY'],
+    ['a Vimeo player address', 'https://player.vimeo.com/video/76979871?h=0a1b2c3d4e'],
+    ['a video inside a Vimeo channel', 'https://vimeo.com/channels/staffpicks/76979871'],
+    ['a video inside a Vimeo showcase', 'https://vimeo.com/showcase/3253534/video/76979871'],
     ['a video inside a YouTube Mix', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ'],
   ])('%s resolves normally', (_label, url) => {
     expect(linkAdvice(url)).toBeNull()

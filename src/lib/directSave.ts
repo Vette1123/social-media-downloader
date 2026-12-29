@@ -10,6 +10,7 @@
  * browser with a placeholder clip and open CORS, which saves as a success.
  */
 
+import { errorMessage, failureCode } from './analyticsErrors'
 import { isPlaylistUrl } from './mediaFetch'
 import type { VideoData } from './types'
 
@@ -117,13 +118,17 @@ export function isOutOfMemory(error: unknown): boolean {
   )
 }
 
-/** Where an in-page transfer that ran out of memory goes instead, or null. */
+/**
+ * Where an in-page transfer the browser could not hold goes instead, or null: the tab
+ * ran out of memory, or the device lost the finished file before it was saved.
+ */
 export function memoryHandoffUrl(
   error: unknown,
   source: { direct?: string; isAttachment?: boolean; proxied?: string },
   filename: string,
 ): string | null {
-  return isOutOfMemory(error) ? handoffUrl(source, filename) : null
+  const lost = isOutOfMemory(error) || failureCode(errorMessage(error)) === 'device'
+  return lost ? handoffUrl(source, filename) : null
 }
 
 export function handoffUrl(

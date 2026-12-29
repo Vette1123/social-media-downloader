@@ -90,6 +90,7 @@ const ROUTE_WORDS = new Set([
   'music', 'tag', 'discover', 'search', 'playlist', 'effect', 'sticker', 'shop', 'place', 'player',
   'web', 'broadcasts', 'spaces', 'grok', 'article', 'articles', 'communities', 'events', 'lists',
   'accounts', 'login', 'login.php', 'challenge', 'checkpoint', 'explore',
+  'channels', 'showcase', 'album', 'manage', 'review', 'ondemand', 'event',
 ])
 
 /**

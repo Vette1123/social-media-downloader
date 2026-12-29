@@ -312,7 +312,8 @@ export function trackLinkRejected(props: {
   link?: string
 }): void {
   const { link, ...rest } = props
-  track(EVENTS.LINK_REJECTED, { ...rest, host: linkHost(link) })
+  // The shape too: 66 refused Vimeo links in 30 days had a host and no way to tell which form.
+  track(EVENTS.LINK_REJECTED, { ...rest, host: linkHost(link), shape: linkShape(link) })
 }
 
 export function trackResolveSucceeded(

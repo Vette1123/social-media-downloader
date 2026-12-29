@@ -39,6 +39,8 @@ describe('failureCode', () => {
     ['video2.twimg.nom.es blocks automated requests from our servers', 'unavailable'],
     // Chrome Android lost the blob's temp file before the save (2026-11-20, 01a19180).
     ['The requested file could not be read, typically due to permission problems that have occurred after a reference to a file was acquired.', 'device'],
+    // The same loss in Safari's words (2026-12-28, the same issue).
+    ['The I/O read operation failed.', 'device'],
     // Our own Instagram throttle answer says "could not be read"; it filed 57
     // throttles in four days as the visitor's device (2026-11-29).
     ['Instagram is rate-limiting this downloader right now, so this post could not be read. Nothing is wrong with the post — give it a few minutes and try again.', 'rate_limited'],

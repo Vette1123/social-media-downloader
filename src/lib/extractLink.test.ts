@@ -269,3 +269,23 @@ describe('a Twitch VOD shared from the app', () => {
       expect(extractLink(link)).toBe(link)
   })
 })
+
+describe('a Vimeo video by a longer road', () => {
+  it.each([
+    ['https://vimeo.com/channels/staffpicks/76979871?autoplay=1', 'https://vimeo.com/76979871'],
+    ['vimeo.com/groups/motion/videos/76979871', 'https://vimeo.com/76979871'],
+    ['https://vimeo.com/showcase/3253534/video/76979871', 'https://vimeo.com/76979871'],
+    ['https://www.vimeo.com/album/3253534/video/76979871/', 'https://vimeo.com/76979871'],
+    // The key of an unlisted video stays; the one in a review link is for that page only.
+    ['https://vimeo.com/manage/videos/76979871/0a1b2c3d4e', 'https://vimeo.com/76979871/0a1b2c3d4e'],
+    ['https://vimeo.com/someone/review/76979871/0a1b2c3d4e', 'https://vimeo.com/76979871'],
+  ])('%s', (pasted, link) => {
+    expect(extractLink(pasted)).toBe(link)
+    expect(detectPlatform(link)).toBe('vimeo')
+  })
+
+  it.each(['https://vimeo.com/channels/staffpicks', 'https://vimeo.com/showcase/3253534', 'https://vimeo.com/76979871/0a1b2c3d4e'])(
+    'leaves %s alone',
+    (pasted) => expect(extractLink(pasted)).toBe(pasted),
+  )
+})

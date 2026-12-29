@@ -200,6 +200,10 @@ function otherAdvice(u: URL): LinkAdvice | null {
   if (isHostOf(h, 'youtube.com') && first === 'playlist') {
     return { kind: 'other', title: COLLECTION_TITLE.youtube, hint: OPEN_THE_POST }
   }
+  // Likewise a showcase or a group: many videos, and no feed for the importer to read.
+  if (h === 'vimeo.com' && /^(?:showcase|album|groups)$/.test(first ?? '') && segments(u.pathname).length < 3) {
+    return { kind: 'other', title: COLLECTION_TITLE.vimeo, hint: OPEN_THE_POST }
+  }
   if (
     h === 'maps.app.goo.gl' ||
     h.startsWith('maps.google.') ||

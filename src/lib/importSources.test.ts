@@ -160,5 +160,22 @@ describe('posts that look like collections', () => {
     expect(detectImportSource('https://vimeo.com/76979871')).toBeNull()
     // A username that merely contains digits is still a username.
     expect(detectImportSource('https://vimeo.com/user123456')?.kind).toBe('vimeo')
+    expect(detectImportSource('https://vimeo.com/user123456/videos')?.kind).toBe('vimeo')
+  })
+
+  // 16 people pasted 66 Vimeo links refused as "a whole channel" in the 30 days to
+  // 2026-12-29; 6 of them held a link the site already knew was one video.
+  it.each([
+    'https://player.vimeo.com/video/76979871',
+    'https://vimeo.com/video/76979871',
+    'https://vimeo.com/channels/staffpicks/76979871',
+    'https://vimeo.com/groups/motion/videos/76979871',
+    'https://vimeo.com/showcase/3253534/video/76979871',
+    'https://vimeo.com/manage/videos/76979871',
+    'https://vimeo.com/someone/review/76979871/0a1b2c3d4e',
+    'https://vimeo.com/someone/my-film',
+    'https://vimeo.com/event/123456',
+  ])('does not read %s as a channel', (url) => {
+    expect(detectImportSource(url)).toBeNull()
   })
 })

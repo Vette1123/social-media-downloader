@@ -485,7 +485,22 @@ export function extractLink(text: string | null | undefined): string | null {
 }
 
 function cleanLink(link: string): string {
-  return twitchVod(cutGluedText(unwrapRedirect(link)))
+  return vimeoVideo(twitchVod(cutGluedText(unwrapRedirect(link))))
+}
+
+/**
+ * A Vimeo video reached through a channel, a group, a showcase, its owner's manage
+ * page or a review link; only vimeo.com/<id> is known downstream. The second group
+ * is the key of an unlisted video. A review link's key opens the review page only.
+ */
+function vimeoVideo(link: string): string {
+  return link.replace(
+    /^(?:https?:\/\/)?(?:www\.)?vimeo\.com\/(?:channels\/[\w-]+|groups\/[\w-]+\/videos|(?:showcase|album)\/\d+\/video|manage\/videos|[\w-]+\/review(?=\/\d+\/[\da-f]+))\/(\d+)(?![\w-]).*$/i,
+    (whole, id: string) => {
+      const key = /\/manage\/videos\/\d+\/([\da-f]{6,})\b/i.exec(whole)?.[1]
+      return `https://vimeo.com/${id}${key ? `/${key}` : ''}`
+    },
+  )
 }
 
 /** The Twitch app shares a VOD as /<channel>/v/<id>; only /videos/<id> is known downstream. */

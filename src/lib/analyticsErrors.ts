@@ -29,7 +29,7 @@ const RULES: [RegExp, FailureCode][] = [
   [/supporter feature/i, 'supporter'],
   [/shared from the snapchat app is not supported/i, 'declined'],
   [/opens a (sound,|profile(, a sound or a live| or a page))/i, 'declined'],
-  [/requested file could not be read|notreadableerror|quotaexceedederror|no space left|disk is full/i, 'device'],
+  [/requested file could not be read|i\/o read operation failed|notreadableerror|quotaexceedederror|no space left|disk is full/i, 'device'],
   [/failed to fetch|network ?error|network request failed|load failed|offline/i, 'network'],
   [/timed? ?out|aborterror|gateway/i, 'timeout'],
   [/rate.?limit|too many|\b429\b/i, 'rate_limited'],

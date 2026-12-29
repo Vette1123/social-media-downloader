@@ -2852,8 +2852,11 @@ export class Downloader {
   private async tryVimeo(url: string): Promise<VideoData | null> {
     const id = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1];
     if (!id) return null;
+    // An unlisted video opens only with the key its link carries: /<id>/<key> or ?h=<key>.
+    const key = url.match(/vimeo\.com\/\d+\/([\da-f]{6,})\b|[?&]h=([\da-f]{6,})\b/i);
+    const withKey = key ? `?h=${key[1] ?? key[2]}` : "";
     const response = await http.get(
-      `https://player.vimeo.com/video/${id}/config`,
+      `https://player.vimeo.com/video/${id}/config${withKey}`,
       {
         headers: {
           "User-Agent": this.userAgent,
@@ -2898,7 +2901,7 @@ export class Downloader {
         author: v0.owner?.name || "Vimeo",
         description: "",
         downloadUrl: "",
-        embedUrl: `https://player.vimeo.com/video/${id}`,
+        embedUrl: `https://player.vimeo.com/video/${id}${withKey}`,
         isPhotoCarousel: false,
       };
     }

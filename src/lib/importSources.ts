@@ -52,6 +52,12 @@ function isHostOf(host: string, domain: string): boolean {
 const PINTEREST_HOST =
   /^(?:[\w-]+\.)*pinterest\.(?:com|[a-z]{2,3}(?:\.[a-z]{2})?)$/
 
+/** First path segments that are Vimeo's own pages, never a person with a feed. */
+const VIMEO_ROUTES = new Set([
+  'album', 'blog', 'categories', 'channels', 'event', 'features', 'groups', 'help', 'home', 'manage',
+  'ondemand', 'search', 'settings', 'showcase', 'video', 'watch',
+])
+
 /**
  * Recognise an expandable collection link. Returns null for anything that is
  * not one — including a plain YouTube watch URL without `list=`, which stays
@@ -103,7 +109,11 @@ export function detectImportSource(url: string): ImportSource | null {
     if (segs[segs.length - 1] === 'rss') {
       return { kind: 'vimeo', feedUrl: `${u.origin}${u.pathname}` }
     }
+    // player.vimeo.com only ever plays one video.
+    if (host !== 'vimeo.com') return null
     if (segs[0] === 'channels' && segs[1]) {
+      // …/channels/<name>/<id> is one video, opened from the channel.
+      if (/^\d+$/.test(segs[2] ?? '')) return null
       return { kind: 'vimeo', feedUrl: `${u.origin}/channels/${segs[1]}/videos/rss` }
     }
     const user = segs[0]
@@ -112,7 +122,9 @@ export function detectImportSource(url: string): ImportSource | null {
     // a feed URL for a person who does not exist, and the importer then reported
     // an empty channel for what was a perfectly good video.
     if (/^\d+$/.test(user)) return null
-    if (!/^[\w-]+$/.test(user) || ['settings', 'blog', 'help'].includes(user)) return null
+    if (!/^[\w-]+$/.test(user) || VIMEO_ROUTES.has(user)) return null
+    // /<user>/<name> is one video under a name its owner chose; /<user>/videos is the list.
+    if (segs[1] && segs[1] !== 'videos') return null
     return { kind: 'vimeo', feedUrl: `${u.origin}/${user}/videos/rss` }
   }
 

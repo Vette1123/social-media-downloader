@@ -79,6 +79,16 @@ describe('a transfer the tab ran out of memory holding', () => {
     expect(isOutOfMemory(new RangeError('allocation size overflow'))).toBe(true)
   })
 
+  // 2026-12-28: a Vimeo save in Safari ran 8 minutes, then lost its own temporary file.
+  it.each([
+    'The I/O read operation failed.',
+    'The requested file could not be read, typically due to permission problems that have occurred after a reference to a file was acquired.',
+  ])('goes there too when the browser loses the finished file: %s', (message) => {
+    expect(memoryHandoffUrl(new Error(message), { proxied }, 'long.mp4')).toBe(
+      memoryHandoffUrl(new Error('out of memory'), { proxied }, 'long.mp4'),
+    )
+  })
+
   it('leaves every other failure to the normal error path', () => {
     expect(memoryHandoffUrl(new Error('HTTP 404'), { proxied }, 'a.mp4')).toBeNull()
     expect(memoryHandoffUrl(new TypeError('Failed to fetch'), { proxied }, 'a.mp4')).toBeNull()

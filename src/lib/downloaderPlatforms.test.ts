@@ -1116,6 +1116,16 @@ describe('the Vimeo extractor', () => {
     expect(result?.title).toBe('The New Vimeo Player')
   })
 
+  it.each(['https://vimeo.com/76979871/0a1b2c3d4e', 'https://player.vimeo.com/video/76979871?h=0a1b2c3d4e&app_id=1'])(
+    'keeps the key of an unlisted video: %s',
+    async (url) => {
+      const spy = stubFetch({ video: { title: 'Unlisted' }, request: { files: { progressive: [] } } })
+      const result = await priv(new Downloader()).tryVimeo(url)
+      expect(String(spy.mock.calls[0][0])).toContain('/video/76979871/config?h=0a1b2c3d4e')
+      expect(result?.embedUrl).toBe('https://player.vimeo.com/video/76979871?h=0a1b2c3d4e')
+    },
+  )
+
   it('still prefers a progressive rendition when one exists', async () => {
     stubFetch({
       video: { title: 'Clip', duration: 10, thumbs: {} },
