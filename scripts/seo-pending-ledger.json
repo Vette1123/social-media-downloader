@@ -25,6 +25,11 @@
       "indexed": true,
       "state": "Submitted and indexed"
     },
+    "https://www.socialdownloader.space/ar/douyin-downloader": {
+      "date": "2026-12-29",
+      "indexed": false,
+      "state": "Discovered - currently not indexed"
+    },
     "https://www.socialdownloader.space/ar/facebook-downloader": {
       "date": "2026-12-23",
       "indexed": true,
@@ -120,6 +125,11 @@
       "indexed": true,
       "state": "Submitted and indexed"
     },
+    "https://www.socialdownloader.space/douyin-downloader": {
+      "date": "2026-12-29",
+      "indexed": false,
+      "state": "URL is unknown to Google"
+    },
     "https://www.socialdownloader.space/es": {
       "date": "2026-12-23",
       "indexed": true,
@@ -129,6 +139,11 @@
       "date": "2026-12-17",
       "indexed": false,
       "state": "Crawled - currently not indexed"
+    },
+    "https://www.socialdownloader.space/es/douyin-downloader": {
+      "date": "2026-12-29",
+      "indexed": false,
+      "state": "URL is unknown to Google"
     },
     "https://www.socialdownloader.space/es/facebook-downloader": {
       "date": "2026-12-23",
@@ -234,6 +249,11 @@
       "date": "2026-12-23",
       "indexed": true,
       "state": "Submitted and indexed"
+    },
+    "https://www.socialdownloader.space/id/douyin-downloader": {
+      "date": "2026-12-29",
+      "indexed": false,
+      "state": "URL is unknown to Google"
     },
     "https://www.socialdownloader.space/id/facebook-downloader": {
       "date": "2026-12-23",
@@ -359,6 +379,11 @@
       "date": "2026-12-17",
       "indexed": false,
       "state": "Crawled - currently not indexed"
+    },
+    "https://www.socialdownloader.space/pt/douyin-downloader": {
+      "date": "2026-12-29",
+      "indexed": false,
+      "state": "Discovered - currently not indexed"
     },
     "https://www.socialdownloader.space/pt/facebook-downloader": {
       "date": "2026-12-23",
