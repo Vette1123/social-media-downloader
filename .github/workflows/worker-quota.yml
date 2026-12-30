@@ -1,0 +1,42 @@
+name: Worker quota
+
+# The free plan serves 100,000 Worker requests a day. Past that Cloudflare answers
+# every download with error 1027 until 00:00 UTC while the pages keep loading, so no
+# other check here notices: on 2026-12-30 two scripts spent the day's allowance by
+# 15:39 UTC and nobody could download for over eight hours.
+#
+# This reads today's count and fails when the day is on course to run out. GitHub
+# mails the owner when a scheduled run fails, which is the whole alert. The log names
+# the user agents that spent it; what to do with them is in the step's own output.
+on:
+  schedule:
+    # GitHub drops most scheduled runs: an hourly one in Reely really ran every 4 to 8
+    # hours (29-30 Dec 2026). Asked for often, so that a few land each day. On 30 Dec
+    # the alarm line was crossed before 08:00 UTC, seven hours before the limit.
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: worker-quota
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  quota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # No install: scripts/cf-setup.mjs has no dependencies.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Worker requests spent today
+        run: node scripts/cf-setup.mjs quota
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -261,6 +261,7 @@ lessons/                          # What each unit of work taught, mistakes firs
 | `pnpm cf:smoke [origin]` | One real post per platform against production or any origin |
 | `pnpm link:probe [--live] <url…>` | Resolve real links and print what the chain returned: from this machine, or with `--live` through the deployed site |
 | `pnpm cf:logs <text> [--days 3]` | Search the deployed Worker's logs |
+| `pnpm cf:quota` | Worker requests spent today against the free 100,000, and who spent them; `worker-quota.yml` runs it |
 | `pnpm cf:health` / `pnpm cf:waf` | Read who the edge stopped / apply the WAF, rate limit and bot settings |
 | `pnpm seo:verify [--live]` | Check every sitemap page's title, description, canonical and hreflang, in the build or live |
 | `pnpm pro <email> [--until 1y] [--revoke]` | Grant or revoke the supporter extras |

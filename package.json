@@ -45,6 +45,7 @@
     "cf:setup": "node scripts/cf-setup.mjs",
     "cf:waf": "node scripts/cf-setup.mjs waf",
     "cf:health": "node scripts/cf-setup.mjs health",
+    "cf:quota": "node scripts/cf-setup.mjs quota",
     "cf:tune": "node scripts/cf-setup.mjs tune",
     "fb:secret": "node scripts/fb-secret.mjs",
     "og:ar": "node scripts/og-ar.mjs",

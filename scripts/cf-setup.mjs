@@ -23,6 +23,10 @@
  *                                       one of our own senders. Run it after
  *                                       every change to the WAF rules — nothing
  *                                       else can see traffic that dies there
+ *   node scripts/cf-setup.mjs quota     Worker requests spent today against the
+ *                                       free plan's daily limit, and who spent
+ *                                       them. Exits 1 when the day is on course
+ *                                       to run out (hourly: worker-quota.yml)
  *   node scripts/cf-setup.mjs all       every step above, in order, skipping
  *                                       whatever is already done
  *
@@ -41,7 +45,14 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { isMustPassStop, PROBE_EXTENSIONS } from './lib/edge-health.mjs'
+import {
+  DAILY_REQUEST_LIMIT,
+  FLOOD_AGENTS,
+  floodExpression,
+  isMustPassStop,
+  PROBE_EXTENSIONS,
+  quotaVerdict,
+} from './lib/edge-health.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ENV_FILE = path.join(ROOT, '.env')
@@ -650,6 +661,12 @@ const WAF_RULES = [
     },
   },
   {
+    // The fifth and last custom rule the free plan allows: a new one has to share a slot.
+    description: `${WAF_TAG} block the scripts that spent the daily Worker allowance`,
+    expression: floodExpression(),
+    action: 'block',
+  },
+  {
     description: `${WAF_TAG} challenge scripted clients`,
     expression:
       `((${orUserAgent(JUNK_UAS)}) or (http.user_agent eq ""))` +
@@ -1068,7 +1085,7 @@ async function graphql(token, query) {
   if (payload.errors?.length) {
     const detail = payload.errors.map((e) => e.message).join('; ')
     throw new SetupError(
-      `${detail}\n  Needs Zone -> Analytics: Read on the token — a scope of its own, ` +
+      `${detail}\n  Needs Zone -> Analytics: Read (quota also needs Account -> Account Analytics: Read) on the token — a scope of its own, ` +
         'separate from the WAF ones.',
     )
   }
@@ -1161,6 +1178,51 @@ async function stepHealth(ctx) {
 
 // --- entry point ----------------------------------------------------------
 
+/**
+ * Today's Worker requests against the free plan's daily limit.
+ *
+ * Past the limit Cloudflare answers every API call itself, so nothing here logs a thing: the
+ * pages load, `seo:verify` passes, and no visitor can download until 00:00 UTC. That happened
+ * on 2026-12-30 for over eight hours. Two days of flood were visible in this number first.
+ */
+async function stepQuota(ctx) {
+  step('Worker requests today (UTC)')
+  const zone = await findZone(ctx.token, ctx.accountId)
+  if (!zone) throw new SetupError(`Zone ${APEX} is not on this account.`)
+
+  const now = new Date()
+  const today = now.toISOString().slice(0, 10)
+  const [account, api] = await Promise.all([
+    graphql(ctx.token, `query { viewer { accounts(filter: { accountTag: "${ctx.accountId}" }) {
+      workersInvocationsAdaptive(limit: 1000, filter: { date: "${today}" }) { sum { requests } }
+    } } }`),
+    graphql(ctx.token, `query { viewer { zones(filter: { zoneTag: "${zone.id}" }) {
+      httpRequestsAdaptiveGroups(
+        limit: 5
+        orderBy: [count_DESC]
+        filter: { datetime_geq: "${today}T00:00:00Z", datetime_lt: "${now.toISOString()}", clientRequestPath_like: "/api/%" }
+      ) { count dimensions { userAgent } }
+    } } }`),
+  ])
+
+  const used = account.viewer.accounts[0].workersInvocationsAdaptive.reduce((n, r) => n + r.sum.requests, 0)
+  const { projected, alarm } = quotaVerdict(used, now)
+  const line = `${used.toLocaleString('en')} of ${DAILY_REQUEST_LIMIT.toLocaleString('en')} spent, on course for ${projected.toLocaleString('en')}`
+
+  for (const { count, dimensions } of api.viewer.zones[0]?.httpRequestsAdaptiveGroups ?? []) {
+    const blocked = FLOOD_AGENTS.includes(dimensions.userAgent) ? '  (on the block list)' : ''
+    console.log(`  ${String(count).padStart(6)}  ${dimensions.userAgent || '(no user agent)'}${blocked}`)
+  }
+  if (!alarm) {
+    ok(line)
+    return
+  }
+  warn(line)
+  info('At the limit every download fails until 00:00 UTC. If one agent above is a script, add it whole')
+  info('to FLOOD_AGENTS in scripts/lib/edge-health.mjs, then run `pnpm cf:waf`.')
+  process.exitCode = 1
+}
+
 async function main() {
   const command = process.argv[2] ?? 'check'
   const ctx = await resolveContext()
@@ -1193,6 +1255,10 @@ async function main() {
     await stepTune(ctx)
     return
   }
+  if (command === 'quota') {
+    await stepQuota(ctx)
+    return
+  }
   if (command === 'health') {
     await stepHealth(ctx)
     return
@@ -1213,7 +1279,7 @@ async function main() {
   }
 
   throw new SetupError(
-    `Unknown command "${command}". Expected one of: check, deploy, secrets, zone, domain, waf, tune, health, all`,
+    `Unknown command "${command}". Expected one of: check, deploy, secrets, zone, domain, waf, tune, health, quota, all`,
   )
 }
 
