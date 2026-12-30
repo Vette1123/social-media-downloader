@@ -10,6 +10,7 @@ import {
   isFacebookProfile,
   isWalledFacebookShare,
   landedFailure,
+  trimFacebookShare,
 } from './downloader'
 
 /**
@@ -58,6 +59,25 @@ describe('downloadFacebook on a walled share link', () => {
     )
     expect(spy).toHaveBeenCalledTimes(1)
     expect(failureCode(FACEBOOK_SHARE_WALLED)).toBe('private')
+  })
+
+  it.each([`${SHARE}extra`, `${SHARE}extra/more?mibextid=x`])(
+    'asks for the plain link when text follows the code: %s',
+    async (pasted) => {
+      const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => answer(SHARE))
+      await expect(facebook(new Downloader()).downloadFacebook(pasted)).rejects.toThrow(FACEBOOK_SHARE_WALLED)
+      expect(String(spy.mock.calls[0][0]).split('?')[0]).toBe(SHARE)
+    },
+  )
+
+  it.each([
+    SHARE,
+    `${SHARE}?mibextid=x`,
+    SHARE.slice(0, -1),
+    'https://www.facebook.com/share/1AbCdEf/',
+    'https://www.facebook.com/reel/123/x',
+  ])('leaves %s as it was pasted', (link) => {
+    expect(trimFacebookShare(link)).toBe(link)
   })
 
   it('does not blame the post when Facebook never answered', async () => {

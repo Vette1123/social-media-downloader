@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-30 | [Dead links that said "may be private"](2026-12-30-dead-links-that-said-maybe-private.md) | A dead end in an extractor logs the status it got; a bare `return null` hid two known answers. Read a check's own exit code, and after a blocked command run its other parts again. |
 | 2026-12-29 | [Vimeo videos refused as "a whole channel"](2026-12-29-vimeo-videos-read-as-channels.md) | Read refusals, not only failures: 66 real links were turned away in a month and no error board shows that. A wrong refusal in one branch means reading every branch the same day |
 | 2026-12-29 | [A link refused in one place was still sent from another](2026-12-29-links-refused-in-one-place-only.md) | A refusal lives in `resolve`, which every caller goes through, never in the form. "The queue can expand it" does not mean "it is not a post": `watch?v=…&list=…` is a video |
 | 2026-12-28 | [The smoke test waits for the release](2026-12-28-smoke-waits-for-the-release.md) | For ~45 s after a deploy the old version still answers some requests: wait for several good rounds. Read a run's own conclusion, never the exit code of a piped watcher. |

@@ -360,7 +360,7 @@ Four rules cut across the list:
 - **A tunnel counts only once it streams.** Cobalt answers `tunnel` even when the tunnel then sends 0 bytes, so a tunnel must prove it streams before it is offered; a dead one falls through to the next source.
 - **Walled pages go through a relay.** Reddit falls back to the vxreddit mirror; Instagram, while it rate-limits the Worker's address, is read through the signed page relay (`PAGE_RELAY_KEY`).
 
-The public Cobalt instances in the chain are `co.otomir23.me` and `cobaltapi.cjs.nz`.
+The public Cobalt instances in the chain are `co.otomir23.me` and `rue-cobalt.xenon.zone`.
 
 Each platform above tries its own endpoint *before* Cobalt because the one open
 public instance now answers `api.fetch.fail`/`api.fetch.critical` for most of

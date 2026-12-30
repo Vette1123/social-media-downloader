@@ -290,5 +290,9 @@
   "{count} links today, one at a time. Paste up to {max} together instead, free once a day.": "عدد الروابط اليوم: {count}، واحدًا تلو الآخر. ألصق حتى {max} رابطًا معًا، مجانًا مرة كل يوم.",
   "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "استخدمت الدفعة المجانية لليوم. الدفعة التالية جاهزة غدًا، والداعمون يشغّلون الطابور في أي وقت.",
   "That is a full Twitch stream, not a clip": "هذا بث كامل على Twitch وليس مقطعًا",
-  "Only Twitch clips can be saved here. Open the clip you want, or make one from the stream, and paste the link to that.": "يمكن هنا حفظ مقاطع Twitch القصيرة فقط. افتح المقطع الذي تريده، أو أنشئ مقطعًا من البث، ثم ألصق رابطه."
+  "Only Twitch clips can be saved here. Open the clip you want, or make one from the stream, and paste the link to that.": "يمكن هنا حفظ مقاطع Twitch القصيرة فقط. افتح المقطع الذي تريده، أو أنشئ مقطعًا من البث، ثم ألصق رابطه.",
+  "Vimeo has no video at this link": "لا يوجد فيديو على فيميو بهذا الرابط",
+  "It was deleted, or part of the link is missing. An unlisted video needs its full link. Retrying won’t change this.": "حُذف الفيديو، أو أن جزءًا من الرابط ناقص. الفيديو غير المدرج يحتاج إلى رابطه الكامل. لن تغيّر إعادة المحاولة ذلك.",
+  "This Pinterest link opens no pin": "رابط بينتريست هذا لا يفتح أي منشور",
+  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again. Retrying won’t change this.": "حُذف المنشور، أو أن في الرابط حرفًا خاطئًا. انسخ الرابط من المنشور مرة أخرى. لن تغيّر إعادة المحاولة ذلك."
 }

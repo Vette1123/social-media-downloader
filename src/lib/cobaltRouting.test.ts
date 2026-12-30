@@ -154,7 +154,7 @@ it('does not ask again about a link every instance refused', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   stubCobalt({
     'co.otomir23.me': refusal('error.api.content.post.private'),
-    'cobaltapi.cjs.nz': refusal('error.api.fetch.empty'),
+    'rue-cobalt.xenon.zone': refusal('error.api.fetch.empty'),
   })
 
   await expect(resolve(IG)).resolves.toBeNull()
@@ -175,7 +175,7 @@ it('reports that every instance refused, so the second run can skip them', async
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   stubCobalt({
     'co.otomir23.me': refusal('error.api.content.post.private'),
-    'cobaltapi.cjs.nz': refusal('error.api.fetch.empty'),
+    'rue-cobalt.xenon.zone': refusal('error.api.fetch.empty'),
   })
   const refused = new Downloader({})
   await (refused as unknown as PrivateDownloader).tryCobaltInstances(IG)
@@ -184,7 +184,7 @@ it('reports that every instance refused, so the second run can skip them', async
   resetCobaltMiss()
   stubCobalt({
     'co.otomir23.me': refusal('error.api.content.post.private'),
-    'cobaltapi.cjs.nz': refusal('error.api.fetch.fail'),
+    'rue-cobalt.xenon.zone': refusal('error.api.fetch.fail'),
   })
   const unwell = new Downloader({})
   await (unwell as unknown as PrivateDownloader).tryCobaltInstances(IG)
@@ -204,7 +204,7 @@ it('asks again when an instance failed for its own reasons', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   stubCobalt({
     'co.otomir23.me': refusal('error.api.content.post.private'),
-    'cobaltapi.cjs.nz': refusal('error.api.fetch.fail'),
+    'rue-cobalt.xenon.zone': refusal('error.api.fetch.fail'),
   })
 
   await resolve(IG)
@@ -229,5 +229,5 @@ it('moves on from a stalled instance instead of retrying it', async () => {
   )
 
   await expect(resolve(IG)).resolves.toMatchObject({ downloadUrl: 'https://cdn.test/f.mp4' })
-  expect(calls).toEqual(['https://co.otomir23.me/', 'https://cobaltapi.cjs.nz/'])
+  expect(calls).toEqual(['https://co.otomir23.me/', 'https://rue-cobalt.xenon.zone/'])
 })

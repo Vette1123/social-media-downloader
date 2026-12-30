@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { failureCode } from './analyticsErrors'
-import { Downloader, TIKTOK_POST_CLOSED, TIKTOK_POST_GONE, resetCobaltMiss, tiktokPreviewIsLive } from './downloader'
+import { Downloader, TIKTOK_POST_AGE, TIKTOK_POST_CLOSED, TIKTOK_POST_GONE, resetCobaltMiss, tiktokPreviewIsLive } from './downloader'
 import { http } from './httpClient'
 
 // As on the Worker: no yt-dlp, so the MP3 fallback goes straight to the video resolve.
@@ -132,6 +132,15 @@ describe('a TikTok post that exists but TikTok plays for nobody we can ask', () 
     expect(failureCode(error.message)).toBe('private')
   })
 
+  it('says the post is age-restricted when that is what TikTok answered, memo included', async () => {
+    pages(LIVE, LIVE)
+    quiet()
+    const age = ['error.api.content.post.age', 'error.api.content.post.age']
+    await expect(refusing(age).downloadTikTok(POST)).rejects.toThrow(TIKTOK_POST_AGE)
+    await expect(refusing(age).downloadTikTok(POST)).rejects.toThrow(TIKTOK_POST_AGE)
+    expect(failureCode(TIKTOK_POST_AGE)).toBe('private')
+  })
+
   it('says the same on a second press, when the refusal comes from the memo', async () => {
     pages(LIVE, LIVE)
     quiet()
@@ -156,8 +165,8 @@ describe('a TikTok post that exists but TikTok plays for nobody we can ask', () 
     pages(LIVE, LIVE)
     quiet()
     const proto = Downloader.prototype as unknown as { downloadTikTok: () => Promise<unknown> }
-    vi.spyOn(proto, 'downloadTikTok').mockImplementation(async function (this: { cobaltPostClosed: boolean }) {
-      throw new Error(this.cobaltPostClosed ? TIKTOK_POST_CLOSED : TIKTOK_POST_GONE)
+    vi.spyOn(proto, 'downloadTikTok').mockImplementation(async function (this: { cobaltPostClosed: string }) {
+      throw new Error(this.cobaltPostClosed || TIKTOK_POST_GONE)
     } as never)
     const audio = new Downloader({ mode: 'audio' }) as unknown as Record<string, unknown>
     Object.defineProperty(audio, 'cobaltInstances', { value: ['https://cobalt0.example/'] })

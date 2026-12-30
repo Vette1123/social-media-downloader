@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, THREADS_POST_NOT_SHOWN, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, THREADS_POST_HAS_NO_MEDIA, REDDIT_POST_HAS_NO_MEDIA, REDDIT_POST_NOT_FOUND, redditPostPath } from './downloader'
+import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, THREADS_POST_NOT_SHOWN, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, PINTEREST_SHORT_OPENS_HOME, VIMEO_NOT_FOUND, THREADS_POST_HAS_NO_MEDIA, REDDIT_POST_HAS_NO_MEDIA, REDDIT_POST_NOT_FOUND, redditPostPath } from './downloader'
 import { failureCode } from './analyticsErrors'
 import { detectPlatform, unwrapLoginWall } from './validator'
 
@@ -1182,6 +1182,72 @@ describe('a Vimeo video with a player but no file of its own', () => {
 
   it('keeps the player when Cobalt has nothing', async () => {
     expect((await chain(null)).embedUrl).toBe('https://player.vimeo.com/video/76979871')
+  })
+})
+
+/** 2026-12-30: both ended as "may be private, region-locked" and logged nothing. */
+describe('a link its own platform has nothing for', () => {
+  type Chain = {
+    downloadVideo(url: string): Promise<VideoDataLike>
+    tryStreamingCobalt(url: string): Promise<unknown>
+    tryPageScrape(url: string): Promise<unknown>
+    followRedirect(url: string): Promise<{ url: string; answered: boolean }>
+  }
+  const others = (cobalt: object | null = null) => {
+    const d = new Downloader() as unknown as Chain
+    vi.spyOn(d, 'tryStreamingCobalt').mockResolvedValue(cobalt)
+    vi.spyOn(d, 'tryPageScrape').mockResolvedValue(null)
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    return d
+  }
+  const failure = (d: Chain, url: string) =>
+    d.downloadVideo(url).then(() => 'resolved', (e: Error) => e.message)
+
+  it('says a Vimeo video does not exist when the player answers 404', async () => {
+    stubFetch('<h1>Sorry</h1> This video does not exist.', { status: 404 })
+    expect(await failure(others(), 'https://vimeo.com/999999999999')).toBe(VIMEO_NOT_FOUND)
+    expect(failureCode(VIMEO_NOT_FOUND)).toBe('unavailable')
+  })
+
+  it('says the same for an MP3 instead of blaming the audio source', async () => {
+    stubFetch('This video does not exist.', { status: 404 })
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(Downloader.prototype as unknown as { tryPageScrape(url: string): Promise<unknown> }, 'tryPageScrape').mockResolvedValue(null)
+    const audio = new Downloader({ mode: 'audio', skipCobalt: true } as ConstructorParameters<typeof Downloader>[0])
+    await expect(audio.downloadVideo('https://vimeo.com/999999999999')).rejects.toThrow(VIMEO_NOT_FOUND)
+  })
+
+  it('still takes the file when Cobalt has it after a Vimeo 404', async () => {
+    stubFetch('This video does not exist.', { status: 404 })
+    const d = others({ title: 'File', downloadUrl: 'https://c.example/f.mp4', tunnel: true })
+    const result = await d.downloadVideo('https://vimeo.com/76979871')
+    expect(result.downloadUrl).toBe('https://c.example/f.mp4')
+  })
+
+  it('gives no verdict on a Vimeo 403, which public videos get too', async () => {
+    stubFetch('We’re having a little trouble.', { status: 403 })
+    expect(await failure(others(), 'https://vimeo.com/76979871')).toBe(noMediaMessage('vimeo'))
+  })
+
+  it.each([
+    'https://www.pinterest.com/',
+    'https://www.pinterest.com',
+    'https://it.pinterest.com/',
+    'https://www.pinterest.co.uk/?x=1',
+  ])('says a pin.it code that lands on %s opens no pin', async (home) => {
+    const d = others()
+    vi.spyOn(d, 'followRedirect').mockResolvedValue({ url: home, answered: true })
+    expect(await failure(d, 'https://pin.it/zzzzzzz')).toBe(PINTEREST_SHORT_OPENS_HOME)
+  })
+
+  it('files the dead pin.it code as unavailable', () => {
+    expect(failureCode(PINTEREST_SHORT_OPENS_HOME)).toBe('unavailable')
+  })
+
+  it('gives no verdict when Pinterest never answered', async () => {
+    const d = others()
+    vi.spyOn(d, 'followRedirect').mockResolvedValue({ url: 'https://www.pinterest.com/', answered: false })
+    expect(await failure(d, 'https://pin.it/zzzzzzz')).toBe(noMediaMessage('pinterest'))
   })
 })
 

@@ -187,7 +187,7 @@ const cobaltCooldown = new Map<string, number>();
  * codes count: `fetch.fail`/`fetch.rate` are the instance's own trouble.
  */
 const COBALT_MISS_MS = 2 * 60_000;
-const cobaltMiss = new Map<string, { until: number; postClosed: boolean }>();
+const cobaltMiss = new Map<string, { until: number; postClosed: string }>();
 
 /**
  * A Cobalt POST answers in under a second when the instance is well; the old
@@ -667,6 +667,15 @@ export function isCrawlerOnlyShareLink(url: string): boolean {
 }
 
 /**
+ * A share link without what a paste added after its code. Facebook answers
+ * `/share/v/<code>/<anything>` with an error instead of the login wall, so the
+ * visitor read a guess where the plain link gets the real reason.
+ */
+export function trimFacebookShare(url: string): string {
+  return url.replace(/(facebook\.com\/share\/[a-z]\/[\w-]+\/)[^?#]+/i, "$1");
+}
+
+/**
  * What a visitor sees when a Facebook share link opens only for a logged-in
  * account. `logged-in` files it under `private` (see analyticsErrors.ts).
  */
@@ -773,9 +782,21 @@ export const SNAPCHAT_SHARE_GONE =
 export const PINTEREST_SHORT_GONE =
   "Pinterest no longer opens a pin for this short link. It expired or was removed, so it is no longer available.";
 
+/**
+ * The same home page without Pinterest's `show_error` marker, which a dead code
+ * stopped carrying by 2026-12-30. It could still be a bot wall, so this is said
+ * only after every other source has missed. Maps to `unavailable`.
+ */
+export const PINTEREST_SHORT_OPENS_HOME =
+  "Pinterest opens its home page for this short link instead of a pin. The link was removed, or a letter in it is wrong.";
+
 /** A pin.it link that was a board or profile share. Maps to `unsupported`. */
 export const PINTEREST_SHORT_NOT_A_PIN =
   "This short link opens a Pinterest profile or board, not a single pin. Boards and profiles are not supported: open the pin itself and copy its share link.";
+
+function isPinterestHome(landedAt: string): boolean {
+  return /^https?:\/\/(?:[\w-]+\.)*pinterest\.[a-z.]+\/?(?:[?#]|$)/i.test(landedAt);
+}
 
 /**
  * Where a followed pin.it link ended, as a verdict. Measured 2026-12-12: a live
@@ -792,8 +813,9 @@ export function pinterestShortVerdict(landedAt: string): string | null {
   const path = landed.pathname
   // Any /pin/ path, id-first or slug--id: the id read is not this function's job.
   if (/\/pin\//.test(path)) return null
-  // Only Pinterest's own `show_error` marks a dead code. A bare home page without
-  // it may be a bot wall or a regional bounce, so the chain keeps trying.
+  // Pinterest's own `show_error` is proof of a dead code and stops the chain. A
+  // bare home page may be a bot wall or a regional bounce, so the chain goes on
+  // and tryPinterestPin says PINTEREST_SHORT_OPENS_HOME only when all else missed.
   if (/^\/?$/.test(path))
     return landed.searchParams.has('show_error') ? PINTEREST_SHORT_GONE : null
   return PINTEREST_SHORT_NOT_A_PIN
@@ -1696,6 +1718,10 @@ class PostNotFound extends Error {
   name = "PostNotFound";
 }
 
+/** Vimeo's player answers 404 for the video. Maps to `unavailable`. */
+export const VIMEO_NOT_FOUND =
+  "Vimeo says this video does not exist. It was deleted, or part of the link is missing: an unlisted video opens only with its full link.";
+
 /** A post the API read in full and found no media on. Maps to `unavailable`. */
 export const TWEET_HAS_NO_MEDIA =
   "This X post has no video or image to download. It is text only, or its media was removed.";
@@ -1794,7 +1820,18 @@ export const TIKTOK_POST_GONE =
 export const TIKTOK_POST_CLOSED =
   "TikTok itself does not play this video to visitors. It was removed, is private, or is limited to some countries.";
 
-const COBALT_POST_CLOSED = "error.api.content.post.unavailable";
+/** TikTok flags the post as mature, which Cobalt reports as `content.post.age`. */
+export const TIKTOK_POST_AGE =
+  "TikTok marks this video as age-restricted and plays it only in a signed-in adult account, so there is no public file to save.";
+
+/** Platforms whose own answer about a dead link outranks "no audio track" in MP3 mode. */
+const AUDIO_KEEPS_VERDICT = new Set<SupportedPlatform>(["tiktok", "vimeo", "pinterest"]);
+
+/** What Cobalt read on TikTok's own page, as the sentence a visitor gets. */
+const COBALT_POST_VERDICTS = new Map([
+  ["error.api.content.post.unavailable", TIKTOK_POST_CLOSED],
+  ["error.api.content.post.age", TIKTOK_POST_AGE],
+]);
 
 const TIKTOK_PREVIEW_CONTROL =
   "https://www.tiktok.com/@scout2015/video/6718335390845095173";
@@ -1954,8 +1991,8 @@ export class Downloader {
    */
   cobaltRefusedAll = false;
 
-  /** An instance read the post's own page and the platform refused to play it. */
-  private cobaltPostClosed = false;
+  /** An instance read the post's own page and the platform refused to play it: why. */
+  private cobaltPostClosed = "";
   /** Instagram's page named this post and the limit that hides its media. */
   private instagramGated = "";
 
@@ -2020,18 +2057,18 @@ export class Downloader {
   // rate-limited and not shared with the public internet, which is worth more
   // to someone who paid than the public instance's warm start is.
   //
-  // `rue-cobalt.xenon.zone` was removed on 2026-09-06. It answers **530** —
-  // Cloudflare's "origin unreachable", i.e. the instance's own backend is down,
-  // not a network blip — to `GET /` and to every POST, from this machine and
-  // from the deployment. Production logged it on every Instagram resolve that
-  // reached cobalt. A dead entry is not redundancy: the cooldown benches it
-  // only *after* one doomed subrequest, and every new isolate pays that again.
-  // Re-add it, or anything else, only after probing from a Worker on
-  // Cloudflare's network — several instances answer datacenter egress with 403
-  // while working perfectly from a laptop.
+  // A dead entry is not redundancy: the cooldown benches it only *after* one
+  // doomed subrequest, and every new isolate pays that again. Add one only after
+  // probing from a Worker on Cloudflare's network: several instances answer
+  // datacenter egress with 403 while working perfectly from a laptop.
+  //
+  // 2026-12-30: `cobaltapi.cjs.nz` went behind a Cloudflare challenge (403 on
+  // the production calls that reached it) and left. `rue-cobalt.xenon.zone`,
+  // dropped on 2026-09-06 while its backend was down (530), answers again and
+  // came back. The others cobalt.directory lists as online need Turnstile.
   private static readonly publicCobaltInstances = [
     "https://co.otomir23.me/",
-    "https://cobaltapi.cjs.nz/",
+    "https://rue-cobalt.xenon.zone/",
   ];
 
   private get cobaltInstances(): string[] {
@@ -2351,7 +2388,7 @@ export class Downloader {
     // quality.
     const viaInnertube = await this.tryYouTubeInnertubeAudio(url, platform);
     if (viaInnertube) return viaInnertube;
-    return this.fallbackAudioViaVideo(url, cobaltAnswered, platform === "tiktok");
+    return this.fallbackAudioViaVideo(url, cobaltAnswered, AUDIO_KEEPS_VERDICT.has(platform));
   }
 
   /**
@@ -2866,7 +2903,13 @@ export class Downloader {
         validateStatus: () => true,
       },
     );
-    if (response.status !== 200) return null;
+    if (response.status !== 200) {
+      console.warn(`vimeo: the player config answered ${response.status}`);
+      // Only the 404 names the video ("This video does not exist"). A 403 says
+      // "We're having a little trouble", and public videos get it too.
+      if (response.status === 404) throw new PostNotFound(VIMEO_NOT_FOUND);
+      return null;
+    }
     const data = response.data as {
       video?: {
         title?: string;
@@ -3607,6 +3650,10 @@ export class Downloader {
       // chain (Cobalt and the page scrape cost ~25-50s to find nothing).
       const verdict = hop.answered ? pinterestShortVerdict(pinUrl) : null;
       if (verdict) throw new EmptyPost(verdict);
+      if (!/\/pin\/\d+/.test(pinUrl))
+        console.warn(`pinterest: no pin, status ${hop.status ?? "none"}, landed ${linkShape(pinUrl)}`);
+      if (hop.answered && /\/\/pin\.it\//i.test(url) && isPinterestHome(pinUrl))
+        throw new PostNotFound(PINTEREST_SHORT_OPENS_HOME);
     }
     const id = /\/pin\/(\d+)/.exec(pinUrl)?.[1];
     if (!id) return null;
@@ -3619,7 +3666,10 @@ export class Downloader {
         validateStatus: () => true,
       },
     );
-    if (response.status !== 200) return null;
+    if (response.status !== 200) {
+      console.warn(`pinterest: the pin widget answered ${response.status}`);
+      return null;
+    }
 
     // The endpoint has answered with both shapes over its life; neither is
     // documented, so read both rather than betting on one.
@@ -3792,7 +3842,7 @@ export class Downloader {
       url.includes("/share/") ||
       url.includes("fb.com")
     ) {
-      const hop = await this.followRedirect(url);
+      const hop = await this.followRedirect(trimFacebookShare(url));
       // A share link can lead to a story (via /login.php?next=…/stories/…,
       // unwrapped by followRedirect): name it, not "friends-only or deleted".
       if (hop.answered && isFacebookStory(hop.url)) {
@@ -4619,7 +4669,7 @@ export class Downloader {
     }
 
     if (await this.tiktokPostGone(url)) throw new Error(TIKTOK_POST_GONE);
-    if (this.cobaltPostClosed) throw new Error(TIKTOK_POST_CLOSED);
+    if (this.cobaltPostClosed) throw new Error(this.cobaltPostClosed);
 
     throw new Error(
       "All download methods failed. TikTok might be blocking requests or the video is private.",
@@ -4937,7 +4987,7 @@ export class Downloader {
         }
         const code = cobaltErrorCode(e);
         if (isLinkRefusal(code)) refusals++;
-        if (code === COBALT_POST_CLOSED) this.cobaltPostClosed = true;
+        this.cobaltPostClosed ||= COBALT_POST_VERDICTS.get(code ?? "") ?? "";
         errors.push(`${instance}: ${e}`);
       }
     }
