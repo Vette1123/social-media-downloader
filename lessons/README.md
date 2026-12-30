@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-31 | [Two scripts spent the daily limit](2026-12-31-two-scripts-spent-the-daily-limit.md) | An SEO sweep makes one real download call: 105 of 105 pages passed while nobody could download. `pnpm cf:quota` is the only check that sees the 100,000-a-day Worker budget |
 | 2026-12-30 | [Dead links that said "may be private"](2026-12-30-dead-links-that-said-maybe-private.md) | A dead end in an extractor logs the status it got; a bare `return null` hid two known answers. Prove a platform rule from Cloudflare, not this PC: Vimeo sends it a home page for every player config. On touch the Download press keeps the box focused until it has painted (120 to 88 ms). |
 | 2026-12-29 | [Vimeo videos refused as "a whole channel"](2026-12-29-vimeo-videos-read-as-channels.md) | Read refusals, not only failures: 66 real links were turned away in a month and no error board shows that. A wrong refusal in one branch means reading every branch the same day |
 | 2026-12-29 | [A link refused in one place was still sent from another](2026-12-29-links-refused-in-one-place-only.md) | A refusal lives in `resolve`, which every caller goes through, never in the form. "The queue can expand it" does not mean "it is not a post": `watch?v=…&list=…` is a video |
