@@ -42,7 +42,7 @@ const SUPPORTER = /supporter feature/i
 const TELEGRAM_ONLY = /telegram does not show this post's media outside the app/i
 const TELEGRAM_TOO_BIG = /telegram video is too big/i
 const NO_MEDIA = /has no video or image (to download|of its own)/i
-const VIMEO_MISSING = /vimeo says this video does not exist/i
+const VIMEO_MISSING = /vimeo shows no video to the public at this link/i
 const PINTEREST_HOME = /opens its home page for this short link/i
 const INSTAGRAM_SOUND = /instagram link opens a sound/i
 const INSTAGRAM_GATED = /instagram shows this post only to people who are logged in/i
@@ -154,16 +154,17 @@ export function friendlyError(
   // Before GONE, whose "deleted or made private" is a guess these two do not need.
   if (VIMEO_MISSING.test(text)) {
     return {
-      title: 'Vimeo has no video at this link',
-      hint: 'It was deleted, or part of the link is missing. An unlisted video needs its full link. Retrying won’t change this.',
+      title: 'Vimeo shows no public video at this link',
+      hint: 'It was deleted or made private, or part of the link is missing. An unlisted video needs its full link. Retrying won’t change this.',
       retry: 'no',
     }
   }
   if (PINTEREST_HOME.test(text)) {
     return {
       title: 'This Pinterest link opens no pin',
-      hint: 'The pin was removed, or a letter in the link is wrong. Copy the link from the pin again. Retrying won’t change this.',
-      retry: 'no',
+      hint: 'The pin was removed, or a letter in the link is wrong. Copy the link from the pin again.',
+      // A home page can also be a bot wall, so one more try stays possible.
+      retry: 'once',
     }
   }
   if (INSTAGRAM_SOUND.test(text)) {

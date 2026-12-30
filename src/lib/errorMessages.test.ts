@@ -5,13 +5,13 @@ import { failureLine, failureRetry, friendlyError } from './errorMessages'
 describe('turning an extractor error into something worth reading', () => {
   // 2026-12-30: the server knew, and the page still said "deleted or made private".
   it.each([
-    [VIMEO_NOT_FOUND, 'https://vimeo.com/999999999999', 'Vimeo has no video at this link', 'full link'],
-    [PINTEREST_SHORT_OPENS_HOME, 'https://pin.it/zzzzzzz', 'This Pinterest link opens no pin', 'a letter in the link is wrong'],
-  ])('keeps what the platform itself said: %s', (raw, url, title, advice) => {
+    [VIMEO_NOT_FOUND, 'https://vimeo.com/999999999999', 'Vimeo shows no public video at this link', 'full link', false],
+    [PINTEREST_SHORT_OPENS_HOME, 'https://pin.it/zzzzzzz', 'This Pinterest link opens no pin', 'a letter in the link is wrong', true],
+  ])('keeps what the platform itself said: %s', (raw, url, title, advice, retry) => {
     expect(friendlyError(raw, url).title).toBe(title)
     expect(failureLine(raw, url)).toContain(advice)
-    expect(failureLine(raw, url)).not.toMatch(/private/)
-    expect(failureRetry(raw, url)).toBe(false)
+    expect(failureLine(raw, url)).not.toContain('Post unavailable')
+    expect(failureRetry(raw, url)).toBe(retry)
   })
 
   it('names the common refusals', () => {

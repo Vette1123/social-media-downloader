@@ -1217,11 +1217,65 @@ describe('a link its own platform has nothing for', () => {
     await expect(audio.downloadVideo('https://vimeo.com/999999999999')).rejects.toThrow(VIMEO_NOT_FOUND)
   })
 
+  it('says the same for an MP3 of a Pinterest link that opens no pin', async () => {
+    const proto = Downloader.prototype as unknown as Chain
+    vi.spyOn(proto, 'followRedirect').mockResolvedValue({ url: 'https://www.pinterest.com/', answered: true })
+    vi.spyOn(proto, 'tryPageScrape').mockResolvedValue(null)
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    stubFetch('<html></html>', { status: 200 })
+    const audio = new Downloader({ mode: 'audio', skipCobalt: true } as ConstructorParameters<typeof Downloader>[0])
+    await expect(audio.downloadVideo('https://pin.it/zzzzzzz')).rejects.toThrow(PINTEREST_SHORT_OPENS_HOME)
+  })
+
   it('still takes the file when Cobalt has it after a Vimeo 404', async () => {
     stubFetch('This video does not exist.', { status: 404 })
     const d = others({ title: 'File', downloadUrl: 'https://c.example/f.mp4', tunnel: true })
     const result = await d.downloadVideo('https://vimeo.com/76979871')
     expect(result.downloadUrl).toBe('https://c.example/f.mp4')
+  })
+
+  /** What Cloudflare gets: Vimeo's home page for any config, a real answer from oEmbed. */
+  const vimeoFromCloudflare = (oembed: Response | Error, status = 200) => {
+    const spy = vi.fn(async (input: RequestInfo | URL) => {
+      if (!String(input).includes('/api/oembed.json'))
+        return new Response('<!DOCTYPE html><title>Vimeo</title>', { status, headers: { 'Content-Type': 'text/html' } })
+      if (oembed instanceof Error) throw oembed
+      return oembed.clone()
+    })
+    vi.stubGlobal('fetch', spy)
+    return spy
+  }
+
+  it('says so in production too, where the player config is Vimeo\'s home page', async () => {
+    vimeoFromCloudflare(new Response('404 Not Found', { status: 404 }))
+    expect(await failure(others(), 'https://vimeo.com/999999999999')).toBe(VIMEO_NOT_FOUND)
+  })
+
+  it('offers the player under its real title when only oEmbed answers', async () => {
+    const spy = vimeoFromCloudflare(Response.json({ title: 'Real title', author_name: 'Staff', duration: 62, thumbnail_url: 'https://i.vimeocdn.com/v.jpg' }))
+    const result = await others().downloadVideo('https://vimeo.com/76979871/0a1b2c3d4e')
+    expect(result).toMatchObject({ title: 'Real title', author: 'Staff', duration: 62, thumbnail: 'https://i.vimeocdn.com/v.jpg' })
+    expect(result.embedUrl).toBe('https://player.vimeo.com/video/76979871?h=0a1b2c3d4e')
+    expect(spy.mock.calls.map(([u]) => decodeURIComponent(String(u))).join(' ')).toContain('url=https://vimeo.com/76979871/0a1b2c3d4e')
+  })
+
+  it('still asks Cobalt for the file before it settles for the player', async () => {
+    vimeoFromCloudflare(Response.json({ title: 'Real title' }), 403)
+    const d = others({ title: 'File', downloadUrl: 'https://c.example/f.mp4', tunnel: true })
+    expect((await d.downloadVideo('https://vimeo.com/76979871')).downloadUrl).toBe('https://c.example/f.mp4')
+  })
+
+  it('offers no player for a video its owner lets play on other sites only', async () => {
+    vimeoFromCloudflare(Response.json({ title: 'Theirs', domain_status_code: 403 }), 403)
+    expect(await failure(others(), 'https://vimeo.com/76979871')).toBe(noMediaMessage('vimeo'))
+  })
+
+  it.each([
+    ['is busy', new Response('busy', { status: 429 })],
+    ['times out', new TypeError('fetch failed')],
+  ])('keeps the plain player when oEmbed %s', async (_why, oembed) => {
+    vimeoFromCloudflare(oembed)
+    expect((await others().downloadVideo('https://vimeo.com/76979871')).embedUrl).toBe('https://player.vimeo.com/video/76979871')
   })
 
   it('gives no verdict on a Vimeo 403, which public videos get too', async () => {

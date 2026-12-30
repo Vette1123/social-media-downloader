@@ -1718,9 +1718,12 @@ class PostNotFound extends Error {
   name = "PostNotFound";
 }
 
-/** Vimeo's player answers 404 for the video. Maps to `unavailable`. */
+/**
+ * Vimeo's player or its public oEmbed answers 404 for the video. oEmbed's 404 also
+ * covers a private video and an unlisted link without its key. Maps to `unavailable`.
+ */
 export const VIMEO_NOT_FOUND =
-  "Vimeo says this video does not exist. It was deleted, or part of the link is missing: an unlisted video opens only with its full link.";
+  "Vimeo shows no video to the public at this link. It was deleted or hidden by its owner, or part of the link is missing: an unlisted video opens only with its full link.";
 
 /** A post the API read in full and found no media on. Maps to `unavailable`. */
 export const TWEET_HAS_NO_MEDIA =
@@ -2891,7 +2894,8 @@ export class Downloader {
     if (!id) return null;
     // An unlisted video opens only with the key its link carries: /<id>/<key> or ?h=<key>.
     const key = url.match(/vimeo\.com\/\d+\/([\da-f]{6,})\b|[?&]h=([\da-f]{6,})\b/i);
-    const withKey = key ? `?h=${key[1] ?? key[2]}` : "";
+    const hash = key?.[1] ?? key?.[2];
+    const withKey = hash ? `?h=${hash}` : "";
     const response = await http.get(
       `https://player.vimeo.com/video/${id}/config${withKey}`,
       {
@@ -2908,7 +2912,7 @@ export class Downloader {
       // Only the 404 names the video ("This video does not exist"). A 403 says
       // "We're having a little trouble", and public videos get it too.
       if (response.status === 404) throw new PostNotFound(VIMEO_NOT_FOUND);
-      return null;
+      return this.tryVimeoOembed(id, hash);
     }
     const data = response.data as {
       video?: {
@@ -2924,8 +2928,15 @@ export class Downloader {
       };
     };
 
-    const v0 = data.video ?? {};
-    const progressive = (data.request?.files?.progressive ?? []).filter(
+    // From Cloudflare, Vimeo answers its home page (200, HTML) for every id, live
+    // or not (2026-12-30), and both became an empty player called "Vimeo Video".
+    if (!data?.video) {
+      const known = await this.tryVimeoOembed(id, hash);
+      if (known) return known;
+    }
+
+    const v0 = data?.video ?? {};
+    const progressive = (data?.request?.files?.progressive ?? []).filter(
       (f): f is { url: string; height?: number } => Boolean(f?.url),
     );
 
@@ -2964,6 +2975,49 @@ export class Downloader {
       author: v0.owner?.name || "Vimeo",
       description: "",
       downloadUrl: chosen.url,
+      isPhotoCarousel: false,
+    };
+  }
+
+  /**
+   * The player with its real title and picture, from Vimeo's public oEmbed, which
+   * answers Cloudflare too. Its 404 is a verdict; any other answer is none.
+   */
+  private async tryVimeoOembed(id: string, hash: string | undefined): Promise<VideoData | null> {
+    const link = `https://vimeo.com/${id}${hash ? `/${hash}` : ""}`;
+    // A timeout must not cost the visitor the plain player tryVimeo still has.
+    const response = await http
+      .get(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(link)}`, {
+        headers: { "User-Agent": this.userAgent },
+        timeout: 8000,
+        validateStatus: () => true,
+      })
+      .catch(() => null);
+    if (!response) return null;
+    if (response.status === 404) throw new PostNotFound(VIMEO_NOT_FOUND);
+    if (response.status !== 200) {
+      console.warn(`vimeo: oembed answered ${response.status}`);
+      return null;
+    }
+    const v = response.data as {
+      title?: string;
+      author_name?: string;
+      thumbnail_url?: string;
+      duration?: number;
+      domain_status_code?: number;
+    };
+    // The owner lets it play on chosen sites only, and ours is not one.
+    if (v?.domain_status_code === 403) return null;
+    return {
+      id,
+      title: v?.title || "Vimeo Video",
+      url: link,
+      thumbnail: v?.thumbnail_url || "",
+      duration: Math.round(v?.duration || 0),
+      author: v?.author_name || "Vimeo",
+      description: "",
+      downloadUrl: "",
+      embedUrl: `https://player.vimeo.com/video/${id}${hash ? `?h=${hash}` : ""}`,
       isPhotoCarousel: false,
     };
   }

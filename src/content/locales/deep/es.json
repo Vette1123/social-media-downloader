@@ -291,8 +291,8 @@
   "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "Ya usaste la tanda gratis de hoy. La próxima estará lista mañana, y quienes apoyan usan la cola cuando quieran.",
   "That is a full Twitch stream, not a clip": "Eso es una transmisión completa de Twitch, no un clip",
   "Only Twitch clips can be saved here. Open the clip you want, or make one from the stream, and paste the link to that.": "Aquí solo se pueden guardar clips de Twitch. Abre el clip que quieres, o crea uno desde la transmisión, y pega su enlace.",
-  "Vimeo has no video at this link": "Vimeo no tiene ningún video en este enlace",
-  "It was deleted, or part of the link is missing. An unlisted video needs its full link. Retrying won’t change this.": "Fue eliminado o falta una parte del enlace. Un video no listado necesita su enlace completo. Reintentar no lo cambiará.",
+  "Vimeo shows no public video at this link": "Vimeo no muestra ningún video público en este enlace",
+  "It was deleted or made private, or part of the link is missing. An unlisted video needs its full link. Retrying won’t change this.": "Fue eliminado, se hizo privado o falta una parte del enlace. Un video no listado necesita su enlace completo. Reintentar no lo cambiará.",
   "This Pinterest link opens no pin": "Este enlace de Pinterest no abre ningún pin",
-  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again. Retrying won’t change this.": "El pin fue eliminado o hay una letra equivocada en el enlace. Copia el enlace del pin otra vez. Reintentar no lo cambiará."
+  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again.": "El pin fue eliminado o hay una letra equivocada en el enlace. Copia el enlace del pin otra vez."
 }

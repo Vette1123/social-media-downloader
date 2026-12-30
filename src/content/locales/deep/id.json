@@ -291,8 +291,8 @@
   "Today’s free run is used. The next one is ready tomorrow, and supporters run the queue any time.": "Jatah gratis hari ini sudah dipakai. Jatah berikutnya tersedia besok, dan pendukung memakai antrean kapan saja.",
   "That is a full Twitch stream, not a clip": "Itu siaran Twitch lengkap, bukan klip",
   "Only Twitch clips can be saved here. Open the clip you want, or make one from the stream, and paste the link to that.": "Hanya klip Twitch yang bisa disimpan di sini. Buka klip yang Anda mau, atau buat klip dari siaran itu, lalu tempel linknya.",
-  "Vimeo has no video at this link": "Vimeo tidak punya video di link ini",
-  "It was deleted, or part of the link is missing. An unlisted video needs its full link. Retrying won’t change this.": "Videonya sudah dihapus, atau ada bagian link yang hilang. Video tidak publik membutuhkan link lengkapnya. Mencoba lagi tidak akan mengubahnya.",
+  "Vimeo shows no public video at this link": "Vimeo tidak menampilkan video publik di link ini",
+  "It was deleted or made private, or part of the link is missing. An unlisted video needs its full link. Retrying won’t change this.": "Videonya sudah dihapus atau dijadikan pribadi, atau ada bagian link yang hilang. Video yang hanya dibagikan lewat link membutuhkan link lengkapnya. Mencoba lagi tidak akan mengubahnya.",
   "This Pinterest link opens no pin": "Link Pinterest ini tidak membuka pin apa pun",
-  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again. Retrying won’t change this.": "Pinnya sudah dihapus, atau ada huruf yang salah di link. Salin lagi link dari pinnya. Mencoba lagi tidak akan mengubahnya."
+  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again.": "Pinnya sudah dihapus, atau ada huruf yang salah di link. Salin lagi link dari pinnya."
 }
