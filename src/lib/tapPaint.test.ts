@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { appReducer, initialState, type VideoMetadata } from './appReducer'
-import { afterPaint } from './clientEnv'
+import { afterPaint, blurAfterPaint } from './clientEnv'
 
 /**
  * What a phone draws in the frame a tap waits for. On Android Chrome the Download
@@ -91,6 +91,38 @@ describe('afterPaint', () => {
     expect(run).not.toHaveBeenCalled()
     vi.runAllTimers()
     expect(run).toHaveBeenCalledTimes(1)
+  })
+
+  const field = (invalid: string) => ({ getAttribute: () => invalid, blur: vi.fn() })
+  it('lets go of the paste box only after the tap is on screen', () => {
+    const drawFrame = fakeFrames()
+    const input = field('false')
+    blurAfterPaint(input as unknown as HTMLElement)
+    drawFrame()
+    expect(input.blur).not.toHaveBeenCalled()
+    vi.runAllTimers()
+    expect(input.blur).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves the cursor in a box the tap marked as wrong', () => {
+    const drawFrame = fakeFrames()
+    const input = field('true')
+    blurAfterPaint(input as unknown as HTMLElement)
+    drawFrame()
+    vi.runAllTimers()
+    expect(input.blur).not.toHaveBeenCalled()
+  })
+
+  it('holds the paste box through the Download press only on touch, with a link typed', () => {
+    expect(app).toContain("const tapKeepsField = !finePointer && state.url.trim() !== ''")
+    expect(app).toContain('if (tapKeepsField && document.activeElement === inputRef.current) e.preventDefault()')
+    expect(app).toContain('if (tapKeepsField) blurAfterPaint(inputRef.current)')
+  })
+
+  it('clears the error of the last tap before any branch can return, or the keyboard stays', () => {
+    const body = app.slice(app.indexOf('const handleProcess = async ('))
+    expect(body.indexOf('setUrlError(null)')).toBeGreaterThan(0)
+    expect(body.indexOf('setUrlError(null)')).toBeLessThan(body.indexOf('emptyBoxDownload(state)'))
   })
 
   it('can be cancelled before the frame, and between the frame and the paint', () => {

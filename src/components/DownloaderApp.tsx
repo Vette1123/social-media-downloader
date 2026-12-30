@@ -57,6 +57,7 @@ import {
 } from '@/lib/proSignals'
 import {
   afterPaint,
+  blurAfterPaint,
   formatDate,
   nowMs,
   useHasFinePointer,
@@ -1177,6 +1178,7 @@ export function DownloaderApp() {
   const isIOS = useIsIOSLike()
   // A laptop, not a phone. Gates focus moves that would raise a keyboard.
   const finePointer = useHasFinePointer()
+  const tapKeepsField = !finePointer && state.url.trim() !== ''
   const didInit = useRef(false)
   // Pro token, sent as X-Pro-Token so the server tries the operator's own
   // resolvers first for a subscriber's request — see lib/entitlements.
@@ -1451,6 +1453,8 @@ export function DownloaderApp() {
     // Recent list are not: a second resolve mid-transfer raced the first, and
     // its `finally` cleared `loading` under the one still running.
     if (isResolvingOrDownloading(state)) return
+    // An error left by the last tap is not about this one.
+    setUrlError(null)
     const typed = (overrideUrl ?? state.url).trim()
     // Shared text with a link in it, or a link with no scheme, is still a link.
     const target = extractLink(typed) ?? typed
@@ -1492,7 +1496,6 @@ export function DownloaderApp() {
     if (overrideUrl !== undefined) {
       dispatch({ type: 'SET_URL', payload: overrideUrl })
     }
-    setUrlError(null)
 
     // A profile, a playlist or a site's front page cannot be a post, and that
     // is knowable here without a single request. Sending one anyway spent four
@@ -3203,7 +3206,17 @@ export function DownloaderApp() {
           )}
         </div>
         <button
-          onClick={() => handleProcess()}
+          /* On touch, a press with a link typed must not take focus: that closes
+             the keyboard in the frame the tap waits for. The field lets go right
+             after it. An empty box keeps the plain press, because that tap reads
+             the clipboard and Safari's Paste bubble must not see a late blur. */
+          onMouseDown={(e) => {
+            if (tapKeepsField && document.activeElement === inputRef.current) e.preventDefault()
+          }}
+          onClick={() => {
+            void handleProcess()
+            if (tapKeepsField) blurAfterPaint(inputRef.current)
+          }}
           disabled={isResolvingOrDownloading(state)}
           className='btn-grad btn-press group relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl px-6 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 md:text-base'
         >

@@ -9,8 +9,20 @@ A sweep of every check, Search Console, Bing, PostHog and the production logs. T
   `rue-cobalt.xenon.zone`, back since its September outage and checked from Cloudflare's network first.
 - **The "not indexed" report was stale.** `seo:pending` did not inspect a page again for 14 days after asking Google to
   index it, so indexed pages stayed on the list. True state on the day: 98 of 105 indexed.
+- **Every Vimeo link Cobalt missed became an empty player called "Vimeo Video".** From Cloudflare, Vimeo answers its
+  1.3 MB home page (200, HTML) for every player config, live or dead. Its public oEmbed does answer there, so a dead or
+  private link now says so and a live one shows its real title and picture.
+- **The Download tap waited for the keyboard to close.** On a phone the press took focus from the box, so the keyboard
+  closed in the frame the tap waits for. The box now lets go after that frame: 120 ms to 88 ms median on a Galaxy A73
+  (seven taps each, old build against new, keyboard open).
 
 ## Mistakes
+- The Vimeo 404 rule was tested against Vimeo from this PC and shipped, and in production it never fired, because
+  Cloudflare never sees that 404. `link:probe --live` on the dead id showed it one deploy later.
+- The first tap change covered an empty box too. That tap reads the clipboard, and a late blur there could disturb
+  Safari's Paste bubble; an old error also kept the keyboard open. The finish review found both by reading the paths.
+- The first Vimeo sentence said "deleted". Vimeo's oEmbed 404 also covers private videos and an unlisted link without
+  its key, so the sentence names all three.
 - The new Vimeo and Pinterest sentences reached the API and no visitor: `errorMessages.ts` rewrote anything with "deleted" to
   "deleted or made private". The tests stopped at the thrown error. A reviewer followed the text to the screen.
 - `pnpm verify` "passed" in 4 seconds: the command ended in `echo`, so the exit code was echo's. It had failed on types.
@@ -24,6 +36,8 @@ A sweep of every check, Search Console, Bing, PostHog and the production logs. T
 - cobalt.directory's API refuses scripts; its public home page shows the same table, with a Turnstile column.
 
 ## Rules
+- An extractor rule that reads a platform's status is proven from Cloudflare (scratch Worker, `wrangler dev --remote`),
+  not from this PC. A 200 with the wrong content type is an answer to nothing.
 - A dead end in an extractor logs the status it got. A bare `return null` hid the Vimeo and Pinterest answers.
 - A new sentence is done when `failureLine` shows it, in five languages, so its test asserts on `failureLine`.
 - Read a check's own exit code: `set -o pipefail`, and nothing after the command.

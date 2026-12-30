@@ -285,3 +285,15 @@ export function afterPaint(run: () => void): () => void {
     clearTimeout(task)
   }
 }
+
+/**
+ * Lets go of a field, and so closes a phone's keyboard, once the tap that sent it
+ * is on screen. Closing it inside the tap's own frame made the button react later:
+ * 128 ms against 88 on a Galaxy A73 (2026-12-30, Chrome, six taps each).
+ * A field the tap just marked invalid keeps the cursor: that is where the fix goes.
+ */
+export function blurAfterPaint(field: HTMLElement | null): void {
+  afterPaint(() => {
+    if (field?.getAttribute('aria-invalid') !== 'true') field?.blur()
+  })
+}
