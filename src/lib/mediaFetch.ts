@@ -1,4 +1,5 @@
 import { sniffContainer } from './mediaFormat'
+import { refusalError } from './resolveAnswer'
 
 /** An HLS playlist: a list of short segments, not a file anyone can keep. */
 export function isPlaylistUrl(url: string | undefined): boolean {
@@ -34,16 +35,20 @@ export function pickVariant(master: string, baseUrl: string, lightest = false): 
 }
 
 /**
- * A GET that throws on a refusal, with the status where `isTransientError` and
- * `isStaleLinkError` (retry.ts) look for it.
+ * The response, or a throw on a refusal, with the status where `isTransientError` and
+ * `isStaleLinkError` (retry.ts) look for it. `otherwise` names a refusal by our own
+ * route: a bare "HTTP 403" is filed as a media host's, which nobody is told about.
  */
-export async function fetchOk(url: string, init: RequestInit = {}): Promise<Response> {
-  const response = await fetch(url, init)
+export async function okOrThrow(response: Response, otherwise?: string): Promise<Response> {
   if (response.ok) return response
+  // Only a 429's page says anything we act on: our own daily limit, or a host's rate limit.
+  if (response.status === 429) throw refusalError(429, await response.text().catch(() => ''), otherwise)
   await response.body?.cancel().catch(() => {})
-  throw Object.assign(new Error(`HTTP ${response.status}`), {
-    response: { status: response.status },
-  })
+  throw refusalError(response.status, '', otherwise)
+}
+
+export async function fetchOk(url: string, init: RequestInit = {}, otherwise?: string): Promise<Response> {
+  return okOrThrow(await fetch(url, init), otherwise)
 }
 
 /**
@@ -87,8 +92,7 @@ export async function soundOf(blob: Blob): Promise<Blob> {
  */
 export async function fetchPart(url: string, ext: string, init: RequestInit = {}): Promise<Blob> {
   const isTrack = ext === 'mp3'
-  const response = await fetchMedia(url, init, undefined, isTrack)
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  const response = await okOrThrow(await fetchMedia(url, init, undefined, isTrack))
   const blob = await response.blob()
   return isTrack ? soundOf(blob) : blob
 }

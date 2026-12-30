@@ -1,3 +1,21 @@
+/** `errorMessages` and `analyticsErrors` recognise these words. */
+const DAILY_LIMIT_MESSAGE = 'The downloader used up its requests for today (Cloudflare error 1027).'
+
+/**
+ * The error a refused answer becomes, with its status where retry.ts looks for it.
+ *
+ * Cloudflare's error 1027 is a 429 too, but it is our Worker's daily limit, not a platform
+ * slowing us down: it lasts until 00:00 UTC, so it gets its own sentence.
+ */
+export function refusalError(status: number, body: string, otherwise = `HTTP ${status}`) {
+  const capped = status === 429 && /\berror 1027\b/i.test(body)
+  return Object.assign(new Error(capped ? DAILY_LIMIT_MESSAGE : otherwise), { response: { status } })
+}
+
+export function isDailyLimit(error: unknown): error is Error {
+  return error instanceof Error && error.message === DAILY_LIMIT_MESSAGE
+}
+
 /**
  * Read POST /api/download's answer. The route always answers JSON, but a WAF
  * challenge or an edge error page in front of it answers HTML, and
@@ -10,10 +28,10 @@ export async function readResolveAnswer<T>(response: Response): Promise<T> {
   try {
     return JSON.parse(text) as T
   } catch {
-    const err = new Error(
+    throw refusalError(
+      response.status,
+      text,
       `The server answered HTTP ${response.status} instead of a result. Please try again.`,
-    ) as Error & { response?: { status: number } }
-    err.response = { status: response.status }
-    throw err
+    )
   }
 }

@@ -4,6 +4,7 @@
 // voice and adds an actionable hint, without swallowing genuinely novel errors.
 
 import { dKnown, dn, speaksEnglish } from '@/lib/i18nDeep'
+import { endsTheRun } from '@/lib/imageSaves'
 import { linkAdvice } from '@/lib/linkAdvice'
 import { isUnsupportedHost } from '@/lib/validator'
 
@@ -37,6 +38,8 @@ const RATE =/rate[- ]?limit|too many|429|blocking requests|blocked/i
 // show somebody the browser's own internal phrasing.
 const NETWORK =
   /network|timeout|timed out|econn|fetch failed|failed to fetch|load failed|socket/i
+// Our own daily limit (resolveAnswer.ts), which no wait short of midnight UTC gets past.
+const DAILY_LIMIT = /used up its requests for today/i
 const STORY = /story|stories|highlight/i
 const SUPPORTER = /supporter feature/i
 const TELEGRAM_ONLY = /telegram does not show this post's media outside the app/i
@@ -98,6 +101,14 @@ export function friendlyError(
       title: 'You are offline',
       hint: 'This link needs a connection to resolve. Reconnect and try again — nothing about the post is wrong.',
       retry: 'yes',
+    }
+  }
+
+  if (DAILY_LIMIT.test(text)) {
+    return {
+      title: 'Our downloader has reached its limit for today',
+      hint: 'Your link is fine. Downloads open again at {time} your time, and trying before then won’t work.',
+      retry: 'no',
     }
   }
 
@@ -262,6 +273,13 @@ export function failureRetry(
   return retry === 'once' && repeats < 2
 }
 
+/** The next 00:00 UTC, when Cloudflare's daily count starts again, on the visitor's own clock. */
+export function limitLiftsAt(now = new Date()): string {
+  const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1))
+  // en-GB for every language: 24-hour Latin digits, which read the same inside Arabic.
+  return midnight.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+}
+
 /**
  * The banner line in the page's language. Server text has no translation, so
  * where English would show it raw, a translated page says the general sentence.
@@ -277,12 +295,19 @@ export function failureLine(
   if (retry === 'once' && repeats >= 2) return `${dKnown(title)} — ${dKnown(REPEAT_HINT)}`
   const known = dKnown(hint)
   const shown = known === hint && !speaksEnglish() ? dKnown(GENERIC_HINT) : known
-  return `${dKnown(title)} — ${shown}`
+  return `${dKnown(title)} — ${shown.replace('{time}', limitLiftsAt())}`
+}
+
+/** A failed save's banner: the cause when it is known for sure, else the button's own line. */
+export function saveFailure(error: unknown, otherwise: string): { text: string; retry?: boolean } {
+  if (!endsTheRun(error)) return { text: otherwise }
+  return { text: failureLine(error.message), retry: failureRetry(error.message, undefined) }
 }
 
 /** For a short slot: the server's words in English, the headline elsewhere. */
 export function failureTitle(raw: string): string {
-  if (speaksEnglish()) return raw
+  // Our own limit's raw text is for the error board, so English shows the headline too.
+  if (speaksEnglish() && !DAILY_LIMIT.test(raw)) return raw
   // A refusal made on this page is already a sentence with a translation.
   const known = dKnown(raw)
   return known === raw ? dKnown(friendlyError(raw).title) : known

@@ -3,6 +3,7 @@ import { categorizeResult } from './batchPresentation'
 import { buildDownloadFilename } from './filename'
 import { fetchPart } from './mediaFetch'
 import { correctExtension } from './mediaFormat'
+import { isDailyLimit } from './resolveAnswer'
 
 /**
  * Past this an archive is handed over and the next one started. JSZip holds
@@ -44,13 +45,15 @@ export function partsOf(item: BatchItem) {
  * Put every photo and track of a finished run into ZIP archives, handing each
  * one to `onArchive` as soon as it is full: almost always one, more when the run
  * is heavier than ZIP_PART_BYTES. `urls` are the posts whose every file is in by
- * then; only those may be marked as saved.
+ * then; only those may be marked as saved. Resolves with our daily limit when that
+ * is why files are missing. Never a dropped connection: a photo host that refuses without
+ * CORS headers throws the same error, and one such file must not blame the network.
  */
 export async function zipBatch(
   items: readonly BatchItem[],
   onArchive: (blob: Blob, part: number, urls: string[]) => Promise<void> | void,
   options: { template?: string; partBytes?: number } = {},
-): Promise<void> {
+): Promise<Error | undefined> {
   const { template, partBytes = ZIP_PART_BYTES } = options
   const { default: JSZip } = await import('jszip')
   let part = 0
@@ -58,6 +61,7 @@ export async function zipBatch(
   let bytes = 0
   let names = new Set<string>()
   let ready: string[] = []
+  let ender: Error | undefined
 
   const handOver = async () => {
     if (names.size === 0) return
@@ -96,12 +100,14 @@ export async function zipBatch(
         names.add(name)
         bytes += data.byteLength
         added += 1
-      } catch {
+      } catch (error) {
         // One bad file shouldn't drop the rest of the archive.
+        if (isDailyLimit(error)) ender = error
       }
     }
     if (parts.length > 0 && added === parts.length) ready.push(item.url)
     if (bytes >= partBytes) await handOver()
   }
   await handOver()
+  return ender
 }

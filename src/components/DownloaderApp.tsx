@@ -87,7 +87,7 @@ import { embedNotice, embedSite } from '@/lib/embedNotice'
 import Link from '@/components/IntentLink'
 import { CopyLinkButton } from '@/components/CopyLinkButton'
 import { d, dKnown, useDeepWords } from '@/lib/i18nDeep'
-import { failureLine, failureRetry, failureTitle, offersVideoInstead } from '@/lib/errorMessages'
+import { failureLine, failureRetry, failureTitle, offersVideoInstead, saveFailure } from '@/lib/errorMessages'
 import { useLocale, useT, useLocalePath } from '@/lib/i18nStore'
 import {
   clearPlatformQuality,
@@ -134,7 +134,7 @@ import {
   worthHandingOff,
 } from '@/lib/downloadProgress'
 import { handoffUrl, isOutOfMemory, memoryHandoffUrl } from '@/lib/directSave'
-import { fetchMedia, fetchOk, isPlaylistUrl, soundOf } from '@/lib/mediaFetch'
+import { fetchMedia, fetchOk, isPlaylistUrl, okOrThrow, soundOf } from '@/lib/mediaFetch'
 import { guardClean } from '@/lib/cleanGuard'
 import { arrivalQuestion, dropSent, noteDelivered, useSent } from '@/lib/batchDelivery'
 import { startBrowserDownload } from '@/lib/browserDownload'
@@ -167,7 +167,7 @@ import {
 import { rememberRecentHeight } from '@/lib/recentReserve'
 import { saveBlob, saveMedia } from '@/lib/blobSaver'
 import { isStaleLinkError, isTransientError, withRetry } from '@/lib/retry'
-import { galleryFailure, gallerySaveOutcome, imageSaveStep, isConnectionDrop } from '@/lib/imageSaves'
+import { endsTheRun, galleryFailure, gallerySaveOutcome, imageSaveStep } from '@/lib/imageSaves'
 import { canShareFile, fileFromBlob, shareFile } from '@/lib/shareFile'
 import { audioTagsFor } from '@/lib/audioTags'
 import { slideshowRenderOffered } from '@/lib/nativeMedia'
@@ -2412,7 +2412,7 @@ export function DownloaderApp() {
         transfer.failed(error)
         dispatch({
           type: 'SET_MESSAGE',
-          payload: { kind: 'error', text: d('Failed to download video file') },
+          payload: { kind: 'error', ...saveFailure(error, d('Failed to download video file')) },
         })
       }
       return false
@@ -2590,7 +2590,7 @@ export function DownloaderApp() {
         transfer.failed(error)
         dispatch({
           type: 'SET_MESSAGE',
-          payload: { kind: 'error', text: d('Failed to download audio file') },
+          payload: { kind: 'error', ...saveFailure(error, d('Failed to download audio file')) },
         })
       }
     } finally {
@@ -2681,7 +2681,7 @@ export function DownloaderApp() {
 
       if (state.downloadImagesAsZip) {
         dispatch({ type: 'SET_PROGRESS', payload: 0 })
-        const response = await fetch('/api/images', {
+        const response = await fetchOk('/api/images', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -2691,11 +2691,7 @@ export function DownloaderApp() {
             title: state.videoMetadata.title,
           }),
           signal: cancelRef.current.signal,
-        })
-
-        if (!response.ok) {
-          throw new Error('Failed to resolve image URLs')
-        }
+        }, 'Failed to resolve image URLs')
 
         const data = await response.json()
         if (!data.success || !data.images) {
@@ -2730,10 +2726,7 @@ export function DownloaderApp() {
           entries.map(async (entry) => {
             const signal = cancelRef.current?.signal
             try {
-              const imageResponse = await fetch(entry.url, { signal })
-              if (!imageResponse.ok) {
-                throw new Error(`HTTP ${imageResponse.status}`)
-              }
+              const imageResponse = await fetchOk(entry.url, { signal })
               zip.file(entry.filename, await imageResponse.arrayBuffer())
               zipped += 1
             } catch (error) {
@@ -2742,7 +2735,7 @@ export function DownloaderApp() {
               if (isAbortError(error)) throw error
               console.error(`Failed to fetch ${entry.filename}:`, error)
               trackCaughtError('download:zip_item', error)
-              if (isConnectionDrop(error)) drop = error
+              if (endsTheRun(error)) drop = error
               // Mirror the previous behaviour: a failed image leaves a note in
               // the archive rather than silently shrinking it.
               zip.file(
@@ -2785,18 +2778,14 @@ export function DownloaderApp() {
         })
         if (zipOutcome === 'all') dispatch({ type: 'SET_URL', payload: '' })
       } else {
-        const response = await fetch('/api/images', {
+        const response = await fetchOk('/api/images', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ items }),
           signal: cancelRef.current.signal,
-        })
-
-        if (!response.ok) {
-          throw new Error('Failed to get image download URLs')
-        }
+        }, 'Failed to get image download URLs')
 
         const data = await response.json()
 
@@ -2817,6 +2806,8 @@ export function DownloaderApp() {
             const imageResponse = await fetch(imageData.url, {
               signal: cancelRef.current.signal,
             })
+            // Our daily limit ends the run; any other refusal skips this one photo.
+            if (imageResponse.status === 429) await okOrThrow(imageResponse)
             if (!imageResponse.ok) continue
 
             const blob = await imageResponse.blob()
@@ -2848,9 +2839,9 @@ export function DownloaderApp() {
             }
             console.error('Failed to download individual image:', error)
             trackCaughtError('download:image_item', error)
-            // No connection: the rest would fail the same way, one event each.
+            // The rest would fail the same way, one event each.
             // gallerySaveOutcome below still says how many made it.
-            if (isConnectionDrop(error)) {
+            if (endsTheRun(error)) {
               drop = error
               break
             }
@@ -2889,9 +2880,10 @@ export function DownloaderApp() {
           type: 'SET_MESSAGE',
           payload: {
             kind: 'error',
-            text: isConnectionDrop(error)
-              ? failureLine(error.message)
-              : d('Could not save those {noun}. The links may have expired: paste the post again to refresh them.', { noun: galleryNoun }),
+            ...saveFailure(
+              error,
+              d('Could not save those {noun}. The links may have expired: paste the post again to refresh them.', { noun: galleryNoun }),
+            ),
           },
         })
       }
@@ -3694,7 +3686,7 @@ export function DownloaderApp() {
               // element, so no live region ever changes role in place.
               role={isError ? 'alert' : 'status'}
               aria-live={isError ? 'assertive' : 'polite'}
-              className={`animate-section-in p-3 rounded-xl text-center text-sm md:text-base ${
+              className={`animate-section-in p-3 rounded-xl text-center text-balance text-sm md:text-base ${
                 isError
                   ? 'bg-red-500/20 text-red-300 border border-red-500/30'
                   : isDone

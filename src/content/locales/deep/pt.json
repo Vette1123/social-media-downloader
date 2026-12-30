@@ -294,5 +294,7 @@
   "Vimeo shows no public video at this link": "O Vimeo não mostra nenhum vídeo público neste link",
   "It was deleted or made private, or part of the link is missing. An unlisted video needs its full link. Retrying won’t change this.": "Ele foi excluído, ficou privado ou falta uma parte do link. Um vídeo não listado precisa do link completo. Tentar de novo não muda isso.",
   "This Pinterest link opens no pin": "Este link do Pinterest não abre nenhum pin",
-  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again.": "O pin foi removido ou há uma letra errada no link. Copie o link do pin de novo."
+  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again.": "O pin foi removido ou há uma letra errada no link. Copie o link do pin de novo.",
+  "Our downloader has reached its limit for today": "Nosso baixador atingiu o limite de hoje",
+  "Your link is fine. Downloads open again at {time} your time, and trying before then won’t work.": "Seu link está certo. Os downloads voltam às {time} no seu horário; tentar antes disso não vai funcionar."
 }

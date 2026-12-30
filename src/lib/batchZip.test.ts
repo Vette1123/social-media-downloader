@@ -48,6 +48,24 @@ async function run(items: BatchItem[], options: Parameters<typeof zipBatch>[2] =
 afterEach(() => vi.unstubAllGlobals())
 
 describe('zipBatch', () => {
+  it('hands back our daily limit, so an empty ZIP can say why', async () => {
+    vi.stubGlobal('fetch', async () => new Response('<h2>Error 1027</h2>', { status: 429 }))
+    expect(await zipBatch([photo('a', ['a1', 'a2'])], () => {})).toMatchObject({
+      message: expect.stringMatching(/used up its requests for today/),
+    })
+  })
+
+  // A photo host that refuses without CORS headers throws the same "Failed to fetch".
+  it('does not blame the connection for one file it could not read', async () => {
+    vi.stubGlobal('fetch', async () => { throw new TypeError('Failed to fetch') })
+    expect(await zipBatch([photo('a', ['a1'])], () => {})).toBeUndefined()
+  })
+
+  it('hands back nothing for a file that is simply gone', async () => {
+    serve(['a1'])
+    expect(await zipBatch([photo('a', ['a1', 'a2'])], () => {})).toBeUndefined()
+  })
+
   it('puts a normal run in one archive', async () => {
     serve()
     const { archives, complete } = await run([photo('a', ['a1', 'a2']), photo('b', ['b1'])])

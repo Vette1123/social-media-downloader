@@ -1,3 +1,5 @@
+import { isDailyLimit } from './resolveAnswer'
+
 /**
  * Pacing for saving a gallery one file at a time.
  *
@@ -27,22 +29,27 @@ export function gallerySaveOutcome(saved: number, total: number): 'all' | 'some'
 }
 
 /**
+ * What a gallery run that saved nothing throws. A reason that ended the whole run is
+ * thrown as itself, so analytics files it under its own code and the visitor reads
+ * "check your connection" or our daily limit, not "the links may have expired".
+ */
+export function galleryFailure(total: number, drop: unknown): Error {
+  if (endsTheRun(drop)) return drop
+  return new Error(`all ${total} gallery files failed`)
+}
+
+/** The connection is gone or our daily limit is spent: every later file fails the same way. */
+export function endsTheRun(error: unknown): error is Error {
+  return isConnectionDrop(error) || isDailyLimit(error)
+}
+
+/**
  * A fetch that never reached the server: Chrome/Firefox "Failed to fetch",
  * Safari "Load failed", Firefox "NetworkError…". The connection is gone, so
  * every later file in the same run fails the same way within milliseconds —
  * 23 `download:image_item` events from 5 people in Nov 2026 were bursts of 5,
  * 2 ms apart. Stop the run on the first one and report it once.
  */
-/**
- * What a gallery run that saved nothing throws. A dropped connection is thrown as
- * itself, so analytics files it as an expected network failure and the visitor
- * reads "check your connection", not "the links may have expired".
- */
-export function galleryFailure(total: number, drop: unknown): Error {
-  if (isConnectionDrop(drop)) return drop
-  return new Error(`all ${total} gallery files failed`)
-}
-
 export function isConnectionDrop(error: unknown): error is TypeError {
   return (
     error instanceof TypeError &&

@@ -52,6 +52,12 @@ async function stub(req, res) {
     else json(answer(link))
     return true
   }
+  // Cloudflare's own page once the Worker's 100,000 requests a day are spent.
+  if (state.capped && ['/api/image', '/api/video'].includes(url.pathname)) {
+    res.writeHead(429, { 'content-type': 'text/html' })
+    res.end('<!DOCTYPE html><title>Error 1027</title><h1>Error 1027</h1><p>This website has been temporarily rate limited</p>')
+    return true
+  }
   if (url.pathname === '/api/image') {
     res.writeHead(200, { 'content-type': 'image/jpeg' })
     res.end(Buffer.from([0xff, 0xd8, 0xff, 0xe0]))

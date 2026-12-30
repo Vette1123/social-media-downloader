@@ -294,5 +294,7 @@
   "Vimeo shows no public video at this link": "Vimeo tidak menampilkan video publik di link ini",
   "It was deleted or made private, or part of the link is missing. An unlisted video needs its full link. Retrying won’t change this.": "Videonya sudah dihapus atau dijadikan pribadi, atau ada bagian link yang hilang. Video yang hanya dibagikan lewat link membutuhkan link lengkapnya. Mencoba lagi tidak akan mengubahnya.",
   "This Pinterest link opens no pin": "Link Pinterest ini tidak membuka pin apa pun",
-  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again.": "Pinnya sudah dihapus, atau ada huruf yang salah di link. Salin lagi link dari pinnya."
+  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again.": "Pinnya sudah dihapus, atau ada huruf yang salah di link. Salin lagi link dari pinnya.",
+  "Our downloader has reached its limit for today": "Pengunduh kami sudah mencapai batas hari ini",
+  "Your link is fine. Downloads open again at {time} your time, and trying before then won’t work.": "Tautanmu baik-baik saja. Unduhan dibuka lagi pukul {time} waktu setempatmu, dan mencoba sebelum itu tidak akan berhasil."
 }

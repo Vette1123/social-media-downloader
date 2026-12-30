@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pnpm batch:flow [--part free|supporter] [--url http://localhost:3000] [--shots <dir>]`
+ * `pnpm batch:flow [--part free|supporter|limit] [--url http://localhost:3000] [--shots <dir>]`
  *
  * Presses "Download them all" in real headless Chrome and counts the files that
  * reach the disk. A free visitor first: one run a day, told so before the press,
@@ -10,6 +10,7 @@
  * ZIP; each saved link is ticked in Recent; a link whose file is an error page
  * is not ticked and Retry saves it; a file handed over finishes after the tab is
  * closed; the single card's Background button ticks its row; Arabic at 320 px has no sideways scroll.
+ * Last, our own daily limit spent mid-run: the line that ends the run says so.
  *
  * Needs `pnpm cf:build` unless --url. The API is answered here, so it
  * says nothing about extractors. Headless never shows the "download multiple
@@ -33,7 +34,8 @@ const BASE = site ? `http://127.0.0.1:${site.address().port}` : LIVE.replace(/\/
 const SHOTS = arg('shots', '')
 // The two halves share nothing, so they can run side by side.
 const PART = arg('part', '')
-const YES_AR = JSON.parse(readFileSync('src/content/locales/deep/ar.json', 'utf8'))['Yes, mark as saved']
+const AR = JSON.parse(readFileSync('src/content/locales/deep/ar.json', 'utf8'))
+const YES_AR = AR['Yes, mark as saved']
 const server = await serveStub(BASE)
 const ORIGIN = `http://127.0.0.1:${server.address().port}`
 const downloads = mkdtempSync(join(tmpdir(), 'batch-flow-'))
@@ -197,8 +199,34 @@ async function freeVisitor() {
   for (const f of files()) rmSync(join(downloads, f), { force: true })
 }
 
+/** On 2026-12-30 the Worker's day ran out, and a batch only said "Could not save". */
+async function dailyLimit() {
+  state.capped = true
+  for (const [path, width, getAll, said] of [
+    ['/', 390, 'Download them all', 'Our downloader has reached its limit for today'],
+    ['/ar', 320, 'تنزيل الكل', AR['Our downloader has reached its limit for today']],
+  ]) {
+    await openPage(width, `if (location.origin === ${JSON.stringify(ORIGIN)} && !localStorage.getItem('smd:history:v1')) localStorage.setItem('smd:history:v1', ${JSON.stringify(JSON.stringify(history))})`, path)
+    await until(`Recent's button on ${path}`, () => press(getAll))
+    await until(`the capped run on ${path} to end`, offer)
+    const note = await ev(`document.querySelector('#batch p[role="status"]')?.innerText ?? ''`)
+    check(`limit: ${path} at ${width}px says our limit is reached and when it lifts`, note.includes(said) && /\d\d:\d\d/.test(note) && !note.includes('{time}'), note)
+    check(`limit: ${path} at ${width}px has no sideways scroll`, await ev('document.documentElement.scrollWidth <= innerWidth'), width)
+    if (SHOTS) {
+      await ev(`document.querySelector('#batch p[role="status"]').scrollIntoView({ block: 'center', behavior: 'instant' })`)
+      await wait(400)
+      await shot(`limit${path.replace('/', '-')}-${width}`)
+    }
+    await ev('localStorage.clear(); sessionStorage.clear()')
+    await cdp.send('Target.closeTarget', { targetId })
+  }
+  state.capped = false
+}
+
 let failed = false
 try {
+  if (!PART || PART === 'limit') await dailyLimit()
+  if (PART === 'limit') await finish()
   if (PART !== 'supporter') await freeVisitor()
   if (PART === 'free') await finish()
   const old = Array.from({ length: 20 }, (_, i) => `https://x.com/old/status/17000000000000000${10 + i}`)

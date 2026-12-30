@@ -11,7 +11,7 @@ import {
   trackPlaylistImported,
   trackRetryClicked,
 } from '@/lib/analytics'
-import { failureTitle } from '@/lib/errorMessages'
+import { failureTitle, saveFailure } from '@/lib/errorMessages'
 import { d, useDeepWords } from '@/lib/i18nDeep'
 import { useT } from '@/lib/i18nStore'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -55,7 +55,8 @@ import { onTouch, promptWatch, startBrowserDownload } from '@/lib/browserDownloa
 import { useIsIOSLike } from '@/lib/clientEnv'
 import { getHeld, holdFiles, releaseHeld, roomToHold, useHeld } from '@/lib/batchHeld'
 import { correctExtension } from '@/lib/mediaFormat'
-import { fetchMedia, fetchPart } from '@/lib/mediaFetch'
+import { fetchMedia, fetchPart, okOrThrow } from '@/lib/mediaFetch'
+import { isDailyLimit } from '@/lib/resolveAnswer'
 import { fileFromBlob, shareFiles } from '@/lib/shareFile'
 import { addSent, arrivalAnswers, arrivalQuestion, dropSent, getAnswer, missingAdvice, savedNote, setAnswer, useSent } from '@/lib/batchDelivery'
 import { queueHintKey, recordFreeRun } from '@/lib/proSignals'
@@ -111,6 +112,7 @@ async function saveVideoResult(
     signal?: AbortSignal
     /** Keep the file for the share sheet instead of saving it now. */
     hold?: (file: File) => void
+    onFail: (error: unknown) => void
     onLateFail: () => void
     /** The browser may be asking the visitor something; resolves once it is not. */
     promptSettled: () => Promise<void>
@@ -141,16 +143,17 @@ async function saveVideoResult(
         const viaProxy = source === result.downloadUrl
         // A third-party CDN gets the single download's referrer rule; our own
         // proxy keeps the referrer the zone's rules expect.
-        const response = await fetchMedia(source, {
-          signal: options.signal,
-          ...(viaProxy ? {} : { referrerPolicy: 'no-referrer' as const }),
-        })
+        const response = await okOrThrow(
+          await fetchMedia(source, {
+            signal: options.signal,
+            ...(viaProxy ? {} : { referrerPolicy: 'no-referrer' as const }),
+          }),
+        )
         if (options.dir) {
           const size = await saveToFolder(options.dir, filename, response)
           transfer.completed({ size_bytes: size, delivery: viaProxy ? 'proxy' : 'direct' })
           return true
         }
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
         const blob = await response.blob()
         if (options.hold) options.hold(await namedFile(blob, filename))
         else await saveMedia(blob, filename)
@@ -163,8 +166,12 @@ async function saveVideoResult(
     }
     throw lastError
   } catch (error) {
-    if (options.signal?.aborted) transfer.canceled()
-    else transfer.failed(error)
+    if (options.signal?.aborted) {
+      transfer.canceled()
+      return false
+    }
+    transfer.failed(error)
+    options.onFail(error)
     return false
   }
 }
@@ -179,7 +186,12 @@ async function namedFile(blob: Blob, filename: string): Promise<File> {
 /**
  * Every photo or track of one item; null unless all of them arrived.
  */
-async function fetchParts(item: BatchItem, template?: string, signal?: AbortSignal): Promise<File[] | null> {
+async function fetchParts(
+  item: BatchItem,
+  onFail: (error: unknown) => void,
+  template?: string,
+  signal?: AbortSignal,
+): Promise<File[] | null> {
   const meta = item.result?.metadata
   const parts = partsOf(item)
   if (parts.length === 0) return null
@@ -196,7 +208,10 @@ async function fetchParts(item: BatchItem, template?: string, signal?: AbortSign
       files.push(await namedFile(await fetchPart(url, name.ext, { signal }), filename))
     }
     return files
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) return null
+    trackCaughtError('batch:hold_item', error)
+    onFail(error)
     return null
   }
 }
@@ -392,6 +407,12 @@ export function BatchPanel() {
     setSaves(next)
   }, [])
 
+  // Our daily limit, when that is why a run's saves failed, for the line that ends it.
+  const enderRef = useRef<unknown>(undefined)
+  const noteEnder = useCallback((error: unknown) => {
+    if (isDailyLimit(error)) enderRef.current = error
+  }, [])
+
   const queueHold = useCallback(
     (item: BatchItem, signal: AbortSignal | undefined) => {
       const { result, url } = item
@@ -412,10 +433,11 @@ export function BatchPanel() {
                 files = [file]
               },
               promptSettled: async () => {},
+              onFail: noteEnder,
               onLateFail: () => {},
             }).catch(() => false)
           } else {
-            files = await fetchParts(item, templateRef.current, signal)
+            files = await fetchParts(item, noteEnder, templateRef.current, signal)
           }
         }
         if (files) holdFiles(url, files)
@@ -423,7 +445,7 @@ export function BatchPanel() {
         setSavingCount((n) => n - 1)
       })
     },
-    [setSave],
+    [noteEnder, setSave],
   )
 
   const noteSaved = useCallback(
@@ -476,6 +498,7 @@ export function BatchPanel() {
             dir: dirRef.current,
             signal,
             promptSettled: () => promptSettled(signal),
+            onFail: noteEnder,
             onLateFail: () => {
               unmarkSaved(url, at)
               dropSent([url])
@@ -488,7 +511,7 @@ export function BatchPanel() {
         setSavingCount((n) => n - 1)
       })
     },
-    [canHandOff, noteOut, promptSettled, setSave],
+    [canHandOff, noteEnder, noteOut, promptSettled, setSave],
   )
 
   const publish = useCallback(
@@ -558,7 +581,7 @@ export function BatchPanel() {
     const saved = new Set<string>()
     let size = 0
     try {
-      await zipBatch(
+      const ender = await zipBatch(
         zipCandidates,
         async (blob, part, urls) => {
           const title = part === 1 ? 'batch' : `batch ${part}`
@@ -573,19 +596,20 @@ export function BatchPanel() {
         },
         { template: templateRef.current },
       )
-      if (saved.size === 0) throw new Error('No file could be added to the ZIP')
+      noteEnder(ender)
+      if (saved.size === 0) throw ender ?? new Error('No file could be added to the ZIP')
       setNote(d('{n} photo/audio item(s) saved as a ZIP.', { n: saved.size }))
       transfer.completed({ size_bytes: size, delivery: 'zip' })
     } catch (error) {
       transfer.failed(error)
-      setNote(d('Could not build the ZIP — try again.'))
+      setNote(saveFailure(error, d('Could not build the ZIP — try again.')).text)
     } finally {
       // A later archive failing leaves the earlier ones, and their posts, saved.
       for (const item of zipCandidates) if (!saved.has(item.url)) setSave(item.url, 'failed')
       setIsZipping(false)
       setSavingCount((n) => n - 1)
     }
-  }, [noteOut, setSave])
+  }, [noteEnder, noteOut, setSave])
 
   /**
    * Work through these links, then through anything sent meanwhile. Rows
@@ -601,6 +625,7 @@ export function BatchPanel() {
       const controller = new AbortController()
       abortRef.current = controller
       setNote('')
+      enderRef.current = undefined
       setIsRunning(true)
       runStartedAtRef.current = Date.now()
       // Trying the failed links again belongs to the run they failed in, and is
@@ -669,14 +694,8 @@ export function BatchPanel() {
           waitingRef.current = []
           isRetry = false
         }
-        setNote(
-          [
-            summarizeRun(),
-            !options.dir && canHandOff && format === 'video' ? d('Check your browser’s downloads.') : null,
-          ]
-            .filter(Boolean)
-            .join(' — '),
-        )
+        const advice = !options.dir && canHandOff && format === 'video' ? d('Check your browser’s downloads.') : ''
+        setNote([summarizeRun(), saveFailure(enderRef.current, advice).text].filter(Boolean).join(' — '))
       } finally {
         runningRef.current = false
         setIsRunning(false)

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { IMAGE_SAVE_GAP_MS, galleryFailure, gallerySaveOutcome, imageSaveStep, isConnectionDrop } from './imageSaves'
+import { refusalError } from './resolveAnswer'
 
 describe('imageSaveStep', () => {
   it('does not wait after a single image', () => {
@@ -48,6 +49,12 @@ describe('galleryFailure', () => {
   it('keeps the dropped connection as the reason', () => {
     const drop = new TypeError('Load failed')
     expect(galleryFailure(4, drop)).toBe(drop)
+  })
+
+  it('keeps our own daily limit as the reason', () => {
+    const drop = refusalError(429, '<h2>Error 1027</h2>')
+    expect(galleryFailure(4, drop)).toBe(drop)
+    expect(galleryFailure(4, refusalError(429, 'slow down')).message).toBe('all 4 gallery files failed')
   })
 
   it('names the count when every file failed on its own', () => {

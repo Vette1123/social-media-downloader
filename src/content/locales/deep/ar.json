@@ -294,5 +294,7 @@
   "Vimeo shows no public video at this link": "لا يعرض فيميو أي فيديو للعامة بهذا الرابط",
   "It was deleted or made private, or part of the link is missing. An unlisted video needs its full link. Retrying won’t change this.": "حُذف الفيديو أو جُعل خاصًا، أو أن جزءًا من الرابط ناقص. الفيديو غير المدرج يحتاج إلى رابطه الكامل. لن تغيّر إعادة المحاولة ذلك.",
   "This Pinterest link opens no pin": "رابط بينتريست هذا لا يفتح أي منشور",
-  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again.": "حُذف المنشور، أو أن في الرابط حرفًا خاطئًا. انسخ الرابط من المنشور مرة أخرى."
+  "The pin was removed, or a letter in the link is wrong. Copy the link from the pin again.": "حُذف المنشور، أو أن في الرابط حرفًا خاطئًا. انسخ الرابط من المنشور مرة أخرى.",
+  "Our downloader has reached its limit for today": "بلغت أداة التحميل حدّها لهذا اليوم",
+  "Your link is fine. Downloads open again at {time} your time, and trying before then won’t work.": "رابطك سليم. يعود التحميل عند الساعة {time} بتوقيتك، ولن تنجح المحاولة قبل ذلك."
 }

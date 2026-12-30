@@ -26,6 +26,8 @@ export type FailureCode =
   | 'declined'
 
 const RULES: [RegExp, FailureCode][] = [
+  // Before the rate limits: this one is ours, and filing it as expected hid it for a day.
+  [/used up its requests for today/i, 'server'],
   [/supporter feature/i, 'supporter'],
   [/shared from the snapchat app is not supported/i, 'declined'],
   [/opens a (sound,|profile(, a sound or a live| or a page))/i, 'declined'],
