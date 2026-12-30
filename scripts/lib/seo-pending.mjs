@@ -53,12 +53,15 @@ function requestedRecently(ledger, url, today) {
   return !!date && daysBetween(date, today) < REQUEST_COOLDOWN_DAYS
 }
 
-/** The next `limit` URLs to inspect, in sitemap order (the priority order). */
+/**
+ * The next `limit` URLs to inspect, in sitemap order (the priority order). A requested URL is
+ * inspected like any other: skipping it for the request cooldown kept pages Google had indexed
+ * since on the not-indexed list for two weeks.
+ */
 export function toInspect(urls, ledger, today, limit) {
   const out = []
   for (const url of urls) {
     if (out.length >= limit) break
-    if (requestedRecently(ledger, url, today)) continue
     if (inspectedRecently(ledger.inspected[url], today)) continue
     out.push(url)
   }
