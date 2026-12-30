@@ -54,6 +54,14 @@ describe('gsc-rank', () => {
     expect([...rankTrackerQueries([...desktop, phone])]).toEqual(['tracked'])
   })
 
+  it('a click on a phone does not hide a tracker, a click on desktop does', () => {
+    // "pinterest downloader", 29 Dec 2026: one phone click put 3,024 desktop impressions back on the list.
+    const desktop = Array.from({ length: 44 }, (_, i) => ({ keys: ['tracked', `c${i}`, 'DESKTOP'], clicks: 0, impressions: 68 }))
+    const click = (device) => ({ keys: ['tracked', 'c0', device], clicks: 1, impressions: 4 })
+    expect([...rankTrackerQueries([...desktop, click('MOBILE')])]).toEqual(['tracked'])
+    expect([...rankTrackerQueries([...desktop, click('DESKTOP')])]).toEqual([])
+  })
+
   it('sums one device in one window, position weighted by impressions', () => {
     const daily = [
       { keys: ['2026-12-01', 'DESKTOP'], clicks: 1, impressions: 90, position: 10 },
