@@ -30,6 +30,10 @@ A sweep of every check, Search Console, Bing, PostHog and the production logs. T
   commands, and both came back later as failures: the types in `tsc`, the host in `cobaltRouting.test.ts`.
 - First draft read a Vimeo 403 as "private". A public video answers 403 too, so only the 404 is a verdict.
 - The 2026-12-12 Pinterest verdict waited for `?show_error=true`. Pinterest stopped sending it and nothing failed.
+- The oEmbed call had nothing catching a timeout, so a slow answer would have cost a live video its player. The second
+  review found it before the push; the tests only had oEmbed answering.
+- `cf:smoke` failed with 20 s timeouts while `seo:verify --live` and link probes ran beside it. Alone it passed 212 of
+  212. Google was slow from this PC right after the failed run too, so the line here is the likely cause.
 
 ## What worked
 - Asking each platform for one id that cannot exist, next to one that is live. The difference is the verdict.
@@ -40,6 +44,8 @@ A sweep of every check, Search Console, Bing, PostHog and the production logs. T
   not from this PC. A 200 with the wrong content type is an answer to nothing.
 - A dead end in an extractor logs the status it got. A bare `return null` hid the Vimeo and Pinterest answers.
 - A new sentence is done when `failureLine` shows it, in five languages, so its test asserts on `failureLine`.
+- A new upstream call gets a test where it throws, next to the one where it answers.
+- Run `cf:smoke` with no other live check beside it. If it times out, time another site before blaming ours.
 - Read a check's own exit code: `set -o pipefail`, and nothing after the command.
 - After a blocked command, list what else was in it and run those parts again.
 - A dropped Cobalt source is worth asking again: `cobalt.directory`, column Turnstile = no, then probe from a Worker.
