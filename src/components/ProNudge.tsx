@@ -39,10 +39,17 @@ export interface ProNudgeProps {
   href?: string
   /** The button does the job right here. Not an ask, so supporters see it too. */
   onAction?: () => void
-  /** `inline` sits inside the flow; `attached` reads as a footnote to the thing above it. */
-  tone?: 'inline' | 'attached'
+  /**
+   * `inline` sits inside the flow; `attached` reads as a footnote to the thing above it.
+   * `row` is the last line of a card that is already there, so it brings no card of its own and
+   * its link stays quieter than that card's main button.
+   */
+  tone?: 'inline' | 'attached' | 'row'
   dismissible?: boolean
 }
+
+const ROW_ACTION =
+  'inline-flex min-h-11 shrink-0 items-center self-start text-start text-sm font-medium text-cyan-300 underline-offset-4 transition-colors hover:text-cyan-200 hover:underline sm:self-auto'
 
 const ACTION =
   'btn-grad btn-press inline-flex min-h-11 shrink-0 items-center self-start rounded-xl px-4 py-2 text-start text-sm font-semibold sm:self-auto sm:whitespace-nowrap'
@@ -74,19 +81,9 @@ export function ProNudge({
   // asked again.
   if (!visible) return null
 
-  return (
-    // Stacked on a phone, side by side from `sm`. Never `flex-wrap`: with a
-    // shrink-0 button the row does not wrap, it squeezes the sentence into a
-    // four-word-wide column beside the button.
-    <Surface
-      ref={ref}
-      data-free-only={onAction ? undefined : true}
-      tone='accent'
-      radius={tone === 'attached' ? '2xl' : '3xl'}
-      className={`animate-section-in relative flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 ${
-        tone === 'attached' ? 'mt-2' : 'mt-3'
-      }`}
-    >
+  const actionClass = tone === 'row' ? ROW_ACTION : ACTION
+  const content = (
+    <>
       {/* Room for the dismiss button, which is pinned to the corner and would
           otherwise sit on top of the last word of the first line. */}
       <p
@@ -98,11 +95,11 @@ export function ProNudge({
       </p>
 
       {onAction ? (
-        <button type='button' onClick={onAction} className={ACTION}>
+        <button type='button' onClick={onAction} className={actionClass}>
           {action}
         </button>
       ) : (
-        <Link href={href ?? to('/pro')} data-pro-cta={`nudge_${id}`} className={ACTION}>
+        <Link href={href ?? to('/pro')} data-pro-cta={`nudge_${id}`} className={actionClass}>
           {action}
         </Link>
       )}
@@ -120,11 +117,39 @@ export function ProNudge({
             dismissNudge(id)
           }}
           aria-label={t('dismiss')}
-          className='absolute top-0 end-0 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-white/10 hover:text-white/80 sm:static'
+          className={`absolute top-0 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-white/10 hover:text-white/80 sm:static ${
+            // A row has no padding of its own: pull the target out so the icon meets the card's edge.
+            tone === 'row' ? '-end-3.5 sm:-me-3.5' : 'end-0'
+          }`}
         >
           <CloseIcon className='h-4 w-4' />
         </button>
       )}
+    </>
+  )
+
+  // Stacked on a phone, side by side from `sm`. Never `flex-wrap`: with a
+  // shrink-0 button the row does not wrap, it squeezes the sentence into a
+  // four-word-wide column beside the button.
+  const layout = 'animate-section-in relative flex flex-col sm:flex-row sm:items-center sm:gap-4'
+  const freeOnly = onAction ? undefined : true
+
+  if (tone === 'row') {
+    return (
+      <div ref={ref} data-free-only={freeOnly} className={`${layout} gap-1 border-t border-white/[0.08] pt-4`}>
+        {content}
+      </div>
+    )
+  }
+  return (
+    <Surface
+      ref={ref}
+      data-free-only={freeOnly}
+      tone='accent'
+      radius={tone === 'attached' ? '2xl' : '3xl'}
+      className={`${layout} gap-3 p-4 ${tone === 'attached' ? 'mt-2' : 'mt-3'}`}
+    >
+      {content}
     </Surface>
   )
 }

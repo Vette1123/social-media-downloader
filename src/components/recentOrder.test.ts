@@ -26,6 +26,14 @@ describe('recent row on resolve', () => {
     expect(src).toMatch(/setHistoryThumbnail,/)
   })
 
+  it('counts a link once, not again for every quality picked on it', () => {
+    const repick = src.slice(end, src.indexOf('const processBatch', end))
+    const picked = repick.slice(0, repick.indexOf('rememberPlatformFormat('))
+    expect(picked).toContain('rememberInHistory(target')
+    expect(picked + remember).not.toContain('recordResolve(')
+    expect(src.match(/[^/ ]*recordResolve\(\)/g)).toHaveLength(2)
+  })
+
   it('does not make the next batch link wait for the previous thumbnail', () => {
     expect(src).not.toMatch(/await rememberInHistory\(/)
   })

@@ -119,6 +119,7 @@
   "Save all ({n})": "حفظ الكل ({n})",
   "Downloads here stay free. Supporters skip the second tap: a link saves itself as soon as it resolves.": "التحميل هنا يبقى مجانيًا. يوفّر الداعمون الضغطة الثانية: يُحفظ الرابط بنفسه فور جلبه.",
   "{count} links today, one at a time. Supporters paste up to {max} at once, and each video saves itself.": "عدد الروابط اليوم: {count}، واحدًا تلو الآخر. يلصق الداعمون حتى {max} رابطًا دفعة واحدة، ويُحفظ كل فيديو بنفسه.",
+  "{count} links today, all free. If this site helps you, supporting it pays for the servers.": "عدد الروابط اليوم: {count}، وكلها مجانية. إن كان هذا الموقع يفيدك، فدعمك يغطي تكلفة الخوادم.",
   "Saved {saved} of {total} links to Recent — tap any to download. 🎉": "حُفظ {saved} من أصل {total} في الأخيرة. اضغط على أي منها لتحميله. 🎉",
   "Saving": "جارٍ الحفظ",
   "Saving…": "جارٍ الحفظ…",

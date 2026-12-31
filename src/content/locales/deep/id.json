@@ -119,6 +119,7 @@
   "Save all ({n})": "Simpan semua ({n})",
   "Downloads here stay free. Supporters skip the second tap: a link saves itself as soon as it resolves.": "Unduhan di sini tetap gratis. Pendukung tidak perlu ketukan kedua: link tersimpan sendiri begitu selesai diproses.",
   "{count} links today, one at a time. Supporters paste up to {max} at once, and each video saves itself.": "{count} link hari ini, satu per satu. Pendukung menempel hingga {max} sekaligus, dan setiap video tersimpan sendiri.",
+  "{count} links today, all free. If this site helps you, supporting it pays for the servers.": "{count} link hari ini, semuanya gratis. Kalau situs ini membantu, dukunganmu membayar server.",
   "Saved {saved} of {total} links to Recent — tap any to download. 🎉": "{saved} dari {total} link disimpan ke Terbaru — ketuk salah satunya untuk mengunduh. 🎉",
   "Saving": "Menyimpan",
   "Saving…": "Menyimpan…",

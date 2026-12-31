@@ -119,6 +119,7 @@
   "Save all ({n})": "Guardar todo ({n})",
   "Downloads here stay free. Supporters skip the second tap: a link saves itself as soon as it resolves.": "Las descargas aquí siguen siendo gratis. Quienes apoyan se ahorran el segundo toque: el enlace se guarda solo en cuanto se resuelve.",
   "{count} links today, one at a time. Supporters paste up to {max} at once, and each video saves itself.": "{count} enlaces hoy, uno por uno. Quienes apoyan pegan hasta {max} a la vez, y cada video se guarda solo.",
+  "{count} links today, all free. If this site helps you, supporting it pays for the servers.": "{count} enlaces hoy, todos gratis. Si este sitio te ayuda, tu apoyo paga los servidores.",
   "Saved {saved} of {total} links to Recent — tap any to download. 🎉": "Se guardaron {saved} de {total} enlaces en Recientes: toca cualquiera para descargarlo. 🎉",
   "Saving": "Guardando",
   "Saving…": "Guardando…",

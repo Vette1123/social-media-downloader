@@ -52,6 +52,8 @@ const HISTORY_COUNT = Number(arg('history', '0'))
 const SHOTS = arg('shots', null)
 const RESOLVES = Number(arg('resolves', '0'))
 const PHONE_WIDTH = Number(arg('phone-width', '390'))
+// Text size in percent: 200 is a reader who doubled it.
+const TEXT = Number(arg('text', '100'))
 if (!Number.isInteger(HISTORY_COUNT) || HISTORY_COUNT < 0 || HISTORY_COUNT > 30) {
   console.error(`cls-flow: --history must be an integer 0-30, got ${arg('history', '0')}`)
   process.exit(2)
@@ -158,7 +160,8 @@ async function tap(s, find, route) {
 async function shootNudge(s, route, viewport) {
   const { result } = await s('Runtime.evaluate', {
     expression: `(() => {
-      const cta = document.querySelector('[data-pro-cta="nudge_free-run"], [data-pro-cta="nudge_links-today"], [data-pro-cta="nudge_auto-save"]')
+      const asks = document.querySelectorAll('[data-pro-cta^="nudge_"]')
+      const cta = asks[0]
       cta?.scrollIntoView({ block: 'center' })
       if (!cta) return null
       const small = [cta, ...cta.parentElement.querySelectorAll('button')]
@@ -173,13 +176,14 @@ async function shootNudge(s, route, viewport) {
           return getComputedStyle(el).direction !== (arabic ? 'rtl' : 'ltr')
         })
         .map((el) => el.textContent.trim().slice(0, 40))
-      return { id: cta.getAttribute('data-pro-cta'), small, flipped }
+      return { id: cta.getAttribute('data-pro-cta'), asks: asks.length, small, flipped }
     })()`,
     returnByValue: true,
   })
   if (!result.value) throw new Error(`${route}: no supporter ask under the finished download`)
-  const { id, small, flipped } = result.value
+  const { id, asks, small, flipped } = result.value
   const problems = [
+    asks > 1 && `${asks} supporter asks on one result`,
     small.length && `under the 44px tap size: ${small.join(', ')}`,
     flipped.length && `wrong text direction: ${flipped.join(' | ')}`,
   ].filter(Boolean)
@@ -286,6 +290,7 @@ async function measure(cdp, origin, route, viewport, historyCount) {
       await wait(4000)
     }
     if (!viewport.mobile) await hoverHeroCard(s, route)
+    if (TEXT !== 100) await s('Runtime.evaluate', { expression: `document.documentElement.style.fontSize = '${TEXT}%'` })
     // Load shifts are cls-audit's job; this run scores the flow only.
     await s('Runtime.evaluate', { expression: "document.querySelector('input[type=url]').focus(); window.__shifts = []" })
     await s('Input.insertText', { text: LINK })

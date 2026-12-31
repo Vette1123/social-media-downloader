@@ -124,18 +124,20 @@ function getServerSnapshot(): ProSignals {
 }
 
 /**
- * One more link resolved. Called from the single place a successful resolve
- * lands, next to the history write.
+ * One more link resolved; answers with the day's count, or 0 when storage refuses. A link pasted or
+ * reopened counts each time; picking another quality on the result card does not.
  */
-export function recordResolve(): void {
-  if (!canUseLocalStorage()) return
+export function recordResolve(): number {
+  if (!canUseLocalStorage()) return 0
+  const n = readCount() + 1
   try {
-    localStorage.setItem(COUNT_KEY, JSON.stringify({ day: dayKey(new Date()), n: readCount() + 1 }))
+    localStorage.setItem(COUNT_KEY, JSON.stringify({ day: dayKey(new Date()), n }))
   } catch {
     // Private mode, or a full quota. A nudge is not worth an exception.
-    return
+    return 0
   }
   emit()
+  return n
 }
 
 /**
@@ -177,6 +179,26 @@ export function dismissNudge(id: string): void {
  * The day count already exists (recordResolve), so no second ledger.
  */
 export const SAVES_PER_ATTACHED_NUDGE = 3
+
+/**
+ * Every tenth link of the day carries one line inside the result card, asking for support.
+ *
+ * It is what we have instead of a daily limit (owner, 2026-12-31): 180 of 2,236 people pass ten
+ * downloads in a day, and they make half of the downloads. It sits under the download buttons
+ * because the card further down is rarely reached: `links-today` was mounted for 131 people and
+ * seen by 22.
+ */
+export const LINKS_PER_THANKS = 10
+
+/**
+ * The count that line shows, or 0 for no line. `added` is how many links landed together: a paste
+ * of three from 8 passes the tenth without ever stopping on it.
+ */
+export function thanksCount(resolvesToday: number, added: number): number {
+  const before = Math.max(0, resolvesToday - added)
+  const tens = (n: number) => Math.floor(n / LINKS_PER_THANKS)
+  return tens(resolvesToday) > tens(before) ? resolvesToday : 0
+}
 
 export function attachedNudgeDue(resolvesToday: number): boolean {
   // Zero is a day that hasn't started (the pre-render snapshot) — the quiet

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { attachedNudgeDue, attachedNudgeKind, queueHintKey } from './proSignals'
+import { attachedNudgeDue, attachedNudgeKind, queueHintKey, thanksCount } from './proSignals'
 
 describe('queueHintKey', () => {
   it('invites a paste only from somebody who can run it', () => {
@@ -36,7 +36,26 @@ describe('attachedNudgeDue', () => {
   })
 })
 
-// Everyone gets one run of the batch queue a day (owner, 2026-12-24).
+/** The line inside the result card on every tenth link. A limit was the alternative; this blocks nobody. */
+describe('thanksCount', () => {
+  it('comes on the tenth link of the day and every tenth after it', () => {
+    const due = Array.from({ length: 31 }, (_, n) => n).filter((n) => thanksCount(n, 1) > 0)
+    expect(due).toEqual([10, 20, 30])
+    expect(thanksCount(20, 1)).toBe(20)
+  })
+
+  it('is not jumped over by a paste of several links', () => {
+    expect(thanksCount(11, 3)).toBe(11)
+    expect(thanksCount(9, 3)).toBe(0)
+    expect(thanksCount(13, 3)).toBe(0)
+  })
+
+  it('is quiet when storage is refused, or the day turned during the paste', () => {
+    expect(thanksCount(0, 1)).toBe(0)
+    expect(thanksCount(1, 4)).toBe(0)
+  })
+})
+
 describe('the free batch run', () => {
   const stored = new Map<string, string>()
   let onVisible: () => void = () => {}

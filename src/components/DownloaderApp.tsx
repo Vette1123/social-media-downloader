@@ -53,6 +53,7 @@ import {
   attachedNudgeDue,
   attachedNudgeKind,
   recordResolve,
+  thanksCount,
   useProSignals,
 } from '@/lib/proSignals'
 import {
@@ -1022,6 +1023,9 @@ export function DownloaderApp() {
   // committed. It used to wait a guessed 500 ms, which on a fast answer left
   // the card sitting below the fold for half a second before the page moved.
   const [resultScroll, setResultScroll] = useState(0)
+  // Set when a result lands and kept with it: another quality, or a link opened in another tab,
+  // must not add or remove the line on a card somebody is using.
+  const [thanks, setThanks] = useState(0)
   useEffect(() => {
     if (resultScroll === 0) return
     const section = containerRef.current?.querySelector<HTMLElement>('.results-section')
@@ -1343,10 +1347,6 @@ export function DownloaderApp() {
       thumbnail: fallback,
       ts: nowMs(),
     })
-    // The one place a link is known to have resolved, which is why the day's
-    // count is kept here rather than at each of the download buttons. Local
-    // only — it decides whether the header pill has earned a sentence.
-    recordResolve()
     try {
       const snap = await captureThumbnail(fallback)
       if (snap && snap !== fallback) setHistoryThumbnail(target, snap)
@@ -1562,6 +1562,7 @@ export function DownloaderApp() {
 
         // Remember it locally (one-tap re-open), off the main flow.
         void rememberInHistory(target, data.metadata)
+        setThanks(thanksCount(recordResolve(), 1))
         failureStreak.reset()
 
         dispatch({ type: 'SET_URL', payload: '' })
@@ -1596,6 +1597,7 @@ export function DownloaderApp() {
     trackBatchStarted({ surface: 'multi_paste', count: urls.length })
 
     let saved = 0
+    let today = 0
     let last: { data: unknown; target: string } | null = null
     // Which ones did not make it. Collected rather than counted, because "6
     // failed" leaves somebody to work out *which* six by comparing a summary
@@ -1610,6 +1612,7 @@ export function DownloaderApp() {
         if (data.success) {
           saved++
           void rememberInHistory(urls[i], data.metadata)
+          today = recordResolve()
           last = { data, target: urls[i] }
         } else {
           missed.push(urls[i])
@@ -1631,6 +1634,7 @@ export function DownloaderApp() {
     dispatch({ type: 'SET_LOADING', payload: false })
 
     if (last) {
+      setThanks(thanksCount(today, saved))
       const data = last.data as {
         downloadUrl?: string
         audioUrl?: string
@@ -4546,6 +4550,17 @@ export function DownloaderApp() {
                     })()}
                 </div>
               )}
+
+              {/* Every tenth link of the day, on the result it belongs to: under the
+                  buttons, where it is seen, and above none of them. */}
+              {state.videoMetadata && !state.loading && thanks > 0 && (
+                <ProNudge
+                  id='tenth-link'
+                  tone='row'
+                  action={t('proHeroLink')}
+                  lede={d('{count} links today, all free. If this site helps you, supporting it pays for the servers.', { count: thanks })}
+                />
+              )}
             </Surface>
           )}
         </div>
@@ -4565,7 +4580,7 @@ export function DownloaderApp() {
           point in the flow where the visitor has what they came for and is
           not waiting on anything. Keyed to the result, not the message, so a
           save doesn't unmount it and move everything under it. */}
-      {state.videoMetadata && !state.loading && attachedNudgeDue(resolvesToday) && (
+      {state.videoMetadata && !state.loading && thanks === 0 && attachedNudgeDue(resolvesToday) && (
         <div className='mt-4'>
           <ProNudge
             id={attachedNudge}
