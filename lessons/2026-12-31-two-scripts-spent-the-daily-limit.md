@@ -51,8 +51,9 @@ because they are static assets.
 - An SEO sweep makes one real download call. Pages passing says nothing about the product.
 - The free rate-limit rule (30 calls in 10 s per address) does not protect a daily budget: one
   address may still make 259,000 calls a day. Only `cf:quota` looks at the budget.
-- A script can change its user agent. When `cf:quota` fails, add the new agent whole to
-  `FLOOD_AGENTS` and run `pnpm cf:waf`. That list uses the last free custom-rule slot.
+- A script can change its user agent, so `cf:quota --guard` blocks by address since later that day
+  ([the warning that never ran](2026-12-31-the-warning-that-never-ran.md)). Its rule uses the last
+  free custom-rule slot.
 
 ## Queued
 
