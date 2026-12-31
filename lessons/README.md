@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-31 | [The ring that never lit](2026-12-31-the-ring-that-never-lit.md) | An unlayered rule in `globals.css` beats every Tailwind utility, so a default set there hides every state colour. Check a focus or error colour by reading its computed value in that state. Android taps re-check 2027-01-07 |
 | 2026-12-31 | [Two scripts spent the daily limit](2026-12-31-two-scripts-spent-the-daily-limit.md) | An SEO sweep makes one real download call: 105 of 105 pages passed while nobody could download. `pnpm cf:quota` is the only check that sees the 100,000-a-day Worker budget |
 | 2026-12-30 | [Dead links that said "may be private"](2026-12-30-dead-links-that-said-maybe-private.md) | A dead end in an extractor logs the status it got; a bare `return null` hid two known answers. Prove a platform rule from Cloudflare, not this PC: Vimeo sends it a home page for every player config. On touch the Download press keeps the box focused until it has painted (120 to 88 ms). |
 | 2026-12-29 | [Vimeo videos refused as "a whole channel"](2026-12-29-vimeo-videos-read-as-channels.md) | Read refusals, not only failures: 66 real links were turned away in a month and no error board shows that. A wrong refusal in one branch means reading every branch the same day |

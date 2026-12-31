@@ -32,7 +32,7 @@ because they are static assets.
   and third review found the batch rows, the batch ZIP and the gallery loop, each with its own
   `HTTP ${status}`. I had fixed the callers I could see, not listed every fetch first.
   `okOrThrow` (`mediaFetch.ts`) reads a refusal and `endsTheRun` (`imageSaves.ts`) says which
-  ones end a run; `pnpm batch:flow --part limit` shows it in Chrome.
+  ones end a gallery run (a batch asks `isDailyLimit` alone); `pnpm batch:flow --part limit` shows it in Chrome.
 - **The first sentence said "00:00 UTC".** That is 07:00 in Jakarta and 21:00 in São Paulo, and
   few visitors know UTC. A time shown to a visitor is on their clock.
 - **The first draft of the schedule trusted "hourly".** Reely's hourly quota watch really ran
