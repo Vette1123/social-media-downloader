@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pnpm inp:flow [--runs 3] [--max 150] [--url https://live.site] [--trace]`
+ * `pnpm inp:flow [--only ring] [--runs 3] [--max 150] [--url https://live.site] [--trace]`
  *
  * What the home page's two main taps cost the main thread, on a touch phone
  * viewport (3x pixels) at 4x CPU throttle: the Paste chip (clipboard read allowed, a link on it) and
@@ -14,7 +14,8 @@
  * request goes first. `--trace` prints the
  * top self-time functions of the first run of each tap from a CPU profile.
  * It also taps the paste box and reads its ring, at rest, focused and on a bad link:
- * three colours, or it fails (from July to December 2026 it was one).
+ * three colours, or it fails (from July to December 2026 it was one). The deploy runs that
+ * part alone (`--only ring`): tap times on a shared runner say nothing.
  * Needs `pnpm cf:build` unless --url. Limits: one canned resolve, headless.
  */
 import { existsSync, readFileSync } from 'node:fs'
@@ -28,6 +29,7 @@ const arg = (name, fallback) => {
 }
 const RUNS = Number(arg('runs', '3'))
 const MAX = Number(arg('max', '150'))
+const ONLY = arg('only', null)
 const TRACE = process.argv.includes('--trace')
 const SETTLE = Number(arg('settle', '4000'))
 const LINK = 'https://x.com/creator/status/1850000000000000000'
@@ -194,7 +196,7 @@ try {
   const lit = new Set(ring).size === 3
   if (!lit) failed++
   console.log(`${lit ? 'ok  ' : 'FAIL'} paste box ring: rest ${ring[0]}, focus ${ring[1]}, bad link ${ring[2]}`)
-  for (const which of ['paste', 'download']) {
+  for (const which of ONLY === 'ring' ? [] : ['paste', 'download']) {
     const rows = []
     for (let i = 0; i < RUNS; i++) {
       const r = await run(cdp, origin, which)

@@ -26,7 +26,7 @@ const INERT = [
   // Tooling, except the audits themselves (changing a check must run the
   // check) and the two that shape what ships: build-output rewriting and
   // response headers.
-  /^scripts\/(?!(cls-audit|cls-flow|cf-postbuild|headerRules)\.mjs$)[^/]+$/,
+  /^scripts\/(?!(cls-audit|cls-flow|inp-flow|cf-postbuild|headerRules)\.mjs$)[^/]+$/,
   // Other workflows; the deploy workflow decides how the site is built.
   /^\.github\/(?!workflows\/deploy-cloudflare\.yml$)/,
 ]

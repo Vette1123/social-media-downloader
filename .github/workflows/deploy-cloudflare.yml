@@ -135,8 +135,11 @@ jobs:
       # link when the row was added after the thumbnail snapshot; the tighter
       # --max catches that class while the flow stays at 0.001-0.01.
       #
-      # The three run side by side, each with its own server and Chrome: they mostly wait
-      # for a page to settle, and in a row they took 4.5 of the deploy's 8 minutes. Three
+      # `ring`: the paste box must change colour on focus and on a bad link. A style rule hid
+      # both from July to December 2026 and no test noticed.
+      #
+      # They run side by side, each with its own server and Chrome: they mostly wait
+      # for a page to settle, and in a row they took 4.5 of the deploy's 8 minutes. Several
       # browsers on one runner can also delay a frame, so a check that fails here runs
       # again alone, and only that answer counts.
       - name: Layout shift check (build)
@@ -146,6 +149,7 @@ jobs:
             [home]="scripts/cls-audit.mjs --routes / --settle 3000"
             [arabic]="scripts/cls-audit.mjs --routes /ar --settle 3000"
             [flow]="scripts/cls-flow.mjs --routes / --history 1 --max 0.03"
+            [ring]="scripts/inp-flow.mjs --only ring"
           )
           declare -A pid
           logs="$RUNNER_TEMP/cls"; mkdir "$logs"
