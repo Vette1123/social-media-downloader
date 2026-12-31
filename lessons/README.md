@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2026-12-31 | [A thank-you instead of a daily limit](2026-12-31-a-thank-you-instead-of-a-daily-limit.md) | A limit stops people, not scripts. Put an ask where people already look: ask how many SAW a message, not how many were sent it. Decide it when the result lands, never from a live counter; judge `tenth-link` by `nudge_seen` from 2027-01-14. |
 | 2026-12-31 | [The warning that never ran](2026-12-31-the-warning-that-never-ran.md) | GitHub runs an hourly job every 4 to 10 hours, so a check that guards a daily limit has to act, not mail: `pnpm cf:quota --guard` blocks the addresses past 2,000 API calls a day |
 | 2026-12-31 | [The ring that never lit](2026-12-31-the-ring-that-never-lit.md) | An unlayered rule in `globals.css` beats every Tailwind utility, so a default set there hides every state colour. Check a focus or error colour by reading its computed value in that state. Android taps re-check 2027-01-07 |
 | 2026-12-31 | [Two scripts spent the daily limit](2026-12-31-two-scripts-spent-the-daily-limit.md) | An SEO sweep makes one real download call: 105 of 105 pages passed while nobody could download. `pnpm cf:quota` is the only check that sees the 100,000-a-day Worker budget |
