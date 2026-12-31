@@ -235,10 +235,10 @@ summary {
    also carries, killing the hover. The one exemption is a disabled control,
    which must read as unavailable (see DISABLED_BUTTON_CLASS in AccountPanel).
 --------------------------------------------------------------------------- */
-/* Registered so `transition-colors` can actually tween the border between
-   states (the paste bar's idle → focus → error). An unregistered custom
-   property snaps. This is a 1px border colour, not a gradient — nothing like
-   the per-frame conic repaint the old glow ring caused. */
+/* Registered for its resting value, which no rule below may set (see .surface),
+   and so a card inside a card does not inherit its parent's state. The states
+   snap: a fade on focus repaints the whole bar for as long as it runs, in the
+   frames a tap on the paste box is waiting for. */
 @property --surface-line {
   syntax: '<color>';
   inherits: false;
@@ -250,8 +250,9 @@ summary {
   /* Border colour goes through a custom property rather than a Tailwind
      `border-*` utility, because .surface is unlayered CSS and would win over
      any utility a caller tried to pass in. A card that needs a state colour
-     (the paste bar's error/focus ring) sets --surface-line instead. */
-  --surface-line: var(--line);
+     (the paste bar's error/focus ring) sets --surface-line instead. Its resting
+     value is the @property initial above, never a line in here: set here, it is
+     unlayered too, and no focus or error colour a caller passes can show. */
   position: relative;
   background-color: var(--surface-bg);
   border: 1px solid var(--surface-line);

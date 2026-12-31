@@ -13,6 +13,8 @@
  * requested between the Download tap and its own /api/download: the visitor's
  * request goes first. `--trace` prints the
  * top self-time functions of the first run of each tap from a CPU profile.
+ * It also taps the paste box and reads its ring, at rest, focused and on a bad link:
+ * three colours, or it fails (from July to December 2026 it was one).
  * Needs `pnpm cf:build` unless --url. Limits: one canned resolve, headless.
  */
 import { existsSync, readFileSync } from 'node:fs'
@@ -44,7 +46,7 @@ const RECORDER = `
 
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
 
-async function tap(s, find) {
+async function tap(s, find, onDown) {
   const { result } = await s('Runtime.evaluate', {
     expression: `(() => { const b = ${find}; if (!b) return null
       b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect()
@@ -54,6 +56,7 @@ async function tap(s, find) {
   if (!result.value) throw new Error(`nothing to tap for ${find}`)
   await wait(500)
   // A finger, not a mouse: a phone sets :hover on tap and has a gap between down and up.
+  onDown?.()
   await s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [result.value] })
   await wait(60)
   await s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
@@ -115,6 +118,21 @@ async function run(cdp, origin, which) {
     await s('Page.navigate', { url: origin + '/' })
     await Promise.race([done, wait(20_000)])
     await wait(SETTLE)
+    if (which === 'ring') {
+      const ring = async () => (await s('Runtime.evaluate', {
+        expression: "getComputedStyle(document.getElementById('paste-link').closest('.surface')).borderColor",
+        returnByValue: true,
+      })).result.value
+      const seen = [await ring()]
+      await s('Emulation.setFocusEmulationEnabled', { enabled: true })
+      await tap(s, "document.getElementById('paste-link')")
+      await wait(300)
+      seen.push(await ring())
+      await s('Input.insertText', { text: 'not a link' })
+      await tap(s, "document.querySelector('button.btn-grad')")
+      await wait(300)
+      return { ring: [...seen, await ring()] }
+    }
     if (which === 'paste') {
       await s('Runtime.evaluate', {
         expression: `navigator.clipboard.writeText(${JSON.stringify(LINK)})`,
@@ -130,8 +148,8 @@ async function run(cdp, origin, which) {
       await wait(500)
       await s('Runtime.evaluate', { expression: 'window.__events = []' })
       if (TRACE) await startProfile(s)
-      ahead = { open: true, paths: [] }
-      await tap(s, "document.querySelector('button.btn-grad')")
+      // From the finger, not from the scroll before it: background loading in that half second is not in the way.
+      await tap(s, "document.querySelector('button.btn-grad')", () => (ahead = { open: true, paths: [] }))
     }
     await wait(2500)
     let profile = null
@@ -172,6 +190,10 @@ const chrome = await launchChrome()
 const cdp = await connect(chrome.ws)
 let failed = 0
 try {
+  const { ring } = await run(cdp, origin, 'ring')
+  const lit = new Set(ring).size === 3
+  if (!lit) failed++
+  console.log(`${lit ? 'ok  ' : 'FAIL'} paste box ring: rest ${ring[0]}, focus ${ring[1]}, bad link ${ring[2]}`)
   for (const which of ['paste', 'download']) {
     const rows = []
     for (let i = 0; i < RUNS; i++) {

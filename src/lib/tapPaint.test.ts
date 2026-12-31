@@ -138,3 +138,30 @@ describe('afterPaint', () => {
     expect(run).not.toHaveBeenCalled()
   })
 })
+
+describe('the ring around a box that has the cursor', () => {
+  // This stylesheet is outside Tailwind's layers, so a value set on .surface beats every
+  // utility: from 2026-07-31 to 2026-12-31 no focus or error colour ever showed.
+  it('leaves the line colour of a plain surface to the caller', () => {
+    const plain = css.match(/(?<=^|\})\s*\.surface(?:-raised)?\s*\{[^}]*\}/g) ?? []
+    expect(plain).toHaveLength(2)
+    for (const rule of plain) expect(rule).not.toMatch(/--surface-line\s*:/)
+  })
+
+  it('lights at once: a fade repainted the bar 27 times in the frames a tap waits on', () => {
+    const batch = readFileSync('src/components/BatchPanel.tsx', 'utf8')
+    const boxes = [
+      app.match(/ref=\{pasteBarRef\}\s+elevation='raised'\s+className=\{`([^`]*)`/)?.[1],
+      ...[...batch.matchAll(/className='([^']*focus-within:\[--surface-line[^']*)'/g)].map((m) => m[1]),
+    ]
+    expect(boxes).toHaveLength(3)
+    for (const classes of boxes) expect(classes).not.toMatch(/\btransition|\bduration-/)
+  })
+
+  it('rests on the same line colour as everything else', () => {
+    const line = css.match(/--line:\s*([^;]+);/)?.[1]
+    const initial = css.match(/@property --surface-line\s*\{[^}]*initial-value:\s*([^;]+);/)?.[1]
+    expect(line).toBeTruthy()
+    expect(initial).toBe(line)
+  })
+})

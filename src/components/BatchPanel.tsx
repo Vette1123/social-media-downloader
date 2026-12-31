@@ -965,12 +965,12 @@ export function BatchPanel() {
       </div>
 
       {/* The well is a Surface, not a hand-rolled border+fill, so the focus ring
-          is the same `--surface-line` tween the paste bar uses. Growth is
+          is the same `--surface-line` the paste bar uses. Growth is
           `field-sizing: content` (the effect above only covers engines without
           it), so the box is exactly as tall as the pasted list up to max-h. */}
       <Surface
         radius='xl'
-        className='mt-2 transition-colors duration-200 focus-within:[--surface-line:rgba(34,211,238,0.55)] focus-within:shadow-[0_0_18px_-6px_rgba(34,211,238,0.35)]'
+        className='mt-2 focus-within:[--surface-line:rgba(34,211,238,0.55)] focus-within:shadow-[0_0_18px_-6px_rgba(34,211,238,0.35)]'
       >
         <textarea
           ref={textareaRef}
@@ -989,7 +989,7 @@ export function BatchPanel() {
           expanding, and asks for their token. */}
       {tier === 'pro' && <Surface
         radius='xl'
-        className='mt-2 transition-colors duration-200 focus-within:[--surface-line:rgba(34,211,238,0.55)]'
+        className='mt-2 focus-within:[--surface-line:rgba(34,211,238,0.55)]'
       >
         <div className='flex flex-wrap items-center gap-2 p-1.5'>
           <input

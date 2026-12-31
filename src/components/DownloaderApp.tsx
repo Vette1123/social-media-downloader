@@ -3107,7 +3107,7 @@ export function DownloaderApp() {
       <Surface
         ref={pasteBarRef}
         elevation='raised'
-        className={`flex flex-col gap-2 p-2 transition-colors duration-200 sm:flex-row ${pasteBarAccent(
+        className={`flex flex-col gap-2 p-2 sm:flex-row ${pasteBarAccent(
           !!urlError,
           dragging,
         )}`}
