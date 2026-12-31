@@ -48,10 +48,15 @@ import path from 'node:path'
 import {
   DAILY_REQUEST_LIMIT,
   FLOOD_AGENTS,
+  FLOOD_RULE,
   floodExpression,
+  guardRule,
+  HEAVY_ADDRESS_CALLS,
+  hideAddresses,
   isMustPassStop,
   PROBE_EXTENSIONS,
   quotaVerdict,
+  WEBHOOK_PATH_PREFIXES,
 } from './lib/edge-health.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -602,17 +607,6 @@ const JUNK_UAS = [
  */
 
 /**
- * Paths this rule must never touch: the webhook senders are exactly the kind of
- * client it describes. The payment provider posts with an
- * `axios` user agent and its handler verifies an HMAC
- * over their own body before a byte is trusted. Telegram posts with NO user
- * agent (a challenge answered it 403 and the bot went silent, 2026-11-16); its
- * handler checks the webhook secret header. Neither needs UA screening and
- * neither can survive it.
- */
-const WEBHOOK_PATH_PREFIXES = ['/api/billing/', '/api/telegram']
-
-/**
  * PROBE_EXTENSIONS (scripts/lib/edge-health.mjs) saves no Worker CPU:
  * `not_found_handling: "404-page"` already answers them from the asset store
  * without invoking the Worker (see cloudflare/worker.js). The rule keeps the
@@ -649,6 +643,14 @@ const WAF_RULES = [
     action: 'block',
   },
   {
+    // Rewritten with whoever is flooding us now, by `waf` and by `quota --guard`. Ahead of
+    // the allow rule, or a script could walk past it by calling itself Googlebot. The fifth
+    // and last custom rule the free plan allows: a new one has to share a slot.
+    description: `${WAF_TAG} ${FLOOD_RULE}`,
+    expression: floodExpression(),
+    action: 'block',
+  },
+  {
     // Skips the rest of the ruleset: everything below only ever sees traffic
     // that is not already trusted.
     description: `${WAF_TAG} allow verified bots, unfurlers and search crawlers`,
@@ -659,12 +661,6 @@ const WAF_RULES = [
       phases: ['http_ratelimit', 'http_request_sbfm'],
       products: ['bic', 'hot', 'rateLimit', 'securityLevel', 'uaBlock', 'waf', 'zoneLockdown'],
     },
-  },
-  {
-    // The fifth and last custom rule the free plan allows: a new one has to share a slot.
-    description: `${WAF_TAG} block the scripts that spent the daily Worker allowance`,
-    expression: floodExpression(),
-    action: 'block',
   },
   {
     description: `${WAF_TAG} challenge scripted clients`,
@@ -747,7 +743,14 @@ async function putPhaseRules(token, zoneId, phase, rules, { replaceAll = false }
       phase: ruleset.phase,
       rules: [...rules.map(writableRule), ...kept],
     },
+  }).catch((error) => {
+    throw new SetupError(hideAddresses(error.message))
   })
+}
+
+/** Our custom rules, with the flood rule saying `expression`. */
+function wafRules(expression) {
+  return WAF_RULES.map((rule) => (rule.description === `${WAF_TAG} ${FLOOD_RULE}` ? { ...rule, expression } : rule))
 }
 
 async function stepWaf(ctx) {
@@ -788,7 +791,18 @@ async function stepWaf(ctx) {
 
   await task(
     'Custom rules: probes blocked, crawlers allowed, scripts challenged',
-    () => putPhaseRules(ctx.token, zone.id, 'http_request_firewall_custom', WAF_RULES),
+    async () => {
+      const now = new Date()
+      const live = await liveFloodExpression(ctx.token, zone.id)
+      const flood = await workerDay(ctx, now)
+        .then(({ alarm }) => planGuard(ctx.token, zone.id, { alarm, live, now }))
+        .then((plan) => plan.expression)
+        .catch((error) => {
+          warn(`Flood rule kept as it was: ${hideAddresses(error.message)}`)
+          return live || floodExpression()
+        })
+      await putPhaseRules(ctx.token, zone.id, 'http_request_firewall_custom', wafRules(flood))
+    },
     { core: true },
   )
 
@@ -1185,28 +1199,27 @@ async function stepHealth(ctx) {
  * pages load, `seo:verify` passes, and no visitor can download until 00:00 UTC. That happened
  * on 2026-12-30 for over eight hours. Two days of flood were visible in this number first.
  */
-async function stepQuota(ctx) {
+async function stepQuota(ctx, { guard = false } = {}) {
   step('Worker requests today (UTC)')
   const zone = await findZone(ctx.token, ctx.accountId)
   if (!zone) throw new SetupError(`Zone ${APEX} is not on this account.`)
 
   const now = new Date()
   const today = now.toISOString().slice(0, 10)
-  const [account, api] = await Promise.all([
-    graphql(ctx.token, `query { viewer { accounts(filter: { accountTag: "${ctx.accountId}" }) {
-      workersInvocationsAdaptive(limit: 1000, filter: { date: "${today}" }) { sum { requests } }
-    } } }`),
-    graphql(ctx.token, `query { viewer { zones(filter: { zoneTag: "${zone.id}" }) {
-      httpRequestsAdaptiveGroups(
-        limit: 5
-        orderBy: [count_DESC]
-        filter: { datetime_geq: "${today}T00:00:00Z", datetime_lt: "${now.toISOString()}", clientRequestPath_like: "/api/%" }
-      ) { count dimensions { userAgent } }
-    } } }`),
-  ])
+  // The guard acts before anything here can fail: without the day's count it still blocks by address.
+  const day = await workerDay(ctx, now).catch((error) => ({ error }))
+  if (guard) await applyGuard(ctx.token, zone.id, day.alarm === true, now)
+  if (day.error) throw day.error
 
-  const used = account.viewer.accounts[0].workersInvocationsAdaptive.reduce((n, r) => n + r.sum.requests, 0)
-  const { projected, alarm } = quotaVerdict(used, now)
+  const { used, projected, alarm } = day
+  const api = await graphql(ctx.token, `query { viewer { zones(filter: { zoneTag: "${zone.id}" }) {
+    httpRequestsAdaptiveGroups(
+      limit: 5
+      orderBy: [count_DESC]
+      filter: { datetime_geq: "${today}T00:00:00Z", datetime_lt: "${now.toISOString()}", clientRequestPath_like: "/api/%" }
+    ) { count dimensions { userAgent } }
+  } } }`)
+
   const line = `${used.toLocaleString('en')} of ${DAILY_REQUEST_LIMIT.toLocaleString('en')} spent, on course for ${projected.toLocaleString('en')}`
 
   for (const { count, dimensions } of api.viewer.zones[0]?.httpRequestsAdaptiveGroups ?? []) {
@@ -1218,9 +1231,56 @@ async function stepQuota(ctx) {
     return
   }
   warn(line)
-  info('At the limit every download fails until 00:00 UTC. If one agent above is a script, add it whole')
-  info('to FLOOD_AGENTS in scripts/lib/edge-health.mjs, then run `pnpm cf:waf`.')
+  info('At the limit every download fails until 00:00 UTC. `pnpm cf:quota --guard` blocks the addresses')
+  info('behind it and, until midnight UTC, browser names on HTTP/1. The run fails so that GitHub mails you.')
   process.exitCode = 1
+}
+
+/** Worker requests since midnight UTC, and whether the day is on course to run out. */
+async function workerDay(ctx, now) {
+  const data = await graphql(ctx.token, `query { viewer { accounts(filter: { accountTag: "${ctx.accountId}" }) {
+    workersInvocationsAdaptive(limit: 1000, filter: { date: "${now.toISOString().slice(0, 10)}" }) { sum { requests } }
+  } } }`)
+  const used = data.viewer.accounts[0].workersInvocationsAdaptive.reduce((n, r) => n + r.sum.requests, 0)
+  return { used, ...quotaVerdict(used, now) }
+}
+
+async function liveFloodExpression(token, zoneId) {
+  const { rules = [] } = await phaseEntrypoint(token, zoneId, 'http_request_firewall_custom')
+  return rules.find((rule) => rule.description === `${WAF_TAG} ${FLOOD_RULE}`)?.expression ?? ''
+}
+
+/** Who made the last day's API calls, turned into the flood rule. */
+async function planGuard(token, zoneId, { alarm, live, now }) {
+  const since = new Date(now.getTime() - HEALTH_HOURS * 3600_000).toISOString()
+  const data = await graphql(token, `query { viewer { zones(filter: { zoneTag: "${zoneId}" }) {
+    httpRequestsAdaptiveGroups(
+      limit: 200
+      orderBy: [count_DESC]
+      filter: { datetime_geq: "${since}", datetime_lt: "${now.toISOString()}", clientRequestPath_like: "/api/%" }
+    ) { count dimensions { clientIP } }
+  } } }`)
+  const callers = (data.viewer.zones[0]?.httpRequestsAdaptiveGroups ?? []).map(({ count, dimensions }) => ({
+    address: dimensions.clientIP,
+    calls: count,
+  }))
+  return guardRule({ callers, alarm, liveExpression: live, now })
+}
+
+/**
+ * Points the flood rule at whoever is flooding now. Prints counts and never an address: this
+ * runs in a public repository, and an address is somebody's.
+ */
+async function applyGuard(token, zoneId, alarm, now) {
+  const live = await liveFloodExpression(token, zoneId)
+  const { addresses, strict, expression } = await planGuard(token, zoneId, { alarm, live, now })
+  const changed = expression !== live
+  if (changed) await putPhaseRules(token, zoneId, 'http_request_firewall_custom', wafRules(expression))
+  ok(
+    `Guard: ${addresses.length} address${addresses.length === 1 ? '' : 'es'} over ${HEAVY_ADDRESS_CALLS.toLocaleString('en')} calls a day blocked` +
+      (strict ? ', browser names on HTTP/1 blocked until midnight UTC' : '') +
+      (changed ? ' (rule updated)' : ' (no change)'),
+  )
 }
 
 async function main() {
@@ -1256,7 +1316,7 @@ async function main() {
     return
   }
   if (command === 'quota') {
-    await stepQuota(ctx)
+    await stepQuota(ctx, { guard: process.argv.includes('--guard') })
     return
   }
   if (command === 'health') {

@@ -5,15 +5,21 @@ name: Worker quota
 # other check here notices: on 2026-12-30 two scripts spent the day's allowance by
 # 15:39 UTC and nobody could download for over eight hours.
 #
-# This reads today's count and fails when the day is on course to run out. GitHub
-# mails the owner when a scheduled run fails, which is the whole alert. The log names
-# the user agents that spent it; what to do with them is in the step's own output.
+# Each run blocks, at the edge, the addresses past 2,000 API calls in a day (the busiest 70),
+# and on a day on course to run out also browser names on HTTP/1 (guardRule in
+# scripts/lib/edge-health.mjs). On such a day the run also fails, and GitHub mails the owner.
+# It has to act by itself: a mail alone is read too late. No address is ever printed; this
+# log is public.
 on:
   schedule:
-    # GitHub drops most scheduled runs: an hourly one in Reely really ran every 4 to 8
-    # hours (29-30 Dec 2026). Asked for often, so that a few land each day. On 30 Dec
-    # the alarm line was crossed before 08:00 UTC, seven hours before the limit.
+    # GitHub drops most scheduled runs: an hourly one in Reely really ran every 4 to 10
+    # hours (27-30 Dec 2026). Asked for often, so that a few land each day.
     - cron: '7,27,47 * * * *'
+  # Every other run is one more chance to look, at no cost.
+  workflow_run:
+    workflows: ['Deploy to Cloudflare Workers', 'SEO daily', 'PostHog watch', 'Platform monitor']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -35,8 +41,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Worker requests spent today
-        run: node scripts/cf-setup.mjs quota
+      - name: Worker requests spent today, and who to stop
+        run: node scripts/cf-setup.mjs quota --guard
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
