@@ -65,15 +65,15 @@
     "clsx": "^2.1.1",
     "jszip": "^3.10.2",
     "mediabunny": "^1.66.8",
-    "motion": "^15.0.3",
+    "motion": "^15.0.4",
     "next": "16.5.3",
-    "posthog-js": "^1.467.17",
+    "posthog-js": "^1.468.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "youtube-dl-exec": "^3.1.20"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261227.1",
+    "@cloudflare/workers-types": "^5.20261229.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

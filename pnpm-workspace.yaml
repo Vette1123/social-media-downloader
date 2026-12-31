@@ -21,3 +21,8 @@ allowBuilds:
 # Install the latest release of everything, with no waiting window. This turns
 # off pnpm's supply-chain delay on purpose; CI's frozen install needs it too.
 minimumReleaseAge: 0
+# miniflare (through wrangler, development only) pins ws 8.23.1 exactly; ws <8.23.4 has
+# several high advisories (GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 are the newest).
+# ponytail: drop once `npm view miniflare dependencies.ws` is >=8.23.4.
+overrides:
+  'ws@>=8.0.0 <8.23.4': ^8.23.4
