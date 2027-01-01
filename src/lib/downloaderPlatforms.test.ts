@@ -28,6 +28,7 @@ type PrivateDownloader = {
   tryTwitchClip(url: string): Promise<VideoDataLike | null>
   tryRedditEmbed(url: string): Promise<VideoDataLike | null>
   tryPinterestPin(url: string): Promise<VideoDataLike | null>
+  tryStreamingCobalt(url: string): Promise<VideoDataLike | null>
   tryThreadsEmbed(url: string): Promise<VideoDataLike | null>
   tryLinkedInPost(url: string): Promise<VideoDataLike | null>
   tryVimeo(url: string): Promise<VideoDataLike | null>
@@ -453,15 +454,67 @@ describe('the reddit embed extractor', () => {
     })
 
     // #160: the address copied out of a player. It lands on reddit.com/video/<id>, which names no post.
-    it.each(['https://v.redd.it/2bbahy5bfvhh1', 'https://www.reddit.com/video/2bbahy5bfvhh1'])(
-      'asks for the post when the link is the address of a file (landed on %s)',
-      async (landed) => {
-        const d = priv(new Downloader())
-        d.resolveRedirect = async () => landed
-        await expect(d.tryRedditEmbed('https://v.redd.it/2bbahy5bfvhh1')).rejects.toThrow(REDDIT_FILE_LINK)
-        expect(failureCode(REDDIT_FILE_LINK)).toBe('declined')
-      },
-    )
+    const fileAddress = (
+      body: string,
+      status = 200,
+      landed = 'https://v.redd.it/2bbahy5bfvhh1',
+      quality: 'hd' | 'sd' = 'hd',
+    ) => {
+      const asked: string[] = []
+      vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+        asked.push(String(input))
+        return new Response(body, { status })
+      })
+      const d = priv(new Downloader({ quality }))
+      d.resolveRedirect = async () => landed
+      return { asked, read: () => d.tryRedditEmbed('https://v.redd.it/2bbahy5bfvhh1') }
+    }
+    const list = (...tracks: string[]) =>
+      `<MPD mediaPresentationDuration="PT17S">${tracks.join('')}</MPD>`
+    const picture =
+      '<Representation bandwidth="2326766" height="900" width="720"><BaseURL>CMAF_720.mp4</BaseURL></Representation>'
+    const sound =
+      '<Representation audioSamplingRate="48000" bandwidth="132331"><BaseURL>CMAF_AUDIO_128.mp4</BaseURL></Representation>'
+
+    it.each([
+      'https://v.redd.it/2bbahy5bfvhh1',
+      'https://www.reddit.com/video/2bbahy5bfvhh1',
+      'https://www.reddit.com/login',
+    ])('gives the video of a file address, with its sound (landed on %s)', async (landed) => {
+      const { asked, read } = fileAddress(list(picture, sound), 200, landed)
+      const result = await read()
+      expect(result).toMatchObject({ id: '2bbahy5bfvhh1', duration: 17, isPhotoCarousel: false })
+      const joined = new URL(result!.downloadUrl)
+      expect(joined.origin + joined.pathname).toBe('https://vxreddit.com/redditvideo.mp4')
+      expect(Object.fromEntries(joined.searchParams)).toEqual({
+        video_url: 'https://v.redd.it/2bbahy5bfvhh1/CMAF_720.mp4',
+        audio_url: 'https://v.redd.it/2bbahy5bfvhh1/CMAF_AUDIO_128.mp4',
+      })
+      expect(asked).toEqual(['https://v.redd.it/2bbahy5bfvhh1/DASHPlaylist.mpd'])
+    })
+
+    it('links a silent video straight to its file', async () => {
+      expect((await fileAddress(list(picture)).read())?.downloadUrl).toBe(
+        'https://v.redd.it/2bbahy5bfvhh1/CMAF_720.mp4',
+      )
+    })
+
+    // vxreddit keeps one joined file per video: a small one would be everybody's.
+    it('asks for the full size even on the data saver', async () => {
+      const small = picture.replace('900', '276').replace('CMAF_720', 'CMAF_220')
+      const { read } = fileAddress(list(small, picture, sound), 200, undefined, 'sd')
+      const joined = new URL((await read())!.downloadUrl)
+      expect(joined.searchParams.get('video_url')).toBe('https://v.redd.it/2bbahy5bfvhh1/CMAF_720.mp4')
+    })
+
+    it('asks for the post when there is no video at the address', async () => {
+      await expect(fileAddress('Access denied', 403).read()).rejects.toThrow(REDDIT_FILE_LINK)
+      expect(failureCode(REDDIT_FILE_LINK)).toBe('declined')
+    })
+
+    it('leaves the later methods a try when the file list does not answer', async () => {
+      await expect(fileAddress('', 503).read()).resolves.toBeNull()
+    })
 
     it('still reads the post when a file address leads to one', async () => {
       stubReddit(mirrorPage)
@@ -559,6 +612,68 @@ describe('the Pinterest pin extractor', () => {
         thumbnail: 'https://i.pinimg.example/564.jpg',
       },
     ])
+  })
+})
+
+// 2027-01-02: the widget answers `data: []` for about 8% of video pins. Cobalt has the file
+// and calls it pinterest_<id>, so those videos had no title and no cover to save.
+describe('a pin only Cobalt can read', () => {
+  const file = { id: 'x', title: 'pinterest_664281013778109217', url: '', thumbnail: '', duration: 0, author: 'Unknown', description: '', downloadUrl: 'https://v1.pinimg.com/videos/mc/720p/a.mp4' }
+  const read = (oembed: () => Response, answer = file) => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      asked.push(String(input))
+      if (String(input).startsWith('https://widgets.pinterest.com/'))
+        return Response.json({ status: 'success', data: [] })
+      return oembed()
+    })
+    const d = priv(new Downloader())
+    d.tryStreamingCobalt = async () => ({ ...answer })
+    return { asked, result: d.downloadVideo('https://www.pinterest.com/pin/664281013778109217/') }
+  }
+
+  it('takes its title, author and cover from oEmbed', async () => {
+    const { asked, result } = read(() =>
+      Response.json({ title: ' Origami ', author_name: 'Someone', thumbnail_url: 'https://i.pinimg.com/236x/51/22/a.jpg' }),
+    )
+    expect(await result).toMatchObject({
+      title: 'Origami',
+      author: 'Someone',
+      thumbnail: 'https://i.pinimg.com/736x/51/22/a.jpg',
+      downloadUrl: file.downloadUrl,
+    })
+    expect(asked.at(-1)).toBe(
+      'https://www.pinterest.com/oembed.json?url=https%3A%2F%2Fwww.pinterest.com%2Fpin%2F664281013778109217%2F',
+    )
+  })
+
+  it('names the MP3 too, which Cobalt is asked for first', async () => {
+    vi.stubGlobal('fetch', async () => Response.json({ title: 'Origami', author_name: 'Someone' }))
+    const d = new Downloader({ mode: 'audio' })
+    Object.assign(d, {
+      audioCobaltFirst: async () => ({ ...file, downloadUrl: '', musicUrl: file.downloadUrl }),
+    })
+    expect(await d.downloadVideo('https://www.pinterest.com/pin/664281013778109217/')).toMatchObject({
+      title: 'Origami (audio)',
+      author: 'Someone',
+      musicUrl: file.downloadUrl,
+    })
+  })
+
+  it('shows no cover hosted anywhere but Pinterest', async () => {
+    const { result } = read(() => Response.json({ title: '', thumbnail_url: 'https://other.example/a.jpg' }))
+    expect(await result).toMatchObject({ title: 'Pinterest pin', author: 'Pinterest', thumbnail: '' })
+  })
+
+  it('still gives the file when oEmbed refuses', async () => {
+    const { result } = read(() => new Response('Forbidden', { status: 403 }))
+    expect(await result).toMatchObject({ title: file.title, downloadUrl: file.downloadUrl })
+  })
+
+  it('asks nothing when the file already has a name', async () => {
+    const { asked, result } = read(() => Response.json({}), { ...file, title: 'Origami' })
+    expect((await result).title).toBe('Origami')
+    expect(asked.filter((u) => u.includes('oembed'))).toEqual([])
   })
 })
 

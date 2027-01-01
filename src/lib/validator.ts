@@ -108,6 +108,8 @@ const platformPatterns: Record<
     // New-style share links: /r/<sub>/s/<id>
     /^(https?:\/\/)?(www\.)?reddit\.com\/(?:r|user|u)\/[\w.-]+\/s\/[\w]+/,
     /^(https?:\/\/)?v\.redd\.it\/[\w]+/,
+    // Where v.redd.it/<id> lands in a browser.
+    /^(https?:\/\/)?(www\.)?reddit\.com\/video\/[\w]+/,
     /^(https?:\/\/)?redd\.it\/[\w]+/,
   ],
   // Any subdomain (the app shares m. and www.) and an encoded `%40` for the @:

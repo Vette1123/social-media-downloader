@@ -7,6 +7,7 @@
  *
  * Pure parsing, no fetch: downloader.ts does the request.
  */
+import { isoSeconds } from './isoDuration'
 
 export const SHARECHAT_POST_NOT_FOUND =
   'This ShareChat post was not found. It was deleted, or its author limits who can see it.'
@@ -47,12 +48,6 @@ interface MediaObject {
   author?: { name?: string }
 }
 
-/** "PT1M6S" in seconds. */
-function seconds(iso = ''): number {
-  const [, h = 0, m = 0, s = 0] = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso) ?? []
-  return Number(h) * 3600 + Number(m) * 60 + Number(s)
-}
-
 /** The page asks for a picture 360 px wide; the same address without `w` is the full one. */
 const fullPhoto = (url: string) => url.replace(/&w=\d+/, '')
 
@@ -71,7 +66,7 @@ export function parseSharechatPage(html: string): SharechatPost | null {
       title: media.name?.trim() || 'ShareChat post',
       author: media.author?.name?.trim() || 'ShareChat',
       cover: media.thumbnailUrl ?? '',
-      duration: seconds(media.duration),
+      duration: isoSeconds(media.duration),
       videoUrl: isVideo ? media.contentUrl : '',
       photoUrl: isVideo ? '' : fullPhoto(media.contentUrl),
     }

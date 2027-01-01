@@ -31,6 +31,7 @@ import {
   parseDouyinShare,
 } from "./douyinPost";
 import { pageRelayUrl } from "./pageRelay";
+import { parseRedditFileList, redditFileId, redditFileList } from "./redditFile";
 import {
   isRednoteLink,
   parseRednotePage,
@@ -836,7 +837,7 @@ export function pinterestShortVerdict(landedAt: string): string | null {
   return PINTEREST_SHORT_NOT_A_PIN
 }
 
-/** v.redd.it/<id> is the address of the picture track alone, and Reddit no longer says whose it is. */
+/** v.redd.it/<id> names no post, and Reddit has no file list there (any more). See tryRedditFile. */
 export const REDDIT_FILE_LINK =
   "This link is the address of a video file, not of a Reddit post. Open the post on Reddit, tap Share, then copy the link.";
 
@@ -2360,6 +2361,8 @@ export class Downloader {
       meta = await this.fetchYouTubeMeta(videoId, canonical);
     } else if (platform === "tiktok") {
       meta = await this.fetchTikTokMeta(url);
+    } else if (platform === "pinterest") {
+      meta = (await this.withPinterestCard(result)) ?? {};
     }
 
     const baseTitle = meta.title || result.title || "Audio track";
@@ -2569,7 +2572,9 @@ export class Downloader {
       throw new OriginBlockedError("truthsocial.com");
     if (platform === "generic" && isImageLink(url))
       methods.push(() => this.tryImageLink(url));
-    methods.push(() => this.tryStreamingCobalt(url));
+    methods.push(async () =>
+      this.withPinterestCard(await this.tryStreamingCobalt(url)),
+    );
     // Behind Cobalt, not in front: Cobalt tunnels a real file when it can, and
     // Dailymotion's own media is HLS only. For the videos Cobalt tunnels empty
     // (issue #113) the API still knows whether the video is public.
@@ -3183,9 +3188,8 @@ export class Downloader {
       if (share) return this.tryRedditMirror(share, url, url);
       console.warn(`reddit: no post named, landed on ${linkShape(permalink) ?? "?"}`);
       // v.redd.it/<id> leads to reddit.com/video/<id>, which names no post either (#160).
-      if (/\/\/(?:v\.redd\.it|(?:www\.)?reddit\.com\/video)\//i.test(permalink))
-        throw new EmptyPost(REDDIT_FILE_LINK);
-      return null;
+      const fileId = redditFileId(permalink) ?? redditFileId(url);
+      return fileId ? this.tryRedditFile(fileId, url) : null;
     }
 
     const response = await http.get(`https://embed.reddit.com/${path}/`, {
@@ -3230,6 +3234,45 @@ export class Downloader {
       author: `r/${subreddit}`,
       description: "",
       downloadUrl: chosen.url,
+      isPhotoCarousel: false,
+    };
+  }
+
+  /**
+   * A v.redd.it address that names no post (#160), from the video's own file list.
+   * Picture and sound are two files there, so the mirror joins them, as it does for a
+   * post; a silent video is one file and needs no mirror.
+   */
+  private async tryRedditFile(id: string, url: string): Promise<VideoData | null> {
+    const response = await http.get(redditFileList(id), {
+      headers: { "User-Agent": this.userAgent },
+      timeout: 15000,
+      validateStatus: () => true,
+    });
+    // 403 is how v.redd.it says there is no such file.
+    if (response.status === 403 || response.status === 404)
+      throw new EmptyPost(REDDIT_FILE_LINK);
+    const file =
+      response.status === 200 ? parseRedditFileList(id, String(response.data)) : null;
+    if (!file) {
+      console.warn(`reddit file list: answered ${response.status} and named no video`);
+      return null;
+    }
+    const joined = new URLSearchParams({
+      video_url: file.videoUrl,
+      audio_url: file.audioUrl,
+    });
+    return {
+      id,
+      title: "Reddit video",
+      url,
+      thumbnail: "",
+      duration: file.duration,
+      author: "Reddit",
+      description: "",
+      downloadUrl: file.audioUrl
+        ? `${REDDIT_MIRROR}/redditvideo.mp4?${joined}`
+        : file.videoUrl,
       isPhotoCarousel: false,
     };
   }
@@ -3875,6 +3918,41 @@ export class Downloader {
           : undefined,
       isPhotoCarousel: false,
     };
+  }
+
+  /**
+   * Cobalt calls a pin "pinterest_<id>" and knows no author and no cover. About 8% of
+   * video pins end there, because the widget lists nothing for them (37 people in the
+   * 30 days to 2027-01-02). Pinterest's oEmbed has the title, the author and the cover.
+   */
+  private async withPinterestCard(
+    result: VideoData | null,
+  ): Promise<VideoData | null> {
+    const id = /^pinterest_(\d+)/.exec(result?.title ?? "")?.[1];
+    if (!result || !id) return result;
+    try {
+      const pin = encodeURIComponent(`https://www.pinterest.com/pin/${id}/`);
+      const { data } = await http.get(
+        `https://www.pinterest.com/oembed.json?url=${pin}`,
+        {
+          // Without a browser's name it answers a Cloudflare address 403.
+          headers: { "User-Agent": this.userAgent, Accept: "application/json" },
+          timeout: 6000,
+        },
+      );
+      const cover = String(data?.thumbnail_url ?? "");
+      return {
+        ...result,
+        title: String(data?.title ?? "").trim().slice(0, 100) || "Pinterest pin",
+        author: String(data?.author_name ?? "") || "Pinterest",
+        // It names the 236 px copy; the pin page itself shows the 736 px one.
+        thumbnail: cover.startsWith("https://i.pinimg.com/")
+          ? cover.replace("/236x/", "/736x/")
+          : result.thumbnail,
+      };
+    } catch {
+      return result;
+    }
   }
 
   /**
