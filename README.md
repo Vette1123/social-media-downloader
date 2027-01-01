@@ -81,6 +81,8 @@ Sponsor cards show after the result, two on every download, with no popups or re
 | [Telegram](https://www.socialdownloader.space/telegram-downloader) | Videos and photos from public channels |
 | [Public App](https://www.socialdownloader.space/public-app-video-downloader) | Videos and photo posts |
 | [Douyin](https://www.socialdownloader.space/douyin-downloader) | Videos, photo posts, sound |
+| [RedNote](https://www.socialdownloader.space/rednote-downloader) | Videos and photo posts |
+| [ShareChat](https://www.socialdownloader.space/sharechat-downloader) | Videos and photo posts |
 
 <details>
 <summary><b>Which links work</b></summary>
@@ -102,6 +104,8 @@ Sponsor cards show after the result, two on every download, with no popups or re
 - **Telegram:** `t.me/<channel>/<id>`, `t.me/s/<channel>/<id>`
 - **Public App:** `public.app/video/…`, `link.publicapp.co.in/…`
 - **Douyin:** `v.douyin.com/…`, `douyin.com/video/…`, `douyin.com/note/…`
+- **RedNote:** `xhslink.com/…`, `rednote.com/explore/…`, `xiaohongshu.com/explore/…`
+- **ShareChat:** `sharechat.com/post/…`, `sharechat.com/video/…`, `b.sharechat.com/…`
 
 </details>
 

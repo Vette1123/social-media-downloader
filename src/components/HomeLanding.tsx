@@ -24,6 +24,8 @@ import {
   LinkedInIcon,
   TelegramIcon,
   PhonePlayIcon,
+  NoteIcon,
+  ChatPlayIcon,
   YouTubeIcon,
 } from '@/components/icons'
 import { DevAppLinks } from '@/components/DevAppLinks'
@@ -101,6 +103,8 @@ const platformLinkTiles: Record<
   'telegram-downloader': { tile: 'bg-[#26A5E4]', Icon: TelegramIcon },
   'public-app-video-downloader': { tile: 'bg-[#0B7A44]', Icon: PhonePlayIcon },
   'douyin-downloader': { tile: 'bg-[#FE2C55]', Icon: TikTokIcon },
+  'rednote-downloader': { tile: 'bg-[#FF2442]', Icon: NoteIcon },
+  'sharechat-downloader': { tile: 'bg-amber-700', Icon: ChatPlayIcon },
 }
 
 // The 5 brand tiles that sit above the headline — each links to its dedicated

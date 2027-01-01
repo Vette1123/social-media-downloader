@@ -73,6 +73,20 @@ export const PhonePlayIcon = ({ className = 'w-4 h-4', ...props }: IconProps) =>
   </svg>
 )
 
+/** A page with lines: RedNote, whose own logo is not ours to draw. */
+export const NoteIcon = ({ className = 'w-4 h-4', ...props }: IconProps) => (
+  <svg className={className} fill='currentColor' viewBox='0 0 24 24' aria-hidden='true' {...props}>
+    <path d='M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 9v2h8v-2zm0 4v2h5v-2z' />
+  </svg>
+)
+
+/** A speech bubble with a play mark: ShareChat, for the same reason. */
+export const ChatPlayIcon = ({ className = 'w-4 h-4', ...props }: IconProps) => (
+  <svg className={className} fill='currentColor' viewBox='0 0 24 24' aria-hidden='true' {...props}>
+    <path d='M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm6 4v7l5.5-3.5z' />
+  </svg>
+)
+
 export const SpinnerIcon = ({ className = 'w-4 h-4', ...props }: IconProps) => (
   <svg
     className={`animate-spin ${className}`}

@@ -1758,6 +1758,152 @@
           "text": "Simpan videonya, fotonya, atau suaranya saja ke ponsel atau komputer Anda."
         }
       ]
+    },
+    "rednote-downloader": {
+      "brandLabel": "Pengunduh RedNote",
+      "metaTitle": "Unduh Video & Foto RedNote Tanpa Watermark (Xiaohongshu)",
+      "metaDescription": "Unduh video dan foto RedNote (Xiaohongshu, 小红书) tanpa watermark. Tempel link xhslink.com: gratis, tanpa akun RedNote, dan tanpa memasang aplikasi apa pun.",
+      "h1": "Unduh Video dan Foto RedNote Tanpa Watermark",
+      "tagline": "Simpan video dan postingan foto dari RedNote, alias Xiaohongshu, cukup dengan link dan tanpa akun.",
+      "intro": "Tempel link dari RedNote (Xiaohongshu, 小红书), baik xhslink.com/… dari tombol Bagikan maupun alamat postingan di rednote.com atau xiaohongshu.com. Alat ini membuka postingannya dan menyimpan videonya sebagai MP4 tanpa logo RedNote. Postingan foto memberi Anda semua fotonya dalam ukuran penuh. Anda tidak perlu akun, nomor telepon, atau aplikasinya.",
+      "cards": [
+        {
+          "title": "🎬 Video tanpa logo",
+          "body": "Video yang disimpan dari dalam RedNote diberi logo RedNote dan nama pembuatnya. Di sini Anda mendapat file tanpa keduanya, lengkap dengan suaranya, dalam satu MP4."
+        },
+        {
+          "title": "🖼️ Semua foto, ukuran penuh",
+          "body": "Kebanyakan postingan RedNote adalah kumpulan foto. Tempel link-nya untuk melihat semuanya, lalu simpan yang Anda mau atau seluruhnya dalam satu ZIP. Tidak ada logo yang ditambahkan di pojok."
+        },
+        {
+          "title": "🔗 Semua link-nya bisa",
+          "body": "RedNote pernah berganti nama dan link. Postingan dari rednote.com dan xiaohongshu.com terbuka di sini, begitu juga link pendek xhslink.com, xhslink.cn, dan r.rednote.com."
+        },
+        {
+          "title": "🌏 Tanpa akun, tanpa nomor telepon",
+          "body": "RedNote sering meminta login di browser sebelum menampilkan postingan. Halaman ini hanya meminta link, dan memakai bahasa Anda."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Bagaimana cara mengunduh video RedNote?",
+          "a": "Buka postingannya di RedNote, ketuk Bagikan, lalu pilih Salin link. Tempel di kotak di bagian atas halaman ini dan tekan unduh. Video tersimpan sebagai MP4 di perangkat Anda."
+        },
+        {
+          "q": "Bisakah menyimpan video dan foto RedNote tanpa watermark?",
+          "a": "Bisa, tanpa watermark yang ditambahkan RedNote: alat ini memilih file yang tidak berlogo RedNote dan tidak menambahkan logo apa pun. Jika RedNote hanya menyediakan salinan berlogo, itulah yang Anda dapat. Teks atau logo yang diedit pembuatnya ke dalam postingan tetap ada."
+        },
+        {
+          "q": "Apakah RedNote sama dengan Xiaohongshu?",
+          "a": "Ya. Xiaohongshu (小红书, “buku merah kecil”) adalah nama Mandarin aplikasi ini, dan RedNote adalah nama internasionalnya. Link dari kedua nama itu bisa dipakai di sini."
+        },
+        {
+          "q": "Apa itu link xhslink.com?",
+          "a": "Itu link pendek yang disalin tombol Bagikan di RedNote. Link itu menuju ke postingannya, jadi Anda bisa menempelnya di sini apa adanya tanpa membukanya dulu."
+        },
+        {
+          "q": "Kenapa link RedNote saya gagal?",
+          "a": "Mungkin pembuatnya menghapus postingan itu atau membatasi siapa yang bisa melihatnya. Ada juga postingan yang hanya terbuka di dalam aplikasi RedNote, dan alat ini memberi tahu bila postingannya tidak ditampilkan. Link profil tidak menunjuk ke satu postingan: buka satu postingan, ketuk Bagikan, lalu salin link itu."
+        }
+      ],
+      "featureList": [
+        "Unduh video RedNote sebagai MP4 tanpa logo RedNote",
+        "Simpan semua foto postingan RedNote dalam ukuran penuh, satu per satu atau dalam satu ZIP",
+        "Bisa dengan link xhslink.com, rednote.com, dan xiaohongshu.com",
+        "Tempel seluruh teks bagikan: link-nya dikenali sendiri",
+        "Tanpa akun RedNote, tanpa nomor telepon, tanpa instalasi"
+      ],
+      "steps": [
+        {
+          "name": "Salin link RedNote",
+          "text": "Di RedNote, buka postingannya, ketuk panah Bagikan, lalu pilih Salin link (复制链接). Di komputer, salin alamat postingan di rednote.com atau xiaohongshu.com."
+        },
+        {
+          "name": "Tempel di kotak",
+          "text": "Tempel yang Anda salin di kotak di bagian atas halaman ini. RedNote menaruh link di dalam satu baris teks: tempel semuanya, link-nya dikenali sendiri."
+        },
+        {
+          "name": "Periksa pratinjau",
+          "text": "Alat ini menampilkan judul, pembuat, dan sampulnya, jadi Anda bisa memastikan postingannya benar sebelum menyimpan."
+        },
+        {
+          "name": "Simpan filenya",
+          "text": "Simpan videonya, atau fotonya satu per satu atau dalam satu ZIP, ke ponsel atau komputer Anda."
+        }
+      ]
+    },
+    "sharechat-downloader": {
+      "brandLabel": "Pengunduh video ShareChat",
+      "metaTitle": "Unduh Video ShareChat Lewat Link: MP4 dan Foto, Gratis",
+      "metaDescription": "Unduh video, status, dan foto ShareChat lewat link. Tempel link sharechat.com dan simpan MP4 atau gambarnya: gratis, tanpa akun, tanpa memasang aplikasi.",
+      "h1": "Unduh Video ShareChat Lewat Link, Status, dan Foto",
+      "tagline": "Simpan video, status, dan foto ShareChat ke ponsel cukup dengan link dan tanpa login.",
+      "intro": "Tempel link ShareChat, baik link pendek b.sharechat.com/… dari tombol Bagikan maupun alamat postingan di sharechat.com. Alat ini membuka postingannya dan menyimpan videonya dalam satu MP4 dengan suaranya. Postingan foto memberi Anda gambarnya, lebih besar daripada yang tampil di halamannya. Bisa untuk postingan berbahasa Hindi, Tamil, Telugu, Bengali, dan bahasa lain di ShareChat.",
+      "cards": [
+        {
+          "title": "🎬 Satu MP4 dengan suara",
+          "body": "Anda mendapat file video yang diputar ShareChat di halamannya, dalam format yang bisa dibuka ponsel apa pun. Tidak ada kompresi ulang dan alat ini tidak menambahkan logo."
+        },
+        {
+          "title": "💬 Siap untuk status WhatsApp",
+          "body": "Ucapan selamat pagi, lagu cinta, ucapan hari raya: simpan videonya sekali, lalu jadikan status atau kirim ke chat mana pun dari galeri Anda."
+        },
+        {
+          "title": "🖼️ Postingan foto juga bisa",
+          "body": "Tempel link gambar, kutipan, atau kartu ucapan, dan yang tersimpan adalah gambarnya sendiri, bukan tangkapan layar aplikasi."
+        },
+        {
+          "title": "🔓 Tanpa login ShareChat",
+          "body": "Anda tidak perlu akun atau nomor telepon. Alat ini hanya membaca apa yang ditampilkan postingan publik kepada siapa pun yang membuka link-nya."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Bagaimana cara mengunduh video ShareChat dari link?",
+          "a": "Buka postingannya di ShareChat, ketuk Bagikan, lalu pilih Salin link. Tempel di kotak di bagian atas halaman ini dan tekan unduh. Video tersimpan sebagai MP4 di perangkat Anda."
+        },
+        {
+          "q": "Bisakah video ShareChat dijadikan status WhatsApp?",
+          "a": "Bisa. Simpan MP4-nya di sini, buka WhatsApp, masuk ke Status, lalu pilih videonya dari galeri. WhatsApp bisa memotong video panjang menjadi beberapa bagian."
+        },
+        {
+          "q": "Bisakah mengunduh foto ShareChat?",
+          "a": "Bisa. Tempel link postingan foto dan simpan gambarnya. Yang Anda dapat adalah file gambar milik ShareChat, lebih besar daripada yang tampil di halamannya."
+        },
+        {
+          "q": "Apakah videonya berwatermark ShareChat?",
+          "a": "Alat ini tidak menambahkan logo. Anda menyimpan file yang sama dengan yang diputar ShareChat di halamannya, jadi teks atau logo yang memang bagian dari video itu tetap ada."
+        },
+        {
+          "q": "Kenapa link ShareChat saya gagal?",
+          "a": "Mungkin pembuatnya menghapus postingan itu atau membatasi siapa yang bisa melihatnya; alat ini memberi tahu bila itu terjadi. Link profil atau ruang obrolan tidak menunjuk ke satu postingan: buka satu postingan, ketuk Bagikan, lalu salin link itu."
+        }
+      ],
+      "featureList": [
+        "Unduh video ShareChat dalam satu MP4 dengan suara",
+        "Simpan gambar dari postingan foto ShareChat",
+        "Simpan video status untuk dipasang di WhatsApp",
+        "Bisa dengan link sharechat.com dan link pendek b.sharechat.com",
+        "Tanpa akun ShareChat, tanpa nomor telepon, tanpa instalasi"
+      ],
+      "steps": [
+        {
+          "name": "Salin link ShareChat",
+          "text": "Di ShareChat, buka postingannya, ketuk Bagikan, lalu pilih Salin link. Di browser, salin alamat postingan di sharechat.com."
+        },
+        {
+          "name": "Tempel di kotak",
+          "text": "Tempel link di kotak di bagian atas halaman ini. Kalau aplikasinya ikut menyalin teks, tempel semuanya: link-nya dikenali sendiri."
+        },
+        {
+          "name": "Periksa pratinjau",
+          "text": "Alat ini menampilkan judul, pembuat, dan sampulnya, jadi Anda bisa memastikan postingannya benar sebelum menyimpan."
+        },
+        {
+          "name": "Simpan filenya",
+          "text": "Simpan video atau fotonya ke ponsel atau komputer Anda. Setelah itu tinggal dikirim atau dijadikan status."
+        }
+      ]
     }
   }
 }

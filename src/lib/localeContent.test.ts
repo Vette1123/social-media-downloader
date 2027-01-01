@@ -124,6 +124,9 @@ describe('the Arabic pages name the platform the way it is searched', () => {
     'linkedin-video-downloader': /لينكد إن/g,
     'telegram-downloader': /تيليجرام/g,
     'douyin-downloader': /دوين/g,
+    // «ريد نوت» is Xiaomi's phone to every Arabic searcher, so the app keeps its Latin name.
+    'rednote-downloader': /RedNote/g,
+    'sharechat-downloader': /شير شات/g,
     // An Indian app with no Arabic spelling in use.
     'public-app-video-downloader': /Public/g,
   }

@@ -1631,6 +1631,176 @@ export const platforms: Platform[] = [
       'No Douyin account, no Chinese phone number, no install',
     ],
   },
+  {
+    slug: 'rednote-downloader',
+    name: 'RedNote',
+    brandLabel: 'RedNote downloader',
+    metaTitle: 'RedNote Downloader Without Watermark — Videos & Photos',
+    metaDescription:
+      'Download RedNote (Xiaohongshu, 小红书) videos and photos without the logo. Paste an xhslink.com link: free, no RedNote account and no app to install.',
+    h1: 'RedNote Downloader — Videos & Photos, No Watermark',
+    tagline:
+      'Save videos and photo posts from RedNote, also called Xiaohongshu, with a link and no account.',
+    intro:
+      'Paste a link from RedNote (Xiaohongshu, 小红书), either xhslink.com/… from the Share button or the address of the post on rednote.com or xiaohongshu.com. The tool opens the post and saves the video as an MP4 without the RedNote logo. A photo post gives you every photo at full size. You need no account, no phone number and no app.',
+    steps: [
+      {
+        name: 'Copy the RedNote link',
+        text: 'In RedNote, open the post, tap the Share arrow and choose Copy link (复制链接). On a computer, copy the address of the post on rednote.com or xiaohongshu.com.',
+      },
+      {
+        name: 'Paste it into the box',
+        text: 'Paste what you copied into the box at the top of this page. RedNote puts the link inside a line of text: paste all of it, the link is picked out for you.',
+      },
+      {
+        name: 'Check the preview',
+        text: 'The tool shows the title, the author and the cover, so you can see it found the right post before you save it.',
+      },
+      {
+        name: 'Save the file',
+        text: 'Save the video, or the photos one by one or as a ZIP, to your phone or computer.',
+      },
+    ],
+    accent: {
+      chip: 'bg-[#FF2442] text-white',
+      grad: 'from-red-500 via-rose-500 to-orange-400',
+      ring: 'ring-red-500/30',
+      glow: 'shadow-red-500/30',
+    },
+    urlExamples: ['xhslink.com/…', 'rednote.com/explore/…', 'xiaohongshu.com/explore/…'],
+    cards: [
+      {
+        title: '🎬 The video without the logo',
+        body: 'A video saved inside RedNote gets the RedNote logo and the author’s name drawn on it. Here you get the file without them, with its sound, as one MP4.',
+      },
+      {
+        title: '🖼️ Every photo, full size',
+        body: 'Most RedNote posts are a set of photos. Paste the link to see them all, then save the ones you want or the whole set as a ZIP. No logo is added in the corner.',
+      },
+      {
+        title: '🔗 All of its links work',
+        body: 'RedNote has changed its name and its links. Posts from rednote.com and xiaohongshu.com open here, and so do the short xhslink.com, xhslink.cn and r.rednote.com links.',
+      },
+      {
+        title: '🌏 No account, no phone number',
+        body: 'RedNote often asks a browser to log in before it shows a post. This page asks you for the link only, in your language.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'How do I download a RedNote video?',
+        a: 'Open the post in RedNote, tap Share and choose Copy link. Paste it into the box at the top of this page and press download. The video is saved as an MP4 on your device.',
+      },
+      {
+        q: 'Can I save RedNote videos and photos without a watermark?',
+        a: 'Yes, without the watermark RedNote adds: the tool picks the file that has no RedNote logo, and it adds no logo of its own. If RedNote offers only the copy with the logo, that is the one you get. Text or a logo the author edited into the post stays there.',
+      },
+      {
+        q: 'Is RedNote the same as Xiaohongshu?',
+        a: 'Yes. Xiaohongshu (小红书, “little red book”) is the Chinese name of the app, and RedNote is its international name. Links from both names work here.',
+      },
+      {
+        q: 'What is an xhslink.com link?',
+        a: 'It is the short link RedNote’s Share button copies. It leads to the post, so you can paste it here as it is, without opening it first.',
+      },
+      {
+        q: 'Why does my RedNote link fail?',
+        a: 'The author may have deleted the post or limited who can see it. Some posts open only inside the RedNote app, and the tool tells you when it was not shown the post. A link to a profile names no single post: open one post, tap Share and copy that link.',
+      },
+    ],
+    featureList: [
+      'Download RedNote videos as MP4 without the RedNote logo',
+      'Save every photo of a RedNote post at full size, one by one or as a ZIP',
+      'Works with xhslink.com, rednote.com and xiaohongshu.com links',
+      'Paste the whole share text: the link is picked out for you',
+      'No RedNote account, no phone number, no install',
+    ],
+  },
+  {
+    slug: 'sharechat-downloader',
+    name: 'ShareChat',
+    brandLabel: 'ShareChat video downloader',
+    metaTitle: 'ShareChat Video Download by Link — MP4 & Photos, Free',
+    metaDescription:
+      'Download ShareChat videos, status clips and photos by link. Paste a sharechat.com link and save the MP4 or the picture: free, no login, no app to install.',
+    h1: 'ShareChat Video Download by Link — Status & Photos',
+    tagline:
+      'Save ShareChat videos, status clips and photos to your phone with a link and no login.',
+    intro:
+      'Paste a ShareChat link, either the short b.sharechat.com/… one from the Share button or the address of the post on sharechat.com. The tool opens the post and saves the video as one MP4 with its sound. A photo post gives you the picture, in a larger size than the page shows. It works for posts in Hindi, Tamil, Telugu, Bengali and every other language on ShareChat.',
+    steps: [
+      {
+        name: 'Copy the ShareChat link',
+        text: 'In ShareChat, open the post, tap Share and choose Copy link. In a browser, copy the address of the post on sharechat.com.',
+      },
+      {
+        name: 'Paste it into the box',
+        text: 'Paste the link into the box at the top of this page. If the app copied some text with it, paste all of it: the link is picked out for you.',
+      },
+      {
+        name: 'Check the preview',
+        text: 'The tool shows the title, the author and the cover, so you can see it found the right post before you save it.',
+      },
+      {
+        name: 'Save the file',
+        text: 'Save the video or the photo to your phone or computer. It is then yours to send or to set as a status.',
+      },
+    ],
+    accent: {
+      chip: 'bg-amber-700 text-white',
+      grad: 'from-amber-500 via-orange-500 to-rose-400',
+      ring: 'ring-amber-500/30',
+      glow: 'shadow-amber-500/30',
+    },
+    urlExamples: ['sharechat.com/post/…', 'sharechat.com/video/…', 'b.sharechat.com/…'],
+    cards: [
+      {
+        title: '🎬 One MP4 with sound',
+        body: 'You get the video file ShareChat plays on its page, in a format every phone opens. Nothing is compressed again and the tool adds no logo.',
+      },
+      {
+        title: '💬 Ready for WhatsApp status',
+        body: 'Good morning clips, love songs, festival wishes: save the video once, then set it as your status or send it in any chat from your gallery.',
+      },
+      {
+        title: '🖼️ Photo posts too',
+        body: 'Paste the link of a picture, a quote or a greeting card, and you save the image itself instead of a screenshot of the app.',
+      },
+      {
+        title: '🔓 No ShareChat login',
+        body: 'You need no account and no phone number. The tool reads only what a public post shows to anyone who opens its link.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'How do I download a ShareChat video by link?',
+        a: 'Open the post in ShareChat, tap Share and choose Copy link. Paste it into the box at the top of this page and press download. The video is saved as an MP4 on your device.',
+      },
+      {
+        q: 'Can I put a ShareChat video on my WhatsApp status?',
+        a: 'Yes. Save the MP4 here, open WhatsApp, go to Status and pick the video from your gallery. WhatsApp may cut a long video into parts.',
+      },
+      {
+        q: 'Can I download ShareChat photos?',
+        a: 'Yes. Paste the link of a photo post and save the picture. It comes as the image file ShareChat holds, larger than the one on the page.',
+      },
+      {
+        q: 'Does the video have a ShareChat watermark?',
+        a: 'The tool adds no logo. You save the same file that ShareChat plays on its page, so text or a logo that is already part of that video stays there.',
+      },
+      {
+        q: 'Why does my ShareChat link fail?',
+        a: 'The author may have deleted the post or limited who can see it; the tool says so when that happens. A link to a profile or a chat room names no single post: open one post, tap Share and copy that link.',
+      },
+    ],
+    featureList: [
+      'Download ShareChat videos as one MP4 with sound',
+      'Save the picture of a ShareChat photo post',
+      'Save status clips to set on WhatsApp',
+      'Works with sharechat.com links and short b.sharechat.com links',
+      'No ShareChat account, no phone number, no install',
+    ],
+  },
 ]
 
 export const platformsBySlug: Record<PlatformSlug, Platform> = platforms.reduce(

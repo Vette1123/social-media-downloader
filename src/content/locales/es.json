@@ -1758,6 +1758,152 @@
           "text": "Guarda el video, las fotos o solo el sonido en tu móvil u ordenador."
         }
       ]
+    },
+    "rednote-downloader": {
+      "brandLabel": "Descargador de RedNote",
+      "metaTitle": "Descargar videos y fotos de RedNote sin marca de agua",
+      "metaDescription": "Descarga videos y fotos de RedNote (Xiaohongshu, 小红书) sin el logo. Pega el enlace de xhslink.com: gratis, sin cuenta de RedNote y sin instalar nada.",
+      "h1": "Descargar videos y fotos de RedNote sin marca de agua",
+      "tagline": "Guarda videos y publicaciones de fotos de RedNote, también llamada Xiaohongshu, con un enlace y sin cuenta.",
+      "intro": "Pega un enlace de RedNote (Xiaohongshu, 小红书), ya sea xhslink.com/… del botón Compartir o la dirección de la publicación en rednote.com o xiaohongshu.com. La herramienta abre la publicación y guarda el video en MP4 sin el logo de RedNote. Una publicación de fotos te da todas las fotos a tamaño completo. No necesitas cuenta, ni número de teléfono, ni la app.",
+      "cards": [
+        {
+          "title": "🎬 El video sin el logo",
+          "body": "Un video guardado dentro de RedNote lleva encima el logo de RedNote y el nombre del autor. Aquí recibes el archivo sin ellos, con su sonido, en un solo MP4."
+        },
+        {
+          "title": "🖼️ Todas las fotos, a tamaño completo",
+          "body": "La mayoría de las publicaciones de RedNote son una serie de fotos. Pega el enlace para verlas todas y guarda las que quieras, o la serie entera en un ZIP. No se añade ningún logo en la esquina."
+        },
+        {
+          "title": "🔗 Funcionan todos sus enlaces",
+          "body": "RedNote ha cambiado de nombre y de enlaces. Aquí se abren las publicaciones de rednote.com y xiaohongshu.com, y también los enlaces cortos xhslink.com, xhslink.cn y r.rednote.com."
+        },
+        {
+          "title": "🌏 Sin cuenta ni número de teléfono",
+          "body": "RedNote suele pedir que inicies sesión en el navegador antes de mostrar una publicación. Esta página solo te pide el enlace, y en tu idioma."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "¿Cómo descargo un video de RedNote?",
+          "a": "Abre la publicación en RedNote, toca Compartir y elige Copiar enlace. Pégalo en la caja de la parte superior de esta página y pulsa descargar. El video se guarda como MP4 en tu dispositivo."
+        },
+        {
+          "q": "¿Puedo guardar videos y fotos de RedNote sin marca de agua?",
+          "a": "Sí, sin la marca de agua que pone RedNote: la herramienta elige el archivo que no lleva el logo y no añade ninguno propio. Si RedNote solo ofrece la copia con el logo, recibes esa. El texto o el logo que el autor haya puesto al editar se queda."
+        },
+        {
+          "q": "¿RedNote es lo mismo que Xiaohongshu?",
+          "a": "Sí. Xiaohongshu (小红书, «librito rojo») es el nombre chino de la app, y RedNote es su nombre internacional. Aquí funcionan los enlaces de los dos nombres."
+        },
+        {
+          "q": "¿Qué es un enlace de xhslink.com?",
+          "a": "Es el enlace corto que copia el botón Compartir de RedNote. Lleva a la publicación, así que puedes pegarlo aquí tal cual, sin abrirlo antes."
+        },
+        {
+          "q": "¿Por qué falla mi enlace de RedNote?",
+          "a": "Puede que el autor haya borrado la publicación o limitado quién la ve. Algunas publicaciones solo se abren dentro de la app de RedNote, y la herramienta te avisa cuando no le han mostrado la publicación. El enlace de un perfil no señala ninguna publicación: abre una, toca Compartir y copia ese enlace."
+        }
+      ],
+      "featureList": [
+        "Descarga videos de RedNote en MP4 sin el logo de RedNote",
+        "Guarda todas las fotos de una publicación a tamaño completo, una por una o en un ZIP",
+        "Funciona con enlaces de xhslink.com, rednote.com y xiaohongshu.com",
+        "Pega el texto entero al compartir: el enlace se detecta solo",
+        "Sin cuenta de RedNote, sin número de teléfono, sin instalar nada"
+      ],
+      "steps": [
+        {
+          "name": "Copia el enlace de RedNote",
+          "text": "En RedNote, abre la publicación, toca la flecha de Compartir y elige Copiar enlace (复制链接). En un ordenador, copia la dirección de la publicación en rednote.com o xiaohongshu.com."
+        },
+        {
+          "name": "Pégalo en la caja",
+          "text": "Pega lo que copiaste en la caja de la parte superior de esta página. RedNote mete el enlace dentro de una línea de texto: pégala entera, el enlace se detecta solo."
+        },
+        {
+          "name": "Revisa la vista previa",
+          "text": "La herramienta muestra el título, el autor y la portada, para que veas que es la publicación correcta antes de guardarla."
+        },
+        {
+          "name": "Guarda el archivo",
+          "text": "Guarda el video, o las fotos una por una o en un ZIP, en tu móvil u ordenador."
+        }
+      ]
+    },
+    "sharechat-downloader": {
+      "brandLabel": "Descargador de ShareChat",
+      "metaTitle": "Descargar videos de ShareChat por enlace: MP4 y fotos",
+      "metaDescription": "Descarga videos, estados y fotos de ShareChat con el enlace. Pega el enlace de sharechat.com y guarda el MP4 o la imagen: gratis, sin cuenta y sin app.",
+      "h1": "Descargar videos de ShareChat por enlace, estados y fotos",
+      "tagline": "Guarda videos, estados y fotos de ShareChat en tu móvil con un enlace y sin iniciar sesión.",
+      "intro": "Pega un enlace de ShareChat, ya sea el corto b.sharechat.com/… del botón Compartir o la dirección de la publicación en sharechat.com. La herramienta abre la publicación y guarda el video en un solo MP4 con su sonido. Una publicación de foto te da la imagen, en un tamaño mayor que el de la página. Funciona con publicaciones en hindi, tamil, telugu, bengalí y cualquier otro idioma de ShareChat.",
+      "cards": [
+        {
+          "title": "🎬 Un solo MP4 con sonido",
+          "body": "Recibes el archivo de video que ShareChat reproduce en su página, en un formato que abre cualquier móvil. Nada se vuelve a comprimir y la herramienta no añade ningún logo."
+        },
+        {
+          "title": "💬 Listo para tu estado de WhatsApp",
+          "body": "Saludos de buenos días, canciones de amor, felicitaciones de fiestas: guarda el video una vez y ponlo como estado o envíalo en cualquier chat desde tu galería."
+        },
+        {
+          "title": "🖼️ También las fotos",
+          "body": "Pega el enlace de una imagen, una frase o una tarjeta de felicitación y guardas la imagen en sí, no una captura de pantalla de la app."
+        },
+        {
+          "title": "🔓 Sin iniciar sesión en ShareChat",
+          "body": "No necesitas cuenta ni número de teléfono. La herramienta solo lee lo que una publicación pública muestra a cualquiera que abre su enlace."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "¿Cómo descargo un video de ShareChat con el enlace?",
+          "a": "Abre la publicación en ShareChat, toca Compartir y elige Copiar enlace. Pégalo en la caja de la parte superior de esta página y pulsa descargar. El video se guarda como MP4 en tu dispositivo."
+        },
+        {
+          "q": "¿Puedo poner un video de ShareChat en mi estado de WhatsApp?",
+          "a": "Sí. Guarda el MP4 aquí, abre WhatsApp, entra en Estado y elige el video de tu galería. WhatsApp puede cortar un video largo en partes."
+        },
+        {
+          "q": "¿Puedo descargar fotos de ShareChat?",
+          "a": "Sí. Pega el enlace de una publicación de foto y guarda la imagen. Recibes el archivo que tiene ShareChat, más grande que el que se ve en la página."
+        },
+        {
+          "q": "¿El video lleva la marca de agua de ShareChat?",
+          "a": "La herramienta no añade ningún logo. Guardas el mismo archivo que ShareChat reproduce en su página, así que un texto o un logo que ya forme parte de ese video se queda."
+        },
+        {
+          "q": "¿Por qué falla mi enlace de ShareChat?",
+          "a": "Puede que el autor haya borrado la publicación o limitado quién la ve; la herramienta te lo dice cuando pasa. El enlace de un perfil o de una sala de chat no señala ninguna publicación: abre una, toca Compartir y copia ese enlace."
+        }
+      ],
+      "featureList": [
+        "Descarga videos de ShareChat en un solo MP4 con sonido",
+        "Guarda la imagen de una publicación de foto de ShareChat",
+        "Guarda videos de estado para ponerlos en WhatsApp",
+        "Funciona con enlaces de sharechat.com y enlaces cortos de b.sharechat.com",
+        "Sin cuenta de ShareChat, sin número de teléfono, sin instalar nada"
+      ],
+      "steps": [
+        {
+          "name": "Copia el enlace de ShareChat",
+          "text": "En ShareChat, abre la publicación, toca Compartir y elige Copiar enlace. En un navegador, copia la dirección de la publicación en sharechat.com."
+        },
+        {
+          "name": "Pégalo en la caja",
+          "text": "Pega el enlace en la caja de la parte superior de esta página. Si la app copió también algo de texto, pégalo entero: el enlace se detecta solo."
+        },
+        {
+          "name": "Revisa la vista previa",
+          "text": "La herramienta muestra el título, el autor y la portada, para que veas que es la publicación correcta antes de guardarla."
+        },
+        {
+          "name": "Guarda el archivo",
+          "text": "Guarda el video o la foto en tu móvil u ordenador. Después puedes enviarlo o ponerlo como estado."
+        }
+      ]
     }
   }
 }

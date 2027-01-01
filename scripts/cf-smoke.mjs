@@ -68,6 +68,8 @@ const PLATFORM_SLUGS = [
   'telegram-downloader',
   'public-app-video-downloader',
   'douyin-downloader',
+  'rednote-downloader',
+  'sharechat-downloader',
 ]
 
 const SITEMAP_CHECK = 'sitemap lists every platform'
@@ -832,6 +834,18 @@ const PLATFORM_PROBES = [
   {
     platform: 'generic',
     url: 'https://www.douyin.com/video/7034120510220799262',
+    expectVideo: true,
+  },
+  // RedNote, a video post read through our page relay (lib/rednotePost).
+  {
+    platform: 'generic',
+    url: 'https://www.rednote.com/en/discovery/item/692817480000000019026b4d',
+    expectVideo: true,
+  },
+  // ShareChat, from the page's own JSON-LD (lib/sharechatPost).
+  {
+    platform: 'generic',
+    url: 'https://sharechat.com/post/Q6yMem8',
     expectVideo: true,
   },
 ]

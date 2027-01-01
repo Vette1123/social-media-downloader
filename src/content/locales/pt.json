@@ -1758,6 +1758,152 @@
           "text": "Salve o vídeo, as fotos ou só o som no celular ou no computador."
         }
       ]
+    },
+    "rednote-downloader": {
+      "brandLabel": "Baixador do RedNote",
+      "metaTitle": "Baixar vídeos e fotos do RedNote sem marca d’água",
+      "metaDescription": "Baixe vídeos e fotos do RedNote (Xiaohongshu, 小红书) sem o logotipo. Cole o link do xhslink.com: grátis, sem conta no RedNote e sem instalar aplicativo.",
+      "h1": "Baixar vídeos e fotos do RedNote sem marca d’água",
+      "tagline": "Salve vídeos e posts de fotos do RedNote, também chamado de Xiaohongshu, com um link e sem conta.",
+      "intro": "Cole um link do RedNote (Xiaohongshu, 小红书), seja o xhslink.com/… do botão Compartilhar ou o endereço do post em rednote.com ou xiaohongshu.com. A ferramenta abre o post e salva o vídeo em MP4 sem o logotipo do RedNote. Um post de fotos entrega todas as fotos em tamanho original. Você não precisa de conta, de número de telefone nem do aplicativo.",
+      "cards": [
+        {
+          "title": "🎬 O vídeo sem o logotipo",
+          "body": "Um vídeo salvo dentro do RedNote recebe por cima o logotipo do RedNote e o nome do autor. Aqui você recebe o arquivo sem eles, com o som, em um único MP4."
+        },
+        {
+          "title": "🖼️ Todas as fotos, em tamanho original",
+          "body": "A maioria dos posts do RedNote é uma série de fotos. Cole o link para ver todas e salve as que quiser, ou a série inteira em um ZIP. Nenhum logotipo é colocado no canto."
+        },
+        {
+          "title": "🔗 Todos os links dele funcionam",
+          "body": "O RedNote mudou de nome e de links. Aqui abrem os posts de rednote.com e xiaohongshu.com, e também os links curtos xhslink.com, xhslink.cn e r.rednote.com."
+        },
+        {
+          "title": "🌏 Sem conta, sem número de telefone",
+          "body": "O RedNote costuma pedir login no navegador antes de mostrar um post. Esta página pede só o link, e no seu idioma."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Como baixar um vídeo do RedNote?",
+          "a": "Abra o post no RedNote, toque em Compartilhar e escolha Copiar link. Cole na caixa no topo desta página e toque em baixar. O vídeo é salvo em MP4 no seu aparelho."
+        },
+        {
+          "q": "Dá para salvar vídeos e fotos do RedNote sem marca d’água?",
+          "a": "Sim, sem a marca d’água que o RedNote coloca: a ferramenta escolhe o arquivo que não tem o logotipo e não coloca nenhum. Se o RedNote só oferecer a cópia com o logotipo, é essa que você recebe. Texto ou logotipo que o autor colocou na edição continua lá."
+        },
+        {
+          "q": "RedNote é o mesmo que Xiaohongshu?",
+          "a": "Sim. Xiaohongshu (小红书, “livrinho vermelho”) é o nome chinês do aplicativo, e RedNote é o nome internacional. Links dos dois nomes funcionam aqui."
+        },
+        {
+          "q": "O que é um link do xhslink.com?",
+          "a": "É o link curto que o botão Compartilhar do RedNote copia. Ele leva ao post, então você pode colar aqui do jeito que está, sem abrir antes."
+        },
+        {
+          "q": "Por que meu link do RedNote falha?",
+          "a": "O autor pode ter apagado o post ou limitado quem pode ver. Alguns posts só abrem dentro do aplicativo do RedNote, e a ferramenta avisa quando o post não foi mostrado a ela. Um link de perfil não aponta para nenhum post: abra um post, toque em Compartilhar e copie esse link."
+        }
+      ],
+      "featureList": [
+        "Baixe vídeos do RedNote em MP4 sem o logotipo do RedNote",
+        "Salve todas as fotos de um post em tamanho original, uma a uma ou em um ZIP",
+        "Funciona com links de xhslink.com, rednote.com e xiaohongshu.com",
+        "Cole o texto inteiro do compartilhamento: o link é encontrado sozinho",
+        "Sem conta no RedNote, sem número de telefone, sem instalar nada"
+      ],
+      "steps": [
+        {
+          "name": "Copie o link do RedNote",
+          "text": "No RedNote, abra o post, toque na seta de Compartilhar e escolha Copiar link (复制链接). No computador, copie o endereço do post em rednote.com ou xiaohongshu.com."
+        },
+        {
+          "name": "Cole na caixa",
+          "text": "Cole o que você copiou na caixa no topo desta página. O RedNote coloca o link dentro de uma linha de texto: cole tudo, o link é encontrado sozinho."
+        },
+        {
+          "name": "Confira a prévia",
+          "text": "A ferramenta mostra o título, o autor e a capa, para você ver que é o post certo antes de salvar."
+        },
+        {
+          "name": "Salve o arquivo",
+          "text": "Salve o vídeo, ou as fotos uma a uma ou em um ZIP, no celular ou no computador."
+        }
+      ]
+    },
+    "sharechat-downloader": {
+      "brandLabel": "Baixador do ShareChat",
+      "metaTitle": "Baixar vídeos do ShareChat pelo link: MP4 e fotos",
+      "metaDescription": "Baixe vídeos, status e fotos do ShareChat pelo link. Cole o link do sharechat.com e salve o MP4 ou a imagem: grátis, sem conta e sem instalar aplicativo.",
+      "h1": "Baixar vídeos do ShareChat pelo link, status e fotos",
+      "tagline": "Salve vídeos, status e fotos do ShareChat no celular com um link e sem fazer login.",
+      "intro": "Cole um link do ShareChat, seja o curto b.sharechat.com/… do botão Compartilhar ou o endereço do post em sharechat.com. A ferramenta abre o post e salva o vídeo em um único MP4 com o som. Um post de foto entrega a imagem, em um tamanho maior que o da página. Funciona com posts em hindi, tâmil, telugu, bengali e qualquer outro idioma do ShareChat.",
+      "cards": [
+        {
+          "title": "🎬 Um único MP4 com som",
+          "body": "Você recebe o arquivo de vídeo que o ShareChat toca na página dele, em um formato que qualquer celular abre. Nada é comprimido de novo e a ferramenta não coloca logotipo."
+        },
+        {
+          "title": "💬 Pronto para o status do WhatsApp",
+          "body": "Mensagens de bom dia, músicas de amor, votos de festas: salve o vídeo uma vez e coloque no seu status ou envie em qualquer conversa pela galeria."
+        },
+        {
+          "title": "🖼️ Posts de foto também",
+          "body": "Cole o link de uma imagem, de uma frase ou de um cartão e você salva a própria imagem, não uma captura de tela do aplicativo."
+        },
+        {
+          "title": "🔓 Sem login no ShareChat",
+          "body": "Você não precisa de conta nem de número de telefone. A ferramenta lê só o que um post público mostra a qualquer pessoa que abre o link."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Como baixar um vídeo do ShareChat pelo link?",
+          "a": "Abra o post no ShareChat, toque em Compartilhar e escolha Copiar link. Cole na caixa no topo desta página e toque em baixar. O vídeo é salvo em MP4 no seu aparelho."
+        },
+        {
+          "q": "Posso colocar um vídeo do ShareChat no status do WhatsApp?",
+          "a": "Sim. Salve o MP4 aqui, abra o WhatsApp, vá em Status e escolha o vídeo na galeria. O WhatsApp pode cortar um vídeo longo em partes."
+        },
+        {
+          "q": "Dá para baixar fotos do ShareChat?",
+          "a": "Sim. Cole o link de um post de foto e salve a imagem. Ela vem no arquivo que o ShareChat guarda, maior que o da página."
+        },
+        {
+          "q": "O vídeo vem com a marca d’água do ShareChat?",
+          "a": "A ferramenta não coloca logotipo. Você salva o mesmo arquivo que o ShareChat toca na página dele, então um texto ou logotipo que já faz parte do vídeo continua lá."
+        },
+        {
+          "q": "Por que meu link do ShareChat falha?",
+          "a": "O autor pode ter apagado o post ou limitado quem pode ver; a ferramenta avisa quando isso acontece. Um link de perfil ou de sala de bate-papo não aponta para nenhum post: abra um post, toque em Compartilhar e copie esse link."
+        }
+      ],
+      "featureList": [
+        "Baixe vídeos do ShareChat em um único MP4 com som",
+        "Salve a imagem de um post de foto do ShareChat",
+        "Salve vídeos de status para colocar no WhatsApp",
+        "Funciona com links de sharechat.com e links curtos de b.sharechat.com",
+        "Sem conta no ShareChat, sem número de telefone, sem instalar nada"
+      ],
+      "steps": [
+        {
+          "name": "Copie o link do ShareChat",
+          "text": "No ShareChat, abra o post, toque em Compartilhar e escolha Copiar link. No navegador, copie o endereço do post em sharechat.com."
+        },
+        {
+          "name": "Cole na caixa",
+          "text": "Cole o link na caixa no topo desta página. Se o aplicativo copiou algum texto junto, cole tudo: o link é encontrado sozinho."
+        },
+        {
+          "name": "Confira a prévia",
+          "text": "A ferramenta mostra o título, o autor e a capa, para você ver que é o post certo antes de salvar."
+        },
+        {
+          "name": "Salve o arquivo",
+          "text": "Salve o vídeo ou a foto no celular ou no computador. Depois é só enviar ou colocar no status."
+        }
+      ]
     }
   }
 }

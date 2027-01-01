@@ -19,6 +19,8 @@ import {
   LinkedInIcon,
   TelegramIcon,
   PhonePlayIcon,
+  NoteIcon,
+  ChatPlayIcon,
   YouTubeIcon,
 } from '@/components/icons'
 import { SupportPanel } from '@/components/SupportPanel'
@@ -60,6 +62,8 @@ const OFFER_PLATFORM_BY_SLUG: Record<PlatformSlug, SupportedPlatform> = {
   'telegram-downloader': 'generic',
   'public-app-video-downloader': 'generic',
   'douyin-downloader': 'generic',
+  'rednote-downloader': 'generic',
+  'sharechat-downloader': 'generic',
 }
 
 const platformIcons: Record<PlatformSlug, { Icon: React.ComponentType<{ className?: string }>; tile: string }> = {
@@ -131,6 +135,14 @@ const platformIcons: Record<PlatformSlug, { Icon: React.ComponentType<{ classNam
   'douyin-downloader': {
     Icon: TikTokIcon,
     tile: 'bg-[#FE2C55]',
+  },
+  'rednote-downloader': {
+    Icon: NoteIcon,
+    tile: 'bg-[#FF2442]',
+  },
+  'sharechat-downloader': {
+    Icon: ChatPlayIcon,
+    tile: 'bg-amber-700',
   },
 }
 
