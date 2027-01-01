@@ -57,9 +57,8 @@ const STATIC_PAGE_EXTENSIONS = ['tsx']
  *     @ffmpeg-installer resolves its platform binary via dynamic require, so
  *     the build dies on module-not-found.
  *
- * Aliasing to the stub resolves both. The wrangler `alias` entry does the same
- * for the Worker bundle, which is where these imports actually survive now
- * that the API handlers are compiled by esbuild rather than by Next.
+ * Aliasing to the stub resolves both. The Worker bundle, which esbuild compiles,
+ * leaves out src/lib/ytdlp.ts itself (wrangler.jsonc `alias`).
  */
 const NATIVE_MEDIA_PACKAGES = [
   '@ffmpeg-installer/ffmpeg',

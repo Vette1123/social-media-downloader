@@ -33,6 +33,7 @@
     "cf:build": "cross-env DEPLOY_TARGET=cloudflare next build && node scripts/cf-postbuild.mjs",
     "preview": "pnpm cf:build && wrangler dev",
     "deploy": "pnpm cf:build && node scripts/indexnow.mjs --plan .indexnow-plan.json && wrangler deploy --keep-vars && node scripts/indexnow.mjs --submit .indexnow-plan.json",
+    "cf:size": "wrangler deploy --dry-run --outdir .worker-size-check && pnpm cf:startup .worker-size-check",
     "cf:startup": "node --experimental-vm-modules scripts/worker-startup.mjs",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "cf:logs": "node scripts/cf-logs.mjs",

@@ -1,10 +1,10 @@
 /**
  * Stub for native-binary packages (youtube-dl-exec,
- * @ffmpeg-installer/ffmpeg) on Cloudflare Workers.
+ * @ffmpeg-installer/ffmpeg) in a Next build made for Cloudflare.
  *
  * workerd has no subprocesses and no writable filesystem, so these packages can
- * never work there. They are aliased to this module in wrangler.jsonc so their
- * binaries and dependency trees stay out of the Worker bundle.
+ * never work there. next.config.ts aliases them to this module. The Worker
+ * never imports them: wrangler.jsonc gives it ./ytdlp.js for src/lib/ytdlp.ts.
  *
  * Two shapes have to be tolerated:
  *

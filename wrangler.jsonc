@@ -82,13 +82,11 @@
   ],
 
   // Native binaries can't run on workerd (no subprocesses, no writable FS), so
-  // the yt-dlp / ffmpeg packages are aliased to a stub that throws on use. The
-  // three routes that touch them already degrade gracefully (they were dead on
-  // Vercel too, for the same reason). Aliasing keeps ~10 MB of unreachable
-  // binaries and their dependency trees out of the Worker bundle.
+  // the one module that runs yt-dlp / ffmpeg is swapped for the answer it gives
+  // here anyway. That keeps ~10 MB of unreachable binaries out of the Worker
+  // bundle, and the 2.9 KiB of our own code around them.
   "alias": {
-    "youtube-dl-exec": "./cloudflare/stubs/unavailable.js",
-    "@ffmpeg-installer/ffmpeg": "./cloudflare/stubs/unavailable.js"
+    "./ytdlp": "./cloudflare/stubs/ytdlp.js"
   },
 
   // Only non-secret, runtime-read values belong here. NEXT_PUBLIC_SITE_URL is

@@ -24,7 +24,7 @@
  *      milliseconds are reported but never gated: CI runners are too noisy for
  *      a timing threshold, and a flaky deploy gate is worse than none.
  *
- * Run: pnpm cf:startup [outdir]
+ * Run: pnpm cf:size, which builds the bundle first. Alone it measures whatever is in [outdir].
  */
 
 import { gzipSync } from 'node:zlib'
@@ -33,7 +33,7 @@ import { join } from 'node:path'
 import vm from 'node:vm'
 
 /**
- * 200 KiB against 160 KiB shipped today.
+ * 200 KiB against 195 KiB shipped on 2027-01-02.
  *
  * Loose enough that ordinary feature work never trips it, tight enough that
  * pulling in one more sprawling dependency does. Raise it deliberately, with a

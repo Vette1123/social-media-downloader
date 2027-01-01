@@ -30,7 +30,8 @@ Four of these are deliberate removals: Axios
 (too slow for the Worker CPU budget), lucide-react (three icons, hand-copied
 paths), and arctic (41% of the Worker bundle to reach one OAuth provider).
 Nothing in the deployed Worker comes from `node_modules` any more. Adding a
-dependency that the Worker imports is a CPU decision — run `pnpm cf:startup`.
+dependency that the Worker imports is a CPU decision — run `pnpm cf:size`, and
+before any push that adds Worker code: CI stops the deploy above 200 KiB.
 
 ## Getting started
 

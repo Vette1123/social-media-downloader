@@ -20,7 +20,7 @@ import type { VideoData } from './types'
 import { directSaveUrl } from './directSave'
 import { isPlaylistUrl } from './mediaFetch'
 import { botCopyFor } from './telegramCopy'
-import { siteConfig } from '@/config/site'
+import { siteUrl } from '@/config/siteUrl'
 
 const MAX_TITLE = 64
 
@@ -123,7 +123,7 @@ export async function handleTelegram(request: Request): Promise<Response> {
   const text = (update?.message?.text ?? '').trim()
   if (typeof chatId !== 'number') return Response.json({ ok: true })
   const copy = botCopyFor(update?.message?.from?.language_code)
-  const site = siteConfig.url.replace(/^https:\/\/(www\.)?/, '')
+  const site = siteUrl.replace(/^https:\/\/(www\.)?/, '')
 
   const link = extractFirstUrl(text)
   if (!link) {
