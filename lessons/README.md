@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2027-01-02 | [The codes in the title](2027-01-02-the-codes-in-the-title.md) | A fixture for someone else's API is copied from a real answer: ours had fields Pinterest never sends, so wrong authors passed the test |
 | 2027-01-02 | [The address that names no post](2027-01-02-the-address-that-names-no-post.md) | A better error message is the wrong fix when a landing page says the link works: search the pages before closing. Check a feature sentence on the live site, not in the code. Probe with the headers the resolver sends. Arabic Pinterest cover sentence due 2027-01-12, re-check the page 2027-01-23 |
 | 2027-01-02 | [The stranger's video under the photo](2027-01-02-the-strangers-video-under-the-photo.md) | "A video came back" is not "the right video": a page that lists other posts is never scraped for its first file, match it to the post's own data. "Deleted" needs the view that would show the post. Before changing what deploys through a tool, check this PC reaches every host the tool needs. Re-check the RedNote and ShareChat pages 2027-01-23 |
 | 2026-12-31 | [A thank-you instead of a daily limit](2026-12-31-a-thank-you-instead-of-a-daily-limit.md) | A limit stops people, not scripts. Put an ask where people already look: ask how many SAW a message, not how many were sent it. Decide it when the result lands, never from a live counter; judge `tenth-link` by `nudge_seen` from 2027-01-14. |

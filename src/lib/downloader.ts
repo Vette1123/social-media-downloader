@@ -1160,9 +1160,8 @@ interface PinterestRendition {
   height?: number;
 }
 interface PinterestPin {
-  grid_title?: string;
   description?: string;
-  pinner?: { username?: string };
+  pinner?: { full_name?: string };
   images?: Record<string, PinterestRendition>;
   videos?: { video_list?: Record<string, PinterestRendition> };
   story_pin_data?: {
@@ -1172,6 +1171,16 @@ interface PinterestPin {
       }>;
     }>;
   };
+}
+
+/** The widget sends HTML text: an emoji arrives as `&#129321;`. */
+function pinText(value: unknown): string {
+  return decodeEntities(String(value ?? "")).trim();
+}
+
+/** Cut between code points: half an emoji shows as a broken one. */
+function pinTitle(value: unknown): string {
+  return Array.from(pinText(value)).slice(0, 100).join("") || "Pinterest pin";
 }
 
 /** Tallest rendition that is a file rather than a manifest. */
@@ -3902,15 +3911,14 @@ export class Downloader {
     const image = bestPinterestImage(pin);
     if (!video && !image) return null;
 
-    const title = pin.grid_title || pin.description?.trim() || "Pinterest pin";
     return {
       id,
-      title: title.slice(0, 100),
+      title: pinTitle(pin.description),
       url,
       thumbnail: image || "",
       duration: 0,
-      author: pin.pinner?.username || "Pinterest",
-      description: pin.description?.trim() || "",
+      author: pinText(pin.pinner?.full_name) || "Pinterest",
+      description: pinText(pin.description),
       downloadUrl: video || "",
       images:
         !video && image
@@ -3943,8 +3951,8 @@ export class Downloader {
       const cover = String(data?.thumbnail_url ?? "");
       return {
         ...result,
-        title: String(data?.title ?? "").trim().slice(0, 100) || "Pinterest pin",
-        author: String(data?.author_name ?? "") || "Pinterest",
+        title: pinTitle(data?.title),
+        author: pinText(data?.author_name) || "Pinterest",
         // It names the 236 px copy; the pin page itself shows the 736 px one.
         thumbnail: cover.startsWith("https://i.pinimg.com/")
           ? cover.replace("/236x/", "/736x/")

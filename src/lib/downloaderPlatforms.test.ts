@@ -43,6 +43,7 @@ type PrivateDownloader = {
 }
 interface VideoDataLike {
   title: string
+  description: string
   author: string
   duration: number
   thumbnail: string
@@ -565,8 +566,8 @@ describe('the Pinterest pin extractor', () => {
     stubFetch({
       data: [
         {
-          grid_title: 'A clip',
-          pinner: { username: 'someone' },
+          description: 'A clip',
+          pinner: { full_name: 'Some &amp; One' },
           images: { orig: { url: 'https://i.pinimg.example/orig.jpg' } },
           videos: {
             video_list: {
@@ -584,7 +585,20 @@ describe('the Pinterest pin extractor', () => {
     // The manifest is taller than every file and must still lose: it is not
     // something this deployment can save.
     expect(result?.downloadUrl).toBe('https://v.pinimg.example/720.mp4')
-    expect(result?.author).toBe('someone')
+    expect(result?.author).toBe('Some & One')
+  })
+
+  // The widget sends HTML text. 482 results in 30 days showed the codes as they came.
+  it('shows emoji in the title, and never half of one where it is cut', async () => {
+    const images = { orig: { url: 'https://i.pinimg.example/o.jpg' } }
+    const pin = async (description: string) => {
+      stubFetch({ data: [{ description, images }] })
+      return priv(new Downloader()).tryPinterestPin('https://www.pinterest.com/pin/214343263495052387/')
+    }
+    const short = await pin(' Flat! &#129321;&#128196; ')
+    expect([short?.title, short?.description]).toEqual(['Flat! 🤩📄', 'Flat! 🤩📄'])
+    expect((await pin(`${'a'.repeat(99)}&#129321;&#128196;`))?.title).toBe(`${'a'.repeat(99)}🤩`)
+    expect((await pin(' '))?.title).toBe('Pinterest pin')
   })
 
   it('falls back to the image, so a photo pin is a gallery not a failure', async () => {
@@ -647,6 +661,11 @@ describe('a pin only Cobalt can read', () => {
     )
   })
 
+  it('never cuts a long oEmbed title through an emoji', async () => {
+    const { result } = read(() => Response.json({ title: `${'a'.repeat(99)}🤩📄` }))
+    expect((await result).title).toBe(`${'a'.repeat(99)}🤩`)
+  })
+
   it('names the MP3 too, which Cobalt is asked for first', async () => {
     vi.stubGlobal('fetch', async () => Response.json({ title: 'Origami', author_name: 'Someone' }))
     const d = new Downloader({ mode: 'audio' })
@@ -680,7 +699,7 @@ describe('a pin only Cobalt can read', () => {
 describe('Pinterest short links', () => {
   it('follows a pin.it link to the pin before reading it', async () => {
     const spy = stubFetch({
-      data: [{ grid_title: 'Short', images: { orig: { url: 'https://i.pinimg.example/o.jpg' } } }],
+      data: [{ description: 'Short', images: { orig: { url: 'https://i.pinimg.example/o.jpg' } } }],
     })
     const downloader = new Downloader()
     follow(downloader, 'https://www.pinterest.com/pin/214343263495052387/sent/?invite_code=x')

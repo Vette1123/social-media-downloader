@@ -44,8 +44,8 @@ function bodySlice(html: string): string {
 }
 
 // The named entities that actually show up in the titles/descriptions we read.
-// A full entity table would be dead weight; anything unlisted is left as-is,
-// which degrades to a cosmetic artifact in a title rather than a failure.
+// A full entity table would be dead weight. Anything unlisted is left as-is, and
+// then shows in the title and in the saved file's name, so add what turns up.
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
   lt: '<',
@@ -55,6 +55,57 @@ const NAMED_ENTITIES: Record<string, string> = {
   nbsp: ' ',
   '#39': "'",
   '#34': '"',
+  comma: ',',
+  period: '.',
+  colon: ':',
+  semi: ';',
+  quest: '?',
+  excl: '!',
+  lpar: '(',
+  rpar: ')',
+  lsqb: '[',
+  rsqb: ']',
+  num: '#',
+  sol: '/',
+  commat: '@',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  lsquo: '‘',
+  rsquo: '’',
+  ldquo: '“',
+  rdquo: '”',
+  laquo: '«',
+  raquo: '»',
+  bull: '•',
+  middot: '·',
+  iexcl: '¡',
+  iquest: '¿',
+  szlig: 'ß',
+  oslash: 'ø',
+  Oslash: 'Ø',
+  aelig: 'æ',
+  AElig: 'Æ',
+  oelig: 'œ',
+  OElig: 'Œ',
+}
+
+/** &eacute;, &Ccedil;, &ntilde;: a letter and its mark, so one rule reads them all. */
+const ACCENTED = /^([a-zA-Z])(grave|acute|circ|tilde|uml|ring|cedil|caron)$/
+const ACCENT_MARKS: Record<string, string> = {
+  grave: '\u0300',
+  acute: '\u0301',
+  circ: '\u0302',
+  tilde: '\u0303',
+  uml: '\u0308',
+  ring: '\u030a',
+  cedil: '\u0327',
+  caron: '\u030c',
+}
+
+/** fromCodePoint throws outside Unicode's range, and a title must never fail a download. */
+function fromCode(code: number, asWritten: string): string {
+  return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : asWritten
 }
 
 /**
@@ -64,16 +115,15 @@ const NAMED_ENTITIES: Record<string, string> = {
 export function decodeEntities(value: string): string {
   if (!value.includes('&')) return value
   return value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, entity: string) => {
-    const named = NAMED_ENTITIES[entity]
-    if (named !== undefined) return named
+    if (Object.hasOwn(NAMED_ENTITIES, entity)) return NAMED_ENTITIES[entity]
     if (entity.startsWith('#x') || entity.startsWith('#X')) {
-      const code = Number.parseInt(entity.slice(2), 16)
-      return Number.isFinite(code) ? String.fromCodePoint(code) : match
+      return fromCode(Number.parseInt(entity.slice(2), 16), match)
     }
     if (entity.startsWith('#')) {
-      const code = Number.parseInt(entity.slice(1), 10)
-      return Number.isFinite(code) ? String.fromCodePoint(code) : match
+      return fromCode(Number.parseInt(entity.slice(1), 10), match)
     }
+    const accented = ACCENTED.exec(entity)
+    if (accented) return (accented[1] + ACCENT_MARKS[accented[2]]).normalize('NFC')
     return match
   })
 }
