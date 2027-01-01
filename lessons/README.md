@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2027-01-02 | [The stranger's video under the photo](2027-01-02-the-strangers-video-under-the-photo.md) | "A video came back" is not "the right video": a page that lists other posts is never scraped for its first file, match it to the post's own data. "Deleted" needs the view that would show the post. Before changing what deploys through a tool, check this PC reaches every host the tool needs. Re-check the RedNote and ShareChat pages 2027-01-23 |
 | 2026-12-31 | [A thank-you instead of a daily limit](2026-12-31-a-thank-you-instead-of-a-daily-limit.md) | A limit stops people, not scripts. Put an ask where people already look: ask how many SAW a message, not how many were sent it. Decide it when the result lands, never from a live counter; judge `tenth-link` by `nudge_seen` from 2027-01-14. |
 | 2026-12-31 | [The warning that never ran](2026-12-31-the-warning-that-never-ran.md) | GitHub runs an hourly job every 4 to 10 hours, so a check that guards a daily limit has to act, not mail: `pnpm cf:quota --guard` blocks the addresses past 2,000 API calls a day |
 | 2026-12-31 | [The ring that never lit](2026-12-31-the-ring-that-never-lit.md) | An unlayered rule in `globals.css` beats every Tailwind utility, so a default set there hides every state colour. Check a focus or error colour by reading its computed value in that state. Android taps re-check 2027-01-07 |
