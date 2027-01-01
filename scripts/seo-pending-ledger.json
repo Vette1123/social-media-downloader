@@ -1,5 +1,6 @@
 {
   "requested": {
+    "https://www.socialdownloader.space/ar/douyin-downloader": "2027-01-01",
     "https://www.socialdownloader.space/ar/public-app-video-downloader": "2026-12-29",
     "https://www.socialdownloader.space/douyin-downloader": "2026-12-29",
     "https://www.socialdownloader.space/es/dailymotion-downloader": "2026-12-31",
@@ -30,9 +31,9 @@
       "state": "Submitted and indexed"
     },
     "https://www.socialdownloader.space/ar/douyin-downloader": {
-      "date": "2026-12-29",
+      "date": "2027-01-01",
       "indexed": false,
-      "state": "Discovered - currently not indexed"
+      "state": "URL is unknown to Google"
     },
     "https://www.socialdownloader.space/ar/facebook-downloader": {
       "date": "2026-12-23",
@@ -130,9 +131,9 @@
       "state": "Submitted and indexed"
     },
     "https://www.socialdownloader.space/douyin-downloader": {
-      "date": "2026-12-29",
-      "indexed": false,
-      "state": "URL is unknown to Google"
+      "date": "2027-01-01",
+      "indexed": true,
+      "state": "Submitted and indexed"
     },
     "https://www.socialdownloader.space/es": {
       "date": "2026-12-23",
@@ -145,9 +146,9 @@
       "state": "Crawled - currently not indexed"
     },
     "https://www.socialdownloader.space/es/douyin-downloader": {
-      "date": "2026-12-29",
-      "indexed": false,
-      "state": "URL is unknown to Google"
+      "date": "2027-01-01",
+      "indexed": true,
+      "state": "Submitted and indexed"
     },
     "https://www.socialdownloader.space/es/facebook-downloader": {
       "date": "2026-12-23",
@@ -255,9 +256,9 @@
       "state": "Submitted and indexed"
     },
     "https://www.socialdownloader.space/id/douyin-downloader": {
-      "date": "2026-12-29",
-      "indexed": false,
-      "state": "URL is unknown to Google"
+      "date": "2027-01-01",
+      "indexed": true,
+      "state": "Submitted and indexed"
     },
     "https://www.socialdownloader.space/id/facebook-downloader": {
       "date": "2026-12-23",
@@ -385,9 +386,9 @@
       "state": "Crawled - currently not indexed"
     },
     "https://www.socialdownloader.space/pt/douyin-downloader": {
-      "date": "2026-12-29",
+      "date": "2027-01-01",
       "indexed": false,
-      "state": "Discovered - currently not indexed"
+      "state": "URL is unknown to Google"
     },
     "https://www.socialdownloader.space/pt/facebook-downloader": {
       "date": "2026-12-23",
