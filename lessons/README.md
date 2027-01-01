@@ -30,6 +30,7 @@ the index for exactly that.
 
 | Date | Lesson | The one thing |
 | --- | --- | --- |
+| 2027-01-02 | [The address that names no post](2027-01-02-the-address-that-names-no-post.md) | A better error message is the wrong fix when a landing page says the link works: search the pages before closing. Check a feature sentence on the live site, not in the code. Probe with the headers the resolver sends. Arabic Pinterest cover sentence due 2027-01-12, re-check the page 2027-01-23 |
 | 2027-01-02 | [The stranger's video under the photo](2027-01-02-the-strangers-video-under-the-photo.md) | "A video came back" is not "the right video": a page that lists other posts is never scraped for its first file, match it to the post's own data. "Deleted" needs the view that would show the post. Before changing what deploys through a tool, check this PC reaches every host the tool needs. Re-check the RedNote and ShareChat pages 2027-01-23 |
 | 2026-12-31 | [A thank-you instead of a daily limit](2026-12-31-a-thank-you-instead-of-a-daily-limit.md) | A limit stops people, not scripts. Put an ask where people already look: ask how many SAW a message, not how many were sent it. Decide it when the result lands, never from a live counter; judge `tenth-link` by `nudge_seen` from 2027-01-14. |
 | 2026-12-31 | [The warning that never ran](2026-12-31-the-warning-that-never-ran.md) | GitHub runs an hourly job every 4 to 10 hours, so a check that guards a daily limit has to act, not mail: `pnpm cf:quota --guard` blocks the addresses past 2,000 API calls a day |

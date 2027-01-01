@@ -9,7 +9,8 @@ Three days of Worker logs held 27 RedNote events and 31 ShareChat files, on a si
 - **RedNote photo posts** came back as one still, called a video. The scraper cuts a page at about 393 KB, before the note.
 - `lite.tiktok.com/t/<code>` opens like the same code on `www`.
 - A Threads share code that lands on `/?error` says the post is gone (#173). A pasted `v.redd.it` address says it is
-  a file and asks for the post's link (#160).
+  a file and asks for the post's link (#160). Later that day it gave the video instead:
+  [the address that names no post](2027-01-02-the-address-that-names-no-post.md).
 
 Seen the same day: 101 of 105 pages indexed, clicks per day 86 (7 Dec) to 411 (28 Dec), 0 open PostHog errors.
 
