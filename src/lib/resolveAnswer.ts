@@ -28,6 +28,9 @@ export async function readResolveAnswer<T>(response: Response): Promise<T> {
   try {
     return JSON.parse(text) as T
   } catch {
+    // Our route never sends this, so the connection dropped part-way. With no status on
+    // it, the error is retried like any other dropped connection (resolve.ts).
+    if (response.ok) throw new Error('The answer was cut off on the way (network error). Please try again.')
     throw refusalError(
       response.status,
       text,

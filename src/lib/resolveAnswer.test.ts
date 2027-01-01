@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { failureCode, isExpectedFailure } from './analyticsErrors'
-import { failureLine, failureRetry, failureTitle, limitLiftsAt, saveFailure } from './errorMessages'
+import { failureLine, failureRetry, failureTitle, friendlyError, limitLiftsAt, saveFailure } from './errorMessages'
 import { fetchOk, fetchPart } from './mediaFetch'
 import { readResolveAnswer, refusalError } from './resolveAnswer'
+import { isTransientError } from './retry'
 
 const page = (status: number) =>
   new Response('<!DOCTYPE html><html><body>Just a moment...</body></html>', {
@@ -52,6 +53,15 @@ describe('reading the /api/download answer', () => {
     expect(failureLine(message)).toMatch(/reached its limit for today.* at \d\d:\d\d your time/)
     expect(failureRetry(message, undefined)).toBe(false)
     expect(isExpectedFailure(failureCode(message))).toBe(false)
+  })
+
+  // An iPhone, 2027-01-01: one of many saves came back 200 and cut short. It was filed as
+  // our fault; the same link, tapped again, answered in 130 ms.
+  it.each(['', '{"success":true,"downloadUrl":"https://cdn'])('calls a cut-off 200 a dropped connection: %j', async (body) => {
+    const error = (await readResolveAnswer(new Response(body)).catch((e: Error) => e)) as Error
+    expect(isTransientError(error)).toBe(true)
+    expect(failureCode(error.message)).toBe('network')
+    expect(friendlyError(error.message).title).toBe('Network hiccup')
   })
 
   it('keeps an ordinary edge 429 a rate limit that passes', async () => {

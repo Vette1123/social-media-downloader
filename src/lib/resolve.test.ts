@@ -230,6 +230,17 @@ describe('resolving an Instagram link', () => {
   // The server skips a rate-limited crawler for a while after a 429. Unmarked,
   // the silent second run landed in that same window and could only fail again
   // (PostHog, 7 days to 2026-12-04: 129 "rate-limiting" give-ups).
+  it('asks again by itself when the answer was cut off on the way', async () => {
+    const spy = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{"success":true,"down'))
+      .mockResolvedValueOnce(Response.json(answer('second')))
+    vi.stubGlobal('fetch', spy)
+    const result = await resolve(REEL).catch((e: Error) => e)
+    expect(result).toMatchObject({ success: true })
+    expect(spy).toHaveBeenCalledTimes(2)
+  })
+
   it('marks the silent second run so the server can ask past its cooldown', async () => {
     const spy = stubSequence({ success: false, error: GIVE_UP }, answer('second'))
 
