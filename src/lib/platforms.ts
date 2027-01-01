@@ -679,7 +679,7 @@ export const platforms: Platform[] = [
       },
       {
         title: '🎞️ Video pins, idea pins and image pins',
-        body: 'A video pin saves as the tallest MP4 file Pinterest offers. An idea pin saves its first video. A pin that is only a picture saves the original image.',
+        body: 'A video pin saves as the tallest MP4 file Pinterest offers. An idea pin saves its first video. A pin that is only a picture saves the original image. Want only the cover of a video pin? Tap Save thumbnail once the preview shows.',
       },
       {
         title: '🧼 No watermark or logo added',
