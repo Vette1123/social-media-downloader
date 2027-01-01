@@ -32,6 +32,21 @@ import {
 } from "./douyinPost";
 import { pageRelayUrl } from "./pageRelay";
 import {
+  isRednoteLink,
+  parseRednotePage,
+  REDNOTE_NOT_A_POST,
+  REDNOTE_PHONE,
+  REDNOTE_POST_NOT_FOUND,
+  REDNOTE_UNSURE,
+} from "./rednotePost";
+import {
+  isSharechatLink,
+  parseSharechatPage,
+  SHARECHAT_NOT_A_POST,
+  SHARECHAT_POST_NOT_FOUND,
+  sharechatPostId,
+} from "./sharechatPost";
+import {
   decodeEntities,
   firstTagAttr,
   hasTag,
@@ -820,6 +835,10 @@ export function pinterestShortVerdict(landedAt: string): string | null {
     return landed.searchParams.has('show_error') ? PINTEREST_SHORT_GONE : null
   return PINTEREST_SHORT_NOT_A_PIN
 }
+
+/** v.redd.it/<id> is the address of the picture track alone, and Reddit no longer says whose it is. */
+export const REDDIT_FILE_LINK =
+  "This link is the address of a video file, not of a Reddit post. Open the post on Reddit, tap Share, then copy the link.";
 
 /** A Threads share code that no longer leads to a post. */
 export const THREADS_SHARE_GONE =
@@ -2541,6 +2560,10 @@ export class Downloader {
       methods.push(() => this.tryPublicShareLink(url));
     if (platform === "generic" && isDouyinLink(url))
       methods.push(() => this.tryDouyin(url));
+    const rednote = platform === "generic" && isRednoteLink(url);
+    if (rednote) methods.push(() => this.tryRednote(url));
+    const sharechat = platform === "generic" && isSharechatLink(url);
+    if (sharechat) methods.push(() => this.trySharechat(url));
     // Its Cloudflare rule answers our Worker 403 on every post (2026-12-27).
     if (platform === "generic" && /^https?:\/\/(?:www\.)?truthsocial\.com\//i.test(url))
       throw new OriginBlockedError("truthsocial.com");
@@ -2557,7 +2580,9 @@ export class Downloader {
     // resolver. Reading the page's own og:video/JSON-LD costs one fetch and a
     // handful of bounded regexes, and it is the honest majority of the long
     // tail: small hosts, blogs, and news sites publish their media URL.
-    methods.push(() => this.tryPageScrape(url));
+    // Not RedNote: its photo posts came back as one still under the name of a video.
+    // ShareChat's page lists other people's videos below the post, and the scraper takes one.
+    if (!rednote && !sharechat) methods.push(() => this.tryPageScrape(url));
     // After tag-scraping: yt-dlp reads every player shape the scrapers can't,
     // at the cost of spawning a process. Gated on native media, so on Cloudflare
     // this is one env comparison returning null and the chain is unchanged;
@@ -3157,6 +3182,9 @@ export class Downloader {
       const share = /reddit\.com\/((?:r|user|u)\/[\w.-]+\/s\/\w+)/.exec(url)?.[1];
       if (share) return this.tryRedditMirror(share, url, url);
       console.warn(`reddit: no post named, landed on ${linkShape(permalink) ?? "?"}`);
+      // v.redd.it/<id> leads to reddit.com/video/<id>, which names no post either (#160).
+      if (/\/\/(?:v\.redd\.it|(?:www\.)?reddit\.com\/video)\//i.test(permalink))
+        throw new EmptyPost(REDDIT_FILE_LINK);
       return null;
     }
 
@@ -3575,6 +3603,102 @@ export class Downloader {
     if (ref) return this.tryPublicPost(url, ref);
     if (response.status === 404) throw new EmptyPost(PUBLIC_POST_NOT_FOUND);
     return null;
+  }
+
+  /** A RedNote post: the desktop page through our relay, then the phone page (see lib/rednotePost). */
+  private async tryRednote(url: string): Promise<VideoData> {
+    // The app copies an http:// short link, which the relay refuses.
+    const link = url.replace(/^http:/i, "https:");
+    const relayed = await pageRelayUrl(link, process.env.PAGE_RELAY_KEY);
+    // Some notes open on a phone only, and the phone page is a login wall from about half of
+    // Cloudflare's addresses. A second ask from the same Worker call meets the same answer.
+    // ponytail: the relay asks as a desktop; teaching it to ask as a phone finds the rest.
+    const pages = relayed ? [relayed, link] : [link];
+    let hidden = false;
+    for (const page of pages) {
+      const response = await http
+        .get(page, {
+          headers: { "User-Agent": REDNOTE_PHONE, Accept: "text/html" },
+          timeout: 12000,
+          validateStatus: () => true,
+        })
+        .catch(() => null);
+      const html = typeof response?.data === "string" ? response.data : "";
+      const post = parseRednotePage(html);
+      if (post === "profile") throw new EmptyPost(REDNOTE_NOT_A_POST);
+      // Only the phone page is the whole answer: to a desktop, a phone-only note is missing too.
+      if (post === "gone" && page === link) throw new EmptyPost(REDNOTE_POST_NOT_FOUND);
+      if (!post || post === "gone") {
+        hidden ||= post === "gone";
+        const from = page === relayed ? "relay" : "phone page";
+        console.warn(`rednote: ${post ?? "no post"} from the ${from}, status ${response?.status ?? "none"}`);
+        continue;
+      }
+      const key = `rednote_${post.id}`;
+      return {
+        id: key,
+        title: post.title.slice(0, 100),
+        url,
+        thumbnail: post.cover,
+        duration: post.duration,
+        author: post.author,
+        description: post.description,
+        downloadUrl: post.videoUrl,
+        sizeBytes: post.videoBytes,
+        isPhotoCarousel: post.photos.length > 0,
+        images: post.videoUrl
+          ? undefined
+          : post.photos.map((photo, i) => ({
+              id: `${key}_${i}`,
+              url: photo.url,
+              thumbnail: photo.preview,
+            })),
+      };
+    }
+    // Not a verdict, so the later methods are still asked.
+    if (hidden) throw new PostNotFound(REDNOTE_UNSURE);
+    throw new SiteNotAnsweringError("rednote.com");
+  }
+
+  /** A ShareChat post, from the page's own JSON-LD (see lib/sharechatPost). */
+  private async trySharechat(url: string): Promise<VideoData> {
+    const response = await http
+      .get(url, {
+        // A phone's short link is redirected to the app's own scheme.
+        headers: { "User-Agent": this.userAgent, Accept: "text/html" },
+        timeout: 15000,
+        validateStatus: () => true,
+      })
+      .catch(() => null);
+    const html = typeof response?.data === "string" ? response.data : "";
+    const post = parseSharechatPage(html);
+    if (!post) {
+      const landed = response?.request?.res?.responseUrl || url;
+      // A short link whose code has no post behind it is sent to the home page.
+      const home = landed !== url && /^https?:\/\/[^/]+\/?(?:\?|$)/.test(landed);
+      if (response?.status === 404 || response?.status === 410 || home)
+        throw new EmptyPost(SHARECHAT_POST_NOT_FOUND);
+      if (response?.status === 200 && !sharechatPostId(landed))
+        throw new EmptyPost(SHARECHAT_NOT_A_POST);
+      console.warn(`sharechat: no post in the page, status ${response?.status ?? "none"}, ${html.length} bytes`);
+      throw new SiteNotAnsweringError("sharechat.com");
+    }
+    const id = sharechatPostId(response?.request?.res?.responseUrl || url) ?? "post";
+    const key = `sharechat_${id}`;
+    return {
+      id: key,
+      title: post.title.slice(0, 100),
+      url,
+      thumbnail: post.cover,
+      duration: post.duration,
+      author: post.author,
+      description: post.title,
+      downloadUrl: post.videoUrl,
+      isPhotoCarousel: !post.videoUrl,
+      images: post.videoUrl
+        ? undefined
+        : [{ id: `${key}_0`, url: post.photoUrl, thumbnail: post.cover || post.photoUrl }],
+    };
   }
 
   /** A Douyin post, from the page its Share button leads to (see lib/douyinPost). */
@@ -4739,9 +4863,12 @@ export class Downloader {
     url: string;
     answered: boolean;
   }): Promise<boolean> {
-    if (!hop.answered || !isThreadsShareLink(hop.url)) return false;
+    // A dead code stays where it is, or lands on the home page with an error (#173).
+    const lost = (landed: string) =>
+      isThreadsShareLink(landed) || /\bthreads\.(?:com|net)\/\?error/i.test(landed);
+    if (!hop.answered || !lost(hop.url)) return false;
     const control = await this.followRedirect(THREADS_SHARE_CONTROL);
-    return control.answered && !isThreadsShareLink(control.url);
+    return control.answered && !lost(control.url);
   }
 
   /**

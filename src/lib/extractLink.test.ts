@@ -222,6 +222,9 @@ describe('share text glued to a TikTok short code', () => {
     ['https://vm.tiktok.com/ZSGabc12/PostinganinidibagikanviaTikTok', 'https://vm.tiktok.com/ZSGabc12/'],
     ['https://vt.tiktok.com/ZSGabc12تتممشاركة', 'https://vt.tiktok.com/ZSGabc12'],
     ['https://www.tiktok.com/t/ZSGabc12/shared', 'https://www.tiktok.com/t/ZSGabc12/'],
+    // TikTok Lite's own host for the same codes: it failed as "unsupported" (2026-12-31).
+    ['https://lite.tiktok.com/t/ZSGabc12', 'https://www.tiktok.com/t/ZSGabc12'],
+    ['https://lite.tiktok.com/t/ZSGabc12/shared', 'https://www.tiktok.com/t/ZSGabc12/'],
   ])('%s', (pasted, link) => {
     expect(extractLink(pasted)).toBe(link)
     expect(linkTokens(pasted)).toEqual([link])

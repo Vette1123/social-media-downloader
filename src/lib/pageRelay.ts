@@ -8,9 +8,9 @@
  * anywhere, so only the page goes through the relay, never the bytes.
  *
  * The relay (`reely-resolver-relay`, `page.ts`, deployed alone as the
- * `reely-ig-page` Netlify site by `npm run deploy:page` there) fetches nothing but
- * `www.instagram.com/{p,reel,reels,tv}/<code>/`, and only for a request signed
- * with Ed25519 over `<url>|<exp>`. The private key is the `PAGE_RELAY_KEY`
+ * `reely-ig-page` Netlify site by `npm run deploy:page` there) fetches a public
+ * https page, and only for a request signed with Ed25519 over `<url>|<exp>`.
+ * RedNote's desktop page goes through it too (see rednotePost.ts). The private key is the `PAGE_RELAY_KEY`
  * Worker secret (base64url PKCS#8); the relay carries the public half. Unset,
  * the relay is simply not asked.
  *

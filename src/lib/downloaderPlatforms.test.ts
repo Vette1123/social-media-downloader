@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, THREADS_POST_NOT_SHOWN, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, PINTEREST_SHORT_OPENS_HOME, VIMEO_NOT_FOUND, THREADS_POST_HAS_NO_MEDIA, REDDIT_POST_HAS_NO_MEDIA, REDDIT_POST_NOT_FOUND, redditPostPath } from './downloader'
+import { Downloader, firstResult, isCrawlerOnlyShareLink, isShortLink, threadsEmbedImages, THREADS_POST_NOT_SHOWN, noMediaMessage, parseTwitchClipSlug, pinterestShortVerdict, PINTEREST_SHORT_GONE, PINTEREST_SHORT_NOT_A_PIN, PINTEREST_SHORT_OPENS_HOME, VIMEO_NOT_FOUND, THREADS_POST_HAS_NO_MEDIA, REDDIT_FILE_LINK, REDDIT_POST_HAS_NO_MEDIA, REDDIT_POST_NOT_FOUND, redditPostPath } from './downloader'
 import { failureCode } from './analyticsErrors'
 import { detectPlatform, unwrapLoginWall } from './validator'
 
@@ -450,6 +450,24 @@ describe('the reddit embed extractor', () => {
       const result = await d.tryRedditEmbed('https://www.reddit.com/r/aww/s/AbCdEfGhIj?utm=1')
       expect(result?.downloadUrl).toBe(mirrorUrl)
       expect(spy.mock.calls.map((c) => String(c[0]))).toEqual(['https://vxreddit.com/r/aww/s/AbCdEfGhIj'])
+    })
+
+    // #160: the address copied out of a player. It lands on reddit.com/video/<id>, which names no post.
+    it.each(['https://v.redd.it/2bbahy5bfvhh1', 'https://www.reddit.com/video/2bbahy5bfvhh1'])(
+      'asks for the post when the link is the address of a file (landed on %s)',
+      async (landed) => {
+        const d = priv(new Downloader())
+        d.resolveRedirect = async () => landed
+        await expect(d.tryRedditEmbed('https://v.redd.it/2bbahy5bfvhh1')).rejects.toThrow(REDDIT_FILE_LINK)
+        expect(failureCode(REDDIT_FILE_LINK)).toBe('declined')
+      },
+    )
+
+    it('still reads the post when a file address leads to one', async () => {
+      stubReddit(mirrorPage)
+      const d = priv(new Downloader())
+      d.resolveRedirect = async () => 'https://www.reddit.com/r/aww/comments/1vhp8n5/t/'
+      expect((await d.tryRedditEmbed('https://v.redd.it/2bbahy5bfvhh1'))?.downloadUrl).toBe(mirrorUrl)
     })
 
     it('knows a post by every link reddit gives it', () => {

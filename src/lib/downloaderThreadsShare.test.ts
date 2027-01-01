@@ -47,6 +47,16 @@ describe('a Threads share link that names no post', () => {
     expect(failureCode(THREADS_SHARE_GONE)).toBe('unavailable')
   })
 
+  // #173: the same dead code, sent to the home page instead of staying where it was.
+  it('reads the home page with an error as a dead code too', async () => {
+    threads(() => at('https://www.threads.com/?error=invalid_post'), () => at(POST))
+    expect(await failure()).toBe(THREADS_SHARE_GONE)
+    for (const control of [THREADS_SHARE_CONTROL, 'https://www.threads.com/?error=invalid_post']) {
+      threads(() => at('https://www.threads.com/?error=invalid_post'), () => at(control))
+      expect(await failure(), control).toBe('reached the chain')
+    }
+  })
+
   it('does not blame the post when the known link does not redirect either', async () => {
     threads(() => at(DEAD), () => at(THREADS_SHARE_CONTROL))
     expect(await failure()).toBe('reached the chain')

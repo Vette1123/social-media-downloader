@@ -485,7 +485,12 @@ export function extractLink(text: string | null | undefined): string | null {
 }
 
 function cleanLink(link: string): string {
-  return vimeoVideo(twitchVod(cutGluedText(unwrapRedirect(link))))
+  return vimeoVideo(twitchVod(cutGluedText(fullTikTok(unwrapRedirect(link)))))
+}
+
+/** TikTok Lite copies lite.tiktok.com/t/<code>; the same code opens on www, and only that is known downstream. */
+function fullTikTok(link: string): string {
+  return link.replace(/^((?:https?:\/\/)?)lite\.tiktok\.com\/t\//i, '$1www.tiktok.com/t/')
 }
 
 /**
@@ -590,7 +595,7 @@ export function linkTokens(text: string): string[] {
   starts.forEach((start, n) => {
     const piece = text.slice(start, starts[n + 1] ?? text.length)
     const link = piece.match(/^[^\s<>"']+/)?.[0]
-    if (link) out.push(cutGluedText(link))
+    if (link) out.push(cutGluedText(fullTikTok(link)))
   })
   return out
 }

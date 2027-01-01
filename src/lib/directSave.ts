@@ -53,6 +53,10 @@ const CORS_CDN_HOSTS = [
   // other than the one that resolved them, 2026-12-27. They refuse our Referer (403).
   /\.douyinvod\.com$/,
   /\.zjcdn\.com$/,
+  // RedNote's video hosts: `*` CORS on ranged reads, our Referer accepted, 2027-01-02.
+  /\.rednotecdn\.com$/,
+  // ShareChat's file host echoes our origin on ranged reads, 2027-01-02.
+  /^cdn4\.sharechat\.com$/,
 ]
 
 function isCorsCdn(url: string | undefined): boolean {
