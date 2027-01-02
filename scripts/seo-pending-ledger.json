@@ -6,12 +6,14 @@
     "https://www.socialdownloader.space/es/dailymotion-downloader": "2026-12-31",
     "https://www.socialdownloader.space/es/douyin-downloader": "2026-12-30",
     "https://www.socialdownloader.space/es/public-app-video-downloader": "2026-12-27",
+    "https://www.socialdownloader.space/es/rednote-downloader": "2027-01-02",
     "https://www.socialdownloader.space/id/public-app-video-downloader": "2026-12-28",
     "https://www.socialdownloader.space/id/telegram-downloader": "2026-11-29",
     "https://www.socialdownloader.space/pt/dailymotion-downloader": "2026-12-31",
     "https://www.socialdownloader.space/pt/douyin-downloader": "2026-12-30",
     "https://www.socialdownloader.space/pt/public-app-video-downloader": "2026-12-28",
     "https://www.socialdownloader.space/public-app-video-downloader": "2026-12-27",
+    "https://www.socialdownloader.space/sharechat-downloader": "2027-01-02",
     "https://www.socialdownloader.space/telegram-downloader": "2026-12-23"
   },
   "inspected": {
@@ -74,6 +76,16 @@
       "date": "2026-12-23",
       "indexed": true,
       "state": "Submitted and indexed"
+    },
+    "https://www.socialdownloader.space/ar/rednote-downloader": {
+      "date": "2027-01-02",
+      "indexed": true,
+      "state": "Submitted and indexed"
+    },
+    "https://www.socialdownloader.space/ar/sharechat-downloader": {
+      "date": "2027-01-02",
+      "indexed": false,
+      "state": "URL is unknown to Google"
     },
     "https://www.socialdownloader.space/ar/snapchat-downloader": {
       "date": "2026-12-23",
@@ -141,7 +153,7 @@
       "state": "Submitted and indexed"
     },
     "https://www.socialdownloader.space/es/dailymotion-downloader": {
-      "date": "2026-12-30",
+      "date": "2027-01-02",
       "indexed": false,
       "state": "Crawled - currently not indexed"
     },
@@ -189,6 +201,16 @@
       "date": "2026-12-23",
       "indexed": true,
       "state": "Submitted and indexed"
+    },
+    "https://www.socialdownloader.space/es/rednote-downloader": {
+      "date": "2027-01-02",
+      "indexed": false,
+      "state": "URL is unknown to Google"
+    },
+    "https://www.socialdownloader.space/es/sharechat-downloader": {
+      "date": "2027-01-02",
+      "indexed": false,
+      "state": "Discovered - currently not indexed"
     },
     "https://www.socialdownloader.space/es/snapchat-downloader": {
       "date": "2026-12-23",
@@ -300,6 +322,16 @@
       "indexed": true,
       "state": "Submitted and indexed"
     },
+    "https://www.socialdownloader.space/id/rednote-downloader": {
+      "date": "2027-01-02",
+      "indexed": true,
+      "state": "Submitted and indexed"
+    },
+    "https://www.socialdownloader.space/id/sharechat-downloader": {
+      "date": "2027-01-02",
+      "indexed": false,
+      "state": "URL is unknown to Google"
+    },
     "https://www.socialdownloader.space/id/snapchat-downloader": {
       "date": "2026-12-23",
       "indexed": true,
@@ -381,7 +413,7 @@
       "state": "Submitted and indexed"
     },
     "https://www.socialdownloader.space/pt/dailymotion-downloader": {
-      "date": "2026-12-30",
+      "date": "2027-01-02",
       "indexed": false,
       "state": "Crawled - currently not indexed"
     },
@@ -429,6 +461,16 @@
       "date": "2026-12-23",
       "indexed": true,
       "state": "Submitted and indexed"
+    },
+    "https://www.socialdownloader.space/pt/rednote-downloader": {
+      "date": "2027-01-02",
+      "indexed": false,
+      "state": "URL is unknown to Google"
+    },
+    "https://www.socialdownloader.space/pt/sharechat-downloader": {
+      "date": "2027-01-02",
+      "indexed": false,
+      "state": "URL is unknown to Google"
     },
     "https://www.socialdownloader.space/pt/snapchat-downloader": {
       "date": "2026-12-23",
@@ -489,6 +531,16 @@
       "date": "2026-12-23",
       "indexed": true,
       "state": "Submitted and indexed"
+    },
+    "https://www.socialdownloader.space/rednote-downloader": {
+      "date": "2027-01-02",
+      "indexed": true,
+      "state": "Submitted and indexed"
+    },
+    "https://www.socialdownloader.space/sharechat-downloader": {
+      "date": "2027-01-02",
+      "indexed": false,
+      "state": "URL is unknown to Google"
     },
     "https://www.socialdownloader.space/snapchat-downloader": {
       "date": "2026-12-23",
